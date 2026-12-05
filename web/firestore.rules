@@ -101,6 +101,35 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+
+    // ---- PolyTrack racing: one record per Firebase UID per track ----
+    // Publicly readable; only the signed-in owner may create/update their own record.
+    // Rules enforce identity, bounds, monotonic personal bests and a cooldown.
+    // They cannot prove a browser-reported time is legitimate; replay/server validation is a later anti-cheat layer.
+    match /racing/{trackId}/records/{uid} {
+      function validRace(d) {
+        return d.keys().hasOnly(['tag','av','title','timeMs','runs','at'])
+          && d.tag is string && d.tag.size() >= 1 && d.tag.size() <= 12
+          && d.av is int && d.av >= 0 && d.av <= 8
+          && d.title is string && d.title.size() <= 12
+          && d.timeMs is int && d.timeMs >= 1000 && d.timeMs <= 86400000
+          && d.runs is int && d.runs >= 1;
+      }
+      allow read: if true;
+      allow create: if signedIn() && request.auth.uid == uid
+        && trackId.matches('[A-Za-z0-9_-]{1,48}')
+        && validRace(request.resource.data)
+        && request.resource.data.runs == 1
+        && request.resource.data.at == request.time;
+      allow update: if signedIn() && request.auth.uid == uid
+        && validRace(request.resource.data)
+        && request.resource.data.timeMs <= resource.data.timeMs
+        && request.resource.data.runs == resource.data.runs + 1
+        && request.resource.data.at == request.time
+        && request.time > resource.data.at + duration.value(10, 's');
+      allow delete: if false;
+    }
+
     match /site/news {
       allow read: if true;
       allow write: if isAdmin();
