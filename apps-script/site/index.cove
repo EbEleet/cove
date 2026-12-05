@@ -951,6 +951,11 @@ body:not([data-tab=games]) .foot{margin-top:0}
     spread: function (game, col, edges) { return q('bSpread', game, col, edges); },
     remove: function (game, cols, uid) { return q('bRemove', game, cols, uid); }
   };
+  /* Ranked racing uses the same C0VE sign-in token as profiles and multiplayer. */
+  api.racing = {
+    board: function(track) { return q('raceBoard', String(track || '')); },
+    submit: function(track, ms) { return q('raceSubmit', String(track || ''), Math.round(+ms)); }
+  };
 
   /* party games (BombParty, Puffer Party) reach their rooms through here; rooms use the player's C0VE username */
   var party = function (o) { return q('party', plain(o)); };
@@ -1054,6 +1059,21 @@ body:not([data-tab=games]) .foot{margin-top:0}
         </div>
         <p class="fm-sub" id="fmSub" aria-live="polite"></p>
         <div class="fm-body" id="fmBody"></div>
+      </section>
+
+      <section class="cove-racing" id="coveRacing" aria-labelledby="coveRacingTitle">
+        <h3 class="on-h" id="coveRacingTitle">Ranked Racing</h3>
+        <p class="cr-note">PolyTrack records · fastest time wins each track</p>
+        <label class="cr-label" for="crTrack">Track ID</label>
+        <input id="crTrack" class="search" maxlength="48" value="track-1" autocomplete="off">
+        <div class="ctl cr-actions">
+          <button class="chip" id="crLoad" type="button">Load track board</button>
+          <button class="chip" id="crOverall" type="button">Overall racers</button>
+        </div>
+        <p class="cr-status" id="crStatus" role="status">Sign in to view your personal record.</p>
+        <ol class="lb-list" id="crRows"><li class="lb-empty">No records loaded.</li></ol>
+        <h4 class="cr-sub">Overall ranking · average placement</h4>
+        <ol class="lb-list" id="crOverallRows"><li class="lb-empty">Load a board to see overall rankings.</li></ol>
       </section>
       <section class="nw" id="news" aria-labelledby="newsH">
         <div class="on-hr"><h3 class="on-h" id="newsH">News</h3><button class="tbtn" id="newsEdit" type="button" hidden>Edit news</button></div>
@@ -2521,5 +2541,65 @@ if(location.hash==='#fame')requestAnimationFrame(()=>$('#fame').scrollIntoView()
 
 }
 </script>
+
+<style>
+.cove-racing{margin-top:24px;padding:16px;border:2px solid rgba(243,241,234,.35);border-radius:8px;color:#f3f1ea;background:rgba(0,0,0,.17)}
+.cove-racing .cr-note,.cove-racing .cr-status{font:14px/1.45 var(--st);color:rgba(243,241,234,.75)}
+.cove-racing .cr-label{display:block;margin:10px 0 5px;font-size:13px}
+.cove-racing #crTrack{width:min(100%,260px);color:#f3f1ea;border-color:rgba(243,241,234,.7)}
+.cr-actions{margin:10px 0}
+.cr-sub{margin:18px 0 6px;font:400 19px/1.1 var(--st);text-transform:uppercase}
+.cr-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 3px;border-top:1px solid rgba(255,255,255,.18)}
+.cr-row b{font-weight:700}
+.cr-row span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cr-muted{opacity:.65;font-size:12px}
+</style>
+<script>
+(function(){
+  'use strict';
+  var trackEl=document.getElementById('crTrack'), statusEl=document.getElementById('crStatus');
+  var rowsEl=document.getElementById('crRows'), overallEl=document.getElementById('crOverallRows');
+  var loadBtn=document.getElementById('crLoad'), overallBtn=document.getElementById('crOverall');
+  if(!trackEl||!statusEl||!rowsEl||!loadBtn)return;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function time(ms){ms=Math.max(0,+ms||0);var m=Math.floor(ms/60000),s=(ms%60000/1000).toFixed(3);return (m?m+':':'')+(m&&s<10?'0':'')+s;}
+  function showRows(el,items,kind){
+    if(!items||!items.length){el.innerHTML='<li class="lb-empty">No records yet.</li>';return;}
+    el.innerHTML=items.map(function(x,i){
+      var rank=kind==='overall'?x.rank:(x.place||i+1);
+      var val=kind==='overall'?(Number(x.avgPlace).toFixed(2)+' avg · '+x.wins+' wins'):time(x.ms);
+      var extra=kind==='overall'?(x.tracks+' tracks'):'';
+      return '<li class="cr-row"><b>#'+rank+'</b><span>'+esc(x.name)+' <small class="cr-muted">'+esc(extra)+'</small></span><span>'+esc(val)+'</span></li>';
+    }).join('');
+  }
+  function signedIn(){return window.COVE_ACCT&&COVE_ACCT.user&&COVE_ACCT.racing;}
+  async function load(){
+    var track=trackEl.value.toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,48);
+    if(!track){statusEl.textContent='Enter a track ID.';return;}
+    trackEl.value=track;loadBtn.disabled=true;statusEl.textContent='Loading '+track+'…';
+    try{
+      if(!signedIn())throw new Error('Sign in to C0VE to use ranked racing.');
+      var data=await COVE_ACCT.racing.board(track);
+      showRows(rowsEl,data.rows,'track');showRows(overallEl,data.overall,'overall');
+      statusEl.textContent=data.mine?'Your best: '+time(data.mine.ms)+' · #'+data.mine.place:'No personal record on this track yet.';
+    }catch(e){statusEl.textContent=String(e&&e.message||e);rowsEl.innerHTML='<li class="lb-empty">Could not load this board.</li>';}
+    finally{loadBtn.disabled=false;}
+  }
+  loadBtn.addEventListener('click',load);
+  overallBtn.addEventListener('click',function(){overallEl.scrollIntoView({behavior:'smooth',block:'nearest'});});
+  window.COVE_RACING={
+    submit:async function(track,ms){
+      if(!signedIn())throw new Error('Sign in to C0VE first.');
+      var result=await COVE_ACCT.racing.submit(track,ms);
+      if(trackEl.value.toLowerCase()===String(track).toLowerCase())await load();
+      return result;
+    },
+    refresh:load
+  };
+  if(window.COVE_ACCT&&COVE_ACCT.ready)COVE_ACCT.ready.then(function(){if(COVE_ACCT.user)load();});
+  addEventListener('cove:auth',function(){if(COVE_ACCT.user)load();else statusEl.textContent='Sign in to C0VE to use ranked racing.';});
+})();
+</script>
+
 </body>
 </html>
