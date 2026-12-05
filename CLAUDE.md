@@ -1,0 +1,9 @@
+# C0VE repo notes
+
+- Live site = Google Apps Script web app that pulls files from this repo's `main` branch (raw.githubusercontent.com), caches them 10 min, keeps last-good copies in the owner's Drive.
+- Source of truth for the hub is `web/` (`index.html`, `wall.css`, `wall.js`). After editing them, run `python3 tools/build_gas.py` to regenerate `apps-script/site/index.cove`, and commit both.
+- `web/games/hold-the-lagoon/index.html` and `web/music/cove-theme.ogg` are served directly by the script (no build step). Krillion is assembled by the script from nathan-vincent-dev/krillion-answers; `apps-script/site/krillion.cove` is its backup (rebuilt from `web/games/krillion/game/` by the build script).
+- `apps-script/Code.gs` is pasted into Apps Script by the owner by hand. If it changes, tell the owner to paste it and deploy a new version.
+- A new game: add it to `web/games/<name>/`, to `GAMES` in `web/index.html` (with `saves` keys and `unit` if it reports results), to `FILES` and `GAME_FILES` in `Code.gs`, and rebuild.
+- Storage keys starting with `cove`, `lagoon-` or `firebase` belong to the hub; games must not use them.
+- Site text is plain English. Never put real names or emails in the repo; it is public.

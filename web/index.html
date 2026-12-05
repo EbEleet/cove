@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1b1d14">
+<title>C0VE</title>
+<meta name="description" content="Original browser games. Free to play, nothing to install.">
+<meta property="og:title" content="C0VE">
+<meta property="og:description" content="Original browser games. Free to play, nothing to install.">
+<meta property="og:image" content="thumb.png">
+<link rel="icon" id="fav" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%231b1d14%27%2F%3E%3Crect%20x%3D%2718%27%20y%3D%2716%27%20width%3D%2728%27%20height%3D%2742%27%20rx%3D%276%27%20fill%3D%27%236e7340%27%2F%3E%3Crect%20x%3D%2724%27%20y%3D%276%27%20width%3D%2716%27%20height%3D%2712%27%20rx%3D%273%27%20fill%3D%27%23e2832f%27%2F%3E%3C%2Fsvg%3E">
+<script>try{const v=JSON.parse(localStorage.getItem('lagoon-vars2')||'null');if(v&&v.length===12&&(v[0]==='Cargo Olive'||v[0]==='Mocha')){const r=document.documentElement;['bg','s1','s2','line','ink','mute','acc','onacc','blk','onblk'].forEach((k,j)=>r.style.setProperty('--'+k,v[j+2]));r.style.colorScheme=v[1]==='l'?'light':'dark'}}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wall.css">
+<script src="firebase-config.js"></script>
+<script type="module" src="account.js"></script>
+<script>/* offline support (see sw.js) */if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</head>
+<body class="shell">
+<div id="intro" aria-hidden="true"><div class="stage"><div class="gate"></div></div></div>
+<script>try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.getElementById('intro').remove()}catch(e){}</script>
+<header class="top"><div class="wrap">
+  <a class="sign" href="#games" data-go="games"><b>C0VE</b><small>Est. 2026</small></a>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#games" data-go="games" aria-current="page">Games</a>
+    <a href="#online" data-go="online">Online<i class="lv" aria-hidden="true"></i></a>
+    <a href="#profile" data-go="profile" id="tabProfile"><span class="tb-av" aria-hidden="true"></span>Profile</a>
+    <a href="#shop" data-go="shop">Shop</a>
+    <a href="#about" data-go="about">About</a>
+  </nav>
+  <div class="tools">
+    <input class="search" id="q" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off">
+    <button class="ib" type="button" id="vBtn"></button>
+    <button class="ib rnd" type="button" data-rand aria-label="Random game" title="Random game"></button>
+    <button class="ib" id="snd" type="button" data-snd aria-label="Sound" aria-pressed="false"></button>
+    <button class="ib cwb" id="cwBtn" type="button"><span class="dot" aria-hidden="true"></span></button>
+  </div>
+</div></header>
+
+<aside class="rail rl" aria-labelledby="railGames">
+  <h2 class="rail-h" id="railGames">Games</h2>
+  <nav id="quick" aria-labelledby="railGames"></nav>
+  <button class="btn rbig" type="button" data-rand>Random game</button>
+  <div class="slot" id="slotL"></div>
+</aside>
+<aside class="rail rr" aria-labelledby="railPlayer">
+  <h2 class="rail-h" id="railPlayer">Player</h2>
+  <section class="pcard slap" id="pcard" aria-label="Your player card"></section>
+  <div class="slot" id="slotR"></div>
+</aside>
+
+<main id="top">
+<div class="tab" id="t-games" data-tab="games">
+<section class="band hero"><div class="wrap">
+  <h1 class="piecebox"><span class="vh">C0VE</span><span id="piece" aria-hidden="true"></span></h1>
+</div></section>
+<section class="band" id="index" aria-labelledby="gamesH"><div class="wrap">
+  <h2 class="vh" id="gamesH" tabindex="-1">Games</h2>
+  <ul id="list" class="grid"></ul>
+</div></section>
+</div>
+
+<div class="tab" id="t-online" data-tab="online" hidden>
+<section class="band online" aria-labelledby="onH"><div class="wrap">
+  <div class="sh"><h2 id="onH" tabindex="-1">Online</h2><p>Leaderboards, players and pods. Friends and multiplayer are on the way.</p></div>
+  <div class="on-grid">
+    <div class="on-l">
+      <section class="lb steel" id="fame" aria-labelledby="fameH">
+        <h3 class="on-h" id="fameH">Leaderboards</h3>
+        <div class="lb-game"><span class="lb-gi" aria-hidden="true"></span><span>Krillion</span><small>More games join when they drop</small></div>
+        <div class="ctl fm-tabs" role="group" aria-label="Board">
+          <button class="chip" type="button" data-ft="day" aria-pressed="true">Today</button>
+          <button class="chip" type="button" data-ft="week" aria-pressed="false">Week</button>
+          <button class="chip" type="button" data-ft="all" aria-pressed="false">All time</button>
+          <button class="chip" type="button" data-ft="lv" aria-pressed="false">XP</button>
+        </div>
+        <p class="fm-sub" id="fmSub" aria-live="polite"></p>
+        <div class="fm-body" id="fmBody"></div>
+      </section>
+      <section class="nw" id="news" aria-labelledby="newsH">
+        <div class="on-hr"><h3 class="on-h" id="newsH">News</h3><button class="tbtn" id="newsEdit" type="button" hidden>Edit news</button></div>
+        <div class="fly-col" id="newsBoard"></div>
+      </section>
+    </div>
+    <div class="on-c">
+      <section class="mp" id="mp" aria-labelledby="mpH">
+        <div class="car">
+          <div class="car-top"><div class="led car-led" role="marquee" aria-label="Live board"><div class="led-trk" id="ledTrk"></div></div><span class="car-no" aria-hidden="true">C0</span></div>
+          <div class="car-row" aria-hidden="true"><i class="win"></i><i class="door"></i><i class="win"></i><i class="win"></i><i class="door"></i><i class="win"></i></div>
+          <h3 class="car-tag" id="mpH">Play multiplayer!</h3>
+          <div class="car-act">
+            <p><b>Coming soon.</b> Krillion head-to-head pulls in first: you and a friend get the same seven prompts and race to the bottom.</p>
+            <button class="btn sm" type="button" data-play="CV-001">Play today's Daily</button>
+          </div>
+        </div>
+      </section>
+      <section class="pods" id="pods" aria-labelledby="podsH">
+        <h3 class="on-h" id="podsH">Pods</h3>
+        <div class="pods-g">
+          <div class="denim">
+            <h4>Joinable pods</h4>
+            <ul class="patches">
+              <li class="patch empty"><span>Open spot</span></li><li class="patch empty"><span>Open spot</span></li><li class="patch empty"><span>Open spot</span></li>
+              <li class="patch empty"><span>Open spot</span></li><li class="patch empty"><span>Open spot</span></li>
+              <li class="patch new"><button type="button" disabled><b aria-hidden="true">+</b><span>Create your own pod!</span></button><em class="soon">Soon</em></li>
+            </ul>
+          </div>
+          <div class="chalk">
+            <h4>Pods leaderboard</h4>
+            <ol class="chalk-list" aria-label="Pods leaderboard, empty"><li><span>1</span><i></i></li><li><span>2</span><i></i></li><li><span>3</span><i></i></li><li><span>4</span><i></i></li><li><span>5</span><i></i></li></ol>
+            <p>No pods yet. When pods open, crews climb this board together.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="on-r">
+      <section class="ap" id="players" aria-labelledby="apH">
+        <div class="clip"><div class="clip-p">
+          <h3 id="apH">Players</h3>
+          <p class="ap-note">Tap a name to see their card. Online status is coming soon.</p>
+          <div id="apList"></div>
+        </div></div>
+      </section>
+    </div>
+  </div>
+</div></section>
+</div>
+
+<div class="tab" id="t-profile" data-tab="profile" hidden>
+<section class="band prof" aria-labelledby="profH"><div class="wrap">
+  <div class="sh"><h2 id="profH" tabindex="-1">Profile</h2><p>Your blackbook, your friends and your icon kit.</p></div>
+  <div class="pf-grid">
+    <section class="pf-me" aria-labelledby="meH">
+      <div class="bb-doodle" id="bbDoodle" aria-hidden="true"></div>
+      <h3 class="vh" id="meH">You</h3>
+      <div class="me-l">
+        <div class="me-ic"><span class="me-big" id="meIcon"></span><div class="me-pick" id="mePick" role="group" aria-label="Your icon: pick one from your set"></div></div>
+        <dl class="me-pod" id="mePod"></dl>
+      </div>
+      <div class="me-r">
+        <form class="me-form" id="pdForm" novalidate>
+          <label class="me-f" for="pdTag">Nickname <small>everyone sees this</small></label>
+          <div class="me-in"><input id="pdTag" maxlength="12" autocomplete="off" spellcheck="false" placeholder="ZOINK"><button class="btn sm" type="submit">Save</button></div>
+          <label class="me-f" for="pdTitle">Title <small>level up to unlock more</small></label>
+          <select id="pdTitle"></select>
+          <p class="pd-msg" id="pdMsg" role="status"></p>
+        </form>
+        <p class="me-un" id="meUn"></p>
+        <div class="me-xp" id="meXp"></div>
+        <div class="me-best"><h4>Your best 5</h4><ol id="meBest"></ol></div>
+      </div>
+    </section>
+    <section class="pf-fr" aria-labelledby="frH">
+      <div class="pf-h"><h3 id="frH">Friends</h3><button class="chip" type="button" disabled>Add friend &middot; soon</button></div>
+      <p class="pf-sub">Highest rank on the left. Online status shows here too, but it doesn't change the order.</p>
+      <ul class="wp-wall" id="frWall" aria-label="Friends, none yet"></ul>
+    </section>
+    <section class="pf-nt" aria-labelledby="ntH">
+      <div class="pf-h"><h3 id="ntH">Notifications</h3><button class="chip" type="button" id="ntClear">Clear</button></div>
+      <div class="pager"><div class="pg-lcd"><ol id="ntList"></ol></div><div class="pg-btns" aria-hidden="true"><i></i><i></i><i></i></div><span class="pg-brand" aria-hidden="true">C0VE PAGE</span></div>
+      <p class="pf-sub">Quick messages like "gg" and "rematch?" come with friends.</p>
+    </section>
+    <section class="pf-kit" aria-labelledby="kitH">
+      <div class="pf-h"><h3 id="kitH">Icon kit</h3></div>
+      <div class="booth" id="booth">
+        <div class="kit-stage"><span class="kit-big" id="kitBig"></span><small id="kitSlotN"></small></div>
+        <div class="kit-slots" id="kitSlots" role="group" aria-label="Your icon set: pick a slot to change"></div>
+      </div>
+      <div class="kit-pick">
+        <h4 id="kiL">Icons</h4><div class="kit-ics" id="kitIcs" role="group" aria-labelledby="kiL"></div>
+        <h4 id="kc1L">Color 1</h4><div class="caps" id="kitC1" role="group" aria-labelledby="kc1L"></div>
+        <h4 id="kc2L">Color 2</h4><div class="caps" id="kitC2" role="group" aria-labelledby="kc2L"></div>
+      </div>
+      <p class="pf-sub">Colors cover your whole kit. More icons and colors are coming to the shop.</p>
+    </section>
+  </div>
+  <div class="pf-more">
+    <section class="pd-stats" id="pdStats" aria-labelledby="pdStT"></section>
+    <div>
+      <section class="pf-set" aria-labelledby="pfSetT">
+        <h3 id="pfSetT">Settings</h3>
+        <div class="set-g"><span class="set-l" id="cwL">Colorway</span><div class="cw2" id="cwCans" role="group" aria-labelledby="cwL"></div></div>
+        <div class="set-g"><span class="set-l" id="vwL">Show games as</span><div class="ctl" role="group" aria-labelledby="vwL"><button class="chip" type="button" data-v="grid">Posters</button><button class="chip" type="button" data-v="rows">List</button></div></div>
+        <div class="set-g"><span class="set-l">Sound</span><button class="chip" type="button" data-snd>Sound off</button></div>
+        <div class="set-g"><span class="set-l">Music</span><button class="chip" type="button" id="musBtn" aria-pressed="true">Music on</button><small class="set-note">The C0VE theme loops while Sound is on.</small></div>
+      </section>
+      <section class="pd-acct" id="pdAcct" aria-labelledby="pdAcT"></section>
+    </div>
+  </div>
+  <section class="pd-book" id="book" aria-labelledby="pdBk">
+    <h3 id="pdBk">Sticker book <span id="pdBkN"></span></h3>
+    <ul class="book" id="pdBook"></ul>
+  </section>
+</div></section>
+</div>
+
+<div class="tab" id="t-shop" data-tab="shop" hidden>
+<section class="band shop" aria-labelledby="shopH"><div class="wrap">
+  <div class="bodega">
+    <div class="bd-sign"><h2 id="shopH" tabindex="-1">Shop</h2><span>Corner store &middot; Est. 2026</span></div>
+    <div class="awn" aria-hidden="true"></div>
+    <div class="bd-win">
+      <div class="bd-shut" aria-hidden="true"><b>Opening soon</b><i></i></div>
+      <ul class="shelf" id="shelf"></ul>
+    </div>
+  </div>
+  <p class="bd-note">Nothing's for sale yet. When the shop opens, you'll unlock new icons, kit colors, card frames and more by playing.</p>
+</div></section>
+</div>
+
+<div class="tab" id="t-about" data-tab="about" hidden>
+<section class="band about" aria-labelledby="aboutH"><div class="wrap">
+  <h2 id="aboutH" tabindex="-1">About</h2>
+</div></section>
+</div>
+</main>
+
+<div id="player" hidden role="dialog" aria-modal="true" aria-labelledby="plTitle">
+  <div class="pl-bar">
+    <b id="plTitle">Game</b>
+    <span class="pl-sp"></span>
+    <button class="tbtn" id="plRe" type="button">Restart</button>
+    <button class="tbtn" id="plFull" type="button">Fullscreen</button>
+    <button class="tbtn" id="plClose" type="button">Close</button>
+  </div>
+  <p id="plMsg" hidden></p>
+  <iframe id="plFrame" title="Game" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe>
+</div>
+
+<footer class="foot"><div class="wrap foot-row">
+  <span>Original browser games. &copy; 2026 C0VE.</span>
+  <nav aria-label="Footer" class="ctl"><a href="#online" data-go="online" data-sec="fame">Leaderboards</a><a href="#about" data-go="about">About</a><a href="https://docs.google.com/forms/d/e/1FAIpQLSesjRFRXIeT_OiD2o-4jWBUwnBZnZNVCfDREVR6npoWDbvhSg/viewform?usp=dialog" target="_blank" rel="noopener">Suggest a game</a><button class="lk" type="button" id="copyLink">Copy link</button></nav>
+</div></footer>
+
+<div id="pops" aria-live="polite"></div>
+
+<div id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gT">
+  <div class="g-tape a" aria-hidden="true"><span>Caution</span><i></i><span>C0VE Account</span><i></i><span>Sign in</span><i></i><span>Caution</span><i></i><span>C0VE Account</span><i></i><span>Sign in</span><i></i><span>Caution</span><i></i><span>C0VE Account</span><i></i><span>Sign in</span><i></i><span>Caution</span><i></i><span>C0VE Account</span><i></i><span>Sign in</span><i></i><span>Caution</span><i></i><span>C0VE Account</span><i></i><span>Sign in</span><i></i><span>Caution</span><i></i><span>C0VE Account</span><i></i><span>Sign in</span><i></i></div>
+  <div class="g-tape b" aria-hidden="true"><span>Members only</span><i></i><span>Caution</span><i></i><span>C0VE</span><i></i><span>Members only</span><i></i><span>Caution</span><i></i><span>C0VE</span><i></i><span>Members only</span><i></i><span>Caution</span><i></i><span>C0VE</span><i></i><span>Members only</span><i></i><span>Caution</span><i></i><span>C0VE</span><i></i><span>Members only</span><i></i><span>Caution</span><i></i><span>C0VE</span><i></i><span>Members only</span><i></i><span>Caution</span><i></i><span>C0VE</span><i></i></div>
+  <div class="gt">
+    <span class="tp l" aria-hidden="true"></span><span class="tp r" aria-hidden="true"></span>
+    <h2 class="gt-mark" id="gT"><span class="vh">C0VE</span><span id="gPiece" aria-hidden="true"></span> <b>Account</b></h2>
+    <div class="gt-tabs" role="tablist" aria-label="Account">
+      <button type="button" role="tab" id="gTabIn" aria-selected="true" aria-controls="gForm" data-gtab="in">Sign in</button>
+      <button type="button" role="tab" id="gTabNew" aria-selected="false" aria-controls="gForm" data-gtab="new">Create account</button>
+    </div>
+    <form class="gt-form" id="gForm" novalidate>
+      <label class="gt-f">Username
+        <input id="gU" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="16" inputmode="text">
+        <small class="gt-hint" id="gUHint" hidden>3 to 16 letters, numbers or _. This is how you sign in. Don't use your real name.</small>
+      </label>
+      <label class="gt-f">Password
+        <span class="gt-pw"><input id="gP" type="password" autocomplete="current-password" maxlength="64"><button type="button" class="gt-eye" id="gEye" aria-pressed="false">Show</button></span>
+      </label>
+      <label class="gt-f" id="gP2Wrap" hidden>Type the password again
+        <input id="gP2" type="password" autocomplete="new-password" maxlength="64">
+        <small class="gt-hint">At least 6 characters. Write it down: there's no email, so there's no reset.</small>
+      </label>
+      <p class="gt-msg" id="gMsg" role="alert"></p>
+      <button class="btn gt-go" type="submit" id="gGo">Sign in</button>
+    </form>
+    <p class="gt-off" id="gOff" hidden></p>
+    <button class="gt-guest" type="button" id="gGuest">Play as guest</button>
+    <p class="gt-small">Your progress saves to your account, so you can sign in on any Chromebook.</p>
+  </div>
+</div>
+<div class="peek" id="peek" hidden><div class="pk-card" role="dialog" aria-modal="true" aria-labelledby="pkT"><button class="pk-x" id="pkX" type="button" aria-label="Close">&times;</button><div id="pkBody"></div></div></div>
+<div id="rew" aria-live="polite"></div>
+<div id="newsDlg" hidden role="dialog" aria-modal="true" aria-labelledby="ndT">
+  <form class="nd" id="ndForm" novalidate>
+    <h2 id="ndT">Edit news</h2>
+    <p class="nd-sub">Only admins see this. Saving updates the news for everyone.</p>
+    <div class="nd-cols">
+      <fieldset data-side="left"><legend>Left pop-up</legend>
+        <label class="nd-on"><input type="checkbox" name="on"> Show it</label>
+        <label>Headline<input name="title" maxlength="40"></label>
+        <label>Text<textarea name="text" maxlength="160" rows="3"></textarea></label>
+        <label>Link text (optional)<input name="label" maxlength="24"></label>
+        <label>Link (https only, optional)<input name="link" type="url" maxlength="300" placeholder="https://"></label>
+      </fieldset>
+      <fieldset data-side="right"><legend>Right pop-up</legend>
+        <label class="nd-on"><input type="checkbox" name="on"> Show it</label>
+        <label>Headline<input name="title" maxlength="40"></label>
+        <label>Text<textarea name="text" maxlength="160" rows="3"></textarea></label>
+        <label>Link text (optional)<input name="label" maxlength="24"></label>
+        <label>Link (https only, optional)<input name="link" type="url" maxlength="300" placeholder="https://"></label>
+      </fieldset>
+    </div>
+    <p class="nd-msg" id="ndMsg" role="status"></p>
+    <div class="nd-act"><button class="tbtn" type="button" id="ndCancel">Cancel</button><button class="btn sm" type="submit" id="ndSave">Publish news</button></div>
+  </form>
+</div>
+
+<script type="application/json" id="newsData">{"left": {"on": true, "title": "Krillion is live", "text": "Daily trivia with new questions every day. Tap Play and dive in.", "link": "", "label": ""}, "right": {"on": true, "title": "More games on the way", "text": "The Lagoon, First Light and Something Lives in the Woods are coming soon.", "link": "", "label": ""}}</script>
+<script src="wall.js"></script>
+<script>
+{
+/* ---- Edit this list to update the site ---- */
+const GAMES=[
+ {code:'CV-001',saves:['krillion.v2'],title:'Krillion',genre:'Daily trivia',status:'released',motif:'deep',featured:true,added:'2026-12-02',shot:'games/krillion/shot.jpg',date:'Oct 2026',src:'games/krillion/index.html',url:'https://app.pickcode.io/share/cmvysa4j6mc0hr700zcfaww4i',text:'Seven prompts a day, one answer each. The rarer your answer, the more points you score and the deeper your sub sinks.'},
+ {code:'CV-005',saves:['lagoon2.progress','lagoon2.run','lagoon2.lastDiff','lagoon2.lastMut','lagoon2.auto','lagoon2.music','lagoon2.sfx'],unit:'tides',title:'Hold the Lagoon',genre:'Tower defense',status:'released',motif:'arena',added:'2026-12-04',shot:'games/hold-the-lagoon/shot.jpg',date:'Nov 2026',src:'games/hold-the-lagoon/index.html',text:'Build a reef of sea creatures and stop everything hungry in the ocean from reaching the giant clam. Sixteen charts, six difficulties, and one run from dawn to dark.'},
+ {code:'CV-002',title:'The Lagoon',genre:'Survival arena',status:'released',motif:'arena',url:'',text:'Hold out against wave after wave in a survivors-style arena.'},
+ {code:'CV-003',title:'First Light',genre:'Camping, free roam',status:'dev',motif:'ridge',url:'',text:'Free-roam camping across parks from every part of the US, Utah included.'},
+ {code:'CV-004',title:'Something Lives in the Woods',genre:'Night survey',status:'dev',motif:'woods',url:'',text:'Walk the woods after dark, log the species you find, and watch the land come back.'}
+];
+const SITE='https://claude.ai/artifact/Jnkj9CaLgzj5u9QN7wZQ2L';
+/* tabs: set by go() at the bottom; declared up here so early code can read them */
+const TABS=['games','online','profile','shop','about'];
+let TAB='games',stSeen=false,LIVE_NEWS=null;
+
+wearSaved();wireSound();
+
+/* torn paper edge as a clip-path polygon */
+function tear(seed,amp,n){
+  const r=seeded(seed),p=[],k=n||12,f=v=>(v*100/k).toFixed(1)+'%',a=()=>(1+r()*amp).toFixed(1)+'px';
+  for(let i=0;i<=k;i++)p.push(f(i)+' '+a());
+  for(let i=1;i<=k;i++)p.push('calc(100% - '+a()+') '+f(i));
+  for(let i=k-1;i>=0;i--)p.push(f(i)+' calc(100% - '+a()+')');
+  for(let i=k-1;i>0;i--)p.push(a()+' '+f(i));
+  return 'polygon('+p.join(',')+')';
+}
+function cover(g,mini,band=true){
+  if(g.shot)return '<img src="'+esc(g.shot)+'" alt="" loading="lazy" decoding="async">';
+  const r=seeded(g.code), id=g.code.replace(/\W/g,'')+(mini?'m':'c')+(band?'b':'n');
+  let a='';
+  if(g.motif==='deep'){
+    a+='<g>';['var(--acc)','var(--blk)','var(--s1)','var(--bg)'].forEach((c,i)=>{const y=120+i*82;let d='M-100 '+y;for(let x=-100;x<500;x+=50)d+=' Q'+(x+25)+' '+(y+(i%2?-16:16))+' '+(x+50)+' '+y;a+='<path class="a-wave" d="'+d+' L500 500 L-100 500Z" fill="'+c+'"/>'});a+='</g><g class="a-tw">';
+    for(let i=0;i<16;i++)a+='<circle cx="'+(r()*400).toFixed(0)+'" cy="'+(150+r()*260).toFixed(0)+'" r="'+(2+r()*8).toFixed(1)+'" fill="none" stroke="var(--ink)" stroke-width="2" opacity=".6"/>';
+    a+='</g>';
+  }else if(g.motif==='arena'){
+    a+='<g class="a-spin">';for(let i=6;i>0;i--)a+='<circle cx="200" cy="250" r="'+i*40+'" fill="'+(i%2?'var(--s1)':'var(--s2)')+'" stroke="var(--acc)" stroke-width="3" opacity="'+(1-i*.08)+'"/>';
+    for(let i=0;i<54;i++){const t=r()*6.283,d=80+r()*200,x=(200+Math.cos(t)*d).toFixed(0),y=(250+Math.sin(t)*d).toFixed(0);a+='<rect x="'+(x-5)+'" y="'+(y-5)+'" width="10" height="10" fill="var(--ink)" transform="rotate(45 '+x+' '+y+')"/>'}
+    a+='</g><circle cx="200" cy="250" r="18" fill="var(--blk)" stroke="var(--ink)" stroke-width="4"/>';
+  }else if(g.motif==='ridge'){
+    a+='<g class="a-tw">';for(let i=0;i<22;i++)a+='<circle cx="'+(r()*400).toFixed(0)+'" cy="'+(r()*200).toFixed(0)+'" r="'+(1+r()*1.6).toFixed(1)+'" fill="var(--ink)"/>';
+    a+='</g><circle class="a-rise" cx="250" cy="290" r="118" fill="var(--acc)"/><polygon points="0,320 70,236 128,298 208,182 292,292 356,214 400,262 400,500 0,500" fill="var(--s1)"/><polygon points="0,404 92,300 160,372 244,270 334,384 400,318 400,500 0,500" fill="var(--blk)"/>';
+  }else{
+    a+='<circle cx="96" cy="150" r="30" fill="var(--ink)"/><polygon points="40,500 196,268 252,268 150,500" fill="var(--acc)" opacity=".35"/>';
+    for(let i=0;i<10;i++){const x=i*44-10,h=120+r()*90;a+='<polygon points="'+x+',420 '+(x+28)+','+(420-h).toFixed(0)+' '+(x+56)+',420" fill="var(--s1)"/>'}
+    for(let i=0;i<7;i++){const x=i*64-20,h=150+r()*110;a+='<polygon points="'+x+',470 '+(x+40)+','+(470-h).toFixed(0)+' '+(x+80)+',470" fill="var(--blk)"/>'}
+    a+='<g class="a-blink"><circle cx="214" cy="338" r="4.5" fill="var(--acc)"/><circle cx="232" cy="338" r="4.5" fill="var(--acc)"/></g>';
+  }
+  const dots='<defs><pattern id="h'+id+'" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.7" fill="var(--ink)"/></pattern></defs><rect width="400" height="230" fill="url(#h'+id+')" opacity=".13"/>';
+  let t='';
+  if(!mini){
+    const fs=Math.min(42,350/(g.title.length*.64)).toFixed(1);
+    t='<text x="24" y="46" font-family="Saira Stencil One,Impact,sans-serif" font-size="18" fill="var(--ink)">'+esc(g.code)+'</text>'
+     +'<text x="378" y="150" text-anchor="end" font-family="Saira Stencil One,Impact,sans-serif" font-size="150" fill="none" stroke="var(--ink)" stroke-width="2" opacity=".55">'+esc(g.code.slice(-3))+'</text>'
+     +(band?'<rect y="414" width="400" height="86" fill="var(--blk)"/><text x="24" y="'+(470-(50-fs)*.3).toFixed(0)+'" font-family="Saira Stencil One,Impact,sans-serif" font-size="'+fs+'" fill="var(--onblk)">'+esc(g.title.toUpperCase())+'</text>':'');
+  }
+  return '<svg viewBox="0 '+(mini||!band?'50 400 400':'0 400 500')+'" preserveAspectRatio="xMidYMid slice" role="img" aria-label="'+esc(g.title)+' cover art"><rect y="-50" width="400" height="600" fill="var(--s2)"/>'+dots+a+t+'</svg>';
+}
+const play=(g,sm)=>g.src?'<button class="btn'+(sm?' sm':'')+'" type="button" data-play="'+esc(g.code)+'">'+(sm?'Play':'Play '+esc(g.title))+'</button>':g.url?'<a class="btn'+(sm?' sm':'')+'" href="'+esc(g.url)+'" target="_blank" rel="noopener" data-code="'+esc(g.code)+'">Play'+(sm?'':' '+esc(g.title))+'</a>':'<span class="btn off'+(sm?' sm':'')+'" aria-disabled="true">'+(g.status==='released'?'Link coming':'Coming soon')+'</span>';
+const NEW_DAYS=14;
+const isNew=g=>!!g.added&&(Date.now()-new Date(g.added+'T00:00:00'))/864e5<NEW_DAYS;
+const newTag=g=>isNew(g)?'<span class="new">New</span>':'';
+const gmeta=g=>esc(g.genre)+(g.date?' / '+esc(g.date):'');
+
+/* games: posters or list, playable ones first */
+const ORDER=GAMES.map((g,i)=>[g,i]).sort((a,b)=>((b[0].src||b[0].url)?1:0)-((a[0].src||a[0].url)?1:0)||a[1]-b[1]).map(x=>x[0]);
+let view=store.get('lagoon-view3')||(innerWidth<600?'rows':'grid');
+const q=$('#q'), list=$('#list');
+const ROT=[-1.8,1.2,-.7,1.9,-1.3,.8];
+const VIC={grid:SVG('<rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/>'),rows:SVG('<path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.5M4 12h.5M4 18h.5" stroke-width="3"/>')};
+function renderIndex(){
+  const s=q.value.trim().toLowerCase();
+  $$('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+  {const vb=$('#vBtn'),nx=view==='grid'?'rows':'grid';if(vb){vb.innerHTML=VIC[nx];vb.dataset.to=nx;vb.setAttribute('aria-label',nx==='rows'?'Show games as a list':'Show games as posters');vb.title=nx==='rows'?'List view':'Poster view'}}
+  const out=ORDER.filter(g=>!s||(g.title+' '+g.genre+' '+g.code).toLowerCase().includes(s));
+  list.className=view;
+  if(!out.length){list.className='';list.innerHTML='<li class="empty">Nothing matches that search. <button class="chip" type="button" id="clr">Clear search</button></li>';return}
+  list.innerHTML=out.map((g,i)=>{const k=GAMES.indexOf(g);return view==='grid'
+    ?'<li class="wp" id="g-'+esc(g.code)+'" style="--r:'+ROT[k%ROT.length]+'deg;--tear:'+tear(g.code,6,10)+'"><div class="paper"><div class="ph b'+(k%3)+'"><span>'+esc(g.code)+'</span><span>C0VE</span></div><div class="cv"'+(g.src?' data-play="'+esc(g.code)+'" title="Play '+esc(g.title)+'"':'')+'>'+cover(g,false,false)+'</div><div class="pb"><b class="pt">'+esc(g.title)+newTag(g)+'</b><small>'+gmeta(g)+'</small><div class="pf">'+play(g,true)+'</div></div></div>'+(g.code==='CV-001'&&g.src&&krillDaily()&&!krillDaily().done?'<span class="dsk" aria-hidden="true">Daily ready</span>':'')+'<i class="tp '+(i%2?'c':'l')+'"></i>'+(i%2?'':'<i class="tp r"></i>')+'</li>'
+    :'<li class="row" id="g-'+esc(g.code)+'"><span class="thumb">'+cover(g,true)+'</span><span class="code">'+esc(g.code)+'</span><span class="tt"><b>'+esc(g.title)+newTag(g)+'</b><small>'+gmeta(g)+(g.code==='CV-001'&&g.src&&krillDaily()&&!krillDaily().done?' / Daily ready':'')+'</small></span><span class="act">'+play(g,true)+'</span></li>'}).join('');
+}
+q.addEventListener('input',renderIndex);
+list.addEventListener('click',e=>{if(e.target.id==='clr'){q.value='';renderIndex();q.focus()}});
+$$('[data-v]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.v;store.set('lagoon-view3',view);AU.tick();renderIndex()}));
+$('#vBtn').addEventListener('click',e=>{view=e.currentTarget.dataset.to||'rows';store.set('lagoon-view3',view);AU.tick();renderIndex()});
+renderIndex();
+
+/* copy link */
+const siteUrl=()=>(location.protocol==='file:'||/claude/.test(location.hostname))?SITE:location.href.split('#')[0];
+$('#copyLink').addEventListener('click',async e=>{const m=e.currentTarget,u=siteUrl();try{await navigator.clipboard.writeText(u);m.textContent='Link copied';AU.ping();setTimeout(()=>m.textContent='Copy link',2600)}catch(err){m.textContent=u;m.style.overflowWrap='anywhere'}});
+
+/* game player */
+const player=$('#player'),frame=$('#plFrame'),plMsg=$('#plMsg'),fullBtn=$('#plFull');
+let plFrom=null,plGame=null,msgT=0;
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const say=t=>{plMsg.textContent=t;plMsg.hidden=false;clearTimeout(msgT);msgT=setTimeout(()=>plMsg.hidden=true,4200)};
+function openGame(code,from){
+  const g=GAMES.find(x=>x.code===code);if(!g||!g.src)return;
+  plFrom=from||null;plGame=g;$('#plTitle').textContent=g.title;plMsg.hidden=true;
+  frame.title=g.title;frame.src='about:blank';player.hidden=false;root.style.overflow='hidden';
+  savesIn(g).catch(()=>{}).then(()=>{if(plGame===g&&!player.hidden)frame.src=g.src});
+  try{profOnOpen(g)}catch(e){}
+  frame.addEventListener('load',()=>{try{frame.focus()}catch(e){}},{once:true});
+}
+function closeGame(){
+  if(player.hidden)return;
+  if(fsEl()){try{const r=(document.exitFullscreen||document.webkitExitFullscreen).call(document);if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+  const sg=plGame;frame.src='about:blank';player.hidden=true;root.style.overflow='';savesClose(sg);
+  try{profOnClose()}catch(e){}
+  if(plFrom&&plFrom.focus)plFrom.focus();plFrom=null;plGame=null;
+}
+async function toggleFull(){
+  AU.tick();
+  try{
+    if(fsEl()){await (document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+    const rq=player.requestFullscreen||player.webkitRequestFullscreen;
+    if(!rq)throw new Error('none');
+    await rq.call(player);
+  }catch(e){say('Fullscreen is blocked in this view. Press F11, or the fullscreen key on a Chromebook.')}
+  try{frame.focus()}catch(e){}
+}
+const fsLabel=()=>{fullBtn.textContent=fsEl()?'Exit fullscreen':'Fullscreen'};
+document.addEventListener('fullscreenchange',fsLabel);document.addEventListener('webkitfullscreenchange',fsLabel);
+fullBtn.addEventListener('click',toggleFull);
+$('#plClose').addEventListener('click',()=>{AU.tick();closeGame()});
+$('#plRe').addEventListener('click',()=>{AU.tick();if(plGame){frame.src='about:blank';setTimeout(()=>{frame.src=plGame.src},30)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!player.hidden&&!fsEl())closeGame()});
+
+document.addEventListener('click',e=>{
+  const pl=e.target.closest('[data-play]');if(pl){AU.chime();openGame(pl.dataset.play,pl);return}
+  const ol=e.target.closest('a[target=_blank][data-code]');if(ol){AU.chime();try{profOnLink(ol.dataset.code)}catch(err){}}
+  const jp=e.target.closest('[data-jump]');
+  if(jp){
+    e.preventDefault();AU.tick();
+    if(TAB!=='games')nav('games');
+    if(q.value){q.value='';renderIndex()}
+    const t=document.getElementById('g-'+jp.dataset.jump);if(!t)return;
+    t.scrollIntoView({behavior:'smooth',block:'center'});
+    t.classList.remove('jumped');void t.offsetWidth;t.classList.add('jumped');
+  }
+});
+
+/* ---------- player profile: tag, icon, levels, stickers, school-day streak, personal bests ----------
+   Saved in this browser only (localStorage). Games report finished runs to the hub with
+   parent.postMessage({type:'cove:result', score, max, depth?, krill?}, '*') from inside their iframe. */
+const GKEY='cove-player-v1';
+const KC=['#f0ead4','#e2832f','#f2c230','#7cc46b','#3fc4b8','#4b8df0','#8a6cf0','#e85d9a','#e24a3b','#9aa0a6','#2b2622','#ffffff'];
+const KCN=['Cream','Orange','Yellow','Green','Teal','Blue','Purple','Pink','Red','Grey','Black','White'];
+function normKit(k,av){k=k&&typeof k==='object'?k:{};let set=Array.isArray(k.set)?k.set.map(n=>n|0).filter((n,i,a)=>n>=0&&n<9&&a.indexOf(n)===i).slice(0,4):[];
+  if(!set.length)set=[Math.min(8,Math.max(0,av|0))];for(const d of [0,3,5,7,1,2,4,6,8])if(set.length<4&&!set.includes(d))set.push(d);
+  const m=Math.min(3,Math.max(0,k.main|0));return{set,main:m,c1:KC.includes(k.c1)?k.c1:'#f0ead4',c2:KC.includes(k.c2)?k.c2:'#e2832f'}}
+const P0=()=>({v:1,tag:'',av:0,title:'',xp:0,plays:{},runs:0,days:[],best:{},last:'',stickers:{},mins:{d:'',n:0},sbest:0,kit:normKit(null,0)});
+const norm=o=>{const p=Object.assign(P0(),o&&typeof o==='object'?o:{});['plays','best','stickers'].forEach(k=>{if(!p[k]||typeof p[k]!=='object'||Array.isArray(p[k]))p[k]={}});if(!Array.isArray(p.days))p.days=[];if(!p.mins||typeof p.mins!=='object')p.mins={d:'',n:0};p.xp=Math.max(0,Math.floor(+p.xp||0));p.tag=String(p.tag||'').slice(0,12);p.kit=normKit(p.kit,p.av);p.av=p.kit.set[p.kit.main];p.v=1;delete p.updated;delete p.uname;return p};
+const readLocal=k=>{try{const o=JSON.parse(store.get(k)||'null');if(o&&o.v===1)return norm(o)}catch(e){}return null};
+/* ACCT.on: null while checking, true when COVE Accounts work, false when they're off or unreachable */
+const ACCT={on:null,user:null};
+let PR=readLocal(GKEY)||P0();
+let cloudT=0,cloudDirty=false,cloudBusy=false,signingUp=false,kitCloud=true;
+const localKey=()=>ACCT.user?'cove-player-u-'+ACCT.user.uid:GKEY;
+/* every change saves on this device right away; signed-in players also save to their account
+   (a few seconds later, or within 3 minutes for minute-by-minute XP, to stay inside Firebase's free tier) */
+function saveP(lazy){
+  store.set(localKey(),JSON.stringify(PR));
+  if(!ACCT.user||!window.COVE_ACCT||!COVE_ACCT.enabled)return;
+  cloudDirty=true;clearTimeout(cloudT);cloudT=setTimeout(pushCloud,lazy?180000:2500);
+}
+async function pushCloud(){
+  if(!cloudDirty||cloudBusy||!ACCT.user)return;
+  cloudBusy=true;cloudDirty=false;clearTimeout(cloudT);
+  const data=Object.assign({},PR,{uname:ACCT.user.uname});if(!kitCloud)delete data.kit;
+  try{await COVE_ACCT.saveProfile(ACCT.user.uid,data);fameXP()}
+  catch(e){if(kitCloud&&/permission/i.test(String(e&&(e.code||e.message)||e))){kitCloud=false;cloudDirty=true}else cloudDirty=true}
+  cloudBusy=false;if(cloudDirty){clearTimeout(cloudT);cloudT=setTimeout(pushCloud,8000)}
+}
+addEventListener('visibilitychange',()=>{if(document.hidden)pushCloud()});
+addEventListener('pagehide',()=>{pushCloud()});
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dk(new Date());
+const num=n=>Math.round(n).toLocaleString('en-US');
+
+const ICON={
+  can:'<rect x="7" y="9" width="10" height="12" rx="1.5"/><path d="M9 9V6h6v3M12 6V3.5M15.5 4h2.5"/>',
+  crown:'<path d="M4 18h16l1-10-5 4-4-7-4 7-5-4z"/>',
+  bolt:'<path d="M13 2 5 14h6l-1 8 8-12h-6z"/>',
+  star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  flame:'<path d="M12 22c4 0 7-2.8 7-6.8 0-3.8-2.6-6.2-4.4-8.2-.4 2-1.4 3.2-2.6 3.6C12.8 7.4 11.5 4.3 9 2c.3 3.4-4 6.5-4 12.2C5 18.6 8 22 12 22z"/>',
+  wave:'<path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M6 10.5C6 6.9 8.9 4 12.5 4c2.2 0 4 1 5 2.6"/>',
+  ghost:'<path d="M5 21V11a7 7 0 0 1 14 0v10l-2.3-2-2.4 2-2.3-2-2.3 2-2.4-2z"/><path d="M9.5 10.5v1.5M14.5 10.5v1.5"/>',
+  fish:'<path d="M6 12c2.5-3.8 5.7-5.5 9-5.5 2.8 0 5 2 6.5 5.5-1.5 3.5-3.7 5.5-6.5 5.5-3.3 0-6.5-1.7-9-5.5zM6 12 2 8.5v7z"/><path d="M16.5 10.5v1"/>',
+  pad:'<path d="M7 8h10a4 4 0 0 1 4 4v2.5a3 3 0 0 1-5.3 1.9L14.5 15h-5l-1.2 1.4A3 3 0 0 1 3 14.5V12a4 4 0 0 1 4-4z"/><path d="M8 10.5v3M6.5 12h3M15.5 11v.5M17.5 13v.5"/>',
+  tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+  check:'<path d="m4 12.5 5 5L20 6.5"/>',
+  up:'<path d="M12 18V5M5.5 11.5 12 5l6.5 6.5M5 21h14"/>',
+  down:'<path d="M12 3v14M5.5 10.5 12 17l6.5-6.5M5 21h14"/>',
+  gem:'<path d="M6 3h12l4 6-10 12L2 9zM2 9h20M9 3l3 6 3-6M12 21 9 9M12 21l3-12"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/>',
+  drop:'<path d="M12 3c3.5 4.5 6 7.8 6 11a6 6 0 0 1-12 0c0-3.2 2.5-6.5 6-11z"/>',
+  share:'<path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/>',
+  krill:'<path d="M20 9c-1-3.5-5-5-9-3.5S4.5 11 5 15c.3 2.6 2.4 4 4.6 3.6"/><path d="M9.5 18.6 6 21M7.2 17.8 4 19M11.5 9.5l1.5 2M14.5 8.2l1.2 2.3M17.4 8.4l.6 2.3M20 9l2-3.5M20 9l2.2-.5"/>'
+};
+const kitStyle=()=>'--k1:'+PR.kit.c1+';--k2:'+PR.kit.c2;
+const kitIco=i=>'<span class="kit" style="'+kitStyle()+'">'+ico(AVS[i]||'can')+'</span>';
+const ico=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICON[k]||ICON.star)+'</svg>';
+const AVS=['can','crown','bolt','star','flame','wave','ghost','fish','pad'];
+const AV_NAMES=['Spray can','Crown','Lightning','Star','Flame','Wave','Ghost','Fish','Controller'];
+
+/* levels: level 2 comes fast, each level after needs 20 more XP than the last */
+const need=L=>40+20*(L-1);
+function lvl(xp){let L=1,base=0;while(xp>=base+need(L)){base+=need(L);L++}return{L,have:xp-base,need:need(L)}}
+const TITLES=[[1,'Toy'],[3,'Tagger'],[5,'Writer'],[8,'Bomber'],[12,'Piecer'],[18,'King'],[25,'All City']];
+const unlockedTitles=()=>TITLES.filter(t=>lvl(PR.xp).L>=t[0]).map(t=>t[1]);
+const titleNow=()=>{const u=unlockedTitles();return u.includes(PR.title)?PR.title:u[u.length-1]};
+
+/* stickers: c = common, r = rare, u = ultra rare */
+const KRILL='CV-001';
+const released=()=>GAMES.filter(g=>g.src||g.url);
+const STK=[
+  {id:'tag',n:'First tag',how:'Set your player tag',r:'c',i:'tag',xp:10},
+  {id:'first',n:'First play',how:'Open any game',r:'c',i:'pad',xp:10},
+  {id:'run',n:'Run complete',how:'Finish a run in a game that keeps score',r:'c',i:'check',xp:10},
+  {id:'days',n:'Regular',how:'Play on 3 different days',r:'c',i:'cal',xp:15,p:()=>[Math.min(PR.days.length,3),3]},
+  {id:'paint',n:'Fresh coat',how:'Try both colorways',r:'c',i:'drop',xp:10,p:()=>[Math.min(cwTried(),2),2]},
+  {id:'share',n:'Show off',how:'Copy your player card',r:'c',i:'share',xp:10},
+  {id:'pb',n:'New best',how:'Beat your own best score',r:'r',i:'up',xp:20},
+  {id:'deep',n:'Deep diver',how:'Reach 2,000 m in one Krillion dive',r:'r',i:'down',xp:20,p:()=>[Math.min((PR.best[KRILL]||{}).depth||0,2000),2000,' m']},
+  {id:'krill',n:'One in a Krillion',how:'Land a one-in-a-krillion answer',r:'r',i:'gem',xp:20},
+  {id:'week',n:'Full week',how:'Keep a 5-day school streak',r:'r',i:'flame',xp:25,p:()=>[Math.min(streak().cur,5),5]},
+  {id:'wall',n:'Wall walker',how:'Play every game on the wall',r:'r',i:'grid',xp:20,p:()=>{const r=released();return[r.filter(g=>PR.plays[g.code]).length,r.length]}},
+  {id:'hadal',n:'Hadal zone',how:'Reach 5,000 m in one Krillion dive',r:'u',i:'crown',xp:40,p:()=>[Math.min((PR.best[KRILL]||{}).depth||0,5000),5000,' m']}
+];
+const RAR={c:'Common',r:'Rare',u:'Ultra rare'};
+function cwTried(){let t=[];try{t=JSON.parse(store.get('cove-cw-tried')||'[]')}catch(e){}return new Set([...t,'Cargo Olive',store.get('lagoon-cw')||'Cargo Olive'].filter(n=>P.some(p=>p[0]===n))).size}
+
+/* school-day streak: weekends never break it, and one missed school day per week is forgiven */
+function streak(){
+  const set=new Set(PR.days);let cur=0,since=99;const d=new Date();
+  for(let k=0;k<500;k++){
+    const wd=d.getDay(),played=set.has(dk(d));
+    if(played){cur++;if(wd&&wd<6)since++}
+    else if(k===0||wd===0||wd===6){}
+    else if(cur&&since>=5){since=0}
+    else break;
+    d.setDate(d.getDate()-1);
+  }
+  if(cur>PR.sbest){PR.sbest=cur;saveP()}
+  return{cur,best:PR.sbest};
+}
+
+/* rewards: toasts wait while a game is open, then play in order */
+let TQ=[],hold=false,showing=false;
+function toast(t){TQ.push(t);if(t.i||t.big||t.p)logN(t);flushT()}
+function compactT(){
+  /* several rewards at once: one toast for the game, one for all new stickers, then the newest level-up */
+  const st=TQ.filter(t=>t.i&&!t.big&&!t.p),lv=TQ.filter(t=>t.big),out=TQ.filter(t=>(!t.i||t.p)&&!t.big);
+  if(st.length===1)out.push(st[0]);
+  else if(st.length>1){const r=st.some(t=>t.r==='u')?'u':st.some(t=>t.r==='r')?'r':'c';out.push({i:st[st.length-1].i,r,a:st.length+' new stickers',b:st.map(t=>t.a.replace('Sticker: ','')).join(', ')})}
+  if(lv.length)out.push(lv[lv.length-1]);TQ=out;
+}
+function flushT(){
+  if(hold||showing||!TQ.length)return;
+  if(TQ.length>2)compactT();
+  showing=true;const t=TQ.shift(),el=document.createElement('div');
+  el.className='rw'+(t.big?' big':'');
+  el.innerHTML=(t.i?'<span class="rw-i r-'+(t.r||'c')+'">'+ico(t.i)+'</span>':'')+'<span><b>'+esc(t.a)+'</b>'+(t.b?'<small>'+esc(t.b)+'</small>':'')+'</span>';
+  $('#rew').append(el);requestAnimationFrame(()=>el.classList.add('in'));
+  if(t.big||t.i)AU.chime();else AU.tick();
+  setTimeout(()=>{el.classList.remove('in');setTimeout(()=>{el.remove();showing=false;flushT()},300)},t.big?3200:2400);
+}
+function addXP(n){
+  n=Math.max(0,Math.round(n));if(!n)return;
+  const L0=lvl(PR.xp).L;PR.xp+=n;const L1=lvl(PR.xp).L;
+  if(L1>L0){const t=TITLES.find(x=>x[0]===L1);toast({big:1,a:'Level up: LV '+L1,b:t?'New title unlocked: '+t[1]:'Keep going'})}
+}
+function give(id){
+  if(PR.stickers[id])return false;const s=STK.find(x=>x.id===id);if(!s)return false;
+  PR.stickers[id]=today();toast({i:s.i,r:s.r,a:'Sticker: '+s.n,b:RAR[s.r]+' · +'+s.xp+' XP'});addXP(s.xp);return true;
+}
+function checkStickers(){
+  if(PR.tag)give('tag');
+  if(Object.keys(PR.plays).length)give('first');
+  if(PR.days.length>=3)give('days');
+  if(cwTried()>=2)give('paint');
+  if(streak().cur>=5)give('week');
+  const r=released();if(r.length&&r.every(g=>PR.plays[g.code]))give('wall');
+}
+
+/* plays: opening a game counts toward Played, the streak and Last played; time played earns 1 XP a minute (30 a day max) */
+let sesMin=0,minT=0;
+function profOnOpen(g){
+  const first=!PR.plays[g.code];PR.plays[g.code]=(PR.plays[g.code]||0)+1;PR.last=g.code;
+  const t=today();if(!PR.days.includes(t)){PR.days.push(t);PR.days=PR.days.slice(-120)}
+  hold=true;sesMin=0;clearInterval(minT);
+  minT=setInterval(()=>{if(document.hidden||player.hidden)return;if(PR.mins.d!==today())PR.mins={d:today(),n:0};if(PR.mins.n>=30)return;PR.mins.n++;sesMin++;addXP(1);saveP(true);renderProfile()},60000);
+  if(first)toast({a:'New game: '+g.title,b:'+10 XP'}),addXP(10);
+  checkStickers();saveP();renderProfile();buildQuick();
+}
+function profOnClose(){
+  clearInterval(minT);if(sesMin)toast({a:'+'+sesMin+' XP',b:'for '+sesMin+' min played'});saveP();
+  sesMin=0;hold=false;flushT();buildQuick();renderIndex();
+}
+function profOnLink(code){const g=GAMES.find(x=>x.code===code);if(!g)return;profOnOpen(g);hold=false;clearInterval(minT);flushT()}
+
+/* finished runs reported by a game (same-origin iframe only) */
+addEventListener('message',e=>{
+  if(e.origin!==location.origin||!plGame||e.source!==frame.contentWindow)return;
+  const m=e.data;if(!m||m.type!=='cove:result')return;
+  const fin=v=>typeof v==='number'&&isFinite(v)&&v>=0;
+  if(!fin(m.score)||!fin(m.max)||m.max<=0)return;
+  const g=plGame,score=Math.min(m.score,m.max),b=PR.best[g.code]||{score:0,depth:0,runs:0};
+  const xp=Math.round(score/m.max*70);PR.runs++;b.runs=(b.runs||0)+1;
+  let lines=[];
+  const pbScore=score>b.score,depth=fin(m.depth)?Math.round(m.depth):null,pbDepth=depth!==null&&depth>b.depth;
+  if((pbScore||pbDepth)&&b.runs>1){lines.push('New best!');give('pb')}
+  else if(depth!==null&&b.depth>depth)lines.push(num(b.depth-depth)+' m short of your best');
+  else if(b.score>score)lines.push(num(b.score-score)+' '+(g.unit||'pts')+' short of your best');
+  b.score=Math.max(b.score,score);if(depth!==null){b.depth=Math.max(b.depth,depth);b.sum=(b.sum||0)+depth;b.sn=(b.sn||0)+1}PR.best[g.code]=b;
+  const dno=m.mode==='daily'&&Number.isInteger(m.dno)&&Math.abs(m.dno-dayNo())<=1?m.dno:null;if(dno!==null)b.dl=(b.dl||0)+1;
+  toast({a:g.title+': +'+xp+' XP',b:(depth!==null?num(depth)+' m · ':'')+num(score)+' '+(g.unit||'pts')+(lines.length?' · '+lines[0]:'')});
+  addXP(xp);give('run');
+  if(g.code===KRILL){if(depth>=2000)give('deep');if(depth>=5000)give('hadal');if(m.krill>0)give('krill')}
+  checkStickers();saveP();renderProfile();
+  if(depth!==null)fameRun(g.code,depth,dno);
+});
+
+/* the scoreboard card (rail and dialog) */
+function cardHTML(){
+  const lv=lvl(PR.xp),st=streak(),n=Object.keys(PR.stickers).length,kb=PR.best[KRILL];
+  const fav=Object.entries(PR.plays).sort((a,b)=>b[1]-a[1])[0],favG=fav&&GAMES.find(g=>g.code===fav[0]);
+  const got=STK.filter(s=>PR.stickers[s.id]).sort((a,b)=>PR.stickers[b.id]<PR.stickers[a.id]?-1:1).slice(0,4);
+  const top=PR.tag
+    ?'<div class="pc-hello"><div class="pc-hb" aria-hidden="true"><b>Hello</b><small>my name is</small></div><div class="pc-top"><span class="pc-av">'+kitIco(PR.av)+'</span><div class="pc-who"><b class="pc-name n-'+(PR.tag.length<=7?'s':PR.tag.length<=10?'m':'l')+'">'+esc(PR.tag)+'</b><small class="pc-sub">'+esc(titleNow())+(ACCT.user?' · @'+esc(ACCT.user.uname):' · Guest')+'</small></div></div></div>'
+    :'<button class="pc-hello" type="button" data-pedit><span class="pc-hb" aria-hidden="true"><b>Hello</b><small>my name is</small></span><span class="pc-blank"><b>Write your tag</b><small>Pick a tag and an icon for +10 XP</small></span></button>';
+  return top+'<div class="pc-slip">'
+   +'<div class="pc-lv"><span class="pc-lvn">LV '+lv.L+'</span><span class="pc-bar" role="progressbar" aria-label="XP toward level '+(lv.L+1)+'" aria-valuemin="0" aria-valuemax="'+lv.need+'" aria-valuenow="'+lv.have+'"><i style="width:'+Math.max(3,lv.have/lv.need*100).toFixed(1)+'%"></i></span><span class="pc-xp">'+lv.have+'/'+lv.need+'</span></div>'
+   +'<dl class="pc-stats"><div><dt>XP</dt><dd>'+String(PR.xp).padStart(5,'0')+'</dd></div><div><dt>Played</dt><dd>'+String(Object.values(PR.plays).reduce((a,b)=>a+b,0)).padStart(3,'0')+'</dd></div>'
+   +'<div><dt>Top game</dt><dd class="sm">'+(favG?esc(favG.title):'---')+'</dd></div><div><dt>Streak</dt><dd>'+String(st.cur).padStart(2,'0')+'<small> days</small></dd></div>'+(kb&&kb.rk&&ACCT.user?'<div class="pc-rk"><dt>Rank</dt><dd><a href="#online" data-go="online" data-sec="fame" data-ftab="all">#'+kb.rk.r+(kb.rk.n>1?'<small> '+(kb.rk.r>1&&topPct(kb.rk.r,kb.rk.n)<=50?'top '+topPct(kb.rk.r,kb.rk.n)+'%':'of '+num(kb.rk.n))+'</small>':'')+'</a></dd></div>':'')+'</dl>'
+   +'<div class="pc-stks">'+(got.length?got.map(s=>'<span class="sk r-'+s.r+'" title="'+esc(s.n)+'">'+ico(s.i)+'</span>').join(''):'<small>No stickers yet</small>')+'</div>'
+   +'<div class="pc-btns">'+(PR.tag?'<button type="button" class="pc-chip" data-pedit>Edit</button>':'')+'<button type="button" class="pc-chip" data-pbook>Stickers '+n+'/'+STK.length+'</button></div>'
+   +'<button class="btn sm pc-share" type="button" data-pshare>Copy my card</button></div>';
+}
+function renderProfile(){
+  ['#pcard','#pcard2'].forEach(s=>{const el=$(s);if(el)el.innerHTML=cardHTML()});
+  const ta=$('#tabProfile .tb-av');if(ta)ta.innerHTML=kitIco(PR.av);
+  if(TAB==='profile')renderMe();
+}
+function renderBook(){
+  $('#pdBkN').textContent=Object.keys(PR.stickers).length+'/'+STK.length;
+  $('#pdBook').innerHTML=STK.map(s=>{const got=!!PR.stickers[s.id],pr=!got&&s.p?s.p():null;
+    return '<li class="stk'+(got?' got':'')+'"><span class="sk r-'+s.r+'">'+ico(s.i)+'</span><span class="stk-t"><b>'+esc(s.n)+'</b><small>'+esc(s.how)+'</small>'
+      +(pr?'<span class="stk-p"><i style="width:'+(pr[0]/pr[1]*100).toFixed(1)+'%"></i></span><small class="stk-pn">'+num(pr[0])+'/'+num(pr[1])+(pr[2]||'')+'</small>':'')
+      +'</span><em class="r-'+s.r+'">'+RAR[s.r]+(got?' · got it':'')+'</em></li>'}).join('');
+}
+
+/* ---------- Profile tab: you (a blackbook page), friends (wheatpaste wall), notifications (a pager), icon kit (a spray booth).
+   It used to be a dialog, so pdlg.hidden still means "not on the Profile tab". ---------- */
+const pdlg={get hidden(){return TAB!=='profile'}};let kSlot=0,kitT=0;
+function openProfile(from,edit){nav('profile');if(edit)setTimeout(()=>$('#pdTag').focus(),60)}
+function closeProfile(){}
+function initProfile(){
+  $('#pdTag').value=PR.tag;$('#pdMsg').textContent='';kSlot=PR.kit.main;
+  $('#pdTitle').innerHTML='<option value="">Newest unlocked</option>'+unlockedTitles().map(t=>'<option'+(t===PR.title?' selected':'')+'>'+esc(t)+'</option>').join('');
+  renderProfile();renderAcct();renderStats();renderSettings();renderFriends();renderN();
+}
+function favGame(){const f=Object.entries(PR.plays).sort((a,b)=>b[1]-a[1])[0];return f&&GAMES.find(g=>g.code===f[0])}
+function renderMe(){
+  const k=PR.kit,lv=lvl(PR.xp),st=streak(),kb=PR.best[KRILL]||{},fav=favGame();
+  $('#meIcon').innerHTML=kitIco(PR.av);
+  $('#mePick').innerHTML=k.set.map((n,i)=>'<button type="button" class="mp-b" data-main="'+i+'" aria-pressed="'+(i===k.main)+'" aria-label="Use icon '+(i+1)+': '+AV_NAMES[n]+'">'+kitIco(n)+'</button>').join('');
+  $('#meUn').innerHTML=ACCT.user?'<b>@'+esc(ACCT.user.uname)+'</b><small>username, picked when you signed up</small>':'<b>Guest</b><small>sign in to keep a username</small>';
+  $('#meXp').innerHTML='<div class="me-lv"><b>LV '+lv.L+'</b><span class="me-bar" role="progressbar" aria-label="XP toward level '+(lv.L+1)+'" aria-valuemin="0" aria-valuemax="'+lv.need+'" aria-valuenow="'+lv.have+'"><i style="width:'+Math.max(3,lv.have/lv.need*100).toFixed(1)+'%"></i></span><small>'+lv.have+'/'+lv.need+' XP</small></div>'
+    +'<dl class="me-st"><div><dt>XP</dt><dd>'+num(PR.xp)+'</dd></div><div><dt>Played</dt><dd>'+num(Object.values(PR.plays).reduce((a,b)=>a+b,0))+'</dd></div><div><dt>Streak</dt><dd>'+st.cur+'d</dd></div><div><dt>Stickers</dt><dd><a href="#book" data-go="profile" data-sec="book">'+Object.keys(PR.stickers).length+'/'+STK.length+'</a></dd></div></dl>'
+    +'<button class="btn ghost sm me-share" type="button" data-pshare>Copy my card</button>';
+  $('#mePod').innerHTML='<div><dt>Pod</dt><dd>No pod yet<small>pods are coming soon</small></dd></div><div><dt>Favorite game</dt><dd>'+(fav?esc(fav.title):'None yet')+'</dd></div><div><dt>World placement</dt><dd>'+(kb.rk&&ACCT.user?'<span class="pl-b"><span class="pl-g">'+kThumb()+'</span>#'+kb.rk.r+'</span>':'---')+'</dd></div>';
+  const rows=GAMES.slice(0,5).map(g=>{const b=PR.best[g.code],rel=!!(g.src||g.url);return{g,b,rel,sc:b?(b.depth||b.score||0):0}}).sort((a,b)=>(b.sc>0)-(a.sc>0)||(b.rel-a.rel));
+  while(rows.length<5)rows.push(null);
+  $('#meBest').innerHTML=rows.map((r,i)=>{
+    if(!r)return '<li class="lock"><span class="mb-th"></span><span class="mb-t"><b>Next game</b><small>On the way</small></span><span class="mb-r">---</span></li>';
+    const rk=r.g.code===KRILL&&r.b&&r.b.rk&&ACCT.user?r.b.rk:null;
+    return '<li'+(r.rel?'':' class="lock"')+'><span class="mb-th">'+cover(r.g,true)+'</span><span class="mb-t"><b>'+esc(r.g.title)+'</b><small>'+(r.sc?'Best '+num(r.sc)+' '+(r.b.depth?'m':(r.g.unit||'pts')):r.rel?'Not played yet':'Coming soon')+'</small></span><span class="mb-r">'+(rk?'#'+rk.r+'<small>of '+num(rk.n)+'</small>':'---')+'</span></li>'}).join('');
+  renderKit();renderBook();doodle();
+}
+/* practice tags scribbled across the blackbook page */
+function doodle(){const el=$('#bbDoodle');if(!el)return;const t=esc(PR.tag||'C0VE');el.innerHTML='<span>'+t+'</span><span>'+t+'</span><span>'+t+'</span>'}
+function renderKit(){
+  const k=PR.kit,b=$('#booth');if(!b)return;b.setAttribute('style',kitStyle());
+  $('#kitBig').innerHTML=kitIco(k.set[kSlot]);$('#kitSlotN').textContent='Icon '+(kSlot+1)+(kSlot===k.main?' · your icon':'');
+  $('#kitSlots').innerHTML=k.set.map((n,i)=>'<button type="button" class="ks" data-ks="'+i+'" aria-pressed="'+(i===kSlot)+'">'+kitIco(n)+'<b>Icon '+(i+1)+'</b>'+(i===k.main?'<small>yours</small>':'')+'</button>').join('');
+  $('#kitIcs').innerHTML=AVS.map((a,n)=>{const at=k.set.indexOf(n);return '<button type="button" class="ki" data-ki="'+n+'" aria-pressed="'+(k.set[kSlot]===n)+'" aria-label="'+AV_NAMES[n]+(at>=0?', in slot '+(at+1):'')+'">'+ico(a)+(at>=0&&at!==kSlot?'<i aria-hidden="true">'+(at+1)+'</i>':'')+'</button>'}).join('');
+  ['c1','c2'].forEach(c=>{$('#kit'+c.toUpperCase()).innerHTML=KC.map((h,i)=>'<button type="button" class="cap" data-kc="'+c+'" data-h="'+h+'" style="--c:'+h+'" aria-pressed="'+(k[c]===h)+'" aria-label="'+KCN[i]+'"></button>').join('')});
+}
+/* the icon on the leaderboards follows the slot you use, a moment after you stop changing it */
+function kitChanged(boards){saveP();renderProfile();if(boards){clearTimeout(kitT);kitT=setTimeout(fameCard,1500)}}
+document.addEventListener('click',e=>{
+  const m=e.target.closest('[data-main]');if(m){PR.kit.main=+m.dataset.main;PR.av=PR.kit.set[PR.kit.main];kSlot=PR.kit.main;AU.tick();kitChanged(true);return}
+  const s=e.target.closest('[data-ks]');if(s){kSlot=+s.dataset.ks;AU.tick();renderKit();return}
+  const ic=e.target.closest('[data-ki]');if(ic){const n=+ic.dataset.ki,k=PR.kit,j=k.set.indexOf(n);if(j===kSlot)return;if(j>=0)k.set[j]=k.set[kSlot];k.set[kSlot]=n;PR.av=k.set[k.main];AU.swap();kitChanged(kSlot===k.main||j===k.main);return}
+  const c=e.target.closest('[data-kc]');if(c){PR.kit[c.dataset.kc]=c.dataset.h;AU.tick();kitChanged(false)}
+});
+$('#pdForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const tag=$('#pdTag').value.replace(/[^\p{L}\p{N} _.\-]/gu,'').replace(/\s+/g,' ').trim().slice(0,12);
+  if(!tag){$('#pdMsg').textContent='Pick a nickname first.';$('#pdTag').focus();return}
+  if(badTag(tag)){$('#pdMsg').textContent='Nicknames show up on the leaderboards, so that one isn\'t allowed. Pick another.';$('#pdTag').focus();return}
+  PR.tag=tag;PR.title=$('#pdTitle').value;$('#pdTag').value=tag;checkStickers();saveP();renderProfile();fameCard();
+  $('#pdMsg').textContent='Saved.';AU.ping();
+});
+/* friends: a wall of wheatpaste portraits, empty until friends ship */
+function renderFriends(){const el=$('#frWall');if(!el||el.firstChild)return;let h='';for(let i=0;i<12;i++)h+='<li class="wp-s" style="--r:'+[-2,1.5,-.5,2,-1.5,.8][i%6]+'deg">'+(i===0?'<span>Your first friend goes here</span>':'')+'</li>';el.innerHTML=h}
+/* notifications: rewards and placements, kept on this device */
+const NKEY=()=>'cove-notifs-'+(ACCT.user?ACCT.user.uid:'guest');
+function readN(){try{const a=JSON.parse(store.get(NKEY())||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function logN(t){const a=readN();a.unshift({a:String(t.a||'').slice(0,80),b:String(t.b||'').slice(0,120),i:t.i||(t.big?'up':'star'),at:Date.now()});store.set(NKEY(),JSON.stringify(a.slice(0,40)));if(TAB==='profile')renderN()}
+const ago=t=>{const s=(Date.now()-t)/1000;return s<60?'now':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':Math.floor(s/86400)+'d'};
+function renderN(){const el=$('#ntList');if(!el)return;const a=readN();
+  el.innerHTML=a.length?a.map(n=>'<li><span class="nt-i" aria-hidden="true">'+ico(n.i)+'</span><span class="nt-t"><b>'+esc(n.a)+'</b>'+(n.b?'<small>'+esc(n.b)+'</small>':'')+'</span><time>'+ago(n.at)+'</time></li>').join(''):'<li class="nt-none">No pages yet. Play something.</li>'}
+$('#ntClear').addEventListener('click',()=>{store.set(NKEY(),'[]');renderN();AU.tick()});
+
+/* card buttons (rail and dialog) */
+document.addEventListener('click',async e=>{
+  const ed=e.target.closest('[data-pedit]');if(ed){AU.tick();if(pdlg.hidden)openProfile(ed,true);else $('#pdTag').focus();return}
+  const bk=e.target.closest('[data-pbook]');if(bk){AU.tick();nav('profile','book');return}
+  const sh=e.target.closest('[data-pshare]');if(!sh)return;
+  const lv=lvl(PR.xp),st=streak(),kb=PR.best[KRILL];
+  const txt='C0VE player card\n'+(PR.tag||'Player 1')+' · LV '+lv.L+' '+titleNow()+'\n'+st.cur+'-day streak · '+Object.keys(PR.stickers).length+'/'+STK.length+' stickers · '+num(PR.xp)+' XP'+(kb&&kb.depth?'\nKrillion best: '+num(kb.depth)+' m'+(kb.rk&&ACCT.user?' (#'+kb.rk.r+' on the Wall of Fame)':''):'');
+  let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(err){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{ok=document.execCommand('copy')}catch(_){}t.remove()}
+  if(ok){give('share');saveP();renderProfile();toast({a:'Card copied',b:'Paste it in the group chat'})}else toast({a:'Could not copy',b:'Your browser blocked the clipboard'});
+});
+
+
+/* ---------- COVE Account ---------- */
+let resolveAcct;const acctKnown=new Promise(r=>{resolveAcct=r});
+function afterSwap(){const before=JSON.stringify(PR);checkStickers();store.set(localKey(),JSON.stringify(PR));swapSaves();renderProfile();buildQuick();if(!pdlg.hidden)renderAcct();return before!==JSON.stringify(PR)}
+async function setAccount(user){
+  if(!user){if(ACCT.user)await pushCloud();ACCT.user=null;PR=readLocal(GKEY)||P0();afterSwap();fameAuth();$('#newsEdit').hidden=true;return}
+  ACCT.user=user;
+  const cached=readLocal('cove-player-u-'+user.uid);
+  PR=cached||Object.assign(P0(),{tag:user.uname.slice(0,12)});afterSwap();
+  let cloud=null;
+  try{cloud=await COVE_ACCT.loadProfile(user.uid)}catch(e){signingUp=false;return}
+  if(ACCT.user!==user)return;
+  if(cloud){const lk=PR.kit;PR=norm(cloud);if(!cloud.kit&&lk){PR.kit=lk;PR.av=lk.set[lk.main]}}
+  else{
+    /* a brand-new account takes the guest progress from this device with it */
+    const guest=readLocal(GKEY);
+    PR=signingUp&&guest&&(guest.xp||Object.keys(guest.plays).length)?guest:P0();
+    if(signingUp&&guest){store.set(GKEY,JSON.stringify(P0()));adoptSaves(user.uid)}
+    if(!PR.tag)PR.tag=user.uname.slice(0,12);
+    PR.created=today();
+  }
+  const changed=afterSwap();
+  if(changed||!cloud)saveP();
+  signingUp=false;fameAuth();
+  COVE_ACCT.isAdmin(user.uid).then(a=>{if(ACCT.user===user){$('#newsEdit').hidden=!a;ACCT.admin=!!a;if(a&&fSeen)loadFame()}});
+}
+const fmtWhen=d=>d?d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'just now';
+function renderAcct(){
+  const el=$('#pdAcct');if(!el)return;
+  const h='<h3 id="pdAcT">COVE Account</h3>';
+  if(ACCT.on===false){el.innerHTML=h+'<p>COVE Accounts are off right now, so your progress saves on this device only.</p>';return}
+  if(!ACCT.user){el.innerHTML=h+'<p>You\'re playing as a guest. Your progress saves on this device only.</p><button class="btn sm" type="button" data-gate>Sign in or create account</button>';return}
+  el.innerHTML=h+'<p>Signed in as <b>@'+esc(ACCT.user.uname)+'</b>. Your progress saves to your account.</p><h4>Recent sign-ins</h4><ol class="logins" id="pdLog"><li>Loading…</li></ol><button class="btn ghost sm" type="button" data-signout>Sign out</button>';
+  COVE_ACCT.logins(ACCT.user.uid).then(list=>{const ol=$('#pdLog');if(!ol)return;ol.innerHTML=list.length?list.map(x=>'<li><b>'+esc(x.how.charAt(0).toUpperCase()+x.how.slice(1))+'</b><span>'+esc(fmtWhen(x.at))+' · '+esc(x.device)+'</span></li>').join(''):'<li>No sign-ins yet</li>'}).catch(()=>{const ol=$('#pdLog');if(ol)ol.innerHTML='<li>Couldn\'t load sign-ins</li>'});
+}
+
+const gate=$('#gate');let gMode='in',gBusy=false,gFrom=null;
+function setGTab(m){
+  gMode=m;$('#gTabIn').setAttribute('aria-selected',m==='in');$('#gTabNew').setAttribute('aria-selected',m==='new');
+  $('#gP2Wrap').hidden=m!=='new';$('#gUHint').hidden=m!=='new';$('#gGo').textContent=m==='new'?'Create account':'Sign in';
+  $('#gP').setAttribute('autocomplete',m==='new'?'new-password':'current-password');$('#gMsg').textContent='';
+}
+function renderGate(){
+  const off=ACCT.on===false;$('#gForm').hidden=off;gate.querySelector('.gt-tabs').hidden=off;$('#gOff').hidden=!off;gate.querySelector('.gt-small').hidden=off;
+  $('#gOff').textContent=window.COVE_ACCT&&COVE_ACCT.reason==='offline'?'Can\'t reach COVE Accounts right now. Check the Wi-Fi, or play as a guest for now.':'COVE Accounts aren\'t switched on yet. You can still play as a guest.';
+}
+function showGate(from){
+  gFrom=from||null;setGTab('in');['#gP','#gP2'].forEach(x=>$(x).value='');renderGate();gate.hidden=false;root.style.overflow='hidden';
+  setTimeout(()=>{(ACCT.on===false?$('#gGuest'):$('#gU')).focus()},40);
+}
+function hideGate(){gate.hidden=true;root.style.overflow='';if(gFrom&&gFrom.isConnected&&gFrom.focus)gFrom.focus();gFrom=null;setTimeout(popNews,250)}
+$$('[data-gtab]').forEach(b=>b.addEventListener('click',()=>{setGTab(b.dataset.gtab);AU.tick();$('#gU').focus()}));
+gate.querySelector('.gt-tabs').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const m=gMode==='in'?'new':'in';setGTab(m);$(m==='in'?'#gTabIn':'#gTabNew').focus()}});
+$('#gEye').addEventListener('click',e=>{const show=$('#gP').type==='password';['#gP','#gP2'].forEach(s=>$(s).type=show?'text':'password');e.currentTarget.textContent=show?'Hide':'Show';e.currentTarget.setAttribute('aria-pressed',show)});
+$('#gGuest').addEventListener('click',()=>{try{sessionStorage.setItem('cove-guest','1')}catch(e){}AU.tick();hideGate();toast({a:'Playing as guest',b:'Progress saves on this device only'})});
+gate.addEventListener('keydown',e=>{if(e.key==='Escape')$('#gGuest').click()});
+const authMsg=err=>{const c=String(err&&(err.code||err.message)||'');
+  return /email-already-in-use/.test(c)?'That username is taken. Try another one.'
+   :/invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(c)?'Wrong username or password.'
+   :/weak-password/.test(c)?'That password is too weak. Use at least 6 characters.'
+   :/too-many-requests/.test(c)?'Too many tries. Wait a minute, then try again.'
+   :/network-request-failed/.test(c)?'Can\'t reach COVE Accounts. Check the Wi-Fi.'
+   :/operation-not-allowed/.test(c)?'Sign-ins aren\'t switched on yet. The site owner needs to turn on Email/Password in Firebase.'
+   :'Something went wrong. Try again.'};
+$('#gForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(gBusy)return;
+  const u=$('#gU').value.trim().toLowerCase(),p=$('#gP').value,msg=$('#gMsg');
+  if(!/^[a-z0-9_]{3,16}$/.test(u)){msg.textContent='Usernames are 3 to 16 letters, numbers or _.';$('#gU').focus();return}
+  if(p.length<6){msg.textContent='Passwords need at least 6 characters.';$('#gP').focus();return}
+  if(gMode==='new'&&p!==$('#gP2').value){msg.textContent='The two passwords don\'t match.';$('#gP2').focus();return}
+  if(!window.COVE_ACCT||!COVE_ACCT.enabled){msg.textContent='COVE Accounts are still connecting. Try again in a second.';return}
+  gBusy=true;$('#gGo').disabled=true;msg.textContent=gMode==='new'?'Creating your account…':'Signing in…';
+  try{
+    if(gMode==='new'){signingUp=true;await COVE_ACCT.signUp(u,p)}else await COVE_ACCT.signIn(u,p);
+    $('#gP').value='';$('#gP2').value='';msg.textContent='';hideGate();
+    toast({a:gMode==='new'?'Welcome to COVE, @'+u:'Signed in as @'+u,b:gMode==='new'?'Your account is ready':'Your progress is synced'});
+  }catch(err){signingUp=false;msg.textContent=authMsg(err)}
+  gBusy=false;$('#gGo').disabled=false;
+});
+/* the first thing on boot: signed in already → welcome back; otherwise the COVE Account screen */
+let booted=false;
+function bootGate(){
+  if(booted)return;booted=true;
+  Promise.race([acctKnown,new Promise(r=>setTimeout(r,4000))]).then(()=>{
+    if(ACCT.user){toast({a:'Welcome back, '+(PR.tag||ACCT.user.uname),b:'Signed in as @'+ACCT.user.uname});popNews();return}
+    let guest=false;try{guest=sessionStorage.getItem('cove-guest')==='1'}catch(e){}
+    if(guest)popNews();else showGate();
+  });
+}
+addEventListener('cove:acct',e=>{
+  ACCT.on=!!(e.detail&&e.detail.on);if(!ACCT.on)resolveAcct();if(!gate.hidden)renderGate();if(!pdlg.hidden)renderAcct();fameRefresh();
+  if(ACCT.on)COVE_ACCT.loadNews().then(n=>{if(n&&n.left&&n.right){if(!popsShown)NEWS=n;LIVE_NEWS=n;renderNewsBoard()}}).catch(()=>{});
+});
+addEventListener('cove:auth',e=>{const d=e.detail||{};resolveAcct();setAccount(d.user||null)});
+document.addEventListener('click',async e=>{
+  if(e.target.closest('[data-gate]')){showGate(e.target.closest('[data-gate]'));return}
+  if(e.target.closest('[data-signout]')){
+    await pushCloud();try{await COVE_ACCT.signOut()}catch(err){}
+    try{sessionStorage.removeItem('cove-guest')}catch(err){}
+    closeProfile();TQ.length=0;toast({a:'Signed out',b:'See you next time'});showGate();
+  }
+});
+checkStickers();saveP();renderProfile();
+
+/* left rail: every game, one tap away */
+/* Krillion keeps today's Daily Dive in this browser (same site), so the rail can say if it's done */
+function krillDaily(){try{const st=JSON.parse(store.get('krillion.v2')||'{}'),d=st&&st.daily,M={krillion:1000,deep:850,rare:600,school:300,clever:150,plank:100,pass:0},n=new Date(),tk=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');if(d&&d.day===tk&&Array.isArray(d.h)&&d.h.length>=7)return{done:1,m:d.h.reduce((a,x)=>a+(M[x&&x.t]||0),0)};return{done:0}}catch(e){return null}}
+function buildQuick(){
+  const el=$('#quick');if(!el)return;
+  const lp=typeof PR!=='undefined'?PR.last:'',list=lp?[...ORDER].sort((a,b)=>(b.code===lp)-(a.code===lp)):ORDER;
+  el.innerHTML=list.map(g=>{
+    const live=g.src||g.url,kd=g.code===KRILL&&g.src?krillDaily():null,sub=(g.code===lp?'<small class="lp">Last played</small>':'')+(kd?(kd.done?'<small class="dn">Daily done: '+num(kd.m)+' m</small>':'<small class="go">Daily ready</small>'):live?'<small class="go">Play now</small>':'<small>'+(g.status==='released'?'Link coming':'Coming soon')+'</small>');
+    const inner='<span class="qt">'+cover(g,true)+'</span><span class="qx"><b>'+esc(g.title)+'</b>'+sub+'</span>';
+    return g.src?'<button class="qi" type="button" data-play="'+esc(g.code)+'">'+inner+'</button>'
+      :g.url?'<a class="qi" href="'+esc(g.url)+'" target="_blank" rel="noopener" data-code="'+esc(g.code)+'">'+inner+'</a>'
+      :'<a class="qi" href="#g-'+esc(g.code)+'" data-jump="'+esc(g.code)+'">'+inner+'</a>';
+  }).join('');
+}
+buildQuick();
+/* the name: a graffiti piece drawn as SVG */
+const PFAM='"Sedgwick Ave Display","Saira Stencil One",Impact,sans-serif';
+function piece(t,one,pre){
+  pre=pre||'pz';
+  const F=200,n=v=>+v.toFixed(1),r=seeded('piece:'+t),cx=piece.cx||(piece.cx=document.createElement('canvas').getContext('2d'));
+  cx.font=F+'px '+PFAM;
+  const words=t.toUpperCase().split(/\s+/).filter(Boolean),half=Math.ceil(words.length/2);
+  const lines=one||words.length<2?[words.join(' ')]:[words.slice(0,half).join(' '),words.slice(half).join(' ')];
+  const LH=F*.92,OV=.05,L=[];let maxW=0;const lw=[];
+  lines.forEach((ln,li)=>{let x=0;[...ln].forEach(ch=>{const w=cx.measureText(ch).width;if(ch===' '){x+=w*.85;return}const sc=.94+r()*.2;L.push({ch,x,y:li*LH+(r()-.5)*F*.1,rot:(r()-.5)*10,sc,w:w*sc,li});x+=w*sc*(1-OV)});lw.push(x);maxW=Math.max(maxW,x)});
+  lw.forEach((w,li)=>{const off=(maxW-w)/2;L.forEach(l=>{if(l.li===li)l.x+=off})});
+  const M=F*.5,x0=-M,y0=-F*.95-M*.8,W=maxW+2*M,H=(lines.length-1)*LH+F*1.05+M*.8+M+F*.35;
+  let defs='<linearGradient id="'+pre+'F" x1="0" y1="'+n(-F*.7)+'" x2="0" y2="'+n(F*.05)+'" gradientUnits="userSpaceOnUse"><stop class="s0" offset="0"/><stop class="s1" offset=".55"/><stop class="s2" offset="1"/></linearGradient>'
+   +'<filter id="'+pre+'R" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="'+n(F*.012)+'" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="13"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.4 3.15" result="g"/><feComposite in="d" in2="g" operator="in"/></filter>';
+  L.forEach((l,k)=>defs+='<text id="'+pre+'L'+k+'" x="0" y="0" font-family=\''+PFAM+'\' font-size="'+n(F*l.sc)+'" transform="translate('+n(l.x)+' '+n(l.y)+') rotate('+n(l.rot)+' '+n(l.w/2)+' '+n(-F*.34*l.sc)+') skewX(-5)">'+esc(l.ch)+'</text>');
+  const use=(k,c,sw)=>'<use href="#'+pre+'L'+k+'" class="'+c+'"'+(c==='p-f'?' style="fill:url(#'+pre+'F)"':'')+(sw?' stroke-width="'+n(F*sw)+'" stroke-linejoin="round"':'')+'/>';
+  const drip=(x,y,w,h,c,sw)=>'<g class="drip" style="--d:'+(.3+r()*1.3).toFixed(2)+'s"><rect class="'+c+'" x="'+n(x-w/2)+'" y="'+n(y)+'" width="'+n(w)+'" height="'+n(h)+'" rx="'+n(w/2)+'"'+(sw?' stroke-width="'+n(sw)+'"':'')+'/><ellipse class="'+c+'" cx="'+n(x)+'" cy="'+n(y+h)+'" rx="'+n(w*.78)+'" ry="'+n(w*.95)+'"'+(sw?' stroke-width="'+n(sw)+'"':'')+'/></g>';
+  const top=-F*.78,bot=(lines.length-1)*LH+F*.12;
+  const spots=[[maxW*.02,top+F*.05],[maxW*.98,bot-F*.1],[maxW*(.35+r()*.3),bot+F*.12],[maxW*(.6+r()*.3),top-F*.05],[maxW*(.1+r()*.2),bot]];
+  let sp='',dr='';
+  spots.forEach(([sx,sy],i)=>{const big=i<3?1:.6;
+    for(let j=0;j<9;j++){const a=r()*6.283,d=r()*F*.12*big;sp+='<circle cx="'+n(sx+Math.cos(a)*d)+'" cy="'+n(sy+Math.sin(a)*d)+'" r="'+n(F*(.04+r()*.1)*big)+'"/>'}
+    for(let j=0;j<16;j++){const a=r()*6.283,d=F*(.2+r()*.45)*big;sp+='<circle cx="'+n(sx+Math.cos(a)*d)+'" cy="'+n(sy+Math.sin(a)*d)+'" r="'+n(F*(.008+r()*.03)*big)+'"/>'}
+    const nd=1+(r()*3|0);for(let j=0;j<nd;j++)dr+=drip(sx+(r()-.5)*F*.18*big,sy,F*(.018+r()*.025),F*(.18+r()*.5)*big,'p-s')});
+  let g='<g class="p-s" opacity=".9">'+sp+'</g>'+dr;
+  const D=4,step=F*.011;
+  for(let i=D;i>=1;i--)g+='<g transform="translate('+n(-i*step*.35)+' '+n(i*step)+')">'+L.map((l,k)=>use(k,'p-e',.2)).join('')+'</g>';
+  L.forEach((l,k)=>{
+    g+=use(k,'p-r',.2)+use(k,'p-l',.12);
+    if(r()<.45)g+=drip(l.x+l.w*(.25+r()*.5),l.y-F*.04,F*(.025+r()*.02),l.li<lines.length-1?F*(.12+r()*.08):F*(.22+r()*.35),'p-d',F*.02);
+    g+=use(k,'p-f');
+  });
+  return '<svg class="piece" xmlns="http://www.w3.org/2000/svg" viewBox="'+n(x0)+' '+n(y0)+' '+n(W)+' '+n(H)+'" focusable="false"><defs>'+defs+'</defs><g filter="url(#'+pre+'R)">'+g+'</g></svg>';
+}
+let pieceMode=null;
+function paintPiece(force){const box=$('#piece');if(!box)return;const one=true;if(!force&&one===pieceMode)return;pieceMode=one;box.innerHTML=piece('C0VE',one);const gp=$('#gPiece');if(gp&&(force||!gp.firstChild))gp.innerHTML=piece('C0VE',true,'gz')}
+new ResizeObserver(()=>paintPiece(false)).observe($('.hero .wrap'));
+if(document.fonts&&document.fonts.load)document.fonts.load('100px "Sedgwick Ave Display"').then(()=>paintPiece(true),()=>{});
+paintPiece(true);
+
+/* ---------- Wall of Fame: global stats, placements and percentiles ----------
+   Boards live behind COVE_ACCT.board: Firestore on the GitHub Pages version (every player, everywhere),
+   this browser on the Claude-hosted version (the players on this Chromebook). Ranks come from count
+   queries ("how many players are above you"), so they stay cheap. Everything is cached for a minute
+   and the wall only loads once it scrolls into view, to stay inside Firebase's free tier. */
+const FB={game:KRILL,name:'Krillion',who:'divers',edges:[0,1000,2000,3500,5000,7000],labels:['0','1k','2k','3.5k','5k','7k'],cap:'Best dives, in meters'};
+const xpAt=L=>{let s=0;for(let i=1;i<L;i++)s+=need(i);return s};
+const FL={game:'xp',who:'players',edges:TITLES.map(t=>xpAt(t[0])),labels:TITLES.map(t=>'LV '+t[0]),cap:'Players by level'};
+const KM={krillion:1000,deep:850,rare:600,school:300,clever:150,plank:100,pass:0};
+const weekNo=()=>Math.floor((Date.now()/864e5+3)/7);
+const dayNo=()=>{const n=new Date();return Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(2026,0,1))/864e5)+1};
+const fameOn=()=>!!(ACCT.on===true&&window.COVE_ACCT&&COVE_ACCT.enabled&&COVE_ACCT.board);
+const onDevice=()=>!!(window.COVE_ACCT&&COVE_ACCT.board&&COVE_ACCT.board.scope==='device');
+const cardNow=()=>({tag:(PR.tag||(ACCT.user?ACCT.user.uname:'')||'Player').slice(0,12),av:PR.av|0,title:titleNow()});
+function topPct(r,n){return n>1?Math.max(1,Math.ceil(r/n*100)):null}
+const placeLine=(r,n,who)=>n<=1?'First one on the wall':r===1?'Number one of '+num(n)+' '+who:topPct(r,n)<=50?'Top '+topPct(r,n)+'% of '+num(n)+' '+who:'#'+r+' of '+num(n)+' '+who;
+const brag=(r,n)=>n>1&&(r===1||topPct(r,n)<=50);
+const MEMO=new Map();
+function memo(k,ttl,f){const m=MEMO.get(k);if(m&&Date.now()-m.t<ttl)return m.p;const p=Promise.resolve().then(f);p.catch(()=>MEMO.delete(k));MEMO.set(k,{t:Date.now(),p});return p}
+const bust=g=>{for(const k of [...MEMO.keys()])if(!g||k.includes('|'+g+'|'))MEMO.delete(k)};
+const ranked=list=>{let r=0,prev=null;return list.map((x,i)=>{if(x.v!==prev){r=i+1;prev=x.v}return Object.assign({rk:r},x)})};
+const colOf=tab=>tab==='lv'?'all':tab==='day'?'d'+dayNo():tab==='week'?'w'+weekNo():'all';
+const fmtV=(tab,v)=>tab==='lv'?'LV '+lvl(v).L:num(v)+' m';
+const gapV=(tab,v)=>tab==='lv'?num(v)+' XP':num(v)+' m';
+
+/* tags are public on the wall, so the worst words are blocked when a tag is saved */
+const BAD=['fuck','shit','bitch','cunt','cock','pussy','nigg','fag','slut','whore','porn','penis','vagina','nazi','hitler','kkk','retard','twat','wank','jizz','dick'];
+const badTag=t=>{const s=t.toLowerCase().replace(/[0@4]/g,c=>({'0':'o','@':'a','4':'a'})[c]).replace(/[1!|]/g,'i').replace(/3/g,'e').replace(/[5$]/g,'s').replace(/7/g,'t').replace(/[^a-z]/g,'');return BAD.some(w=>s.includes(w))};
+
+async function fameData(tab){
+  const A=COVE_ACCT.board,sp=tab==='lv'?FL:FB,game=sp.game,col=colOf(tab),key='|'+game+'|'+col+'|',uid=ACCT.user&&ACCT.user.uid;
+  const [top,tot,spread,mine]=await Promise.all([
+    memo('top'+key,60e3,()=>A.top(game,col,10)),
+    memo('tot'+key,60e3,()=>A.totals(game,col)),
+    null,
+    uid?memo('me'+key+uid,30e3,()=>A.mine(game,col,uid)):null]);
+  let place=null,near=null;
+  if(mine){
+    const ab=await memo('ab'+key+mine.v,30e3,()=>A.above(game,col,'v',mine.v));
+    place={r:ab+1,n:Math.max(tot.players,ab+1)};
+    near=await memo('nr'+key+uid+'|'+mine.v,30e3,()=>A.around(game,col,mine.v,uid,1));
+  }
+  return {tab,game,col,sp,top:ranked(top),tot,spread,mine,place,near};
+}
+
+const fSub=$('#fmSub'),fBody=$('#fmBody');
+let fTab=['day','week','all','lv'].includes(store.get('cove-fame-tab'))?store.get('cove-fame-tab'):'day',fSeen=false,fBusy=0;
+const note=(t,btn)=>'<div class="fm-note"><p>'+esc(t)+'</p>'+(btn||'')+'</div>';
+function subLine(d){
+  const t=d.tot,avg=t.avg?(d.tab==='lv'?'LV '+lvl(t.avg).L:num(t.avg)+' m'):'';
+  const s=d.tab==='day'?(t.players?'Daily Dive #'+dayNo()+': '+num(t.players)+' '+(t.players===1?'diver':'divers')+' so far today. Average '+avg+'.':'Daily Dive #'+dayNo()+': nobody has placed yet today.')
+    :d.tab==='week'?(t.players?'Best dives since Monday: '+num(t.players)+' '+(t.players===1?'diver':'divers')+', '+num(t.runs)+' '+(t.runs===1?'dive':'dives')+'.':'Nobody has dived this week yet.')
+    :d.tab==='all'?(t.players?'Best dives of all time: '+num(t.players)+' '+(t.players===1?'diver':'divers')+', '+num(t.runs)+' dives, average '+avg+'.':'Nobody is on the wall yet.')
+    :(t.players?'Every player by XP: '+num(t.players)+' '+(t.players===1?'player':'players')+', average '+avg+'.':'Nobody is on the wall yet.');
+  return s+(onDevice()?' Showing the players on this Chromebook.':'');
+}
+const rmBtn=(x)=>ACCT.admin?'<button class="fm-x" type="button" data-fx="'+esc(x.uid)+'" aria-label="Take '+esc(x.tag)+' off the wall">Remove</button>':'';
+const fmtV2=(tab,v)=>tab==='lv'?num(v)+' XP':num(v)+' m';
+function lbRows(d){
+  if(!d.top.length)return '<p class="lb-empty">'+(d.tab==='day'?'Nobody yet today. Do the Daily Dive and take #1.':d.tab==='lv'?'Nobody has XP on the board yet.':'Blank board. Finish a Krillion dive to get on it.')+'</p>';
+  return '<ol class="lb-list">'+d.top.map(x=>{const me=mine(x.uid),p=PEOPLE.get(x.uid)||{uid:x.uid};Object.assign(p,{uid:x.uid,tag:x.tag,av:x.av,title:x.title});if(d.tab==='lv')p.xp=x.v;if(d.tab==='all'){p.kv=x.v;p.krk=x.rk}PEOPLE.set(x.uid,p);
+    return '<li class="lb-r'+(x.rk<=3?' t'+x.rk:'')+(me?' me':'')+'"><span class="lb-rk">'+x.rk+'</span><button type="button" class="lb-who" data-peek="'+esc(x.uid)+'"><span class="lb-av" aria-hidden="true">'+avOf(x.uid,x.av)+'</span><b>'+esc(x.tag)+'</b></button><span class="lb-v">'+(d.tab==='lv'?'LV '+lvl(x.v).L:num(x.v)+' m')+'</span>'+rmBtn(x)+'</li>'}).join('')+'</ol>';
+}
+function lbYou(d){
+  if(!ACCT.user)return '<p>Sign in to get on the board.</p><button class="btn sm" type="button" data-gate>Sign in or create account</button>';
+  if(!d.mine)return d.tab==='lv'?'<p>Your XP shows up here a few seconds after you earn some.</p>':'<p>'+(d.tab==='day'?'Do today\'s Daily Dive to get placed.':'Finish a Krillion dive to get on the board.')+'</p><button class="btn sm" type="button" data-play="'+KRILL+'">Play Krillion</button>';
+  const p=d.place,up=d.near&&d.near.up[0];
+  return '<div class="lb-me"><b>#'+p.r+'</b><span>of '+num(p.n)+(brag(p.r,p.n)&&p.r>1?' &middot; top '+topPct(p.r,p.n)+'%':'')+'<small>'+fmtV2(d.tab,d.mine.v)+'</small></span></div>'
+    +(up?'<p class="lb-next">Next to beat: <b>'+esc(up.tag)+'</b>, '+gapV(d.tab,up.v-d.mine.v)+' ahead</p>':p.r===1?'<p class="lb-next">You\'re on top. Hold it.</p>':'');
+}
+function renderFame(d){
+  fSub.textContent=subLine(d);
+  fBody.innerHTML='<div class="lb-wrap">'+lbRows(d)+'<div class="lb-you">'+lbYou(d)+'</div></div>';
+}
+function rememberRank(d){
+  if(d.tab!=='all'||!d.place)return;
+  const b=PR.best[KRILL];if(!b)return;
+  if(!b.rk||b.rk.r!==d.place.r||b.rk.n!==d.place.n){b.rk={r:d.place.r,n:d.place.n};saveP(true);renderProfile()}
+}
+async function loadFame(){
+  if(!fBody)return;
+  $$('[data-ft]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ft===fTab));
+  if(ACCT.on===null){fSub.textContent='';fBody.innerHTML=note('Loading the wall…');return}
+  if(!fameOn()){fSub.textContent='';fBody.innerHTML=note(window.COVE_ACCT&&COVE_ACCT.reason==='offline'?'Can\'t reach the Wall of Fame right now. Check the Wi-Fi, then reload.':'The Wall of Fame turns on once COVE Accounts are set up.');return}
+  const my=++fBusy;
+  if(!fBody.querySelector('.lb-wrap'))fBody.innerHTML=note('Loading the board…');else fBody.classList.add('busy');
+  try{const d=await fameData(fTab);if(my!==fBusy)return;renderFame(d);rememberRank(d)}
+  catch(e){if(my!==fBusy)return;fSub.textContent='';fBody.innerHTML=note('Couldn\'t load the wall.','<button class="chip" type="button" data-fretry>Try again</button>')}
+  fBody.classList.remove('busy');
+}
+$$('[data-ft]').forEach(b=>b.addEventListener('click',()=>{if(fTab===b.dataset.ft)return;fTab=b.dataset.ft;store.set('cove-fame-tab',fTab);AU.tick();loadFame()}));
+fBody.addEventListener('click',async e=>{
+  if(e.target.closest('[data-fretry]')){bust();loadFame();return}
+  const x=e.target.closest('[data-fx]');if(!x||!ACCT.admin)return;
+  if(x.dataset.sure!=='1'){x.dataset.sure='1';x.textContent='Sure? Tap again';setTimeout(()=>{if(x.isConnected){x.dataset.sure='';x.textContent='Remove'}},4000);return}
+  x.disabled=true;x.textContent='Removing…';
+  try{const uid=x.dataset.fx,A=COVE_ACCT.board;await A.remove(KRILL,['all','w'+weekNo(),'d'+dayNo()],uid);await A.remove('xp',['all'],uid);bust();toast({a:'Taken off the wall',b:'They can\'t post scores until you unban them in Firebase'});loadFame()}
+  catch(err){x.disabled=false;x.textContent='Remove';toast({a:'Could not remove',b:'Only admins can do that'})}
+});
+if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){fSeen=true;io.disconnect();loadFame()}},{rootMargin:'120px 0px'});io.observe($('#fame'))}
+else{fSeen=true;loadFame()}
+function fameRefresh(){bust();if(fSeen)loadFame();if(plSeen)loadPlayers();if(TAB==='online')ticker()}
+
+/* finished runs go up on the wall; failed sends wait and try again (rules allow one run every 20 seconds) */
+const pendKey=uid=>'cove-fame-pending-'+uid,LIVE=new Set();
+function readPend(uid){try{const o=JSON.parse(store.get(pendKey(uid))||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return{}}}
+function setPend(uid,id,x){const o=readPend(uid);if(x)o[id]=x;else delete o[id];const k=Object.keys(o);k.slice(0,Math.max(0,k.length-10)).forEach(i=>delete o[i]);store.set(pendKey(uid),JSON.stringify(o))}
+async function sendRun(code,run,parts,uid,retry){
+  if(!fameOn()||!ACCT.user||ACCT.user.uid!==uid)return;
+  const A=COVE_ACCT.board,b=PR.best[code]||{},id=run.id;LIVE.add(id);
+  parts=(parts||['all','week','day']).filter(p=>p!=='day'||run.dno!=null);
+  /* the run is written down before it's sent, so closing the tab mid-send doesn't lose it */
+  setPend(uid,id,{code,run,parts});
+  const out={failed:[]};
+  for(let i=0;i<parts.length;i++){
+    const part=parts[i];let r;
+    try{r=await A.submit(code,uid,run,cardNow(),b.depth||0,[part])}catch(e){r={failed:[part]}}
+    if(r[part])out[part]=r[part];else out.failed.push(part);
+    const left=out.failed.concat(parts.slice(i+1));setPend(uid,id,left.length?{code,run,parts:left}:null);
+  }
+  bust(code);
+  if(out.failed.length&&!retry)setTimeout(()=>sendRun(code,run,out.failed,uid,1),22000);
+  else LIVE.delete(id);
+  if(ACCT.user&&ACCT.user.uid===uid)await placeToasts(code,out,run);
+}
+async function flushPend(){
+  if(!fameOn()||!ACCT.user)return;
+  const uid=ACCT.user.uid,o=readPend(uid);
+  for(const id of Object.keys(o)){
+    if(LIVE.has(id)||!ACCT.user||ACCT.user.uid!==uid)continue;
+    const x=o[id];let parts=(x.parts||[]).filter(p=>p!=='week'||x.run.week===weekNo()).filter(p=>p!=='day'||(x.run.dno!=null&&Math.abs(x.run.dno-dayNo())<=1));
+    if(!parts.length){setPend(uid,id,null);continue}
+    await sendRun(x.code,x.run,parts,uid,1);await new Promise(r=>setTimeout(r,21000));
+  }
+}
+async function placeToasts(code,out,run){
+  const A=COVE_ACCT.board,b=PR.best[code];if(!b||!ACCT.user)return;
+  try{
+    if(out.day&&out.day.first){
+      const [ab,t]=await Promise.all([A.above(code,out.day.col,'v',out.day.v),A.totals(code,out.day.col)]),r=ab+1,n=Math.max(t.players,r);
+      b.dbest=b.dbest?Math.min(b.dbest,r):r;
+      toast({p:1,i:'crown',r:r===1?'u':r<=3?'r':'c',a:'Daily Dive #'+run.dno+': #'+r+' so far',b:placeLine(r,n,'divers today')});
+    }
+    if(out.all){
+      const [ab,t]=await Promise.all([A.above(code,'all','v',out.all.v),A.totals(code,'all')]),r=ab+1,n=Math.max(t.players,r),old=b.rk&&b.rk.r;
+      b.rk={r,n};
+      if(out.all.first)toast({p:1,i:'crown',r:'r',a:'You made the Wall of Fame',b:(r>1&&brag(r,n)?'#'+r+' all time. ':'')+placeLine(r,n,'divers')});
+      else if(old&&r<old)toast({p:1,i:'crown',r:r<=3?'u':'r',a:'Up to #'+r+' all time',b:'From #'+old+'. '+placeLine(r,n,'divers')});
+    }
+    saveP();renderProfile();if(!pdlg.hidden)renderStats();
+  }catch(e){}
+  if(fSeen)loadFame();
+}
+function fameRun(code,v,dno){
+  if(code!==KRILL||!fameOn()||!ACCT.user)return;
+  sendRun(code,{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),v:Math.round(v),dno:dno==null?null:dno,week:weekNo()},null,ACCT.user.uid,0);
+}
+/* the Levels board follows XP, at most once every 32 seconds */
+let xpT=0,xpLast=0;
+function fameXP(){
+  if(!fameOn()||!ACCT.user)return;
+  const uid=ACCT.user.uid;
+  if(onDevice()){COVE_ACCT.board.syncXP(uid,PR.xp,cardNow()).then(ch=>{if(ch)bust('xp')}).catch(()=>{});return}
+  clearTimeout(xpT);
+  xpT=setTimeout(async()=>{if(!ACCT.user||ACCT.user.uid!==uid)return;xpLast=Date.now();try{if(await COVE_ACCT.board.syncXP(uid,PR.xp,cardNow()))bust('xp')}catch(e){}},Math.max(1500,32000-(Date.now()-xpLast)));
+}
+/* new tag, icon or title: repaint the player's entries */
+async function fameCard(){
+  if(!fameOn()||!ACCT.user)return;
+  const A=COVE_ACCT.board,uid=ACCT.user.uid,c=cardNow();
+  try{await Promise.all([A.refresh(KRILL,'all',uid,c),A.refresh(KRILL,'w'+weekNo(),uid,c)])}catch(e){}
+  xpLast=0;fameXP();fameRefresh();
+}
+function fameAuth(){ACCT.admin=false;fameRefresh();if(ACCT.user){xpLast=0;fameXP();setTimeout(flushPend,3000)}}
+
+/* player dialog: your stats with global percentiles */
+async function renderStats(){
+  const el=$('#pdStats');if(!el)return;
+  const b=PR.best[KRILL]||{},lv=lvl(PR.xp),row=(k,v,id)=>'<div><dt>'+k+'</dt><dd>'+v+(id?' <small class="ys-p" id="'+id+'"></small>':'')+'</dd></div>';
+  el.innerHTML='<h3 id="pdStT">Your stats</h3><div class="ys">'
+    +'<section class="ys-g"><h4>Krillion</h4><dl>'+row('Best dive',b.depth?num(b.depth)+' m':'---','ysBest')+row('Dives',num(b.runs||0),'ysRuns')+row('Average dive',b.sn?num(b.sum/b.sn)+' m':'---')+row('Daily Dives done',num(b.dl||0))+row('Best Daily placing',b.dbest?'#'+b.dbest:'---')+row('All-time rank',b.rk?'#'+b.rk.r+' of '+num(b.rk.n):'---')+'</dl></section>'
+    +'<section class="ys-g"><h4>Levels</h4><dl>'+row('Level','LV '+lv.L,'ysLv')+row('XP',num(PR.xp))+row('Title',esc(titleNow()))+row('Stickers',Object.keys(PR.stickers).length+'/'+STK.length)+row('Games played',num(Object.keys(PR.plays).length))+row('Streak',streak().cur+(streak().cur===1?' day':' days'))+'</dl></section></div>'
+    +'<p class="pd-note" id="ysNote">'+(!ACCT.user?'Sign in to see how you rank against every player.':!fameOn()?'Rankings show up once COVE Accounts are on.':'Top % compares you with '+(onDevice()?'the players on this Chromebook.':'every player on the wall.')+'</p>');
+  if(!ACCT.user||!fameOn())return;
+  const A=COVE_ACCT.board,uid=ACCT.user.uid,set=(id,r,n)=>{const s=$('#'+id);if(s&&brag(r,n))s.textContent=r===1?'No. 1':'top '+topPct(r,n)+'%'};
+  try{
+    const [mk,tk,mx,tx]=await Promise.all([memo('me|'+KRILL+'|all|'+uid,30e3,()=>A.mine(KRILL,'all',uid)),memo('tot|'+KRILL+'|all|',60e3,()=>A.totals(KRILL,'all')),memo('me|xp|all|'+uid,30e3,()=>A.mine('xp','all',uid)),memo('tot|xp|all|',60e3,()=>A.totals('xp','all'))]);
+    if(mk){const [a1,a2]=await Promise.all([memo('ab|'+KRILL+'|all|'+mk.v,30e3,()=>A.above(KRILL,'all','v',mk.v)),memo('abr|'+KRILL+'|all|'+mk.runs,30e3,()=>A.above(KRILL,'all','runs',mk.runs-1))]);set('ysBest',a1+1,tk.players);set('ysRuns',Math.max(1,a2),tk.players)}
+    if(mx){const a3=await memo('ab|xp|all|'+mx.v,30e3,()=>A.above('xp','all','v',mx.v));set('ysLv',a3+1,tx.players)}
+  }catch(e){}
+}
+
+/* keyboard: "/" jumps to the search box */
+if(matchMedia('(hover:hover) and (pointer:fine)').matches)q.placeholder='Search games (press /)';
+q.setAttribute('aria-keyshortcuts','/');
+addEventListener('keydown',e=>{
+  if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented)return;
+  const t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]'))return;
+  if(!player.hidden||!gate.hidden||!$('#newsDlg').hidden||$('#intro'))return;
+  e.preventDefault();if(TAB!=='games')nav('games');q.focus();q.select();
+});
+
+/* opening: caution tape whips across the gate, the piece gets sprayed, the tape snaps, the gate rolls up */
+const TAPES=[
+ {y:'15%',a:-6,fx:'-130vw',w:['Caution','C0VE','Do not cross']},
+ {y:'47%',a:-13,fx:'130vw',w:['Do not cross','Games inside','Caution'],rev:1},
+ {y:'53%',a:11,fx:'-130vw',w:['C0VE','Caution','Now open']},
+ {y:'85%',a:4,fx:'130vw',w:['Free to play','Caution','Do not cross'],rev:1}];
+const INTRO={on:false,timers:[],hiddenAt:0};
+function tapeHtml(t,i,b){let set='';t.w.forEach(w=>set+='<span>'+esc(w)+'</span><i></i>');const trk='<div class="trk">'+set.repeat(9)+'</div>';
+  return '<div class="ct'+(t.rev?' rev':'')+'" style="--y:'+t.y+';--a:'+t.a+'deg;--fx:'+t.fx+';--d:'+(b+i*.085).toFixed(3)+'s;--sd:'+(i*.05).toFixed(2)+'s"><div class="h l">'+trk+'</div><div class="h r">'+trk+'</div></div>'}
+function endIntro(el,fast){
+  INTRO.timers.forEach(clearTimeout);INTRO.timers=[];INTRO.on=false;removeEventListener('keydown',skipIntro,true);
+  if(!el||!el.isConnected)return;
+  if(fast){paintPiece(true);el.classList.add('skip');setTimeout(()=>el.remove(),220)}else el.remove();
+  setTimeout(bootGate,fast?250:150);
+}
+function skipIntro(){endIntro($('#intro'),true)}
+function playIntro(again){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){const o=$('#intro');if(o)o.remove();return}
+  let el=$('#intro');if(el)el.remove();
+  el=document.createElement('div');el.id='intro';el.setAttribute('aria-hidden','true');
+  const b=again?.32:0,one=innerWidth>=720;
+  el.innerHTML='<div class="stage"><div class="gate"><div class="mist"></div><div class="ip">'+piece('C0VE',one,'iz')+'</div><div class="stp">'+(again?'Welcome back':'Now open')+'</div></div><div class="tapes">'+TAPES.map((t,i)=>tapeHtml(t,i,b)).join('')+'</div></div>';
+  if(again)el.classList.add('drop');
+  document.body.prepend(el);INTRO.on=true;
+  el.addEventListener('click',skipIntro);addEventListener('keydown',skipIntro,true);
+  const at=(ms,f)=>INTRO.timers.push(setTimeout(f,ms+b*1000));
+  const shake=()=>{el.classList.remove('shk');void el.offsetWidth;el.classList.add('shk')};
+  if(again)INTRO.timers.push(setTimeout(()=>{AU.noise(.12,.3,500);AU.t(70,.2,'square',.06)},300));
+  TAPES.forEach((t,i)=>at(190+i*85,()=>{AU.noise(.07,.22,1400);AU.t(150,.09,'square',.04)}));
+  at(330,shake);
+  at(640,()=>{el.classList.add('spray');AU.noise(.55,.16,5200)});
+  at(800,shake);
+  at(1050,()=>{AU.t(90,.18,'square',.07);AU.noise(.08,.25,900)});
+  at(1380,()=>{el.classList.add('snap');AU.noise(.1,.32,2600);setTimeout(()=>AU.noise(.1,.28,2000),70)});
+  at(1720,()=>{el.classList.add('open');paintPiece(true);for(let k=0;k<6;k++)AU.t(60+k*8,.05,'square',.03,0,k*.07);AU.noise(.5,.12,350)});
+  at(2380,()=>endIntro(el,false));
+}
+playIntro(false);
+if(!INTRO.on)setTimeout(bootGate,300);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){INTRO.hiddenAt=Date.now();return}
+  if(INTRO.on||!player.hidden||document.fullscreenElement||Date.now()-INTRO.hiddenAt<600)return;
+  playIntro(true);
+});
+
+/* random game */
+$$('[data-rand]').forEach(b=>b.addEventListener('click',e=>{const pool=ORDER.filter(g=>g.src);if(!pool.length)return;const g=pool[Math.floor(Math.random()*pool.length)];AU.chime();openGame(g.code,e.currentTarget)}));
+
+/* posters wobble when you tap them */
+list.addEventListener('pointerdown',e=>{const w=e.target.closest('.wp');if(!w||matchMedia('(prefers-reduced-motion: reduce)').matches)return;w.classList.remove('wob');void w.offsetWidth;w.classList.add('wob')});
+list.addEventListener('animationend',e=>{if(e.animationName==='wob'){const w=e.target.closest('.wp');if(w)w.classList.remove('wob')}});
+
+/* news pop-ups: the text lives in #newsData; only the owner can publish changes */
+let NEWS={left:{on:false},right:{on:false}};
+try{NEWS=JSON.parse($('#newsData').textContent)}catch(e){}
+const nhash=n=>{const s=[n.title,n.text,n.label,n.link].join('|');let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%2147483647;return String(h)};
+const seen=()=>{try{return JSON.parse(store.get('lagoon-news-seen')||'{}')}catch(e){return{}}};
+const okLink=u=>/^https:\/\/[^\s]+$/i.test(u||'');
+let popQueue=[],popsShown=false;
+function popEl(side,n){
+  const a=document.createElement('aside');a.className='pop '+(side==='left'?'l':'r');a.dataset.side=side;
+  const x=document.createElement('button');x.type='button';x.className='px';x.setAttribute('aria-label','Close');x.textContent='×';
+  const t=document.createElement('b');t.textContent=n.title||'News';
+  const p=document.createElement('p');p.textContent=n.text||'';
+  a.append(x,t,p);
+  if(okLink(n.link)){const l=document.createElement('a');l.href=n.link;l.target='_blank';l.rel='noopener';l.textContent=n.label||'Open';a.append(l)}
+  x.addEventListener('click',()=>{const s=seen();s[side]=nhash(n);store.set('lagoon-news-seen',JSON.stringify(s));a.classList.add('out');AU.tick();setTimeout(()=>{a.remove();nextPop()},260)});
+  return a;
+}
+const narrow=()=>innerWidth<760;
+function nextPop(){if(!narrow())return;const n=popQueue.shift();if(n)showPop(n[0],n[1])}
+const railsOn=()=>matchMedia('(min-width:1240px)').matches;
+function showPop(side,n){
+  const el=popEl(side,n);
+  if(railsOn()){$(side==='left'?'#slotL':'#slotR').append(el);requestAnimationFrame(()=>el.classList.add('in'));return}
+  $('#pops').append(el);requestAnimationFrame(()=>el.classList.add('in'));
+  const tuck=()=>{if(!el.isConnected)return;if(el.matches(':hover,:focus-within')){setTimeout(tuck,3000);return}el.classList.add('out');setTimeout(()=>{el.remove();nextPop()},260)};
+  setTimeout(tuck,12000);
+}
+function popNews(){
+  if(popsShown)return;popsShown=true;
+  const s=seen();popQueue=[];
+  ['left','right'].forEach(side=>{const n=NEWS[side];if(n&&n.on&&(n.title||n.text)&&s[side]!==nhash(n))popQueue.push([side,n])});
+  if(narrow()){nextPop()}else{popQueue.forEach(([side,n],i)=>setTimeout(()=>showPop(side,n),i*260));popQueue=[]}
+}
+
+/* admin-only news editor: saves to Firestore (site/news); admins are the uids in site/admins */
+const dlg=$('#newsDlg'),ndForm=$('#ndForm'),ndMsg=$('#ndMsg'),ndSave=$('#ndSave');
+const fs=side=>ndForm.querySelector('fieldset[data-side='+side+']');
+function openEditor(){
+  ['left','right'].forEach(side=>{const n=NEWS[side]||{},f=fs(side);f.elements.on.checked=!!n.on;f.elements.title.value=n.title||'';f.elements.text.value=n.text||'';f.elements.label.value=n.label||'';f.elements.link.value=n.link||''});
+  ndMsg.textContent='';ndSave.disabled=false;dlg.hidden=false;root.style.overflow='hidden';fs('left').elements.title.focus();
+}
+function closeEditor(){dlg.hidden=true;root.style.overflow='';$('#newsEdit').focus()}
+$('#newsEdit').addEventListener('click',openEditor);
+$('#ndCancel').addEventListener('click',closeEditor);
+dlg.addEventListener('keydown',e=>{if(e.key==='Escape')closeEditor()});
+ndForm.addEventListener('submit',async e=>{
+  e.preventDefault();if(!ACCT.user||!window.COVE_ACCT||!COVE_ACCT.enabled)return;
+  const next={};
+  for(const side of ['left','right']){
+    const f=fs(side).elements,link=f.link.value.trim();
+    if(link&&!okLink(link)){ndMsg.textContent='The '+side+' link has to start with https://';f.link.focus();return}
+    next[side]={on:f.on.checked,title:f.title.value.trim().slice(0,40),text:f.text.value.trim().slice(0,160),label:f.label.value.trim().slice(0,24),link};
+  }
+  ndSave.disabled=true;ndMsg.textContent='Saving…';
+  try{await COVE_ACCT.saveNews(next);NEWS=next;LIVE_NEWS=next;renderNewsBoard();ndMsg.textContent='Saved. Everyone sees it the next time they open C0VE.'}
+  catch(err){ndMsg.textContent=/permission/.test(String(err&&err.code||''))?'Only admins can change the news.':'Could not save. Try again in a moment.'}
+  ndSave.disabled=false;
+});
+/* ---------- tabs: Games, Online, Profile, Shop, About. The address bar keeps the tab (#online etc.) so Back works.
+   Only Games keeps the side rails; every other tab lays its own blocks out on the page. ---------- */
+const hashTab=()=>{const h=location.hash.slice(1);return TABS.includes(h)?h:h==='fame'?'online':'games'};
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+let tkT=0;
+function go(t){
+  if(!TABS.includes(t))t='games';
+  const was=TAB;TAB=t;document.body.dataset.tab=t;
+  TABS.forEach(k=>{const el=$('#t-'+k);if(!el)return;el.hidden=k!==t;if(k===t&&was!==t){el.classList.remove('in');void el.offsetWidth;el.classList.add('in')}});
+  $$('.tabs a').forEach(a=>{if(a.dataset.go===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  clearInterval(tkT);
+  if(t==='online'){renderNewsBoard();ticker();tkT=setInterval(tickCD,1000)}
+  if(t==='profile')initProfile();
+  if(t==='shop')shopIn();
+  return was!==t;
+}
+function nav(t,sec){
+  const changed=go(t),h='#'+TAB;
+  if(location.hash!==h){try{history.pushState(null,'',h)}catch(e){}}
+  if(sec){const el=document.getElementById(sec);if(el)requestAnimationFrame(()=>el.scrollIntoView({behavior:calm()?'auto':'smooth',block:'start'}))}
+  else if(changed){scrollTo(0,0);const hd=$('#t-'+TAB+' h2[tabindex]');if(hd)hd.focus({preventScroll:true})}
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-go]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  e.preventDefault();AU.tick();
+  if(a.dataset.ftab&&fTab!==a.dataset.ftab){fTab=a.dataset.ftab;store.set('cove-fame-tab',fTab);if(fSeen)loadFame()}
+  nav(a.dataset.go,a.dataset.sec);
+});
+addEventListener('popstate',()=>go(hashTab()));
+addEventListener('hashchange',()=>go(hashTab()));
+
+/* ---------- Online: the LED destination sign on the subway car ---------- */
+const cdText=()=>{const n=new Date(),s=Math.max(0,Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n)/1000));return [s/3600|0,(s/60|0)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':')};
+function tickCD(){const t=cdText();$$('#ledTrk .cd').forEach(e=>e.textContent=t);if(t==='00:00:00')setTimeout(ticker,1500)}
+let dayDivers=null;
+function ticker(){
+  const el=$('#ledTrk');if(!el)return;
+  const items=['Multiplayer: coming soon','Daily Dive #'+dayNo(),'New prompts in <b class="cd">'+cdText()+'</b>',
+    fameOn()?(dayDivers?num(dayDivers)+' '+(dayDivers===1?'diver':'divers')+' on today\'s board':'Leaderboards live'):ACCT.on===false?'Leaderboards offline':'Connecting'];
+  const run='<span>'+items.join('</span><span>')+'</span>';
+  el.innerHTML='<div>'+run+'</div><div aria-hidden="true">'+run+'</div>';
+  el.style.setProperty('--dur',Math.max(16,el.scrollWidth/2/60).toFixed(1)+'s');
+  if(fameOn()){const col='d'+dayNo();memo('tot|'+KRILL+'|'+col+'|',60e3,()=>COVE_ACCT.board.totals(KRILL,col)).then(t=>{const n=t&&t.players||0;if(n!==dayDivers){dayDivers=n;if(TAB==='online')ticker()}}).catch(()=>{})}
+}
+
+/* ---------- Online: news, pasted up as tear-off flyers ---------- */
+/* ---- Edit this list to post announcements (newest first) ---- */
+const POSTS=[
+ {d:'2026-12-04',tag:'Games',title:'Hold the Lagoon is here',text:'Build a reef of sea creatures and hold the giant clam from dawn to dark. Your progress and Lagoon Knowledge save to your account, and every run you finish earns XP.'},
+ {d:'2026-12-04',tag:'Krillion',title:'The newest Krillion is here',text:'152 prompts now, from food and animals to movies, science, travel and a whole lot of sports. Your stats and streak carry over.'},
+ {d:'2026-12-04',tag:'Music',title:'C0VE has a theme song',text:'Turn Sound on and it loops while you browse. It pauses during games, and you can switch it off in Profile settings.'},
+ {d:'2026-12-04',tag:'Site',title:'New Online and Profile pages',text:'Leaderboards, players, pods and your own icon kit. Friends, pods and multiplayer are on the way.'},
+  {d:'2026-12-03',tag:'Online',title:'Leaderboards are live',text:'Daily, weekly and all-time Krillion boards, plus an XP board for every player.'},
+ {d:'2026-12-02',tag:'Site',title:'C0VE is open',text:'Original browser games. Free to play, nothing to install.'}
+];
+const fmtDay=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}catch(e){return d}};
+let newsAll=false;
+function flyer(n,i,pin,hide){
+  const r=seeded('fly'+i+(n.title||'')),torn=new Set([1+Math.floor(r()*5),r()<.5?6:-1]),lab=pin?'C0VE':esc(n.tag||'news');
+  let tabs='';for(let k=0;k<7;k++)tabs+='<i'+(torn.has(k)?' class="gone"':'')+'>'+lab+'</i>';
+  return '<article class="fly'+(pin?' pin':'')+'"'+(hide?' hidden':'')+'><header class="fly-h"><span>'+(pin?'Pinned':esc(n.tag||'News'))+'</span>'+(n.d?'<time datetime="'+esc(n.d)+'">'+fmtDay(n.d)+'</time>':'')+'</header>'
+    +'<div class="fly-b"><h4>'+esc(n.title||'News')+'</h4>'+(n.text?'<p>'+esc(n.text)+'</p>':'')+(okLink(n.link)?'<a href="'+esc(n.link)+'" target="_blank" rel="noopener">'+esc(n.label||'Open link')+'</a>':'')+'</div>'
+    +'<div class="fly-tabs" aria-hidden="true">'+tabs+'</div></article>';
+}
+function renderNewsBoard(){
+  const el=$('#newsBoard');if(!el)return;const ns=LIVE_NEWS||NEWS||{};
+  const pins=['left','right'].map(k=>ns[k]).filter(n=>n&&n.on&&(n.title||n.text)),keep=Math.max(0,2-pins.length);
+  el.innerHTML=pins.map((n,i)=>flyer(n,i,true)).join('')+POSTS.map((n,i)=>flyer(n,i+2,false,!newsAll&&i>=keep)).join('')
+    +(POSTS.length>keep?'<button class="chip nw-more" type="button" data-newsall aria-expanded="'+newsAll+'">'+(newsAll?'Less news':'Older news ('+(POSTS.length-keep)+')')+'</button>':'');
+}
+$('#newsBoard').addEventListener('click',e=>{if(e.target.closest('[data-newsall]')){newsAll=!newsAll;AU.tick();renderNewsBoard()}});
+
+/* ---------- Online: players, written on a clipboard. Each row shows their best world placement next to that game's icon ---------- */
+let plSeen=false,plBusy=0;const PEOPLE=new Map();
+const mine=uid=>!!(ACCT.user&&ACCT.user.uid===uid);
+const avOf=(uid,av)=>mine(uid)?kitIco(PR.av):'<span class="kit dflt">'+ico(AVS[av]||'can')+'</span>';
+const kThumb=()=>{const g=GAMES.find(x=>x.code===KRILL);return g?cover(g,true):ico('krill')};
+const placeB=p=>p.krk?'<span class="pl-b" title="Krillion world placement"><span class="pl-g">'+kThumb()+'</span>#'+p.krk+'</span>':'<span class="pl-b lv">LV '+lvl(p.xp||0).L+'</span>';
+async function loadPlayers(){
+  const el=$('#apList');if(!el)return;plSeen=true;
+  if(ACCT.on===null){el.innerHTML='<p class="ap-none">Loading players…</p>';return}
+  if(!fameOn()){el.innerHTML='<p class="ap-none">'+(window.COVE_ACCT&&COVE_ACCT.reason==='offline'?'Can\'t reach the players list right now.':'Players show up once COVE Accounts are set up.')+'</p>';return}
+  const my=++plBusy;
+  try{
+    const A=COVE_ACCT.board,[xs,ks]=await Promise.all([memo('top25|xp|all|',60e3,()=>A.top('xp','all',25)),memo('top25|'+KRILL+'|all|',60e3,()=>A.top(KRILL,'all',25))]);
+    if(my!==plBusy)return;
+    const kr=new Map(ranked(ks).map(x=>[x.uid,x]));
+    const list=ranked(xs).map(x=>{const k=kr.get(x.uid),p=Object.assign(PEOPLE.get(x.uid)||{},{uid:x.uid,tag:x.tag,av:x.av,title:x.title,xp:x.v,kv:k?k.v:0,krk:k?k.rk:0});PEOPLE.set(x.uid,p);return p});
+    el.innerHTML='<h4 class="ap-h">Friends</h4><p class="ap-none">No friends yet. Friend requests are coming soon.</p>'
+      +'<h4 class="ap-h">Everyone <small>'+list.length+'</small></h4>'
+      +(list.length?'<ol class="ap-list">'+list.map(p=>'<li'+(mine(p.uid)?' class="me"':'')+'><button type="button" class="ap-r" data-peek="'+esc(p.uid)+'"><span class="ap-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><b>'+esc(p.tag)+(mine(p.uid)?'<small> you</small>':'')+'</b>'+placeB(p)+'</button></li>').join('')+'</ol>':'<p class="ap-none">Nobody here yet.</p>');
+  }catch(e){if(my!==plBusy)return;el.innerHTML='<p class="ap-none">Couldn\'t load players.</p><button class="chip" type="button" data-pretry>Try again</button>'}
+}
+$('#apList').addEventListener('click',e=>{if(e.target.closest('[data-pretry]')){bust('xp');loadPlayers()}});
+if(window.IntersectionObserver){const io3=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io3.disconnect();loadPlayers()}},{rootMargin:'120px 0px'});io3.observe($('#players'))}else loadPlayers();
+
+/* tap a player: their card pops up like a die-cut sticker */
+let pkFrom=null;
+function peekHTML(p){
+  const row=(k,v)=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>';
+  return '<span class="pk-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><h3 id="pkT">'+esc(p.tag)+'</h3><p class="pk-t">'+esc(p.title||'Player')+(p.xp!=null?' &middot; LV '+lvl(p.xp).L:'')+(mine(p.uid)?' &middot; you':'')+'</p>'
+    +'<dl class="pk-st">'+row('XP',p.xp!=null?num(p.xp):'---')+row('Krillion best',p.kv?num(p.kv)+' m':'---')+row('World placement',p.krk?'#'+p.krk+' in Krillion':'---')+'</dl>'
+    +'<div class="pk-act"><button class="chip" type="button" disabled>Add friend</button><button class="chip" type="button" disabled>Challenge</button></div><p class="pk-soon">Friends and challenges are coming soon.</p>';
+}
+async function peek(uid,from){
+  let p=PEOPLE.get(uid);if(!p)return;pkFrom=from||null;
+  $('#pkBody').innerHTML=peekHTML(p);$('#peek').hidden=false;AU.tick();setTimeout(()=>$('#pkX').focus(),30);
+  if((p.xp==null||!p.krk)&&fameOn()){
+    const A=COVE_ACCT.board;
+    try{const [x,k]=await Promise.all([memo('me|xp|all|'+uid,30e3,()=>A.mine('xp','all',uid)),memo('me|'+KRILL+'|all|'+uid,30e3,()=>A.mine(KRILL,'all',uid))]);
+      if(x)p.xp=x.v;if(k){p.kv=k.v;p.krk=(await memo('ab|'+KRILL+'|all|'+k.v,30e3,()=>A.above(KRILL,'all','v',k.v)))+1}
+      if(!$('#peek').hidden&&$('#pkT')&&$('#pkT').textContent===p.tag)$('#pkBody').innerHTML=peekHTML(p)}catch(e){}
+  }
+}
+function unpeek(){if($('#peek').hidden)return;$('#peek').hidden=true;if(pkFrom&&pkFrom.isConnected)pkFrom.focus();pkFrom=null}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-peek]');if(b){peek(b.dataset.peek,b);return}if(e.target.id==='peek'||e.target.closest('#pkX'))unpeek()});
+addEventListener('keydown',e=>{if(e.key==='Escape')unpeek()});
+
+/* ---------- Profile: settings (two colorways, games view, sound) ---------- */
+function canSvg(p){
+  return '<svg viewBox="0 0 60 120" aria-hidden="true"><rect x="26" y="0" width="8" height="6" rx="1.5" fill="#d9d6cf"/><path d="M15 22c0-9 6-14 15-14s15 5 15 14z" fill="'+p[8]+'"/>'
+   +'<rect x="10" y="22" width="40" height="94" rx="7" fill="'+p[2]+'"/><rect x="10" y="44" width="40" height="44" fill="'+p[10]+'"/><rect x="10" y="80" width="40" height="8" fill="'+p[8]+'"/><rect x="10" y="88" width="40" height="5" fill="'+p[6]+'"/>'
+   +'<rect x="14" y="26" width="5" height="86" rx="2.5" fill="#fff" opacity=".22"/><rect x="38" y="22" width="12" height="94" rx="6" fill="#000" opacity=".18"/><rect x="10" y="22" width="40" height="94" rx="7" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/></svg>';
+}
+function renderSettings(){const el=$('#cwCans');if(el)el.innerHTML=P.map((p,i)=>'<button class="can" type="button" data-i="'+i+'" aria-pressed="'+(i===cur)+'">'+canSvg(p)+'<span class="cn">'+esc(p[0])+'</span><em>Wearing</em></button>').join('')}
+function wearCW(i){wear(i,true);AU.swap();checkStickers();saveP();renderProfile()}
+document.addEventListener('click',e=>{const b=e.target.closest('.can[data-i]');if(b&&+b.dataset.i!==cur)wearCW(+b.dataset.i)});
+$('#cwBtn').addEventListener('click',()=>wearCW(cur+1));
+
+/* ---------- Shop: a corner store with the shutter half down ---------- */
+const SHOP=[['New icons','box'],['Kit colors','sheet'],['Card frames','frame'],['Tag styles','marker'],['Spray trails','can'],['Mystery crate','crate']];
+const SHOP_ART={
+  frame:'<rect x="14" y="14" width="52" height="72" rx="3" fill="var(--paper)"/><rect x="21" y="21" width="38" height="58" fill="none" stroke="var(--acc)" stroke-width="5"/><path d="M27 70l9-12 6 7 5-5 7 10z" fill="var(--blk)"/><circle cx="33" cy="35" r="4" fill="var(--blk)"/>',
+  marker:'<rect x="30" y="30" width="22" height="56" rx="4" fill="var(--paper)"/><rect x="30" y="50" width="22" height="18" fill="var(--acc)"/><rect x="31" y="8" width="20" height="24" rx="4" fill="var(--blk)"/><rect x="34" y="34" width="4" height="48" rx="2" fill="#fff" opacity=".35"/>',
+  can:'<rect x="36" y="8" width="8" height="6" rx="1.5" fill="#d9d6cf"/><path d="M25 26c0-8 6-12 15-12s15 4 15 12z" fill="var(--acc)"/><rect x="22" y="26" width="36" height="60" rx="6" fill="var(--paper)"/><rect x="22" y="44" width="36" height="22" fill="var(--blk)"/><rect x="26" y="30" width="4" height="52" rx="2" fill="#fff" opacity=".35"/>',
+  box:'<rect x="10" y="36" width="60" height="50" rx="3" fill="var(--blk)"/><path d="M10 36l8-12h44l8 12z" fill="var(--paper)"/><circle cx="40" cy="61" r="12" fill="var(--paper)"/><path d="m40 52 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="var(--acc)"/>',
+  sheet:'<g transform="rotate(-6 40 52)"><rect x="14" y="18" width="52" height="68" rx="4" fill="var(--white)"/><circle cx="30" cy="38" r="9" fill="var(--acc)"/><circle cx="51" cy="37" r="9" fill="#4b8df0"/><circle cx="30" cy="63" r="9" fill="#f2c230"/><circle cx="51" cy="62" r="9" fill="#e85d9a"/></g>',
+  crate:'<rect x="8" y="30" width="64" height="56" rx="2" fill="var(--blk)"/><path d="M8 48h64M8 67h64" stroke="rgba(0,0,0,.3)" stroke-width="3"/><text x="40" y="74" text-anchor="middle" font-family="Saira Stencil One,Impact,sans-serif" font-size="38" fill="var(--paper)">?</text>'
+};
+function shopIn(){
+  const el=$('#shelf');if(el&&!el.firstChild)el.innerHTML=SHOP.map(([n,k],i)=>'<li class="it" style="--k:'+i+'"><svg class="it-art" viewBox="0 0 80 90" aria-hidden="true">'+SHOP_ART[k]+'</svg><b>'+n+'</b><span class="it-tag">Soon</span></li>').join('');
+  const w=$('.bd-win');if(w&&!calm()){w.classList.remove('drop');void w.offsetWidth;w.classList.add('drop');AU.noise(.35,.12,500)}
+}
+
+/* ---------- background music: the C0VE theme loops while you browse.
+   Plays only with Sound on (and Music on in Profile settings); fades out while a game is open or the tab is hidden. ---------- */
+const MUS={buf:null,src:null,g:null,busy:false,fail:false,at:0,t0:0};
+let musicOn=store.get('cove-music')!=='0';
+const wantMusic=()=>AU.on&&musicOn&&player.hidden&&!document.hidden&&!$('#intro');
+async function musLoad(){
+  if(MUS.buf||MUS.busy||MUS.fail)return;MUS.busy=true;
+  try{const r=await fetch('music/cove-theme.ogg');if(!r.ok)throw 0;MUS.buf=await AU.c.decodeAudioData(await r.arrayBuffer())}catch(e){MUS.fail=true}
+  MUS.busy=false;syncMusic();
+}
+function syncMusic(){
+  if(wantMusic()){
+    AU.init();if(!AU.c)return musLabel();
+    if(AU.c.state!=='running'){AU.c.resume().then(()=>{if(AU.c.state==='running')syncMusic()}).catch(()=>{});return musLabel()}
+    if(!MUS.buf){musLoad();return musLabel()}
+    if(!MUS.src){
+      const c=AU.c,g=c.createGain(),s=c.createBufferSource(),d=MUS.buf.duration;
+      g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(.3,c.currentTime+1);g.connect(c.destination);
+      s.buffer=MUS.buf;s.loop=true;s.connect(g);s.start(0,MUS.at%d);MUS.t0=c.currentTime-MUS.at;MUS.src=s;MUS.g=g;
+    }
+  }else if(MUS.src&&AU.c){
+    const c=AU.c,t=c.currentTime,s=MUS.src,g=MUS.g;MUS.at=(t-MUS.t0)%MUS.buf.duration;
+    g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.4);s.stop(t+.45);MUS.src=MUS.g=null;
+  }
+  musLabel();
+}
+function musLabel(){
+  const b=$('#musBtn');if(b){b.setAttribute('aria-pressed',musicOn);b.textContent=musicOn?'Music on':'Music off'}
+  $$('.ib[data-snd]').forEach(x=>{x.classList.toggle('mus',!!MUS.src);if(MUS.src)x.title='Sound on, music playing'});
+}
+$$('[data-snd]').forEach(b=>b.addEventListener('click',()=>setTimeout(syncMusic,0)));
+$('#musBtn').addEventListener('click',()=>{musicOn=!musicOn;store.set('cove-music',musicOn?'1':'0');AU.tick();syncMusic()});
+new MutationObserver(syncMusic).observe(player,{attributes:true,attributeFilter:['hidden']});
+document.addEventListener('visibilitychange',syncMusic);
+/* browsers only allow sound after a tap or key press */
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(!MUS.src&&wantMusic())setTimeout(syncMusic,0)},true));
+musLabel();
+
+/* ---------- game saves follow your C0VE account.
+   Games keep their saves in this browser's storage like normal. C0VE learns which keys each game uses,
+   copies them into your account while you play and when you close the game, and puts your copy back before the game opens,
+   so two players on one Chromebook never share a save, and a signed-in save follows you to any Chromebook. ---------- */
+function svOwner(){return ACCT.user?ACCT.user.uid:'guest'}
+function svHub(k){return /^(cove|lagoon-|firebase)/i.test(k)}
+function svKeys(g){let k=[];try{k=JSON.parse(store.get('cove-gk-'+g.code)||'[]')}catch(e){}return [...new Set([...(g.saves||[]),...k])].filter(x=>!svHub(x))}
+function svRead(o,code){try{const s=JSON.parse(store.get('cove-sv-'+o+'-'+code)||'null');return s&&s.d&&typeof s.d==='object'?s:null}catch(e){return null}}
+function svWrite(o,code,s){store.set('cove-sv-'+o+'-'+code,JSON.stringify(s))}
+function svLive(keys){const d={};keys.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)d[k]=v});return d}
+function svApply(keys,s){keys.forEach(k=>{if(!s||!(k in s.d))localStorage.removeItem(k)});if(s)for(const k in s.d){try{localStorage.setItem(k,s.d[k])}catch(e){}}}
+function svSnap(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!svHub(k))o[k]=localStorage.getItem(k)}return o}
+/* the saves sitting in storage belong to whoever last played; hand them over when someone else signs in */
+function swapSaves(){
+  try{const o=svOwner();GAMES.forEach(g=>{const keys=svKeys(g);if(!keys.length)return;const was=store.get('cove-svo-'+g.code);
+    if(!was){const live=svLive(keys);if(Object.keys(live).length&&!svRead(o,g.code))svWrite(o,g.code,{d:live,t:Date.now(),up:0});store.set('cove-svo-'+g.code,o);return}
+    if(was===o)return;
+    const live=svLive(keys),old=svRead(was,g.code);if(!old||JSON.stringify(old.d)!==JSON.stringify(live))svWrite(was,g.code,{d:live,t:Date.now(),up:old?old.up:0});
+    svApply(keys,svRead(o,g.code));store.set('cove-svo-'+g.code,o)})}catch(e){}
+}
+var svBefore=null,svTimer=0,svPushT={},svCloudOff=false;
+const svPerm=e=>/permission/i.test(String(e&&(e.code||e.message)||e));
+async function savesIn(g){
+  swapSaves();
+  const o=svOwner(),keys=svKeys(g);let s=svRead(o,g.code),fromCloud=false;
+  if(ACCT.user&&window.COVE_ACCT&&COVE_ACCT.loadSave&&!svCloudOff){
+    try{const c=await Promise.race([COVE_ACCT.loadSave(ACCT.user.uid,g.code),new Promise(r=>setTimeout(()=>r(null),2500))]);
+      if(c&&typeof c.data==='string'&&(!s||(+c.t||0)>(s.t||0))){s={d:JSON.parse(c.data),t:+c.t||Date.now(),up:1};svWrite(o,g.code,s);fromCloud=true}}
+    catch(e){if(svPerm(e))svCloudOff=true}
+  }
+  if(fromCloud)svApply(keys.concat(Object.keys(s.d)),s);
+  store.set('cove-svo-'+g.code,o);svBefore=svSnap();
+  clearInterval(svTimer);svTimer=setInterval(()=>{if(plGame===g)savesOut(g,false)},15000);
+  if(fromCloud)setTimeout(()=>say('Save loaded from your account'),600);
+}
+function savesOut(g,now){
+  if(!g)return;
+  const snap=svSnap(),learn=new Set(svKeys(g));
+  if(svBefore){for(const k in snap)if(snap[k]!==svBefore[k])learn.add(k);for(const k in svBefore)if(!(k in snap))learn.add(k)}
+  const keys=[...learn];store.set('cove-gk-'+g.code,JSON.stringify(keys));svBefore=snap;
+  const d={};keys.forEach(k=>{if(k in snap)d[k]=snap[k]});
+  const o=svOwner(),old=svRead(o,g.code);
+  if(!old||JSON.stringify(old.d)!==JSON.stringify(d))svWrite(o,g.code,{d,t:Date.now(),up:0});
+  store.set('cove-svo-'+g.code,o);
+  if(now)savesPush(g.code);else if(!svPushT[g.code])svPushT[g.code]=setTimeout(()=>savesPush(g.code),60000);
+}
+async function savesPush(code){
+  clearTimeout(svPushT[code]);svPushT[code]=0;
+  if(!ACCT.user||!window.COVE_ACCT||!COVE_ACCT.saveSave||svCloudOff)return;
+  const uid=ACCT.user.uid,s=svRead(uid,code);if(!s||s.up)return;
+  const data=JSON.stringify(s.d);if(data.length>700000)return;
+  try{await COVE_ACCT.saveSave(uid,code,data,s.t);const c=svRead(uid,code);if(c&&c.t===s.t){c.up=1;svWrite(uid,code,c)}}catch(e){if(svPerm(e))svCloudOff=true}
+}
+function savesClose(g){clearInterval(svTimer);setTimeout(()=>savesOut(g,true),250)}
+addEventListener('pagehide',()=>{if(plGame)savesOut(plGame,true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&plGame)savesOut(plGame,true)});
+/* a brand-new account keeps the guest's game saves from this Chromebook */
+function adoptSaves(uid){GAMES.forEach(g=>{const s=svRead('guest',g.code);if(s){svWrite(uid,g.code,Object.assign(s,{up:0}));store.set('cove-sv-guest-'+g.code,'');svApply(svKeys(g),s)}if(store.get('cove-svo-'+g.code)==='guest')store.set('cove-svo-'+g.code,uid)})}
+
+/* header icons + start on the tab in the address bar (Games by default) */
+$('.tools .rnd').innerHTML=SVG('<rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M8.5 8.5h.01M15.5 15.5h.01M12 12h.01M15.5 8.5h.01M8.5 15.5h.01" stroke-width="3"/>');
+{const gi=$('.lb-game .lb-gi'),kg=GAMES.find(g=>g.code===KRILL);if(gi&&kg)gi.innerHTML=cover(kg,true)}
+go(hashTab());
+if(location.hash==='#fame')requestAnimationFrame(()=>$('#fame').scrollIntoView());
+
+}
+</script>
+</body>
+</html>

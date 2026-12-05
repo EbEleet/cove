@@ -1,0 +1,218 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Krillion Daily Dive</title>
+<meta name="theme-color" content="#0b1029">
+  <meta name="description" content="Krillion Daily Dive — a deep-sea trivia game.">
+
+  
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🦐%3C/text%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Doto:wght@700;900&family=Jersey+10&family=VT323&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/styles.css">
+<noscript><div style="position:fixed;inset:0;z-index:999;display:grid;place-items:center;padding:24px;background:#0b1029;color:#eaf2ff;font:18px/1.5 system-ui,sans-serif;text-align:center">This preview can’t run the game. Open index.html in Safari, Chrome or Firefox.</div></noscript>
+  <div id="bootErr" hidden style="position:fixed;inset:0;z-index:999;display:grid;place-items:center;padding:24px;background:#0b1029;color:#eaf2ff;font:16px/1.5 system-ui,sans-serif;text-align:center"><div><p style="font-size:20px;margin:0 0 8px">The game couldn’t start.</p><p style="margin:0 0 12px;color:#8d9ccc">If you opened index.html from a file preview, open it in Safari, Chrome or Firefox instead. Keep the css and js folders next to it.</p><code style="white-space:pre-wrap;color:#ff9bb0;font-size:13px"></code></div></div>
+  <script>window.__kerr=[];addEventListener("error",function(e){__kerr.push((e.message||"script error")+(e.filename?" ("+e.filename.split("/").pop()+":"+e.lineno+")":""))});setTimeout(function(){if(window.__kb)return;var d=document.getElementById("bootErr");d.hidden=false;d.querySelector("code").textContent=__kerr.join("\n")||"The game scripts didn't load."},4000);</script>
+
+  <!-- Ocean graphics -->
+  <canvas id="sea" aria-hidden="true"></canvas>
+  <div class="vig" id="vig"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <canvas id="top" aria-hidden="true"></canvas>
+  <div id="flash"></div>
+  <div id="flashBad"></div>
+  <div id="cap" aria-live="polite"></div>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="zoneBn" aria-hidden="true"><small>ENTERING</small><b></b><em></em></div>
+
+  <!-- Depth indicator -->
+  <div id="gauge" aria-hidden="true">
+    <b style="top:2.9%"></b>
+    <b style="top:14.3%"></b>
+    <b style="top:57.1%"></b>
+    <b style="top:85.7%"></b>
+    <i id="gaugeI" style="top:0"></i>
+  </div>
+
+  <!-- Title screen -->
+  <section id="title" class="hid" aria-label="Krillion Daily Dive">
+    <h1 class="logo" id="logo" aria-label="Krillion"></h1>
+    <div class="tsub mono" id="tSub">DAILY DIVE</div>
+    <div class="tbtns">
+      <button type="button" class="go dsp" id="tDive">DIVE ▸</button>
+      <button type="button" id="tFree" class="mono">UNLIMITED</button>
+    </div>
+    <div class="tstat mono" id="tStat"></div>
+    <div class="tmeta mono sm mu" id="tMeta"></div>
+    <div class="tsm mono"><button type="button" id="tHelp">HOW TO PLAY</button><button type="button" id="tStats">STATS</button><button type="button" id="tSnd" aria-label="Toggle sound">🔊</button></div>
+    <div class="tcue mono sm" id="tCue">tap dive to start · sound on 🔊</div>
+  </section>
+
+  <!-- Dive cinematic readout -->
+  <div id="meter" aria-hidden="true"><small id="mLbl">ANSWER LOCKED</small><small class="m2">DIVING</small><b id="mDepth">0 m</b><em id="mZone"></em><i>▼ ▼ ▼</i><span class="mono">tap to skip</span></div>
+
+  <!-- One in a Krillion takeover -->
+  <div id="kroll" aria-hidden="true">
+    <div class="kr-dark"></div><canvas id="krSt" class="kr-st" width="192" height="108"></canvas><div class="kr-rays"></div><div class="kr-core"></div><i class="kr-ring"></i><i class="kr-ring r2"></i><i class="kr-ring r3"></i>
+    <div class="kr-txt"><b class="kr-pre">ONE IN A</b><strong class="kr-word"><span style="--k:0">K</span><span style="--k:1">R</span><span style="--k:2">I</span><span style="--k:3">L</span><span style="--k:4">L</span><span style="--k:5">I</span><span style="--k:6">O</span><span style="--k:7">N</span></strong><em class="kr-aura">+1000 METERS</em></div>
+    <div class="kr-scan"></div><div class="kr-vig"></div><div class="kr-flash"></div>
+  </div>
+
+  <!-- Deep Cut: the answer sinks into the dark in a spotlight -->
+  <div id="dcut" aria-hidden="true">
+    <div class="dc-dark"></div>
+    <div class="dc-title">DEEP CUT</div>
+    <div class="dc-sink"><div class="dc-beam"></div><div class="dc-spot"></div><i class="dc-flare"></i><i class="dc-flare f2"></i><i class="dc-flare f3"></i><div class="dc-bub"><b style="--x:7px;--s:5px;--d:1304ms;--w:666ms"></b><b style="--x:-28px;--s:4px;--d:1448ms;--w:96ms"></b><b style="--x:12px;--s:9px;--d:959ms;--w:519ms"></b><b style="--x:-7px;--s:4px;--d:988ms;--w:444ms"></b><b style="--x:19px;--s:4px;--d:1146ms;--w:92ms"></b><b style="--x:20px;--s:4px;--d:1479ms;--w:126ms"></b><b style="--x:-6px;--s:9px;--d:963ms;--w:590ms"></b><b style="--x:16px;--s:4px;--d:1126ms;--w:47ms"></b><b style="--x:-17px;--s:6px;--d:1329ms;--w:147ms"></b><b style="--x:-19px;--s:9px;--d:1215ms;--w:573ms"></b><b style="--x:-11px;--s:4px;--d:1495ms;--w:584ms"></b><b style="--x:-10px;--s:6px;--d:999ms;--w:560ms"></b><b style="--x:-26px;--s:9px;--d:961ms;--w:633ms"></b><b style="--x:-8px;--s:7px;--d:1444ms;--w:437ms"></b><b style="--x:6px;--s:7px;--d:1499ms;--w:464ms"></b><b style="--x:12px;--s:6px;--d:1154ms;--w:184ms"></b></div><div class="dc-pill"><span id="dcWord"></span> ▾</div></div>
+  </div>
+
+  <div class="wrap" id="wrap">
+
+    <!-- Header -->
+    <header class="hud">
+      <div class="pnl" id="depthPnl">
+        <div class="lb">DEPTH</div>
+        <div class="v cy" id="depthTx">0m</div>
+        <div class="zn" id="zoneTx">Sunlight Zone</div>
+        <div class="env mono" id="envTx">1 ATM · 20°C · ☀100%</div>
+      </div>
+
+      <div class="mid">
+        <div class="pips" id="pips" aria-label="Dive progress"></div>
+        <div class="lb" id="hNum">PROMPT 1 OF 7</div>
+      </div>
+
+      <div class="pnl sc">
+        <div class="lb">SCORE</div>
+        <div class="v pk" id="score">0</div>
+      </div>
+    </header>
+
+    <!-- Main game -->
+    <main id="play">
+
+      <section class="glass pc" id="prompt">
+        <div class="chip mono" id="pNum">PROMPT 1 OF 7</div>
+        <span id="pTag" class="hid"></span>
+        <h2 id="pTitle">Preparing your dive…</h2>
+        <p class="mu">rarer answers sink deeper</p>
+      </section>
+
+      <form id="form" class="ic" autocomplete="off">
+
+        <div id="ban" class="ban hid" role="alert">
+          ⚠ NOT IN DATABASE. Try again or pass. The timer’s still running!
+        </div>
+
+        <div class="r2">
+
+          <div class="tm" aria-label="Time remaining">
+            <svg viewBox="0 0 52 52" aria-hidden="true">
+              <circle class="g0" cx="26" cy="26" r="22"></circle>
+              <circle id="tRing" class="g1" cx="26" cy="26" r="22"></circle>
+            </svg>
+            <b id="tNum">25</b>
+          </div>
+
+          <div class="inw">
+            <input
+              id="inp"
+              aria-label="Your answer"
+              placeholder="type one answer…"
+              spellcheck="false"
+              autocomplete="off"
+              autocapitalize="off"
+              enterkeyhint="send">
+            <i class="tb" aria-hidden="true"></i>
+          </div>
+
+          <button class="go" type="submit">DIVE</button>
+          <button type="button" id="pass" class="mono">PASS</button>
+
+        </div>
+
+        <div class="sm mono mu hint" id="hint">ENTER = dive · ESC ×2 = pass</div>
+
+      </form>
+
+      <section id="rev" class="glass rv hid" aria-live="polite"></section>
+
+    </main>
+
+    <!-- End screen -->
+    <section id="end" class="glass en hid" aria-live="polite"></section>
+
+    <!-- Controls -->
+    <nav class="dock mono" aria-label="Game controls">
+
+      <span class="sm mu" id="dayLbl">DAILY DIVE</span>
+
+      <div class="modes">
+        <button type="button" id="mDaily" class="on">Daily</button>
+        <button type="button" id="mFree">Unlimited</button>
+      </div>
+
+      <div class="btns">
+        <button type="button" id="bHome" aria-label="Home screen">⌂</button>
+        <button type="button" id="bMute" aria-label="Toggle all sound">🔊</button>
+        <button type="button" id="bMusic" aria-label="Toggle music">🎵</button>
+        <button type="button" id="bStats" aria-label="View statistics">📊</button>
+        <button type="button" id="bHelp" aria-label="How to play">❓</button>
+      </div>
+
+    </nav>
+
+
+  </div>
+
+  <!-- Statistics -->
+  <div class="modal hid" id="statsM" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+    <div class="glass mb">
+      <button type="button" class="x" data-x aria-label="Close">✕</button>
+      <h3 class="dsp" id="statsTitle">DIVE LOGS</h3>
+      <div id="statsBody"></div>
+      <button type="button" id="reset" class="lnk">Clear local logs</button>
+    </div>
+  </div>
+
+  <!-- Help -->
+  <div class="modal hid" id="helpM" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="glass mb">
+      <button type="button" class="x" data-x aria-label="Close">✕</button>
+      <h3 class="dsp" id="helpTitle">HOW TO DIVE</h3>
+      <div id="helpBody"></div>
+    </div>
+  </div>
+
+  <!-- In-game confirm -->
+  <div class="modal hid" id="askM" role="alertdialog" aria-modal="true" aria-labelledby="askT">
+    <div class="glass mb ask">
+      <h3 class="dsp" id="askT">ARE YOU SURE?</h3>
+      <p id="askB"></p>
+      <div class="askb"><button type="button" class="go dsp" id="askY">YES</button><button type="button" id="askN" data-x>CANCEL</button></div>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script src="js/core.js"></script>
+  <script src="js/data/questions.js"></script>
+  <script src="js/data/pack1.js"></script>
+  <script src="js/data/pack2.js"></script>
+  <script src="js/data/pack3.js"></script>
+  <script src="js/data/pack4.js"></script>
+  <script src="js/data/pack5.js"></script>
+  <script src="js/data/pack6.js"></script>
+  <script src="js/data/pack7.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/ruler.js"></script>
+  <script src="js/ocean.js"></script>
+  <script src="js/depthfx.js"></script>
+  <script src="js/life.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+
+</body></html>

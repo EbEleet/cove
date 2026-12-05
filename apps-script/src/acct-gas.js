@@ -1,0 +1,125 @@
+/* C0VE on Apps Script: the page talks to the script (Code.gs) through google.script.run.
+   COVE_ACCT is the same account interface the GitHub version gets from Firebase, so the rest of the page
+   doesn't care where accounts live. Players are signed in with their school Google account automatically;
+   the only thing they do is pick a username the first time. COVE_GAS loads the games and the music through the script, which pulls them from GitHub. */
+(function () {
+  var api = { enabled: false, user: null, reason: '', google: true };
+  window.COVE_ACCT = api;
+  var resolveReady; api.ready = new Promise(function (r) { resolveReady = r; });
+  var fire = function (type, detail) { dispatchEvent(new CustomEvent(type, { detail: detail })); };
+  var hasRun = !!(window.google && google.script && google.script.run);
+
+  function device() {
+    var u = navigator.userAgent || '';
+    var os = /CrOS/.test(u) ? 'Chromebook' : /iPhone|iPad/.test(u) ? 'iPhone or iPad' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac OS X/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : 'Other';
+    var br = /Edg\//.test(u) ? 'Edge' : /Firefox\//.test(u) ? 'Firefox' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : '';
+    return br ? os + ' · ' + br : os;
+  }
+
+  /* one server function, with a couple of retries when the script is busy */
+  function call(fn) {
+    var args = [].slice.call(arguments, 1);
+    return new Promise(function (res, rej) {
+      if (!hasRun) { rej(new Error('cove-noscript')); return; }
+      var tries = 0;
+      var go = function () {
+        google.script.run.withSuccessHandler(res).withFailureHandler(function (e) {
+          var m = String(e && e.message || e);
+          if (++tries < 3 && !/^cove-|cove-/.test(m)) setTimeout(go, 700 * tries + Math.random() * 600); else rej(e);
+        })[fn].apply(null, args);
+      };
+      go();
+    });
+  }
+  /* calls made within a few milliseconds of each other travel together in one trip */
+  var queue = [], timer = 0;
+  function q(fn) {
+    var args = [].slice.call(arguments, 1);
+    return new Promise(function (res, rej) {
+      queue.push({ fn: fn, args: args, res: res, rej: rej });
+      if (!timer) timer = setTimeout(flush, 12);
+    });
+  }
+  function flush() {
+    timer = 0;
+    var list = queue.splice(0, 40);
+    if (queue.length) timer = setTimeout(flush, 0);
+    call('batch', list.map(function (x) { return [x.fn, x.args]; })).then(function (out) {
+      list.forEach(function (x, i) { var r = out && out[i]; if (r && r.ok) x.res(r.v); else x.rej(new Error(r ? r.e : 'cove-batch')); });
+    }, function (e) { list.forEach(function (x) { x.rej(e); }); });
+  }
+  var plain = function (o) { return JSON.parse(JSON.stringify(o == null ? null : o)); };
+  var when = function (t) { return t ? new Date(t) : null; };
+  var rowIn = function (r) { if (r) r.at = when(r.at); return r; };
+
+  var cached = {};
+  api.signUp = function (u) {
+    return q('claim', u, device()).then(function (user) { api.user = user; cached.profile = null; fire('cove:auth', { user: user, how: 'explicit' }); return user; });
+  };
+  api.signIn = api.signUp;
+  api.signOut = function () { return Promise.resolve(); };
+  api.loadProfile = function () {
+    if ('profile' in cached) { var p = cached.profile; delete cached.profile; return Promise.resolve(p); }
+    return q('loadProfile');
+  };
+  api.saveProfile = function (uid, data) { return q('saveProfile', plain(data)); };
+  api.logins = function () { return q('logins').then(function (l) { return (l || []).map(function (x) { return { how: x.how || '', device: x.device || '', at: when(x.at) }; }); }); };
+  api.loadSave = function (uid, code) { return q('loadSave', code); };
+  api.saveSave = function (uid, code, data, t) { return q('saveSave', code, data, t); };
+  api.loadNews = function () {
+    if ('news' in cached) { var n = cached.news; delete cached.news; return Promise.resolve(n); }
+    return q('loadNews');
+  };
+  api.saveNews = function (n) { return q('saveNews', plain(n)); };
+  api.isAdmin = function () {
+    if ('admin' in cached) { var a = cached.admin; delete cached.admin; return Promise.resolve(a); }
+    return q('isAdmin').catch(function () { return false; });
+  };
+  api.board = {
+    scope: 'global',
+    submit: function (game, uid, run, c, seed, parts) { return q('bSubmit', game, plain(run), plain(c), seed || 0, parts || null); },
+    syncXP: function (uid, xp, c) { return q('bSyncXP', xp, plain(c)); },
+    refresh: function (game, col, uid, c) { return q('bRefresh', game, col, plain(c)); },
+    top: function (game, col, n) { return q('bTop', game, col, n).then(function (r) { return (r || []).map(rowIn); }); },
+    above: function (game, col, field, value) { return q('bAbove', game, col, field, value); },
+    totals: function (game, col) { return q('bTotals', game, col); },
+    mine: function (game, col, uid) { return q('bMine', game, col, uid).then(rowIn); },
+    around: function (game, col, v, uid, n) { return q('bAround', game, col, v, uid, n).then(function (r) { return { up: (r.up || []).map(rowIn), down: (r.down || []).map(rowIn) }; }); },
+    spread: function (game, col, edges) { return q('bSpread', game, col, edges); },
+    remove: function (game, cols, uid) { return q('bRemove', game, cols, uid); }
+  };
+
+  /* start: who's here? (after the page's own script has set up its listeners) */
+  function start() { q('boot', device()).then(function (b) {
+    if (!b || b.nogoogle) {
+      api.reason = 'nogoogle'; resolveReady(null); fire('cove:acct', { on: false, reason: api.reason }); fire('cove:auth', { user: null }); return;
+    }
+    api.enabled = true;
+    cached.news = b.news || null; cached.admin = !!b.admin;
+    if (b.user) cached.profile = b.profile || null;
+    fire('cove:acct', { on: true });
+    api.user = b.user || null;
+    resolveReady(api.user);
+    fire('cove:auth', { user: api.user, how: 'resumed' });
+  }, function () {
+    api.reason = 'offline'; resolveReady(null); fire('cove:acct', { on: false, reason: api.reason }); fire('cove:auth', { user: null });
+  }); }
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', start); else setTimeout(start, 0);
+
+  /* ---------- games and music: the script puts each game together (Krillion straight from its own repo) ---------- */
+  var pages = {};
+  function load(g) {
+    var name = String(g.src || '').split('/')[1];
+    if (pages[name]) return Promise.resolve(pages[name]);
+    return call('getGame', name).then(function (h) { pages[name] = h; return h; });
+  }
+  function music() {
+    return call('getMusic').then(function (b64) {
+      if (!b64) throw new Error('nomusic');
+      var bin = atob(b64.replace(/\s+/g, '')), u = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      return u.buffer;
+    });
+  }
+  window.COVE_GAS = { url: '__COVE_URL__', load: load, music: music };
+})();

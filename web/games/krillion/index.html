@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1029">
+<title>Krillion Daily Dive</title>
+<style>
+html,body{margin:0;height:100%;background:#0b1029;color:#eaf2ff;font:16px/1.5 system-ui,sans-serif}
+#ld{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
+#ld p{margin:0;letter-spacing:.02em;opacity:.85}
+.bar{width:180px;height:4px;border-radius:2px;background:#1c2550;overflow:hidden;margin:14px auto 0}
+.bar i{display:block;height:100%;width:6%;background:#7fd3ff;transition:width .2s}
+#ld.err .bar{display:none}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div id="ld"><div><p id="ldt">Loading Krillion…</p><div class="bar"><i id="ldb"></i></div></div></div>
+<script>
+/* Krillion loader for C0VE.
+   Krillion lives in its own GitHub repo. This page downloads the newest version from there through
+   jsDelivr (a free CDN for GitHub files), and if that's blocked, slow or offline it plays the backup
+   copy in the game/ folder next to this file. Either way the game runs on C0VE's own site, so its
+   saves sync to accounts and finished dives still count on the leaderboards.
+
+   To point at a different repo, branch or folder, change REMOTE. Leave REMOTE empty to always play
+   the backup copy. Add ?local=1 to the address to force the backup copy for one visit. */
+(function () {
+  var REMOTE = 'https://cdn.jsdelivr.net/gh/nathan-vincent-dev/krillion-answers@main/Krillion%20Daily%20Dive%20(4)/';
+  var LOCAL = new URL('game/', location.href).href;
+  var WAIT = 8000;
+  var bar = document.getElementById('ldb'), txt = document.getElementById('ldt');
+
+  function get(url, signal, fresh) {
+    return fetch(url, { signal: signal, cache: fresh ? 'no-cache' : 'default' }).then(function (r) {
+      if (!r.ok) throw new Error(r.status + ' ' + url);
+      return r.text();
+    });
+  }
+
+  /* fetch index.html plus every script and stylesheet it uses, then inline them all, so a version
+     is only used when the whole thing arrived (never half remote, half backup) */
+  function build(base, signal, fresh) {
+    return get(base + 'index.html', signal, fresh).then(function (html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var home = new URL(base).origin, jobs = [], done = 0;
+      function tick() { done++; bar.style.width = Math.max(6, Math.round(done / jobs.length * 100)) + '%'; }
+      doc.querySelectorAll('script[src]').forEach(function (s) {
+        var u = new URL(s.getAttribute('src'), base).href;
+        jobs.push(get(u, signal, fresh).then(function (t) {
+          var n = doc.createElement('script');
+          n.textContent = t.replace(/<\/script/gi, '<\\/script') + '\n//# sourceURL=' + u;
+          s.replaceWith(n); tick();
+        }));
+      });
+      doc.querySelectorAll('link[rel~="stylesheet"][href]').forEach(function (l) {
+        var u = new URL(l.getAttribute('href'), base).href;
+        if (new URL(u).origin !== home) return; /* font links etc. stay as they are */
+        jobs.push(get(u, signal, fresh).then(function (t) {
+          var st = doc.createElement('style');
+          st.textContent = t.replace(/<\/style/gi, '<\\/style');
+          l.replaceWith(st); tick();
+        }));
+      });
+      return Promise.all(jobs).then(function () {
+        var hook = doc.createElement('script');
+        hook.textContent = '(' + coveHook + ')()';
+        doc.body.appendChild(hook);
+        return '<!doctype html>\n' + doc.documentElement.outerHTML;
+      });
+    });
+  }
+
+  /* runs inside the game: when a dive is recorded, tell the C0VE hub how it went (XP, bests, boards).
+     Skipped if the game already reports results itself, so a dive never counts twice. */
+  function coveHook() {
+    if (typeof record !== 'function' || parent === window) return;
+    var orig = record;
+    if (String(orig).indexOf('cove:result') >= 0) return;
+    window.record = function (h, d, p, kc) {
+      var out = orig.apply(this, arguments);
+      try {
+        var daily = typeof S === 'object' && S.mode === 'daily';
+        parent.postMessage({ type: 'cove:result', score: p, max: 700, depth: d, krill: kc,
+          mode: typeof S === 'object' ? S.mode : null, dno: daily ? S.dno : null }, '/');
+      } catch (e) {}
+      return out;
+    };
+  }
+
+  function show(html, from) {
+    try { sessionStorage.setItem('krillion-src', from); } catch (e) {}
+    document.open(); document.write(html); document.close();
+  }
+
+  function fail() {
+    document.getElementById('ld').className = 'err';
+    txt.textContent = "Krillion couldn't load. Check your connection, then close it and open it again.";
+  }
+
+  function local() { return build(LOCAL, undefined, false).then(function (h) { show(h, 'backup'); }); }
+
+  var forceLocal = /[?&]local=1\b/.test(location.search);
+  if (!REMOTE || forceLocal || navigator.onLine === false) { local().catch(fail); return; }
+
+  var ac = 'AbortController' in window ? new AbortController() : null;
+  var timer = setTimeout(function () { if (ac) ac.abort(); }, WAIT);
+  build(REMOTE, ac && ac.signal, true).then(function (h) {
+    clearTimeout(timer); show(h, 'repo');
+  }, function (e) {
+    clearTimeout(timer);
+    if (window.console) console.warn('Krillion repo unavailable, playing the backup copy:', e && e.message);
+    bar.style.width = '6%';
+    local().catch(fail);
+  });
+})();
+</script>
+</body>
+</html>

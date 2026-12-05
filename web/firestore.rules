@@ -1,0 +1,116 @@
+rules_version = '2';
+// COVE Accounts security rules. Paste into Firebase console → Firestore Database → Rules → Publish.
+// - Each player can only read and write their own profile and sign-in log.
+// - Sign-in log entries can be added but never edited or deleted from the site.
+// - News is readable by everyone; only admins (uids listed in site/admins) can change it.
+// - Wall of Fame boards are readable by everyone. Each player can only write their own entry, and only
+//   in ways a real run allows: best never goes down, runs go up by one, runs are 20+ seconds apart,
+//   Krillion depth stays under 7,000 m, a Daily Dive placement can't be redone, and banned players
+//   (uids in site/bans) can't write at all.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/site/admins)
+        && request.auth.uid in get(/databases/$(database)/documents/site/admins).data.uids;
+    }
+    function okProfile(d) {
+      return d.keys().hasOnly(['v','uname','tag','av','title','xp','plays','runs','days','best','last','stickers','mins','sbest','kit','created','updated'])
+        && d.tag is string && d.tag.size() <= 12
+        && d.xp is int && d.xp >= 0 && d.xp < 10000000
+        && d.days is list && d.days.size() <= 120;
+    }
+
+    match /users/{uid} {
+      allow read: if isMe(uid);
+      allow create, update: if isMe(uid) && okProfile(request.resource.data);
+      allow delete: if false;
+
+      // game saves: each game's storage keys, packed into one string per game
+      match /saves/{game} {
+        allow read, delete: if isMe(uid);
+        allow create, update: if isMe(uid) && game.size() <= 24
+          && request.resource.data.keys().hasOnly(['data','t','at'])
+          && request.resource.data.data is string && request.resource.data.data.size() <= 700000
+          && request.resource.data.t is int
+          && request.resource.data.at == request.time;
+      }
+
+      match /logins/{entry} {
+        allow read: if isMe(uid);
+        allow create: if isMe(uid)
+          && request.resource.data.keys().hasOnly(['at','how','device'])
+          && request.resource.data.at == request.time
+          && request.resource.data.how in ['new account','signed in','back again']
+          && request.resource.data.device is string && request.resource.data.device.size() <= 40;
+        allow update, delete: if false;
+      }
+    }
+
+    // ---- Wall of Fame: boards/{game}/{col}/{uid} ----
+    // col: "all" (all time), "w<week>" (this week) or "d<day>" (one Krillion Daily Dive)
+    function weekNo() { return int(math.floor((request.time.toMillis() / 86400000.0 + 3.0) / 7.0)); }
+    function dayNo() { return int(math.floor(request.time.toMillis() / 86400000.0)) - 20453; }
+    function boardGame(game) { return game in ['CV-001', 'xp']; }
+    function maxFor(game) { return {'CV-001': 7000, 'xp': 100000000}[game]; }
+    function banned(uid) {
+      return exists(/databases/$(database)/documents/site/bans)
+        && uid in get(/databases/$(database)/documents/site/bans).data.uids;
+    }
+    function okEntry(game, d) {
+      return d.keys().hasOnly(['tag','av','title','v','runs','at','dno'])
+        && d.tag is string && d.tag.size() >= 1 && d.tag.size() <= 12
+        && d.av is int && d.av >= 0 && d.av <= 8
+        && d.title is string && d.title.size() <= 12
+        && d.v is int && d.v >= 0 && d.v <= maxFor(game)
+        && d.runs is int && d.runs >= 1;
+    }
+    function okCol(game, col, d) {
+      return col == 'all'
+        || (game != 'xp' && col == 'w' + string(weekNo()))
+        || (game == 'CV-001' && d.get('dno', -9) is int && col == 'd' + string(d.get('dno', -9))
+            && d.get('dno', -9) >= dayNo() - 1 && d.get('dno', -9) <= dayNo() + 1);
+    }
+    // a finished run: best can only go up, one more run, 20+ seconds after the last one
+    function okRun(o, d) {
+      return d.runs == o.runs + 1 && d.v >= o.v
+        && d.at == request.time && request.time > o.at + duration.value(20, 's');
+    }
+    // the Levels board: XP only goes up, at most 2,000 per save, saves 30+ seconds apart
+    function okXP(o, d) {
+      return d.runs == o.runs && d.v >= o.v && d.v <= o.v + 2000
+        && d.at == request.time && request.time > o.at + duration.value(30, 's');
+    }
+    // a new tag, icon or title: nothing else changes
+    function okRefresh(o, d) { return d.runs == o.runs && d.v == o.v && d.at == o.at; }
+
+    match /boards/{game}/{col}/{uid} {
+      allow read: if true;
+      allow create: if isMe(uid) && boardGame(game) && !banned(uid)
+        && okEntry(game, request.resource.data) && okCol(game, col, request.resource.data)
+        && request.resource.data.runs == 1 && request.resource.data.at == request.time
+        && (game != 'xp' || request.resource.data.v <= 50000);
+      allow update: if isMe(uid) && boardGame(game) && !banned(uid)
+        && !col.matches('d[0-9]+')
+        && okEntry(game, request.resource.data) && okCol(game, col, request.resource.data)
+        && (okRefresh(resource.data, request.resource.data)
+            || (game == 'xp' && okXP(resource.data, request.resource.data))
+            || (game != 'xp' && okRun(resource.data, request.resource.data)));
+      allow delete: if isAdmin();
+    }
+
+    match /site/news {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /site/bans {
+      allow read, write: if isAdmin();
+    }
+    match /site/admins {
+      allow read: if signedIn();
+      allow write: if false; // add your uid by hand in the Firebase console
+    }
+  }
+}
