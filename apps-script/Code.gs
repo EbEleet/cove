@@ -18,9 +18,12 @@ var FILES = {
   'index': 'apps-script/site/index.cove',
   'krillion': 'apps-script/site/krillion.cove',          /* backup copy, used when Krillion's own repo can't be read */
   'hold-the-lagoon': 'web/games/hold-the-lagoon/index.html',
+  'levels': 'web/games/levels/index.html',
+  'puffer-party': 'web/games/puffer-party/index.html',
+  'bombparty': 'web/games/bombparty/index.html',
   'music': 'web/music/cove-theme.ogg'
 };
-var GAME_FILES = ['krillion', 'hold-the-lagoon'];
+var GAME_FILES = ['krillion', 'hold-the-lagoon', 'levels', 'puffer-party', 'bombparty'];
 var SITE_CACHE_SECS = 600;   /* pushes show up within about 10 minutes (run clearSiteCache to see them now) */
 var BOARD_CACHE_SECS = 60;
 var DATA_FOLDER = 'C0VE data', SITE_FOLDER = 'C0VE site';
@@ -397,12 +400,424 @@ function bRemove(game, cols, who) {
   return true;
 }
 
+/* PPE:BEGIN  Puffer Party rules. The same code runs in the game page and in Code.gs, so both always agree on
+   when the puffer pops. Keep the two copies identical (tools/build_gas.py checks). */
+var PPE = (function () {
+  var V = 1;
+  var TIERS = [
+    { id: 'krillion', name: 'One in a krillion', c: 58 },
+    { id: 'deep', name: 'Deep cut', c: 38 },
+    { id: 'rare', name: 'Rare', c: 25 },
+    { id: 'school', name: 'Schooler', c: 14 },
+    { id: 'clever', name: 'Too clever', c: 8 },
+    { id: 'plank', name: 'Plankton', c: 4 }
+  ];
+  /* hidden fuse in seconds, then a grace period (ms) that every pass resets */
+  var SPEEDS = {
+    chill: { min: 16, max: 36, grace: 6000 },
+    normal: { min: 10, max: 30, grace: 5000 },
+    frantic: { min: 6, max: 16, grace: 3500 }
+  };
+  var LAG = 400, READY = 3500, POPWAIT = 3200, MAXH = 5;
+
+  function rng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  /* answers are listed most-said first, so a later answer is a rarer one */
+  function tier(i, n) {
+    if (i >= n - 1) return 0;
+    var x = i * 100000;
+    if (x > n * 33425) return 1;
+    if (x > n * 18634) return 2;
+    if (x > n * 10924) return 3;
+    if (x > n * 5672) return 4;
+    return 5;
+  }
+  function cfg(c) {
+    c = c && typeof c === 'object' ? c : {};
+    var h = Math.round(+c.hearts);
+    return { hearts: h >= 1 && h <= 5 ? h : 3, speed: Object.prototype.hasOwnProperty.call(SPEEDS, c.speed) ? c.speed : 'normal' };
+  }
+  function alive(s) { var n = 0; for (var i = 0; i < s.ps.length; i++) if (s.ps[i].alive) n++; return n; }
+  function nextAlive(s, from) {
+    var n = s.ps.length;
+    for (var k = 1; k <= n; k++) { var j = (from + k) % n; if (s.ps[j].alive) return j; }
+    return from;
+  }
+
+  /* m: { seed, t0, cfg, ps: [{ id, n, bot }], lens: [answers in each deck] }
+     ev: [[time, player, answer], ...] in time order; left: { player: time }.
+     Returns the match as it stands at time `now`. With `hold`, a pop due after that time is not applied yet
+     (an answer may still be on its way to the server); s.held says so. */
+  function sim(m, ev, left, now, hold) {
+    var R = rng(m.seed), c = cfg(m.cfg), sp = SPEEDS[c.speed], nd = m.lens.length;
+    var s = {
+      v: V, phase: 'ready', round: 0, ps: [], turn: 0, from: -1, deck: -1, used: {}, said: [], recent: [],
+      start: 0, baseEnd: 0, passAt: 0, popAt: 0, botAt: 0, botI: -1, nextAt: m.t0 + READY, grace: sp.grace,
+      pop: null, pass: null, total: 0, rare: null, held: false, endAt: 0, t: now
+    };
+    for (var i = 0; i < m.ps.length; i++) {
+      s.ps.push({ id: m.ps[i].id, n: m.ps[i].n, bot: !!m.ps[i].bot, h: c.hearts, c: 0, alive: true, left: false, place: 0, outRound: 0, said: 0, best: null });
+    }
+    s.turn = Math.floor(R() * s.ps.length);
+    var lv = [];
+    for (var k in left) if (Object.prototype.hasOwnProperty.call(left, k) && s.ps[+k]) lv.push([+left[k], +k]);
+    lv.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+
+    function plan(t) {
+      s.botAt = 0; s.botI = -1;
+      var p = s.ps[s.turn];
+      if (!p.bot || !p.alive) return;
+      /* bots blank more often the longer a round runs, and a lot once the fuse is down to the grace period */
+      if (R() < Math.min(0.8, 0.08 + 0.03 * s.said.length + (t >= s.baseEnd ? 0.4 : 0))) return;
+      var free = [], L = m.lens[s.deck];
+      for (var a = 0; a < L && free.length < 16; a++) if (!s.used[a]) free.push(a);
+      if (!free.length) return;
+      var r = R();
+      s.botI = free[Math.floor(r * r * r * free.length)];
+      s.botAt = t + 1400 + Math.floor(R() * 3000);
+    }
+    function newRound(t) {
+      s.round++;
+      var pool = [];
+      for (var q = 0; q < nd; q++) if (s.recent.indexOf(q) < 0) pool.push(q);
+      var d = pool.length ? pool[Math.floor(R() * pool.length)] : Math.floor(R() * nd);
+      s.recent.push(d); if (s.recent.length > 12) s.recent.shift();
+      s.deck = d; s.used = {}; s.said = [];
+      var fuse = (sp.min + Math.floor(R() * (sp.max - sp.min + 1))) * 1000;
+      s.start = t; s.baseEnd = t + fuse; s.passAt = t; s.popAt = s.baseEnd + sp.grace;
+      s.phase = 'play'; s.pop = null; s.pass = null; s.from = -1;
+      plan(t);
+    }
+    function pass(t, from, a, ti, heart, gone) {
+      s.from = from; s.turn = nextAlive(s, from); s.passAt = t; s.popAt = Math.max(s.baseEnd, t) + sp.grace;
+      s.pass = { t: t, from: from, to: s.turn, a: a, ti: ti, heart: heart, left: !!gone };
+      plan(t);
+    }
+    function answer(t, pi, a) {
+      var p = s.ps[pi], ti = tier(a, m.lens[s.deck]), heart = false;
+      s.used[a] = 1; s.said.push([pi, a, ti]); s.total++; p.said++;
+      if (!p.best || ti < p.best[2] || (ti === p.best[2] && a > p.best[1])) p.best = [s.deck, a, ti];
+      if (!s.rare || ti < s.rare[3] || (ti === s.rare[3] && a > s.rare[2])) s.rare = [pi, s.deck, a, ti];
+      if (p.h < MAXH) { p.c += TIERS[ti].c; if (p.c >= 100) { p.h++; p.c -= 100; heart = true; } }
+      pass(t, pi, a, ti, heart, false);
+    }
+    function out(p) { p.place = alive(s); p.alive = false; p.outRound = s.round; }
+    function finish(t) {
+      for (var i = 0; i < s.ps.length; i++) if (s.ps[i].alive) s.ps[i].place = 1;
+      s.phase = 'over'; s.endAt = t; s.botI = -1;
+    }
+    function pop(t) {
+      var p = s.ps[s.turn];
+      p.h--;
+      var gone = p.h <= 0;
+      if (gone) { p.h = 0; out(p); }
+      s.pop = { t: t, p: s.turn, out: gone, deck: s.deck };
+      s.phase = 'pop'; s.nextAt = t + POPWAIT; s.botI = -1;
+    }
+    function leave(t, pi) {
+      var p = s.ps[pi];
+      p.left = true;
+      if (!p.alive || s.phase === 'over') return;
+      out(p);
+      if (alive(s) <= 1) { finish(t); return; }
+      if (s.phase === 'play' && s.turn === pi) pass(t, pi, -1, -1, false, true);
+    }
+
+    var ei = 0, li = 0;
+    for (var guard = 0; guard < 100000; guard++) {
+      var tin = Infinity, kin = '';
+      if (s.phase === 'ready' || s.phase === 'pop') { tin = s.nextAt; kin = 'next'; }
+      else if (s.phase === 'play') {
+        tin = s.popAt + LAG; kin = 'pop';
+        if (s.botI >= 0 && s.botAt < tin) { tin = s.botAt; kin = 'bot'; }
+      } else break;
+      var te = ei < ev.length ? ev[ei][0] : Infinity, tl = li < lv.length ? lv[li][0] : Infinity, tx = Math.min(te, tl);
+      if (tx < tin) {
+        if (tx > now) break;
+        if (tl <= te) { leave(tl, lv[li][1]); li++; }
+        else {
+          var e = ev[ei++], who = s.ps[e[1]];
+          if (s.phase === 'play' && who && e[1] === s.turn && who.alive && !who.bot && e[2] >= 0 && e[2] < m.lens[s.deck] && !s.used[e[2]]) answer(e[0], e[1], e[2]);
+        }
+        continue;
+      }
+      if (tin > now) break;
+      if (kin === 'pop' && hold != null && tin > hold) { s.held = true; break; }
+      if (kin === 'next') {
+        if (alive(s) <= 1) finish(tin);
+        else {
+          if (s.round > 0 || !s.ps[s.turn].alive) s.turn = nextAlive(s, s.turn);
+          newRound(tin);
+        }
+      } else if (kin === 'bot') { var b = s.botI; s.botI = -1; answer(tin, s.turn, b); }
+      else pop(tin);
+    }
+    return s;
+  }
+  /* can this player answer with this answer right now? (the server's check) */
+  function check(m, ev, left, t, pi, a, deck) {
+    var s = sim(m, ev, left, t, null);
+    if (s.phase !== 'play' || s.deck !== deck) return 'late';
+    if (s.turn !== pi || !s.ps[pi] || !s.ps[pi].alive) return 'turn';
+    if (!(a >= 0 && a < m.lens[s.deck]) || s.used[a]) return 'used';
+    return '';
+  }
+  return { V: V, TIERS: TIERS, SPEEDS: SPEEDS, LAG: LAG, READY: READY, POPWAIT: POPWAIT, MAXH: MAXH, rng: rng, tier: tier, cfg: cfg, sim: sim, check: check };
+})();
+/* PPE:END */
+
+/* ---------------- party games: rooms for BombParty and Puffer Party ----------------
+   Rooms live in the script cache for up to 6 hours. A player's C0VE username is their name in every room.
+   BombParty: the host's browser runs the match and sends it here; the others read it and send their words.
+   Puffer Party: this script keeps the answers; the rules above (PPE) work out the rest, the same way in
+   every browser. Only lobby changes wait for the script lock, so a busy moment never stalls a match. */
+var PARTY_TTL = 21600, PARTY_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+var PARTY_MAX = { bp: 8, pp: 10 };
+var PARTY_BOTS = { bp: ['NovaQ', 'Lexi', 'Quill', 'Mango', 'Riff', 'Zed', 'Pip', 'Juno'], pp: ['Kelp', 'Barnacle', 'Sandy', 'Coral', 'Drift', 'Pebble', 'Squid', 'Murk', 'Ripple'] };
+
+function pc_() { return CacheService.getScriptCache(); }
+function pget_(k) { var v = pc_().get(k); return v ? JSON.parse(v) : null; }
+function pput_(k, v) {
+  var s = JSON.stringify(v);
+  if (s.length > 95000) throw new Error('That is too much to send');
+  pc_().put(k, s, PARTY_TTL);
+}
+function plock_(fn) {
+  var l = LockService.getScriptLock();
+  if (!l.tryLock(10000)) throw new Error('Busy right now, try again');
+  try { return fn(); } finally { l.releaseLock(); }
+}
+function pcode_(c) { return String(c || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 8); }
+function proom_(code, g) {
+  var r = pget_('pm:' + pcode_(code));
+  if (!r) throw new Error('Room not found');
+  if (g && r.g !== g) throw new Error('That code is for a different game');
+  return r;
+}
+function pwho_() { var uid = uid_(), n = uname_(uid); if (!n) throw new Error('cove-noname'); return { uid: uid, name: n }; }
+function pid_() { return Utilities.getUuid().replace(/-/g, '').slice(0, 8); }
+function pme_(r, k) { if (!k) return null; for (var i = 0; i < r.ps.length; i++) if (r.ps[i].k === k) return r.ps[i]; return null; }
+function phost_(r, k) { var me = pme_(r, k); if (!me || !me.host) throw new Error('Host only'); return me; }
+function pclean_(p) { return { id: p.id, n: p.n, av: p.av | 0, ready: !!p.ready, host: !!p.host, bot: !!p.bot, sk: p.sk || undefined }; }
+function pcfg_(g, c) {
+  if (g === 'pp') return PPE.cfg(c);
+  c = c && typeof c === 'object' ? c : {};
+  return {
+    dict: c.dict === 'sc' ? 'sc' : 'bp',
+    mode: ['Classic', 'Blitz', 'Alphabet'].indexOf(c.mode) >= 0 ? c.mode : 'Classic',
+    lives: Math.min(5, Math.max(1, Math.round(+c.lives) || 3)),
+    fuse: Math.min(15, Math.max(4, Math.round(+c.fuse) || 8))
+  };
+}
+function pstate_(code) { return pget_('ps:' + code) || { ver: 0, phase: 'lobby', state: null }; }
+/* what everyone in the room may see (no player keys) */
+function ppub_(r, st) {
+  var o = { code: r.code, g: r.g, name: r.name, phase: r.phase, cfg: r.cfg, players: r.ps.map(pclean_) };
+  if (r.g === 'bp') { st = st || pstate_(r.code); o.phase = st.phase; o.state = st.state; o.ver = r.ver + '.' + st.ver; }
+  else { o.ver = r.ver; o.m = r.m || null; o.left = r.left || {}; }
+  return o;
+}
+function pbeat_(code, last) { var now = Date.now(); if (now - (+last || 0) > 10000) pc_().put('ph:' + code, String(now), PARTY_TTL); }
+function psave_(r) { r.ver = (r.ver | 0) + 1; pput_('pm:' + r.code, r); return r; }
+
+var PARTY_OPS = {
+  create: function (q, g) {
+    var who = pwho_();
+    return plock_(function () {
+      var code, c = pc_();
+      do { code = ''; for (var i = 0; i < 5; i++) code += PARTY_CHARS.charAt(Math.floor(Math.random() * PARTY_CHARS.length)); } while (c.get('pm:' + code));
+      var me = { id: pid_(), n: who.name, av: 0, ready: true, host: true, u: who.uid, k: Utilities.getUuid() };
+      var nm = String(q.rname || '').replace(/[^\w '’-]/g, '').trim().slice(0, 28) || who.name + '’s room';
+      var r = { code: code, g: g, name: nm, ver: 0, phase: 'lobby', cfg: pcfg_(g, q.cfg), ps: [me], at: Date.now() };
+      psave_(r);
+      c.put('ph:' + code, String(Date.now()), PARTY_TTL);
+      var ix = pget_('pi:' + g) || []; ix.push(code); pput_('pi:' + g, ix.slice(-60));
+      return { id: me.id, token: me.k, room: ppub_(r) };
+    });
+  },
+  list: function (q, g) {
+    var ix = pget_('pi:' + g) || [], keys = [];
+    ix.forEach(function (c) { keys.push('pm:' + c, 'ph:' + c); if (g === 'bp') keys.push('ps:' + c); });
+    var got = keys.length ? pc_().getAll(keys) : {}, now = Date.now(), out = [];
+    ix.forEach(function (c) {
+      var v = got['pm:' + c]; if (!v) return;
+      if (now - (+got['ph:' + c] || 0) > 45000) return;          /* the host stopped checking in */
+      var r = JSON.parse(v), st = got['ps:' + c] ? JSON.parse(got['ps:' + c]) : null, h = r.ps.filter(function (p) { return p.host; })[0];
+      var o = { code: c, name: r.name, host: h ? h.n : '?', phase: g === 'bp' ? (st ? st.phase : 'lobby') : r.phase, n: r.ps.length, max: PARTY_MAX[g], cfg: r.cfg };
+      if (g === 'bp') { o.mode = r.cfg.mode; o.fuse = r.cfg.fuse; o.lives = r.cfg.lives; o.round = st && st.state && st.state.round || 1; }
+      out.push(o);
+    });
+    return { rooms: out.reverse() };
+  },
+  join: function (q, g) {
+    var who = pwho_();
+    return plock_(function () {
+      var r = proom_(q.code, g);
+      for (var i = 0; i < r.ps.length; i++) if (r.ps[i].u === who.uid) return { id: r.ps[i].id, token: r.ps[i].k, room: ppub_(r), back: true };
+      var phase = g === 'bp' ? pstate_(r.code).phase : r.phase;
+      if (phase !== 'lobby') throw new Error('Game already in progress');
+      if (r.ps.length >= PARTY_MAX[g]) throw new Error('Room is full');
+      var me = { id: pid_(), n: who.name, av: r.ps.length % 8, ready: g === 'pp', u: who.uid, k: Utilities.getUuid() };
+      r.ps.push(me); psave_(r);
+      return { id: me.id, token: me.k, room: ppub_(r) };
+    });
+  },
+  spectate: function (q, g) { var r = proom_(q.code, g); return { id: 's' + pid_(), room: ppub_(r) }; },
+  sync: function (q, g) {
+    var code = pcode_(q.code), t = Date.now(), keys = ['pm:' + code, 'ph:' + code, g === 'bp' ? 'ps:' + code : 'pe:' + code];
+    var got = pc_().getAll(keys);
+    if (!got['pm:' + code]) throw new Error('Room not found');
+    var r = JSON.parse(got['pm:' + code]), me = pme_(r, q.k), out;
+    if (me && me.host) pbeat_(code, got['ph:' + code]);
+    if (g === 'bp') {
+      var st = got['ps:' + code] ? JSON.parse(got['ps:' + code]) : { ver: 0, phase: 'lobby', state: null }, ver = r.ver + '.' + st.ver;
+      out = { ver: ver };
+      if (q.ver !== ver) out.room = ppub_(r, st);
+      if (me && me.host) {
+        var seen = q.seen && typeof q.seen === 'object' ? q.seen : {}, ak = [], acts = [];
+        r.ps.forEach(function (p) { if (!p.bot) ak.push('pa:' + code + ':' + p.id); });
+        var ga = ak.length ? pc_().getAll(ak) : {};
+        r.ps.forEach(function (p) {
+          var l = ga['pa:' + code + ':' + p.id]; if (!l) return;
+          JSON.parse(l).forEach(function (a) { if (a.s > (+seen[p.id] || 0)) acts.push({ t: 'word', id: p.id, w: a.w, s: a.s }); });
+        });
+        out.acts = acts;
+      }
+      return out;
+    }
+    var ev = got['pe:' + code] ? JSON.parse(got['pe:' + code]) : [];
+    out = { mv: r.ver, ne: ev.length, safe: t - 400 };
+    if (q.mv !== r.ver) out.room = ppub_(r);
+    if (q.ne !== ev.length || q.mv !== r.ver) out.ev = ev;
+    out.now = Date.now();
+    return out;
+  },
+  ready: function (q, g) {
+    return plock_(function () { var r = proom_(q.code, g), me = pme_(r, q.k); if (me) { me.ready = !!q.v; psave_(r); } return { ok: 1 }; });
+  },
+  leave: function (q, g) {
+    return plock_(function () {
+      var code = pcode_(q.code), r = pget_('pm:' + code); if (!r) return { ok: 1 };
+      var me = pme_(r, q.k); if (!me) return { ok: 1 };
+      if (g === 'bp' && me.host) { pc_().removeAll(['pm:' + code, 'ps:' + code]); return { ok: 1 }; }
+      if (g === 'pp' && r.phase === 'play' && r.m) {
+        for (var i = 0; i < r.m.ps.length; i++) if (r.m.ps[i].id === me.id && !(i in r.left)) r.left[i] = Date.now();
+      }
+      r.ps = r.ps.filter(function (p) { return p !== me; });
+      if (!r.ps.some(function (p) { return !p.bot; })) { pc_().removeAll(['pm:' + code, 'ps:' + code, 'pe:' + code]); return { ok: 1 }; }
+      if (me.host) { var h = r.ps.filter(function (p) { return !p.bot; })[0]; h.host = true; h.ready = true; }
+      psave_(r);
+      return { ok: 1 };
+    });
+  },
+  cfg: function (q, g) {
+    return plock_(function () { var r = proom_(q.code, g); phost_(r, q.k); r.cfg = pcfg_(g, q.cfg); psave_(r); return { ok: 1 }; });
+  },
+  addbot: function (q, g) {
+    return plock_(function () {
+      var r = proom_(q.code, g); phost_(r, q.k);
+      if (r.ps.length >= PARTY_MAX[g]) throw new Error('Room is full');
+      if (g === 'pp' && r.phase !== 'lobby') throw new Error('Game already in progress');
+      var used = r.ps.map(function (p) { return p.n; }), n = PARTY_BOTS[g].filter(function (x) { return used.indexOf(x) < 0; })[0] || 'Bot' + r.ps.length;
+      r.ps.push({ id: 'b' + pid_(), n: n, av: r.ps.length % 8, ready: true, bot: true, sk: Math.min(1.3, Math.max(0.7, +q.sk || 1)) });
+      psave_(r);
+      return { ok: 1 };
+    });
+  },
+  rm: function (q, g) {
+    return plock_(function () {
+      var r = proom_(q.code, g); phost_(r, q.k);
+      if (g === 'pp' && r.phase !== 'lobby') throw new Error('Game already in progress');
+      r.ps = r.ps.filter(function (p) { return p.id !== q.id || p.host; });
+      psave_(r);
+      return { ok: 1 };
+    });
+  },
+  /* BombParty: the host sends the match; a player sends a word */
+  st: function (q, g) {
+    if (g !== 'bp') throw new Error('Unknown op');
+    var r = proom_(q.code, g); phost_(r, q.k);
+    var st = pstate_(r.code);
+    pput_('ps:' + r.code, { ver: (st.ver | 0) + 1, phase: ['lobby', 'game', 'podium'].indexOf(q.phase) >= 0 ? q.phase : st.phase, state: q.state || null });
+    return { ok: 1 };
+  },
+  act: function (q, g) {
+    if (g !== 'bp') throw new Error('Unknown op');
+    var r = proom_(q.code, g), me = pme_(r, q.k);
+    if (!me) throw new Error('Not in room');
+    var k = 'pa:' + r.code + ':' + me.id, l = pget_(k) || [];
+    l.push({ s: Math.max(0, Math.floor(+q.s || 0)), w: String(q.w || '').slice(0, 40) });
+    pput_(k, l.slice(-20));
+    return { ok: 1 };
+  },
+  /* Puffer Party: the host starts a match, players answer, the host takes everyone back to the lobby */
+  start: function (q, g) {
+    if (g !== 'pp') throw new Error('Unknown op');
+    return plock_(function () {
+      var r = proom_(q.code, g); phost_(r, q.k);
+      if (r.phase !== 'lobby') throw new Error('Game already in progress');
+      if (r.ps.length < 2) throw new Error('Add at least one more player');
+      var lens = Array.isArray(q.lens) ? q.lens : [];
+      if (lens.length < 10 || lens.length > 400 || lens.some(function (n) { return !(n >= 2 && n <= 2000 && n === Math.floor(n)); })) throw new Error('The question decks did not load');
+      if (q.v !== PPE.V) throw new Error('cove-ppver');
+      r.m = { seed: Math.floor(Math.random() * 4294967296), t0: Date.now(), cfg: r.cfg, ps: r.ps.map(function (p) { return { id: p.id, n: p.n, bot: !!p.bot, av: p.av | 0 }; }), lens: lens, dk: Math.floor(+q.dk) || 0 };
+      r.left = {}; r.phase = 'play';
+      pput_('pe:' + r.code, []);
+      psave_(r);
+      return { ok: 1, room: ppub_(r) };
+    });
+  },
+  ans: function (q, g) {
+    if (g !== 'pp') throw new Error('Unknown op');
+    var code = pcode_(q.code), got = pc_().getAll(['pm:' + code, 'pe:' + code]);
+    if (!got['pm:' + code]) throw new Error('Room not found');
+    var r = JSON.parse(got['pm:' + code]), ev = got['pe:' + code] ? JSON.parse(got['pe:' + code]) : [];
+    if (r.phase !== 'play' || !r.m) return { ok: false, why: 'late', now: Date.now() };
+    var me = pme_(r, q.k), pi = -1;
+    if (me) for (var i = 0; i < r.m.ps.length; i++) if (r.m.ps[i].id === me.id) pi = i;
+    if (pi < 0) throw new Error('Not in this match');
+    var t = Date.now(), a = Math.floor(+q.a), why = PPE.check(r.m, ev, r.left || {}, t, pi, a, +q.d);
+    if (why) return { ok: false, why: why, now: Date.now() };
+    ev.push([t, pi, a]);
+    pput_('pe:' + code, ev);
+    return { ok: true, t: t, ne: ev.length, ev: ev, mv: r.ver, now: Date.now() };
+  },
+  lobby: function (q, g) {
+    if (g !== 'pp') throw new Error('Unknown op');
+    return plock_(function () {
+      var r = proom_(q.code, g); phost_(r, q.k);
+      r.phase = 'lobby'; r.m = null; r.left = {};
+      pput_('pe:' + r.code, []);
+      psave_(r);
+      return { ok: 1 };
+    });
+  }
+};
+/* one door for both games; problems come back as { err } so a match never throws mid-turn */
+function party(q) {
+  try {
+    q = q && typeof q === 'object' ? q : {};
+    var g = q.g === 'bp' || q.g === 'pp' ? q.g : null;
+    if (!g) throw new Error('Unknown game');
+    if (!Object.prototype.hasOwnProperty.call(PARTY_OPS, q.op)) throw new Error('Unknown op');
+    return PARTY_OPS[q.op](q, g);
+  } catch (e) { return { err: String(e && e.message || e) }; }
+}
+
 /* ---------------- several calls in one trip (fewer runs of the script at once) ---------------- */
 var API = {
   boot: boot, claim: claim, loadProfile: loadProfile, saveProfile: saveProfile, logins: logins,
   loadSave: loadSave, saveSave: saveSave, loadNews: loadNews, saveNews: saveNews, isAdmin: isAdmin,
   bTop: bTop, bAbove: bAbove, bTotals: bTotals, bMine: bMine, bAround: bAround, bSpread: bSpread,
-  bSubmit: bSubmit, bSyncXP: bSyncXP, bRefresh: bRefresh, bRemove: bRemove
+  bSubmit: bSubmit, bSyncXP: bSyncXP, bRefresh: bRefresh, bRemove: bRemove, party: party
 };
 function batch(list) {
   if (!Array.isArray(list) || list.length > 40) throw new Error('cove-batch');
@@ -418,7 +833,7 @@ function batch(list) {
 /* ---------------- run these from the editor ---------------- */
 /* Checks that C0VE can reach its files, and asks for permission the first time. */
 function setupCheck() {
-  ['index', 'krillion', 'hold-the-lagoon', 'music'].forEach(function (n) {
+  Object.keys(FILES).forEach(function (n) {
     var how = 'GitHub', s = null;
     try { s = n === 'krillion' ? krillionFromRepo_() : fromGitHub_(n); if (n === 'krillion') how = "Krillion's repo"; }
     catch (e) { try { s = n === 'krillion' ? fromGitHub_(n) : null; } catch (x) {} if (!s) { s = lastGood_(n); how = 'saved copy in Drive'; } }
@@ -429,4 +844,4 @@ function setupCheck() {
   Logger.log('Player data goes in the "' + DATA_FOLDER + '" folder in your Drive. You are the admin: ' + owner_());
 }
 /* After a push to GitHub: clears the 10-minute copies so the new files show up right away. */
-function clearSiteCache() { ['index', 'krillion', 'hold-the-lagoon', 'music'].forEach(function (n) { cdel_('a:' + n); }); Logger.log('Done. The next visit loads the newest files from GitHub.'); }
+function clearSiteCache() { Object.keys(FILES).forEach(function (n) { cdel_('a:' + n); }); Logger.log('Done. The next visit loads the newest files from GitHub.'); }

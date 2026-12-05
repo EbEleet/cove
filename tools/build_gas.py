@@ -37,7 +37,7 @@ def build_index():
     assert 'serviceWorker' not in s
     s = once(s, '<script src="wall.js"></script>', '<script>\n' + esc_script(rd(WEB + '/wall.js')) + '\n</script>')
     # covers inline (the script serves one page, so no image files)
-    for g in ['krillion', 'hold-the-lagoon']:
+    for g in sorted(set(re.findall(r"shot:'games/([\w-]+)/shot\.jpg'", s))):
         b64 = base64.b64encode(rd(WEB + '/games/' + g + '/shot.jpg', 'rb')).decode()
         s = once(s, "shot:'games/" + g + "/shot.jpg'", "shot:'data:image/jpeg;base64," + b64 + "'")
     # share link = the web app's link
@@ -83,7 +83,7 @@ def build_index():
     s = once(s, '<button class="btn ghost sm" type="button" data-signout>Sign out</button>\';',
              '\'+(COVE_ACCT.google?\'<p class="set-note">Signed in with your school Google account. To use a different account, switch Google accounts in Chrome.</p>\':\'<button class="btn ghost sm" type="button" data-signout>Sign out</button>\');')
     s = s.replace('data-gate>Sign in or create account</button>', 'data-gate>\'+(window.COVE_ACCT&&COVE_ACCT.google?\'Pick a username\':\'Sign in or create account\')+\'</button>')
-    for bad in ['firebase-config', 'account.js', "'music/", "games/krillion/shot", 'thumb.png']:
+    for bad in ['firebase-config', 'account.js', "'music/", "/shot.jpg'", 'thumb.png']:
         assert bad not in s, bad
     return s
 
@@ -99,7 +99,20 @@ def build_krillion():
     assert not re.search(r'src="js/|href="css/', s)
     return s
 
+# ---------------- Puffer Party's rules live in two places (the game page and Code.gs); they must match ----------------
+def check_puffer_rules():
+    def rules(path):
+        t = rd(path)
+        m = re.search(r'/\* PPE:BEGIN.*?/\* PPE:END \*/', t, re.S)
+        assert m, 'no Puffer Party rules in ' + path
+        return m.group(0)
+    game, server = rules(WEB + '/games/puffer-party/index.html'), rules(os.path.join(ROOT, 'apps-script', 'Code.gs'))
+    if game != server:
+        raise SystemExit('Puffer Party rules differ between web/games/puffer-party/index.html and apps-script/Code.gs. Copy the PPE block so both match.')
+    print('puffer rules     match')
+
 def main():
+    check_puffer_rules()
     os.makedirs(SITE, exist_ok=True)
     files = {'index.cove': build_index(), 'krillion.cove': build_krillion()}
     for n, t in files.items():

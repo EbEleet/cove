@@ -1,6 +1,6 @@
 # C0VE
 
-A game hub for Chromebooks, with Krillion and Hold the Lagoon. It runs on Google Apps Script: players sign in with their school Google account automatically, and their saves, profiles and leaderboard spots are kept in the owner's Google Drive.
+A game hub for Chromebooks, with Krillion, Hold the Lagoon, Levels, Puffer Party and BombParty. It runs on Google Apps Script: players sign in with their school Google account automatically, and their saves, profiles and leaderboard spots are kept in the owner's Google Drive.
 
 The site lives in this repo. The Apps Script pulls it from here, so pushing to `main` updates C0VE within about 10 minutes.
 
@@ -20,7 +20,7 @@ Krillion itself comes from its own repo, [nathan-vincent-dev/krillion-answers](h
 
 1. At script.google.com, click **New project** and name it `C0VE`.
 2. Delete the few lines in `Code.gs`, paste in everything from [`apps-script/Code.gs`](apps-script/Code.gs) (open it, then **Copy raw file** at the top right), and press **Ctrl+S**.
-3. Pick `setupCheck` from the function list in the toolbar and click **Run**. Allow the permissions it asks for. The log should say `OK` four times.
+3. Pick `setupCheck` from the function list in the toolbar and click **Run**. Allow the permissions it asks for. The log should say `OK` once for each file (seven of them).
 4. **Deploy → New deployment** → gear → **Web app**. Execute as: **Me**. Who has access: **Anyone within** your school. **Deploy**, then copy the **Web app URL**. That's C0VE's link.
 5. Open the link and pick your username. The owner of the script is the admin (news pop-ups, removing players from the Wall of Fame).
 
@@ -34,4 +34,5 @@ Krillion itself comes from its own repo, [nathan-vincent-dev/krillion-answers](h
 - **Who can get in:** only accounts at your school. If "Anyone within" isn't offered, your school's Google admin has turned it off.
 - **Privacy:** emails are never saved. Each player gets an ID made from a one-way scramble of their email. Everyone else only sees usernames, tags and scores.
 - **Player data** goes in a Drive folder named `C0VE data`. Don't delete it. The script also keeps the last working copy of the site in there, so C0VE stays up if GitHub can't be reached.
+- **Party games:** Puffer Party and BombParty rooms live in the script's short-term memory (up to 6 hours), so there's nothing to set up. Everyone plays under their C0VE username. Puffer Party's rules are in two places, the game page and `Code.gs`; `tools/build_gas.py` stops if they don't match.
 - **Limits:** Apps Script runs up to 30 requests at the same moment. C0VE groups requests together and retries when it's busy.

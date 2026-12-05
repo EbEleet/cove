@@ -89,6 +89,11 @@
     remove: function (game, cols, uid) { return q('bRemove', game, cols, uid); }
   };
 
+  /* party games (BombParty, Puffer Party) reach their rooms through here; rooms use the player's C0VE username */
+  var party = function (o) { return q('party', plain(o)); };
+  party.me = function () { return api.user ? { name: api.user.uname } : null; };
+  window.COVE_PARTY = party;
+
   /* start: who's here? (after the page's own script has set up its listeners) */
   function start() { q('boot', device()).then(function (b) {
     if (!b || b.nogoogle) {
