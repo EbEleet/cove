@@ -832,11 +832,87 @@ function party(q) {
 }
 
 /* ---------------- several calls in one trip (fewer runs of the script at once) ---------------- */
+/* ---------------- C0VE ranked racing ----------------
+   Uses the existing signed-in C0VE account token and username.
+   Records one fastest time per player per track. Client-submitted times
+   are not replay-verified; treat these as community-trust records. */
+function raceTrack_(v) {
+  var s = String(v || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 48);
+  if (!s) throw new Error('cove-race-track');
+  return s;
+}
+function raceMs_(v) {
+  var n = Math.round(+v);
+  if (!isFinite(n) || n < 1000 || n > 3600000) throw new Error('cove-race-time');
+  return n;
+}
+function raceData_() {
+  var d = rj_('race-records', null);
+  if (!d || typeof d !== 'object' || Array.isArray(d)) d = { tracks: {} };
+  if (!d.tracks || typeof d.tracks !== 'object') d.tracks = {};
+  return d;
+}
+function raceRows_(d, track) {
+  var t = d.tracks[track] || {}, out = [];
+  Object.keys(t).forEach(function(uid) {
+    var x = t[uid];
+    if (!x || !(+x.ms > 0)) return;
+    out.push({ uid: uid, name: uname_(uid) || 'Racer', ms: +x.ms, at: +x.at || 0 });
+  });
+  out.sort(function(a,b) { return a.ms-b.ms || a.at-b.at || a.name.localeCompare(b.name); });
+  out.forEach(function(x,i) { x.place = i+1; });
+  return out;
+}
+function raceOverall_(d) {
+  var tracks = Object.keys(d.tracks || {}), by = {};
+  tracks.forEach(function(track) {
+    raceRows_(d, track).forEach(function(row) {
+      var x = by[row.uid] || (by[row.uid] = { uid: row.uid, name: row.name, places: [], wins: 0, tracks: 0 });
+      x.places.push(row.place); x.tracks++;
+      if (row.place === 1) x.wins++;
+    });
+  });
+  var out = Object.keys(by).map(function(uid) {
+    var x = by[uid];
+    x.avgPlace = x.places.reduce(function(a,b){return a+b;},0) / x.places.length;
+    delete x.places;
+    return x;
+  });
+  out.sort(function(a,b) {
+    return a.avgPlace-b.avgPlace || b.wins-a.wins || b.tracks-a.tracks || a.name.localeCompare(b.name);
+  });
+  out.forEach(function(x,i){x.rank=i+1;});
+  return out.slice(0,100);
+}
+function raceBoard(track) {
+  var uid = null;
+  try { uid = member_(); } catch(e) {}
+  track = raceTrack_(track);
+  var d = raceData_(), rows = raceRows_(d, track);
+  return { track: track, rows: rows.slice(0,50),
+    mine: uid ? (rows.filter(function(x){return x.uid===uid;})[0] || null) : null,
+    overall: raceOverall_(d) };
+}
+function raceSubmit(track, ms) {
+  var uid = member_(), name = uname_(uid);
+  if (!name) throw new Error('cove-noname');
+  if (bans_().indexOf(uid) >= 0) throw new Error('cove-banned');
+  track = raceTrack_(track); ms = raceMs_(ms);
+  return locked_(function() {
+    var d = raceData_(), t = d.tracks[track] || {}, old = t[uid] || null;
+    if (old && ms >= (+old.ms || Infinity))
+      return { ok: true, improved: false, ms: +old.ms, previous: +old.ms };
+    t[uid] = { ms: ms, at: Date.now() }; d.tracks[track] = t; wj_('race-records', d);
+    var rows = raceRows_(d, track), mine = rows.filter(function(x){return x.uid===uid;})[0] || null;
+    return { ok: true, improved: true, ms: ms, place: mine ? mine.place : null };
+  });
+}
+
 var API = {
   boot: boot, signUp: signUp, signIn: signIn, loadProfile: loadProfile, saveProfile: saveProfile, logins: logins,
   loadSave: loadSave, saveSave: saveSave, loadNews: loadNews, saveNews: saveNews, isAdmin: isAdmin,
   bTop: bTop, bAbove: bAbove, bTotals: bTotals, bMine: bMine, bAround: bAround, bSpread: bSpread,
-  bSubmit: bSubmit, bSyncXP: bSyncXP, bRefresh: bRefresh, bRemove: bRemove, party: party
+  bSubmit: bSubmit, bSyncXP: bSyncXP, bRefresh: bRefresh, bRemove: bRemove, party: party, raceBoard: raceBoard, raceSubmit: raceSubmit
 };
 function batch(list, tok) {
   if (!Array.isArray(list) || list.length > 40) throw new Error('cove-batch');
