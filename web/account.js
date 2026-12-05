@@ -152,6 +152,90 @@ async function start() {
       await F.setDoc(F.doc(db, 'site', 'bans'), { uids: F.arrayUnion(uid) }, { merge: true });
     }
   };
+
+  /* ---- PolyTrack racing: records are keyed by the authenticated Firebase UID.
+     The caller never supplies a UID to submit(), so a browser cannot submit for another account. */
+  const raceTrack = id => {
+    id = String(id || '').trim();
+    if (!/^[a-zA-Z0-9_-]{1,48}$/.test(id)) throw new Error('Invalid track ID');
+    return id;
+  };
+  const raceCol = id => F.collection(db, 'racing', raceTrack(id), 'records');
+  const raceRef = (id, uid) => F.doc(db, 'racing', raceTrack(id), 'records', uid);
+  const raceCard = async () => {
+    const u = auth.currentUser;
+    if (!u) throw new Error('Sign in to C0VE before submitting a racing time.');
+    let p = {};
+    try { p = await api.loadProfile(u.uid) || {}; } catch (e) {}
+    return {
+      tag: String(p.tag || u.displayName || nameOf(u) || 'player').slice(0, 12),
+      av: Math.max(0, Math.min(8, Number(p.av) | 0)),
+      title: String(p.title || '').slice(0, 12)
+    };
+  };
+  const raceRow = d => {
+    const x = d.data() || {};
+    return { uid: d.id, tag: x.tag || 'player', av: x.av | 0, title: x.title || '',
+      timeMs: x.timeMs | 0, runs: x.runs | 0, at: when(x.at) };
+  };
+  api.racing = {
+    /* Submit only against the currently authenticated C0VE account. timeMs is milliseconds. */
+    async submit(trackId, timeMs) {
+      const u = auth.currentUser;
+      if (!u) throw new Error('Sign in to C0VE before submitting a racing time.');
+      const id = raceTrack(trackId), ms = Math.round(Number(timeMs));
+      if (!Number.isSafeInteger(ms) || ms < 1000 || ms > 86400000)
+        throw new Error('Invalid racing time.');
+      const ref = raceRef(id, u.uid), snap = await F.getDoc(ref), c = await raceCard();
+      if (!snap.exists()) {
+        await F.setDoc(ref, Object.assign({}, c, { timeMs: ms, runs: 1, at: F.serverTimestamp() }));
+        return { accepted: true, personalBest: true, timeMs: ms, runs: 1 };
+      }
+      const old = snap.data(), best = Math.min(old.timeMs | 0, ms), runs = (old.runs | 0) + 1;
+      await F.setDoc(ref, Object.assign({}, c, {
+        timeMs: best, runs, at: F.serverTimestamp()
+      }));
+      return { accepted: true, personalBest: ms < (old.timeMs | 0), timeMs: best, runs };
+    },
+    async mine(trackId) {
+      const u = auth.currentUser;
+      if (!u) return null;
+      const s = await F.getDoc(raceRef(trackId, u.uid));
+      return s.exists() ? raceRow(s) : null;
+    },
+    async top(trackId, limit = 100) {
+      const n = Math.max(1, Math.min(100, Number(limit) | 0));
+      const s = await F.getDocs(F.query(raceCol(trackId), F.orderBy('timeMs', 'asc'), F.limit(n)));
+      return s.docs.map(raceRow);
+    },
+    /* Overall standings: average placement across the supplied track IDs.
+       Missing tracks do not count; first-place finishes break ties, then completions. */
+    async overall(trackIds, limitPerTrack = 500) {
+      const ids = [...new Set((trackIds || []).map(raceTrack))];
+      const n = Math.max(1, Math.min(500, Number(limitPerTrack) | 0));
+      const totals = new Map();
+      for (const id of ids) {
+        const s = await F.getDocs(F.query(raceCol(id), F.orderBy('timeMs', 'asc'), F.limit(n)));
+        s.docs.forEach((d, i) => {
+          const r = raceRow(d), v = totals.get(r.uid) || {
+            uid: r.uid, tag: r.tag, av: r.av, title: r.title,
+            placements: [], firsts: 0, tracksCompleted: 0, runs: 0
+          };
+          v.placements.push(i + 1);
+          v.firsts += i === 0 ? 1 : 0;
+          v.tracksCompleted++;
+          v.runs += r.runs;
+          totals.set(r.uid, v);
+        });
+      }
+      return [...totals.values()].map(v => Object.assign(v, {
+        averagePlacement: v.placements.reduce((a, b) => a + b, 0) / v.placements.length
+      })).sort((a, b) => a.averagePlacement - b.averagePlacement ||
+        b.firsts - a.firsts || b.tracksCompleted - a.tracksCompleted ||
+        a.tag.localeCompare(b.tag));
+    }
+  };
+
   fire('cove:acct', { on: true });
 
   let first = true;
