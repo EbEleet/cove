@@ -5,11 +5,11 @@
    reached. Krillion comes straight from its own repo (nathan-vincent-dev/krillion-answers). Push to GitHub and
    C0VE updates itself.
 
-   Players are signed in automatically with their school Google account. Emails are never stored: each player
-   gets an ID made from a one-way scramble of their email, and picks a C0VE username the first time.
+   Players make a C0VE account (username + password). No Google account is needed to play, and passwords are
+   only kept as a one-way scramble. The first account made is the admin.
    Player data lives in a Drive folder named "C0VE data" that this script makes.
 
-   Deploy as a web app: Execute as "Me", Who has access "Anyone within <your school>". */
+   Deploy as a web app: Execute as "Me", Who has access "Anyone". */
 
 var GITHUB = { repo: 'EbEleet/cove', branch: 'main' };
 var KRILLION = { repo: 'nathan-vincent-dev/krillion-answers', branch: 'main', folder: 'Krillion Daily Dive (4)/' };
@@ -28,6 +28,7 @@ var SITE_CACHE_SECS = 600;   /* pushes show up within about 10 minutes (run clea
 var BOARD_CACHE_SECS = 60;
 var DATA_FOLDER = 'C0VE data', SITE_FOLDER = 'C0VE site';
 var REQ = {};                 /* boards already read during this one request */
+var TOKEN = '';               /* the signed-in player's key for this request (sent with every batch) */
 
 /* tells the C0VE hub how a Krillion dive went (added to Krillion's page when it's put together here) */
 var KRILLION_HOOK = "(function(){if(typeof record!=='function'||parent===window)return;var orig=record;" +
@@ -200,12 +201,16 @@ function salt_() {
   if (s) return s;
   return locked_(function () { var t = p.getProperty('salt'); if (!t) { t = Utilities.getUuid(); p.setProperty('salt', t); } return t; });
 }
-/* the player's ID: a one-way scramble of their email, so the email itself is never kept */
+function hash_(s) { return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8)).replace(/=+$/, ''); }
+/* older accounts were tied to a Google email; the owner can still claim theirs by setting a password */
+function emailUid_() { var e = email_(); return e ? hash_(salt_() + '|' + e).slice(0, 20) : ''; }
+/* a signed-in player's key is their ID plus a signature only this script can make */
+function tok_(uid) { return uid + '.' + hash_(salt_() + '|tok|' + uid).slice(0, 32); }
+function pwHash_(uid, pw) { var h = pw; for (var i = 0; i < 150; i++) h = hash_(salt_() + '|pw|' + uid + '|' + h); return h; }
 function uid_() {
-  var e = email_();
-  if (!e) throw new Error('cove-nogoogle');
-  var d = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt_() + '|' + e, Utilities.Charset.UTF_8);
-  return Utilities.base64EncodeWebSafe(d).replace(/=+$/, '').slice(0, 20);
+  var t = String(TOKEN || ''), i = t.indexOf('.');
+  if (i < 1 || tok_(t.slice(0, i)) !== t) throw new Error('cove-signin');
+  return t.slice(0, i);
 }
 function uname_(uid) { return props_().getProperty('u:' + uid); }
 function member_() { var uid = uid_(), n = uname_(uid); if (!n) throw new Error('cove-noname'); return uid; }
@@ -222,9 +227,9 @@ function log_(uid, how, device) {
 
 /* ---------------- account ---------------- */
 function boot(device) {
-  if (!email_()) return { nogoogle: true };
-  var uid = uid_(), name = uname_(uid), out = { admin: isAdmin_(uid), news: news_() };
-  if (!name) { out.user = null; out.fresh = true; return out; }
+  var uid = null; try { uid = uid_(); } catch (e) {}
+  var name = uid && uname_(uid), out = { admin: !!name && isAdmin_(uid), news: news_() };
+  if (!name) { out.user = null; return out; }
   out.user = { uid: uid, uname: name };
   out.profile = rj_('p-' + uid, null);
   /* one "back again" line in the sign-in log per day */
@@ -232,19 +237,33 @@ function boot(device) {
   if (p.getProperty('seen:' + uid) !== day) { p.setProperty('seen:' + uid, day); log_(uid, 'back again', device); }
   return out;
 }
-function claim(name, device) {
-  var uid = uid_();
-  name = String(name || '').toLowerCase();
+function signUp(name, pw, device) {
+  name = String(name || '').toLowerCase(); pw = String(pw || '');
   if (!/^[a-z0-9_]{3,16}$/.test(name)) throw new Error('cove-format');
-  var made = locked_(function () {
-    var p = props_(), had = p.getProperty('u:' + uid);
-    if (had) return { uid: uid, uname: had, old: true };
-    if (p.getProperty('n:' + name)) throw new Error('cove-taken');
-    var o = {}; o['u:' + uid] = name; o['n:' + name] = uid; p.setProperties(o);
-    return { uid: uid, uname: name };
+  if (pw.length < 6 || pw.length > 100) throw new Error('cove-weak weak-password');
+  var uid = locked_(function () {
+    var p = props_(), had = p.getProperty('n:' + name);
+    if (had) {
+      if (!p.getProperty('pw:' + had) && had === emailUid_()) { p.setProperty('pw:' + had, pwHash_(had, pw)); return had; }
+      throw new Error('cove-taken email-already-in-use');
+    }
+    var id = hash_(Utilities.getUuid() + '|' + Date.now()).slice(0, 20), o = {};
+    o['u:' + id] = name; o['n:' + name] = id; o['pw:' + id] = pwHash_(id, pw);
+    if (!admins_().length) o.admins = JSON.stringify([id]);
+    p.setProperties(o);
+    return id;
   });
-  if (!made.old) log_(uid, 'new account', device);
-  return { uid: made.uid, uname: made.uname };
+  log_(uid, 'new account', device);
+  return { uid: uid, uname: name, tok: tok_(uid), admin: isAdmin_(uid), profile: rj_('p-' + uid, null) };
+}
+function signIn(name, pw, device) {
+  name = String(name || '').toLowerCase();
+  var c = CacheService.getScriptCache(), fk = 'fail:' + name, fails = +(c.get(fk) || 0);
+  if (fails >= 8) throw new Error('cove-slow too-many-requests');
+  var p = props_(), uid = p.getProperty('n:' + name), h = uid && p.getProperty('pw:' + uid);
+  if (!h || h !== pwHash_(uid, String(pw || ''))) { c.put(fk, String(fails + 1), 600); throw new Error('cove-login invalid-credential'); }
+  log_(uid, 'signed in', device);
+  return { uid: uid, uname: name, tok: tok_(uid), admin: isAdmin_(uid), profile: rj_('p-' + uid, null) };
 }
 function loadProfile() { return rj_('p-' + member_(), null); }
 function saveProfile(data) {
@@ -282,7 +301,7 @@ function saveNews(n) {
   wj_('news', n); cput_('d:news', JSON.stringify(n), SITE_CACHE_SECS);
   return true;
 }
-function isAdmin() { return email_() ? isAdmin_(uid_()) : false; }
+function isAdmin() { try { return isAdmin_(uid_()); } catch (e) { return false; } }
 
 /* ---------------- Wall of Fame boards ----------------
    One file per board: b-<game>-<col>, where col is "all", "w<week>" or "d<Daily Dive number>".
@@ -814,13 +833,14 @@ function party(q) {
 
 /* ---------------- several calls in one trip (fewer runs of the script at once) ---------------- */
 var API = {
-  boot: boot, claim: claim, loadProfile: loadProfile, saveProfile: saveProfile, logins: logins,
+  boot: boot, signUp: signUp, signIn: signIn, loadProfile: loadProfile, saveProfile: saveProfile, logins: logins,
   loadSave: loadSave, saveSave: saveSave, loadNews: loadNews, saveNews: saveNews, isAdmin: isAdmin,
   bTop: bTop, bAbove: bAbove, bTotals: bTotals, bMine: bMine, bAround: bAround, bSpread: bSpread,
   bSubmit: bSubmit, bSyncXP: bSyncXP, bRefresh: bRefresh, bRemove: bRemove, party: party
 };
-function batch(list) {
+function batch(list, tok) {
   if (!Array.isArray(list) || list.length > 40) throw new Error('cove-batch');
+  TOKEN = String(tok || '');
   return list.map(function (c) {
     try {
       if (!Array.isArray(c) || !Object.prototype.hasOwnProperty.call(API, c[0])) throw new Error('cove-fn');
@@ -841,7 +861,7 @@ function setupCheck() {
     Logger.log((s ? 'OK      ' : 'MISSING ') + n + (s ? '  (' + Math.round(s.length / 1024) + ' KB, from ' + how + ')' : '  (could not reach GitHub, and there is no saved copy yet)'));
   });
   folder_('dataFolder', DATA_FOLDER, true);
-  Logger.log('Player data goes in the "' + DATA_FOLDER + '" folder in your Drive. You are the admin: ' + owner_());
+  Logger.log('Player data goes in the "' + DATA_FOLDER + '" folder in your Drive. The first account made on C0VE is the admin.');
 }
 /* After a push to GitHub: clears the 10-minute copies so the new files show up right away. */
 function clearSiteCache() { Object.keys(FILES).forEach(function (n) { cdel_('a:' + n); }); Logger.log('Done. The next visit loads the newest files from GitHub.'); }

@@ -859,7 +859,10 @@ body:not([data-tab=games]) .foot{margin-top:0}
    doesn't care where accounts live. Players are signed in with their school Google account automatically;
    the only thing they do is pick a username the first time. COVE_GAS loads the games and the music through the script, which pulls them from GitHub. */
 (function () {
-  var api = { enabled: false, user: null, reason: '', google: true };
+  var api = { enabled: false, user: null, reason: '', google: false };
+  var TK = 'cove-tok';
+  var tok = function () { try { return localStorage.getItem(TK) || ''; } catch (e) { return ''; } };
+  var setTok = function (v) { try { if (v) localStorage.setItem(TK, v); else localStorage.removeItem(TK); } catch (e) {} };
   window.COVE_ACCT = api;
   var resolveReady; api.ready = new Promise(function (r) { resolveReady = r; });
   var fire = function (type, detail) { dispatchEvent(new CustomEvent(type, { detail: detail })); };
@@ -900,7 +903,7 @@ body:not([data-tab=games]) .foot{margin-top:0}
     timer = 0;
     var list = queue.splice(0, 40);
     if (queue.length) timer = setTimeout(flush, 0);
-    call('batch', list.map(function (x) { return [x.fn, x.args]; })).then(function (out) {
+    call('batch', list.map(function (x) { return [x.fn, x.args]; }), tok()).then(function (out) {
       list.forEach(function (x, i) { var r = out && out[i]; if (r && r.ok) x.res(r.v); else x.rej(new Error(r ? r.e : 'cove-batch')); });
     }, function (e) { list.forEach(function (x) { x.rej(e); }); });
   }
@@ -909,11 +912,15 @@ body:not([data-tab=games]) .foot{margin-top:0}
   var rowIn = function (r) { if (r) r.at = when(r.at); return r; };
 
   var cached = {};
-  api.signUp = function (u) {
-    return q('claim', u, device()).then(function (user) { api.user = user; cached.profile = null; fire('cove:auth', { user: user, how: 'explicit' }); return user; });
-  };
-  api.signIn = api.signUp;
-  api.signOut = function () { return Promise.resolve(); };
+  /* C0VE accounts: username + password; the script hands back a key that keeps you signed in on this device */
+  function signedIn(r) {
+    setTok(r.tok); var user = { uid: r.uid, uname: r.uname };
+    api.user = user; cached.profile = r.profile || null; cached.admin = !!r.admin;
+    fire('cove:auth', { user: user, how: 'explicit' }); return user;
+  }
+  api.signUp = function (u, p) { return q('signUp', u, p, device()).then(signedIn); };
+  api.signIn = function (u, p) { return q('signIn', u, p, device()).then(signedIn); };
+  api.signOut = function () { setTok(''); api.user = null; cached = {}; fire('cove:auth', { user: null }); return Promise.resolve(); };
   api.loadProfile = function () {
     if ('profile' in cached) { var p = cached.profile; delete cached.profile; return Promise.resolve(p); }
     return q('loadProfile');
