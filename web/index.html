@@ -65,7 +65,7 @@
 
 <div class="tab" id="t-online" data-tab="online" hidden>
 <section class="band online" aria-labelledby="onH"><div class="wrap">
-  <div class="sh"><h2 id="onH" tabindex="-1">Online</h2><p>Leaderboards, players and pods. Friends and multiplayer are on the way.</p></div>
+  <div class="sh"><h2 id="onH" tabindex="-1">Online</h2><p>Leaderboards, players, pods and multiplayer rooms. Friends are on the way.</p></div>
   <div class="on-grid">
     <div class="on-l">
       <section class="lb steel" id="fame" aria-labelledby="fameH">
@@ -92,8 +92,8 @@
           <div class="car-row" aria-hidden="true"><i class="win"></i><i class="door"></i><i class="win"></i><i class="win"></i><i class="door"></i><i class="win"></i></div>
           <h3 class="car-tag" id="mpH">Play multiplayer!</h3>
           <div class="car-act">
-            <p><b>Coming soon.</b> Krillion head-to-head pulls in first: you and a friend get the same seven prompts and race to the bottom.</p>
-            <button class="btn sm" type="button" data-play="CV-001">Play today's Daily</button>
+            <p><b>Live now.</b> Make a room, share the code, and play with friends under your C0VE username.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" data-play="CV-007">Puffer Party</button><button class="btn sm" type="button" data-play="CV-008">BombParty</button></div>
           </div>
         </div>
       </section>
@@ -1235,7 +1235,7 @@ function tickCD(){const t=cdText();$$('#ledTrk .cd').forEach(e=>e.textContent=t)
 let dayDivers=null;
 function ticker(){
   const el=$('#ledTrk');if(!el)return;
-  const items=['Multiplayer: coming soon','Daily Dive #'+dayNo(),'New prompts in <b class="cd">'+cdText()+'</b>',
+  const items=['Multiplayer: Puffer Party + BombParty','Daily Dive #'+dayNo(),'New prompts in <b class="cd">'+cdText()+'</b>',
     fameOn()?(dayDivers?num(dayDivers)+' '+(dayDivers===1?'diver':'divers')+' on today\'s board':'Leaderboards live'):ACCT.on===false?'Leaderboards offline':'Connecting'];
   const run='<span>'+items.join('</span><span>')+'</span>';
   el.innerHTML='<div>'+run+'</div><div aria-hidden="true">'+run+'</div>';
