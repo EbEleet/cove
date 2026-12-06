@@ -1380,7 +1380,8 @@ const GAMES=[
  {code:'CV-008',unit:'outlasted',title:'BombParty',genre:'Word party, online',status:'released',motif:'arena',added:'2026-12-04',date:'Dec 2026',src:'games/bombparty/index.html',text:'Type a word with the letters on the bomb before it goes off. Make a room for up to eight people, or practice against bots.'},
  {code:'CV-002',title:'The Lagoon',genre:'Survival arena',status:'released',motif:'arena',url:'',text:'Hold out against wave after wave in a survivors-style arena.'},
  {code:'CV-003',title:'First Light',genre:'Camping, free roam',status:'dev',motif:'ridge',url:'',text:'Free-roam camping across parks from every part of the US, Utah included.'},
- {code:'CV-004',title:'Something Lives in the Woods',genre:'Night survey',status:'dev',motif:'woods',url:'',text:'Walk the woods after dark, log the species you find, and watch the land come back.'}
+ {code:'CV-004',title:'Something Lives in the Woods',genre:'Night survey',status:'dev',motif:'woods',url:'',text:'Walk the woods after dark, log the species you find, and watch the land come back.'},
+ {code:'CV-009',title:'PolyTrack Ranked',genre:'Time trial racing',status:'released',motif:'ridge',added:'2026-12-06',src:'external',externalUrl:'https://ebeleet.github.io/PolyTrack-0.6.3-Ranked/',text:'Race official and community tracks, then submit your best times to C0VE Ranked Racing.'}
 ];
 const SITE='https://claude.ai/artifact/Jnkj9CaLgzj5u9QN7wZQ2L';
 /* tabs: set by go() at the bottom; declared up here so early code can read them */
@@ -1468,7 +1469,7 @@ let plFrom=null,plGame=null,msgT=0;
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 const say=t=>{plMsg.textContent=t;plMsg.hidden=false;clearTimeout(msgT);msgT=setTimeout(()=>plMsg.hidden=true,4200)};
 function clearFrame(){frame.removeAttribute('srcdoc');frame.src='about:blank'}
-function fillFrame(g){say('Loading '+g.title+'…');return COVE_GAS.load(g).then(h=>{if(plGame===g&&!player.hidden){frame.removeAttribute('src');frame.srcdoc=h;plMsg.hidden=true}},()=>{if(plGame===g)say('This game couldn\'t load. Check the Wi-Fi, then close it and open it again.')})}
+function fillFrame(g){say('Loading '+g.title+'…');if(g.externalUrl){frame.removeAttribute('srcdoc');frame.src=g.externalUrl;return Promise.resolve()}return COVE_GAS.load(g).then(h=>{if(plGame===g&&!player.hidden){frame.removeAttribute('src');frame.srcdoc=h;plMsg.hidden=true}},()=>{if(plGame===g)say('This game couldn\'t load. Check the Wi-Fi, then close it and open it again.')})}
 function openGame(code,from){
   const g=GAMES.find(x=>x.code===code);if(!g||!g.src)return;
   plFrom=from||null;plGame=g;$('#plTitle').textContent=g.title;plMsg.hidden=true;
@@ -1678,8 +1679,17 @@ function profOnLink(code){const g=GAMES.find(x=>x.code===code);if(!g)return;prof
 
 /* finished runs reported by a game (same-origin iframe only) */
 addEventListener('message',e=>{
-  if(e.origin!==location.origin||!plGame||e.source!==frame.contentWindow)return;
-  const m=e.data;if(!m||m.type!=='cove:result')return;
+  if(!plGame||e.source!==frame.contentWindow)return;
+  const m=e.data;
+  if(e.origin==='https://ebeleet.github.io'&&plGame.code==='CV-009'&&m&&m.type==='COVE_RACE_FINISH'){
+    const track=String(m.trackId||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,48),ms=Number(m.ms);
+    if(!track||!Number.isFinite(ms)||ms<1000||ms>3600000)return;
+    if(!window.COVE_RACING||!ACCT.user){say('Sign in to C0VE to submit ranked times.');return;}
+    window.COVE_RACING.submit(track,ms).then(r=>say(r&&r.improved?'C0VE record saved · '+track:'Time submitted · '+track)).catch(err=>say(String(err&&err.message||err)));
+    return;
+  }
+  if(e.origin!==location.origin)return;
+  if(!m||m.type!=='cove:result')return;
   const fin=v=>typeof v==='number'&&isFinite(v)&&v>=0;
   if(!fin(m.score)||!fin(m.max)||m.max<=0)return;
   const g=plGame,score=Math.min(m.score,m.max),b=PR.best[g.code]||{score:0,depth:0,runs:0};
