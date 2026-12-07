@@ -852,6 +852,18 @@ body:not([data-tab=games]) .foot{margin-top:0}
 @keyframes musp{to{transform:scale(.55)}}
 @media(prefers-reduced-motion:reduce){.ib.mus::after,.tab.in,.bd-win.drop .bd-shut,.bd-win.drop .it{animation:none}.led-trk{animation:none}.tabs a,.ib{transition:none}}
 
+/* How to earn XP (Profile tab) */
+.xpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.xpg-c{padding:12px 14px;background:color-mix(in srgb,var(--ink) 6%,transparent);border:2px solid color-mix(in srgb,var(--ink) 22%,transparent)}
+.xpg-c h4{margin:0 0 8px;font:400 18px/1.1 var(--st);text-transform:uppercase}
+.xpg-c ul{list-style:none;margin:0;padding:0}
+.xpg-c li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px dashed color-mix(in srgb,var(--ink) 22%,transparent);font-size:14px;line-height:1.3}
+.xpg-c li:first-child{border-top:0}
+.xpg-c li b{white-space:nowrap;font-weight:700}
+.xpg-c li small{color:var(--mute)}
+.xpg-c li.done span{text-decoration:line-through;color:var(--mute)}
+.xpg-n{grid-column:1/-1;margin:4px 0 0;font-size:14px;color:var(--mute)}
+
 </style>
 <script>
 /* C0VE on Apps Script: the page talks to the script (Code.gs) through google.script.run.
@@ -1187,6 +1199,10 @@ body:not([data-tab=games]) .foot{margin-top:0}
   <section class="pd-book" id="book" aria-labelledby="pdBk">
     <h3 id="pdBk">Sticker book <span id="pdBkN"></span></h3>
     <ul class="book" id="pdBook"></ul>
+  </section>
+  <section class="pd-book" id="xpGuide" aria-labelledby="pdXpT">
+    <h3 id="pdXpT">How to earn XP</h3>
+    <div class="xpg" id="xpG"></div>
   </section>
 </div></section>
 </div>
@@ -1524,8 +1540,8 @@ const KCN=['Cream','Orange','Yellow','Green','Teal','Blue','Purple','Pink','Red'
 function normKit(k,av){k=k&&typeof k==='object'?k:{};let set=Array.isArray(k.set)?k.set.map(n=>n|0).filter((n,i,a)=>n>=0&&n<9&&a.indexOf(n)===i).slice(0,4):[];
   if(!set.length)set=[Math.min(8,Math.max(0,av|0))];for(const d of [0,3,5,7,1,2,4,6,8])if(set.length<4&&!set.includes(d))set.push(d);
   const m=Math.min(3,Math.max(0,k.main|0));return{set,main:m,c1:KC.includes(k.c1)?k.c1:'#f0ead4',c2:KC.includes(k.c2)?k.c2:'#e2832f'}}
-const P0=()=>({v:1,tag:'',av:0,title:'',xp:0,plays:{},runs:0,days:[],best:{},last:'',stickers:{},mins:{d:'',n:0},sbest:0,kit:normKit(null,0)});
-const norm=o=>{const p=Object.assign(P0(),o&&typeof o==='object'?o:{});['plays','best','stickers'].forEach(k=>{if(!p[k]||typeof p[k]!=='object'||Array.isArray(p[k]))p[k]={}});if(!Array.isArray(p.days))p.days=[];if(!p.mins||typeof p.mins!=='object')p.mins={d:'',n:0};p.xp=Math.max(0,Math.floor(+p.xp||0));p.tag=String(p.tag||'').slice(0,12);p.kit=normKit(p.kit,p.av);p.av=p.kit.set[p.kit.main];p.v=1;delete p.updated;delete p.uname;return p};
+const P0=()=>({v:1,tag:'',av:0,title:'',xp:0,plays:{},runs:0,days:[],best:{},last:'',stickers:{},mins:{d:'',n:0},sbest:0,kit:normKit(null,0),wins:{},ms:{},xd:{d:'',g:{},f:{}},pt:{}});
+const norm=o=>{const p=Object.assign(P0(),o&&typeof o==='object'?o:{});['plays','best','stickers','wins','ms','pt'].forEach(k=>{if(!p[k]||typeof p[k]!=='object'||Array.isArray(p[k]))p[k]={}});if(!p.xd||typeof p.xd!=='object'||!p.xd.g||!p.xd.f)p.xd={d:'',g:{},f:{}};if(!Array.isArray(p.days))p.days=[];if(!p.mins||typeof p.mins!=='object')p.mins={d:'',n:0};p.xp=Math.max(0,Math.floor(+p.xp||0));p.tag=String(p.tag||'').slice(0,12);p.kit=normKit(p.kit,p.av);p.av=p.kit.set[p.kit.main];p.v=1;delete p.updated;delete p.uname;return p};
 const readLocal=k=>{try{const o=JSON.parse(store.get(k)||'null');if(o&&o.v===1)return norm(o)}catch(e){}return null};
 /* ACCT.on: null while checking, true when COVE Accounts work, false when they're off or unreachable */
 const ACCT={on:null,user:null};
@@ -1583,7 +1599,7 @@ const AV_NAMES=['Spray can','Crown','Lightning','Star','Flame','Wave','Ghost','F
 /* levels: level 2 comes fast, each level after needs 20 more XP than the last */
 const need=L=>40+20*(L-1);
 function lvl(xp){let L=1,base=0;while(xp>=base+need(L)){base+=need(L);L++}return{L,have:xp-base,need:need(L)}}
-const TITLES=[[1,'Toy'],[3,'Tagger'],[5,'Writer'],[8,'Bomber'],[12,'Piecer'],[18,'King'],[25,'All City']];
+const TITLES=[[1,'Toy'],[3,'Tagger'],[5,'Writer'],[8,'Bomber'],[12,'Piecer'],[18,'King'],[25,'All City'],[32,'Burner'],[40,'Hall of Fame'],[50,'Legend']];
 const unlockedTitles=()=>TITLES.filter(t=>lvl(PR.xp).L>=t[0]).map(t=>t[1]);
 const titleNow=()=>{const u=unlockedTitles();return u.includes(PR.title)?PR.title:u[u.length-1]};
 
@@ -1676,6 +1692,76 @@ function profOnClose(){
 }
 function profOnLink(code){const g=GAMES.find(x=>x.code===code);if(!g)return;profOnOpen(g);hold=false;clearInterval(minT);flushT()}
 
+/* ---------------- XP: what every game pays ----------------
+   A finished run pays up to 70 for how far you got, plus that game's bonuses. Runs and bonuses stop paying after
+   XP_DAY_CAP in one game per day; one-time milestones always pay. */
+const XP_DAY_CAP=400;
+function xpDay(){if(PR.xd.d!==today())PR.xd={d:today(),g:{},f:{}};return PR.xd}
+function payXP(g,items,miles){
+  const d=xpDay();let left=Math.max(0,XP_DAY_CAP-(d.g[g.code]||0)),xp=0,capped=false;const lines=[];
+  if(!d.f.first){d.f.first=1;items.push(['First run today',15])}
+  items.forEach(([t,x])=>{x=Math.round(x);if(x<=0)return;const p=Math.min(x,left);left-=p;xp+=p;if(p<x)capped=true;if(p>0)lines.push(t+' +'+p)});
+  d.g[g.code]=(d.g[g.code]||0)+xp;
+  (miles||[]).forEach(([k,t,x])=>{if(PR.ms[k])return;PR.ms[k]=today();xp+=x;lines.push(t+' +'+x)});
+  if(capped)lines.push('Daily cap reached in '+g.title);
+  return{xp,lines};
+}
+const steps=(v,list,pre,what)=>list.filter(([n])=>v>=n).map(([n,x])=>[pre+n,what(n),x]);
+const winsMiles=(code,pre)=>steps(PR.wins[code]||0,[[1,40],[5,60],[25,120],[100,250]],pre,n=>n===1?'First online win':n+' online wins');
+function partyXP(c,pre){const it=[['Players outlasted',c.base]];if(c.win)it.push(['Win',30]);return{items:it,miles:c.win?winsMiles(c.code,pre):[]}}
+/* each game's bonuses. c: {code, base, score, max, pb, depth, dno, win} */
+const XPR={
+  'CV-001':(m,c)=>{const it=[['Dive',c.base]],d=xpDay();
+    if(c.dno!==null&&d.f.dd!==c.dno){d.f.dd=c.dno;it.push(['Daily Dive',25])}
+    if(m.krill>0)it.push(['One-in-a-krillion answers',Math.min(3,m.krill|0)*5]);
+    if(c.pb)it.push(['New best',20]);
+    return{items:it,miles:steps(c.depth||0,[[1000,20],[2000,30],[3000,40],[4000,50],[5000,60]],'k',n=>'First dive past '+num(n)+' m')}},
+  'CV-005':(m,c)=>{const it=[['Tides held',c.base]],clear=c.score>=c.max;
+    if(clear)it.push(['Held the lagoon',50]);if(c.pb)it.push(['New best',20]);
+    const ms=[];if(c.score>=c.max/2)ms.push(['h-half','First time halfway',20]);if(clear)ms.push(['h-clear','First full clear',80]);
+    return{items:it,miles:ms}},
+  'CV-006':(m,c)=>{const story=m.mode!=='endless',f=Math.max(0,Math.floor(m.score)),it=[[story?'Floors climbed':'Floors dropped',c.base]];
+    if(story&&c.score>=c.max)it.push(['Escaped the basement',60]);
+    if(!story&&f>15)it.push(['Deep floors',Math.min(80,(f-15)*4)]);
+    if(c.pb)it.push(['New best',20]);
+    const ms=story?(c.score>=c.max?[['l-story','First escape',100]]:[]):steps(f,[[10,20],[20,40],[30,60],[50,100]],'l-e',n=>'Endless: '+n+' floors');
+    return{items:it,miles:ms}},
+  'CV-007':(m,c)=>partyXP(c,'pp-w'),
+  'CV-008':(m,c)=>partyXP(c,'bp-w')
+};
+/* PolyTrack pays per race: r is what the racing board said back */
+function raceXP(track,r){
+  const g=GAMES.find(x=>x.code==='CV-009');if(!g||!r)return null;
+  const d=xpDay(),fresh=!PR.pt[track],it=[],top=!!(r.improved&&r.place===1);
+  d.f.races=(d.f.races||0)+1;if(d.f.races<=20)it.push(['Race finished',5]);
+  if(fresh){PR.pt[track]=today();it.push(['New track',10])}else if(r.improved)it.push(['New best',20]);
+  if(top)it.push(['Took #1',50]);
+  const ms=steps(Object.keys(PR.pt).length,[[5,30],[15,60],[30,100],[60,200]],'pt-',k=>k+' tracks raced');
+  if(top)ms.push(['pt-top','First #1 on a track',50]);
+  const out=payXP(g,it,ms);PR.runs++;
+  if(out.xp){toast({a:g.title+': +'+out.xp+' XP',b:out.lines.slice(0,3).join(' · ')});addXP(out.xp)}
+  give('run');checkStickers();saveP();renderProfile();renderXPGuide();
+  return out;
+}
+/* the "How to earn XP" list on the Profile tab, with one-time milestones ticked off */
+const XPG=[
+  ['Every game',[['Open a game for the first time','+10'],['Each minute you play (up to 30 a day)','+1'],['First finished run of the day','+15'],['Stickers','+10 to +40 each']]],
+  ['Krillion',[['A dive (how deep you got)','up to +70'],["Today's Daily Dive",'+25'],['Each one-in-a-krillion answer (up to 3)','+5'],['Beat your best','+20'],['First dive past 1,000 to 5,000 m','+20 to +60',['k1000','k2000','k3000','k4000','k5000']]]],
+  ['Hold the Lagoon',[['A run (tides held)','up to +70'],['Hold every tide','+50'],['Beat your best','+20'],['First time halfway','+20',['h-half']],['First full clear','+80',['h-clear']]]],
+  ['Levels',[['Story run (floors climbed)','up to +70'],['Escape the basement','+60'],['Endless: each floor past 15 (up to +80)','+4'],['Beat your best','+20'],['First escape','+100',['l-story']],['Endless: 10, 20, 30, 50 floors','+20 to +100',['l-e10','l-e20','l-e30','l-e50']]]],
+  ['Puffer Party',[['Online match (players outlasted)','up to +70'],['Win','+30'],['1, 5, 25, 100 online wins','+40 to +250',['pp-w1','pp-w5','pp-w25','pp-w100']]]],
+  ['BombParty',[['Online match (players outlasted)','up to +70'],['Win','+30'],['1, 5, 25, 100 online wins','+40 to +250',['bp-w1','bp-w5','bp-w25','bp-w100']]]],
+  ['PolyTrack Ranked',[['Finish a race (first 20 a day)','+5'],['Race a track for the first time','+10'],['Beat your best on a track','+20'],['Take #1 on a track','+50'],['First #1 on a track','+50',['pt-top']],['5, 15, 30, 60 tracks raced','+30 to +200',['pt-5','pt-15','pt-30','pt-60']]]]
+];
+function renderXPGuide(){
+  const el=$('#xpG');if(!el)return;
+  el.innerHTML=XPG.map(([t,rows])=>'<section class="xpg-c"><h4>'+esc(t)+'</h4><ul>'+rows.map(([what,x,keys])=>{
+    const done=keys?keys.filter(k=>PR.ms[k]).length:0;
+    return '<li'+(keys&&done===keys.length?' class="done"':'')+'><span>'+esc(what)+(keys?' <small>'+done+'/'+keys.length+'</small>':'')+'</span><b>'+esc(x)+'</b></li>'}).join('')+'</ul></section>').join('')
+    +'<p class="xpg-n">Runs and their bonuses pay up to '+XP_DAY_CAP+' XP per game each day. One-time milestones always pay.</p>';
+}
+renderXPGuide();
+
 /* finished runs reported by a game (same-origin iframe only) */
 addEventListener('message',e=>{
   if(!plGame||e.source!==frame.contentWindow)return;
@@ -1688,9 +1774,10 @@ addEventListener('message',e=>{
     if(!window.COVE_RACING||!ACCT.user){say('Sign in to C0VE to submit ranked times.');reply({signedIn:false});return;}
     window.COVE_RACING.submit(track,ms).then(r=>{
       say(r&&r.improved?'C0VE record saved':'Time submitted');
+      const won=raceXP(track,r);
       return COVE_ACCT.racing.board(track).then(b=>{
         const rows=b.rows||[],me=b.mine;
-        reply({signedIn:true,improved:!!(r&&r.improved),best:r&&r.ms,total:rows.length,mine:me?{place:me.place,ms:me.ms}:null,
+        reply({signedIn:true,improved:!!(r&&r.improved),best:r&&r.ms,total:rows.length,xp:won?won.xp:0,xpLines:won?won.lines.slice(0,4):[],mine:me?{place:me.place,ms:me.ms}:null,
           rows:rows.slice(0,10).map(x=>({place:x.place,name:x.name,ms:x.ms,me:!!(me&&x.uid===me.uid)}))});
       });
     }).catch(err=>{const t=String(err&&err.message||err);say(t);reply({signedIn:true,error:t})});
@@ -1700,8 +1787,9 @@ addEventListener('message',e=>{
   if(!m||m.type!=='cove:result')return;
   const fin=v=>typeof v==='number'&&isFinite(v)&&v>=0;
   if(!fin(m.score)||!fin(m.max)||m.max<=0)return;
-  const g=plGame,score=Math.min(m.score,m.max),b=PR.best[g.code]||{score:0,depth:0,runs:0};
-  const xp=Math.round(score/m.max*70);PR.runs++;b.runs=(b.runs||0)+1;
+  /* Levels' endless mode can go past the 15 story floors, so its floor count isn't capped */
+  const g=plGame,score=g.code==='CV-006'&&m.mode==='endless'?Math.min(Math.floor(m.score),999):Math.min(m.score,m.max),b=PR.best[g.code]||{score:0,depth:0,runs:0};
+  const base=Math.round(Math.min(score,m.max)/m.max*70);PR.runs++;b.runs=(b.runs||0)+1;
   let lines=[];
   const pbScore=score>b.score,depth=fin(m.depth)?Math.round(m.depth):null,pbDepth=depth!==null&&depth>b.depth;
   if((pbScore||pbDepth)&&b.runs>1){lines.push('New best!');give('pb')}
@@ -1709,8 +1797,11 @@ addEventListener('message',e=>{
   else if(b.score>score)lines.push(num(b.score-score)+' '+(g.unit||'pts')+' short of your best');
   b.score=Math.max(b.score,score);if(depth!==null){b.depth=Math.max(b.depth,depth);b.sum=(b.sum||0)+depth;b.sn=(b.sn||0)+1}PR.best[g.code]=b;
   const dno=m.mode==='daily'&&Number.isInteger(m.dno)&&Math.abs(m.dno-dayNo())<=1?m.dno:null;if(dno!==null)b.dl=(b.dl||0)+1;
-  toast({a:g.title+': +'+xp+' XP',b:(depth!==null?num(depth)+' m · ':'')+num(score)+' '+(g.unit||'pts')+(lines.length?' · '+lines[0]:'')});
-  addXP(xp);give('run');
+  const win=(g.code==='CV-007'||g.code==='CV-008')&&score>=m.max;if(win)PR.wins[g.code]=(PR.wins[g.code]||0)+1;
+  const c={code:g.code,base,score,max:m.max,pb:(pbScore||pbDepth)&&b.runs>1,depth,dno,win},rule=XPR[g.code];
+  const got=rule?rule(m,c):{items:[['Run',base]].concat(c.pb?[['New best',20]]:[]),miles:[]},pay=payXP(g,got.items,got.miles);
+  toast({a:g.title+': +'+pay.xp+' XP',b:(depth!==null?num(depth)+' m · ':'')+num(score)+' '+(g.unit||'pts')+(lines.length&&!(lines[0]==='New best!'&&pay.lines.some(t=>t.startsWith('New best')))?' · '+lines[0]:'')+(pay.lines.length?' · '+pay.lines.slice(0,3).join(' · '):'')});
+  addXP(pay.xp);give('run');renderXPGuide();
   if(g.code===KRILL){if(depth>=2000)give('deep');if(depth>=5000)give('hadal');if(m.krill>0)give('krill')}
   checkStickers();saveP();renderProfile();
   if(depth!==null)fameRun(g.code,depth,dno);
@@ -1736,6 +1827,7 @@ function renderProfile(){
   ['#pcard','#pcard2'].forEach(s=>{const el=$(s);if(el)el.innerHTML=cardHTML()});
   const ta=$('#tabProfile .tb-av');if(ta)ta.innerHTML=kitIco(PR.av);
   if(TAB==='profile')renderMe();
+  try{renderXPGuide()}catch(e){}
 }
 function renderBook(){
   $('#pdBkN').textContent=Object.keys(PR.stickers).length+'/'+STK.length;

@@ -835,3 +835,15 @@ body:not([data-tab=games]) .foot{margin-top:0}
 .ib.mus::after{content:"";position:absolute;right:1px;bottom:1px;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--bg);animation:musp 1.1s ease-in-out infinite alternate}
 @keyframes musp{to{transform:scale(.55)}}
 @media(prefers-reduced-motion:reduce){.ib.mus::after,.tab.in,.bd-win.drop .bd-shut,.bd-win.drop .it{animation:none}.led-trk{animation:none}.tabs a,.ib{transition:none}}
+
+/* How to earn XP (Profile tab) */
+.xpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.xpg-c{padding:12px 14px;background:color-mix(in srgb,var(--ink) 6%,transparent);border:2px solid color-mix(in srgb,var(--ink) 22%,transparent)}
+.xpg-c h4{margin:0 0 8px;font:400 18px/1.1 var(--st);text-transform:uppercase}
+.xpg-c ul{list-style:none;margin:0;padding:0}
+.xpg-c li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px dashed color-mix(in srgb,var(--ink) 22%,transparent);font-size:14px;line-height:1.3}
+.xpg-c li:first-child{border-top:0}
+.xpg-c li b{white-space:nowrap;font-weight:700}
+.xpg-c li small{color:var(--mute)}
+.xpg-c li.done span{text-decoration:line-through;color:var(--mute)}
+.xpg-n{grid-column:1/-1;margin:4px 0 0;font-size:14px;color:var(--mute)}
