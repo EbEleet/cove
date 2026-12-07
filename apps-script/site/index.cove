@@ -1691,7 +1691,7 @@ addEventListener('message',e=>{
       return COVE_ACCT.racing.board(track).then(b=>{
         const rows=b.rows||[],me=b.mine;
         reply({signedIn:true,improved:!!(r&&r.improved),best:r&&r.ms,total:rows.length,mine:me?{place:me.place,ms:me.ms}:null,
-          rows:rows.slice(0,5).map(x=>({place:x.place,name:x.name,ms:x.ms,me:!!(me&&x.uid===me.uid)}))});
+          rows:rows.slice(0,10).map(x=>({place:x.place,name:x.name,ms:x.ms,me:!!(me&&x.uid===me.uid)}))});
       });
     }).catch(err=>{const t=String(err&&err.message||err);say(t);reply({signedIn:true,error:t})});
     return;
