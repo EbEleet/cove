@@ -1683,8 +1683,17 @@ addEventListener('message',e=>{
   if((e.origin===location.origin||e.origin==='https://ebeleet.github.io')&&plGame.code==='CV-009'&&m&&m.type==='COVE_RACE_FINISH'){
     const track=String(m.trackId||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,48),ms=Number(m.ms);
     if(!track||!Number.isFinite(ms)||ms<1000||ms>3600000)return;
-    if(!window.COVE_RACING||!ACCT.user){say('Sign in to C0VE to submit ranked times.');return;}
-    window.COVE_RACING.submit(track,ms).then(r=>say(r&&r.improved?'C0VE record saved · '+track:'Time submitted · '+track)).catch(err=>say(String(err&&err.message||err)));
+    /* the C0VE board popup inside PolyTrack: that track's top times and your place */
+    const reply=o=>{try{frame.contentWindow.postMessage(Object.assign({type:'cove:race-board',track,ms},o),e.origin)}catch(x){}};
+    if(!window.COVE_RACING||!ACCT.user){say('Sign in to C0VE to submit ranked times.');reply({signedIn:false});return;}
+    window.COVE_RACING.submit(track,ms).then(r=>{
+      say(r&&r.improved?'C0VE record saved':'Time submitted');
+      return COVE_ACCT.racing.board(track).then(b=>{
+        const rows=b.rows||[],me=b.mine;
+        reply({signedIn:true,improved:!!(r&&r.improved),best:r&&r.ms,total:rows.length,mine:me?{place:me.place,ms:me.ms}:null,
+          rows:rows.slice(0,5).map(x=>({place:x.place,name:x.name,ms:x.ms,me:!!(me&&x.uid===me.uid)}))});
+      });
+    }).catch(err=>{const t=String(err&&err.message||err);say(t);reply({signedIn:true,error:t})});
     return;
   }
   if(e.origin!==location.origin)return;
