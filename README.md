@@ -20,7 +20,7 @@ Krillion itself comes from its own repo, [nathan-vincent-dev/krillion-answers](h
 
 1. At script.google.com, click **New project** and name it `C0VE`.
 2. Delete the few lines in `Code.gs`, paste in everything from [`apps-script/Code.gs`](apps-script/Code.gs) (open it, then **Copy raw file** at the top right), and press **Ctrl+S**.
-3. Pick `setupCheck` from the function list in the toolbar and click **Run**. Allow the permissions it asks for. The log should say `OK` once for each file (seven of them).
+3. Pick `setupCheck` from the function list in the toolbar and click **Run**. Allow the permissions it asks for. The log should say `OK` once for each file (eight of them).
 4. **Deploy → New deployment** → gear → **Web app**. Execute as: **Me**. Who has access: **Anyone**. **Deploy**, then copy the **Web app URL**. That's C0VE's link.
 5. Open the link and create your account first: the first account made is the admin (news pop-ups, removing players from the Wall of Fame).
 
