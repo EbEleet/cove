@@ -95,6 +95,11 @@
     spread: function (game, col, edges) { return q('bSpread', game, col, edges); },
     remove: function (game, cols, uid) { return q('bRemove', game, cols, uid); }
   };
+  /* Ranked racing uses the same C0VE sign-in token as profiles and multiplayer. */
+  api.racing = {
+    board: function(track) { return q('raceBoard', String(track || '')); },
+    submit: function(track, ms) { return q('raceSubmit', String(track || ''), Math.round(+ms)); }
+  };
 
   /* party games (BombParty, Puffer Party) reach their rooms through here; rooms use the player's C0VE username */
   var party = function (o) { return q('party', plain(o)); };

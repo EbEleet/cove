@@ -46,7 +46,7 @@ def build_index():
     # games load into the player as one page each (srcdoc), so they share this page's storage for saves
     s = once(s, "function openGame(code,from){",
              "function clearFrame(){frame.removeAttribute('srcdoc');frame.src='about:blank'}\n"
-             "function fillFrame(g){say('Loading '+g.title+'…');return COVE_GAS.load(g).then(h=>{if(plGame===g&&!player.hidden){frame.removeAttribute('src');frame.srcdoc=h;plMsg.hidden=true}},()=>{if(plGame===g)say('This game couldn\\'t load. Check the Wi-Fi, then close it and open it again.')})}\n"
+             "function fillFrame(g){say('Loading '+g.title+'…');if(g.externalUrl){frame.removeAttribute('srcdoc');frame.src=g.externalUrl;return Promise.resolve()}return COVE_GAS.load(g).then(h=>{if(plGame===g&&!player.hidden){frame.removeAttribute('src');frame.srcdoc=h;plMsg.hidden=true}},()=>{if(plGame===g)say('This game couldn\\'t load. Check the Wi-Fi, then close it and open it again.')})}\n"
              "function openGame(code,from){")
     s = once(s, "frame.title=g.title;frame.src='about:blank';player.hidden=false;", "frame.title=g.title;clearFrame();player.hidden=false;")
     s = once(s, "savesIn(g).catch(()=>{}).then(()=>{if(plGame===g&&!player.hidden)frame.src=g.src});",

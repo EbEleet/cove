@@ -80,6 +80,20 @@
         <p class="fm-sub" id="fmSub" aria-live="polite"></p>
         <div class="fm-body" id="fmBody"></div>
       </section>
+      <section class="cove-racing" id="coveRacing" aria-labelledby="coveRacingTitle">
+        <h3 class="on-h" id="coveRacingTitle">Ranked Racing</h3>
+        <p class="cr-note">PolyTrack records · fastest time wins each track</p>
+        <label class="cr-label" for="crTrack">Track ID</label>
+        <input id="crTrack" class="search" maxlength="48" value="track-1" autocomplete="off">
+        <div class="ctl cr-actions">
+          <button class="chip" id="crLoad" type="button">Load track board</button>
+          <button class="chip" id="crOverall" type="button">Overall racers</button>
+        </div>
+        <p class="cr-status" id="crStatus" role="status">Sign in to view your personal record.</p>
+        <ol class="lb-list" id="crRows"><li class="lb-empty">No records loaded.</li></ol>
+        <h4 class="cr-sub">Overall ranking · average placement</h4>
+        <ol class="lb-list" id="crOverallRows"><li class="lb-empty">Load a board to see overall rankings.</li></ol>
+      </section>
       <section class="nw" id="news" aria-labelledby="newsH">
         <div class="on-hr"><h3 class="on-h" id="newsH">News</h3><button class="tbtn" id="newsEdit" type="button" hidden>Edit news</button></div>
         <div class="fly-col" id="newsBoard"></div>
@@ -307,7 +321,8 @@ const GAMES=[
  {code:'CV-008',unit:'outlasted',title:'BombParty',genre:'Word party, online',status:'released',motif:'arena',added:'2026-12-04',date:'Dec 2026',src:'games/bombparty/index.html',text:'Type a word with the letters on the bomb before it goes off. Make a room for up to eight people, or practice against bots.'},
  {code:'CV-002',title:'The Lagoon',genre:'Survival arena',status:'released',motif:'arena',url:'',text:'Hold out against wave after wave in a survivors-style arena.'},
  {code:'CV-003',title:'First Light',genre:'Camping, free roam',status:'dev',motif:'ridge',url:'',text:'Free-roam camping across parks from every part of the US, Utah included.'},
- {code:'CV-004',title:'Something Lives in the Woods',genre:'Night survey',status:'dev',motif:'woods',url:'',text:'Walk the woods after dark, log the species you find, and watch the land come back.'}
+ {code:'CV-004',title:'Something Lives in the Woods',genre:'Night survey',status:'dev',motif:'woods',url:'',text:'Walk the woods after dark, log the species you find, and watch the land come back.'},
+ {code:'CV-009',title:'PolyTrack Ranked',genre:'Time trial racing',status:'released',motif:'ridge',added:'2026-12-06',src:'external',externalUrl:'https://ebeleet.github.io/PolyTrack-0.6.3-Ranked/',text:'Race official and community tracks, then submit your best times to C0VE Ranked Racing.'}
 ];
 const SITE='https://claude.ai/artifact/Jnkj9CaLgzj5u9QN7wZQ2L';
 /* tabs: set by go() at the bottom; declared up here so early code can read them */
@@ -603,8 +618,17 @@ function profOnLink(code){const g=GAMES.find(x=>x.code===code);if(!g)return;prof
 
 /* finished runs reported by a game (same-origin iframe only) */
 addEventListener('message',e=>{
-  if(e.origin!==location.origin||!plGame||e.source!==frame.contentWindow)return;
-  const m=e.data;if(!m||m.type!=='cove:result')return;
+  if(!plGame||e.source!==frame.contentWindow)return;
+  const m=e.data;
+  if(e.origin==='https://ebeleet.github.io'&&plGame.code==='CV-009'&&m&&m.type==='COVE_RACE_FINISH'){
+    const track=String(m.trackId||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,48),ms=Number(m.ms);
+    if(!track||!Number.isFinite(ms)||ms<1000||ms>3600000)return;
+    if(!window.COVE_RACING||!ACCT.user){say('Sign in to C0VE to submit ranked times.');return;}
+    window.COVE_RACING.submit(track,ms).then(r=>say(r&&r.improved?'C0VE record saved · '+track:'Time submitted · '+track)).catch(err=>say(String(err&&err.message||err)));
+    return;
+  }
+  if(e.origin!==location.origin)return;
+  if(!m||m.type!=='cove:result')return;
   const fin=v=>typeof v==='number'&&isFinite(v)&&v>=0;
   if(!fin(m.score)||!fin(m.max)||m.max<=0)return;
   const g=plGame,score=Math.min(m.score,m.max),b=PR.best[g.code]||{score:0,depth:0,runs:0};
@@ -1448,5 +1472,65 @@ if(location.hash==='#fame')requestAnimationFrame(()=>$('#fame').scrollIntoView()
 
 }
 </script>
+
+<style>
+.cove-racing{margin-top:24px;padding:16px;border:2px solid rgba(243,241,234,.35);border-radius:8px;color:#f3f1ea;background:rgba(0,0,0,.17)}
+.cove-racing .cr-note,.cove-racing .cr-status{font:14px/1.45 var(--st);color:rgba(243,241,234,.75)}
+.cove-racing .cr-label{display:block;margin:10px 0 5px;font-size:13px}
+.cove-racing #crTrack{width:min(100%,260px);color:#f3f1ea;border-color:rgba(243,241,234,.7)}
+.cr-actions{margin:10px 0}
+.cr-sub{margin:18px 0 6px;font:400 19px/1.1 var(--st);text-transform:uppercase}
+.cr-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 3px;border-top:1px solid rgba(255,255,255,.18)}
+.cr-row b{font-weight:700}
+.cr-row span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cr-muted{opacity:.65;font-size:12px}
+</style>
+<script>
+(function(){
+  'use strict';
+  var trackEl=document.getElementById('crTrack'), statusEl=document.getElementById('crStatus');
+  var rowsEl=document.getElementById('crRows'), overallEl=document.getElementById('crOverallRows');
+  var loadBtn=document.getElementById('crLoad'), overallBtn=document.getElementById('crOverall');
+  if(!trackEl||!statusEl||!rowsEl||!loadBtn)return;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function time(ms){ms=Math.max(0,+ms||0);var m=Math.floor(ms/60000),s=(ms%60000/1000).toFixed(3);return (m?m+':':'')+(m&&s<10?'0':'')+s;}
+  function showRows(el,items,kind){
+    if(!items||!items.length){el.innerHTML='<li class="lb-empty">No records yet.</li>';return;}
+    el.innerHTML=items.map(function(x,i){
+      var rank=kind==='overall'?x.rank:(x.place||i+1);
+      var val=kind==='overall'?(Number(x.avgPlace).toFixed(2)+' avg · '+x.wins+' wins'):time(x.ms);
+      var extra=kind==='overall'?(x.tracks+' tracks'):'';
+      return '<li class="cr-row"><b>#'+rank+'</b><span>'+esc(x.name)+' <small class="cr-muted">'+esc(extra)+'</small></span><span>'+esc(val)+'</span></li>';
+    }).join('');
+  }
+  function signedIn(){return window.COVE_ACCT&&COVE_ACCT.user&&COVE_ACCT.racing;}
+  async function load(){
+    var track=trackEl.value.toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,48);
+    if(!track){statusEl.textContent='Enter a track ID.';return;}
+    trackEl.value=track;loadBtn.disabled=true;statusEl.textContent='Loading '+track+'…';
+    try{
+      if(!signedIn())throw new Error('Sign in to C0VE to use ranked racing.');
+      var data=await COVE_ACCT.racing.board(track);
+      showRows(rowsEl,data.rows,'track');showRows(overallEl,data.overall,'overall');
+      statusEl.textContent=data.mine?'Your best: '+time(data.mine.ms)+' · #'+data.mine.place:'No personal record on this track yet.';
+    }catch(e){statusEl.textContent=String(e&&e.message||e);rowsEl.innerHTML='<li class="lb-empty">Could not load this board.</li>';}
+    finally{loadBtn.disabled=false;}
+  }
+  loadBtn.addEventListener('click',load);
+  overallBtn.addEventListener('click',function(){overallEl.scrollIntoView({behavior:'smooth',block:'nearest'});});
+  window.COVE_RACING={
+    submit:async function(track,ms){
+      if(!signedIn())throw new Error('Sign in to C0VE first.');
+      var result=await COVE_ACCT.racing.submit(track,ms);
+      if(trackEl.value.toLowerCase()===String(track).toLowerCase())await load();
+      return result;
+    },
+    refresh:load
+  };
+  if(window.COVE_ACCT&&COVE_ACCT.ready)COVE_ACCT.ready.then(function(){if(COVE_ACCT.user)load();});
+  addEventListener('cove:auth',function(){if(COVE_ACCT.user)load();else statusEl.textContent='Sign in to C0VE to use ranked racing.';});
+})();
+</script>
+
 </body>
 </html>

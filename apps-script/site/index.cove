@@ -1060,7 +1060,6 @@ body:not([data-tab=games]) .foot{margin-top:0}
         <p class="fm-sub" id="fmSub" aria-live="polite"></p>
         <div class="fm-body" id="fmBody"></div>
       </section>
-
       <section class="cove-racing" id="coveRacing" aria-labelledby="coveRacingTitle">
         <h3 class="on-h" id="coveRacingTitle">Ranked Racing</h3>
         <p class="cr-note">PolyTrack records · fastest time wins each track</p>
