@@ -70,13 +70,6 @@
     <div class="on-l">
       <section class="lb steel" id="fame" aria-labelledby="fameH">
         <h3 class="on-h" id="fameH">Leaderboards</h3>
-        <div class="ctl fm-tabs" role="group" aria-label="Board">
-          <button class="chip" type="button" data-ft="day" aria-pressed="true">Today</button>
-          <button class="chip" type="button" data-ft="week" aria-pressed="false">Week</button>
-          <button class="chip" type="button" data-ft="all" aria-pressed="false">All time</button>
-          <button class="chip" type="button" data-ft="lv" aria-pressed="false">XP</button>
-          <button class="chip" type="button" data-ft="top" aria-pressed="false">#1s</button>
-        </div>
         <p class="fm-sub" id="fmSub" aria-live="polite"></p>
         <div class="fm-body" id="fmBody"></div>
       </section>
@@ -759,7 +752,7 @@ function cardHTML(){
   return top+'<div class="pc-slip">'
    +'<div class="pc-lv"><span class="pc-lvn">LV '+lv.L+'</span><span class="pc-bar" role="progressbar" aria-label="XP toward level '+(lv.L+1)+'" aria-valuemin="0" aria-valuemax="'+lv.need+'" aria-valuenow="'+lv.have+'"><i style="width:'+Math.max(3,lv.have/lv.need*100).toFixed(1)+'%"></i></span><span class="pc-xp">'+lv.have+'/'+lv.need+'</span></div>'
    +'<dl class="pc-stats"><div><dt>XP</dt><dd>'+String(PR.xp).padStart(5,'0')+'</dd></div><div><dt>Played</dt><dd>'+String(Object.values(PR.plays).reduce((a,b)=>a+b,0)).padStart(3,'0')+'</dd></div>'
-   +'<div><dt>Top game</dt><dd class="sm">'+(favG?esc(favG.title):'---')+'</dd></div><div><dt>Streak</dt><dd>'+String(st.cur).padStart(2,'0')+'<small> days</small></dd></div>'+(kb&&kb.rk&&ACCT.user?'<div class="pc-rk"><dt>Rank</dt><dd><a href="#online" data-go="online" data-sec="fame" data-ftab="all">#'+kb.rk.r+(kb.rk.n>1?'<small> '+(kb.rk.r>1&&topPct(kb.rk.r,kb.rk.n)<=50?'top '+topPct(kb.rk.r,kb.rk.n)+'%':'of '+num(kb.rk.n))+'</small>':'')+'</a></dd></div>':'')+'</dl>'
+   +'<div><dt>Top game</dt><dd class="sm">'+(favG?esc(favG.title):'---')+'</dd></div><div><dt>Streak</dt><dd>'+String(st.cur).padStart(2,'0')+'<small> days</small></dd></div>'+(kb&&kb.rk&&ACCT.user?'<div class="pc-rk"><dt>Rank</dt><dd><a href="#online" data-go="online" data-sec="fame">#'+kb.rk.r+(kb.rk.n>1?'<small> '+(kb.rk.r>1&&topPct(kb.rk.r,kb.rk.n)<=50?'top '+topPct(kb.rk.r,kb.rk.n)+'%':'of '+num(kb.rk.n))+'</small>':'')+'</a></dd></div>':'')+'</dl>'
    +'<div class="pc-stks">'+(got.length?got.map(s=>'<span class="sk r-'+s.r+'" title="'+esc(s.n)+'">'+ico(s.i)+'</span>').join(''):'<small>No stickers yet</small>')+'</div>'
    +'<div class="pc-btns">'+(PR.tag?'<button type="button" class="pc-chip" data-pedit>Edit</button>':'')+'<button type="button" class="pc-chip" data-pbook>Stickers '+n+'/'+STK.length+'</button></div>'
    +'<button class="btn sm pc-share" type="button" data-pshare>Copy my card</button></div>';
@@ -1016,9 +1009,9 @@ paintPiece(true);
    this browser on the Claude-hosted version (the players on this Chromebook). Ranks come from count
    queries ("how many players are above you"), so they stay cheap. Everything is cached for a minute
    and the wall only loads once it scrolls into view, to stay inside Firebase's free tier. */
-const FB={game:KRILL,name:'Krillion',who:'divers',edges:[0,1000,2000,3500,5000,7000],labels:['0','1k','2k','3.5k','5k','7k'],cap:'Best dives, in meters'};
-const xpAt=L=>{let s=0;for(let i=1;i<L;i++)s+=need(i);return s};
-const FL={game:'xp',who:'players',edges:TITLES.map(t=>xpAt(t[0])),labels:TITLES.map(t=>'LV '+t[0]),cap:'Players by level'};
+
+
+
 const KM={krillion:1000,deep:850,rare:600,school:300,clever:150,plank:100,pass:0};
 const weekNo=()=>Math.floor((Date.now()/864e5+3)/7);
 const dayNo=()=>{const n=new Date();return Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(2026,0,1))/864e5)+1};
@@ -1032,65 +1025,14 @@ const MEMO=new Map();
 function memo(k,ttl,f){const m=MEMO.get(k);if(m&&Date.now()-m.t<ttl)return m.p;const p=Promise.resolve().then(f);p.catch(()=>MEMO.delete(k));MEMO.set(k,{t:Date.now(),p});return p}
 const bust=g=>{for(const k of [...MEMO.keys()])if(!g||k.includes('|'+g+'|'))MEMO.delete(k)};
 const ranked=list=>{let r=0,prev=null;return list.map((x,i)=>{if(x.v!==prev){r=i+1;prev=x.v}return Object.assign({rk:r},x)})};
-const colOf=tab=>tab==='lv'?'all':tab==='day'?'d'+dayNo():tab==='week'?'w'+weekNo():'all';
-const fmtV=(tab,v)=>tab==='lv'?'LV '+lvl(v).L:num(v)+' m';
-const gapV=(tab,v)=>tab==='lv'?num(v)+' XP':num(v)+' m';
-
 /* tags are public on the wall, so the worst words are blocked when a tag is saved */
 const BAD=['fuck','shit','bitch','cunt','cock','pussy','nigg','fag','slut','whore','porn','penis','vagina','nazi','hitler','kkk','retard','twat','wank','jizz','dick'];
 const badTag=t=>{const s=t.toLowerCase().replace(/[0@4]/g,c=>({'0':'o','@':'a','4':'a'})[c]).replace(/[1!|]/g,'i').replace(/3/g,'e').replace(/[5$]/g,'s').replace(/7/g,'t').replace(/[^a-z]/g,'');return BAD.some(w=>s.includes(w))};
 
-async function fameData(tab){
-  const A=COVE_ACCT.board,sp=tab==='lv'?FL:FB,game=sp.game,col=colOf(tab),key='|'+game+'|'+col+'|',uid=ACCT.user&&ACCT.user.uid;
-  const [top,tot,xm,mine]=await Promise.all([
-    memo('top'+key,60e3,()=>A.top(game,col,10)),
-    memo('tot'+key,60e3,()=>A.totals(game,col)),
-    xpMap().catch(()=>new Map()),
-    uid?memo('me'+key+uid,30e3,()=>A.mine(game,col,uid)):null]);
-  let place=null,near=null;
-  if(mine){
-    const ab=await memo('ab'+key+mine.v,30e3,()=>A.above(game,col,'v',mine.v));
-    place={r:ab+1,n:Math.max(tot.players,ab+1)};
-    near=await memo('nr'+key+uid+'|'+mine.v,30e3,()=>A.around(game,col,mine.v,uid,1));
-  }
-  return {tab,game,col,sp,top:ranked(top),tot,xm,mine,place,near};
-}
-
 const fSub=$('#fmSub'),fBody=$('#fmBody');
-let fTab=['day','week','all','lv','top'].includes(store.get('cove-fame-tab'))?store.get('cove-fame-tab'):'day',fSeen=false,fBusy=0;
+let fSeen=false,fBusy=0;
 const note=(t,btn)=>'<div class="fm-note"><p>'+esc(t)+'</p>'+(btn||'')+'</div>';
-function subLine(d){
-  const t=d.tot,avg=t.avg?(d.tab==='lv'?'LV '+lvl(t.avg).L:num(t.avg)+' m'):'';
-  const s=d.tab==='day'?(t.players?'Krillion Daily Dive #'+dayNo()+': '+num(t.players)+' '+(t.players===1?'diver':'divers')+' so far today. Average '+avg+'.':'Krillion Daily Dive #'+dayNo()+': nobody has placed yet today.')
-    :d.tab==='week'?(t.players?'Best Krillion dives since Monday: '+num(t.players)+' '+(t.players===1?'diver':'divers')+', '+num(t.runs)+' '+(t.runs===1?'dive':'dives')+'.':'Nobody has dived in Krillion this week yet.')
-    :d.tab==='all'?(t.players?'Best Krillion dives of all time: '+num(t.players)+' '+(t.players===1?'diver':'divers')+', '+num(t.runs)+' dives, average '+avg+'.':'Nobody is on the wall yet.')
-    :(t.players?'Every player by XP: '+num(t.players)+' '+(t.players===1?'player':'players')+', average '+avg+'.':'Nobody is on the wall yet.');
-  return s+(onDevice()?' Showing the players on this Chromebook.':'');
-}
-const rmBtn=(x)=>ACCT.admin?'<button class="fm-x" type="button" data-fx="'+esc(x.uid)+'" aria-label="Take '+esc(x.tag)+' off the wall">Remove</button>':'';
-const fmtV2=(tab,v)=>tab==='lv'?num(v)+' XP':num(v)+' m';
-function lbRows(d){
-  if(!d.top.length)return '<p class="lb-empty">'+(d.tab==='day'?'Nobody yet today. Do the Daily Dive and take #1.':d.tab==='lv'?'Nobody has XP on the board yet.':'Blank board. Finish a Krillion dive to get on it.')+'</p>';
-  return '<ol class="lb-list">'+d.top.map(x=>{const me=mine(x.uid),p=PEOPLE.get(x.uid)||{uid:x.uid};Object.assign(p,{uid:x.uid,tag:x.tag,av:x.av,title:x.title});if(d.tab==='lv')p.xp=x.v;if(d.tab==='all'){p.kv=x.v;p.krk=x.rk}PEOPLE.set(x.uid,p);
-    return '<li class="lb-r'+(x.rk<=3?' t'+x.rk:'')+(me?' me':'')+'"><span class="lb-rk">'+x.rk+'</span><button type="button" class="lb-who" data-peek="'+esc(x.uid)+'"><span class="lb-av" aria-hidden="true">'+avOf(x.uid,x.av)+'</span><span class="lb-nm"><b>'+esc(x.tag)+'</b>'+infoLine(x,{xp:d.tab==='lv'?x.v:d.xm.get(x.uid),xpNum:d.tab==='lv',runs:d.tab==='week'||d.tab==='all'?'dive':''})+'</span></button><span class="lb-v">'+(d.tab==='lv'?'LV '+lvl(x.v).L:num(x.v)+' m')+'</span>'+rmBtn(x)+'</li>'}).join('')+'</ol>';
-}
-function lbYou(d){
-  if(!ACCT.user)return '<p>Sign in to get on the board.</p><button class="btn sm" type="button" data-gate>Sign in or create account</button>';
-  if(!d.mine)return d.tab==='lv'?'<p>Your XP shows up here a few seconds after you earn some.</p>':'<p>'+(d.tab==='day'?'Do today\'s Daily Dive to get placed.':'Finish a Krillion dive to get on the board.')+'</p><button class="btn sm" type="button" data-play="'+KRILL+'">Play Krillion</button>';
-  const p=d.place,up=d.near&&d.near.up[0];
-  return '<div class="lb-me"><b>#'+p.r+'</b><span>of '+num(p.n)+(brag(p.r,p.n)&&p.r>1?' &middot; top '+topPct(p.r,p.n)+'%':'')+'<small>'+fmtV2(d.tab,d.mine.v)+'</small></span></div>'
-    +(up?'<p class="lb-next">Next to beat: <b>'+esc(up.tag)+'</b>, '+gapV(d.tab,up.v-d.mine.v)+' ahead</p>':p.r===1?'<p class="lb-next">You\'re on top. Hold it.</p>':'');
-}
-function renderFame(d){
-  fSub.textContent=subLine(d);
-  fBody.innerHTML='<div class="lb-wrap">'+lbRows(d)+'<div class="lb-you">'+lbYou(d)+'</div></div>';
-}
-function rememberRank(d){
-  if(d.tab!=='all'||!d.place)return;
-  const b=PR.best[KRILL];if(!b)return;
-  if(!b.rk||b.rk.r!==d.place.r||b.rk.n!==d.place.n){b.rk={r:d.place.r,n:d.place.n};saveP(true);renderProfile()}
-}
-/* ---------------- the #1s tab: the best player in every game ---------------- */
+/* ---------------- Leaderboards card: the best player in every game ---------------- */
 /* [game, what its board ranks, unit, word for a run] */
 const CHAMPS=[[KRILL,'Deepest dive','m','dive'],['CV-005','Lagoon score','pts','run'],['CV-006','Most floors','floors','run'],['CV-007','Online wins','wins',''],['CV-008','Online wins','wins',''],['CV-009','Ranked racing','',''],['xp','Most XP','','']];
 let CHD=null;
@@ -1132,36 +1074,34 @@ function chRows(){
     const who=!x?'':x.uid&&!race?'<button type="button" class="lb-who" data-peek="'+esc(x.uid)+'"><b>'+esc(x.tag)+'</b></button>':'<span class="lb-who"><b>'+esc(x.tag||x.name||'Player')+'</b></span>';
     const info=!x?'':infoLine(x,{xp:d.c==='xp'?x.v:CHD.xm.get(x.uid),xpNum:d.c==='xp',runs:d.run,extra:race?nOf(x.wins|0,'wins')+', '+nOf(x.tracks|0,'tracks'):''});
     return '<li class="lb-r ch-r'+(x&&x.uid&&mine(x.uid)?' me':'')+'"><span class="ch-ic" aria-hidden="true">'+chCover(d.c)+'</span><span class="ch-m"><small class="ch-g">'+esc(chName(d.c))+'</small>'
-      +(x?'<span class="ch-w">'+chCrown+who+'</span>'+info:'<span class="ch-w open">Open. Take it!</span>')+'</span><span class="lb-v">'+chVal(d.c,x)+'</span></li>'}).join('')+'</ol>';
+      +(x?'<span class="ch-w">'+chCrown+who+'</span>'+info:'<span class="ch-w open">Open. Take it!</span>')+'</span><span class="lb-v">'+chVal(d.c,x)+'</span>'
+      +(x&&x.uid&&!race&&ACCT.admin?'<button class="fm-x" type="button" data-fx="'+esc(x.uid)+'" data-fg="'+d.c+'" aria-label="Take '+esc(x.tag)+' off the '+esc(chName(d.c))+' board">Remove</button>':'')+'</li>'}).join('')+'</ol>';
 }
 function renderChamps(){
   if(!CHD){fSub.textContent='';fBody.innerHTML=note('Couldn\'t load the #1s.','<button class="chip" type="button" data-fretry>Try again</button>');return}
   const n=CHD.filter(d=>d.top[0]&&d.top[0].uid&&mine(d.top[0].uid)).length;
   fSub.textContent='The best player in every game. Tap a name to see their card.'+(n?' You hold '+n+' of them.':'');
-  fBody.innerHTML='<div class="lb-wrap">'+chRows()+'</div>';
+  fBody.innerHTML='<div class="lb-wrap">'+chRows()+(ACCT.user?'':'<div class="lb-you"><p>Sign in to get on the boards.</p><button class="btn sm" type="button" data-gate>Sign in or create account</button></div>')+'</div>';
 }
 
 async function loadFame(){
   if(!fBody)return;
-  $$('[data-ft]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ft===fTab));
   if(ACCT.on===null){fSub.textContent='';fBody.innerHTML=note('Loading the wall…');return}
   if(!fameOn()){fSub.textContent='';fBody.innerHTML=note(window.COVE_ACCT&&COVE_ACCT.reason==='offline'?'Can\'t reach the Wall of Fame right now. Check the Wi-Fi, then reload.':'The Wall of Fame turns on once COVE Accounts are set up.');return}
   const my=++fBusy;
   if(!fBody.querySelector('.lb-wrap'))fBody.innerHTML=note('Loading the board…');else fBody.classList.add('busy');
   try{
-    if(fTab==='top'){await champsData().catch(()=>{CHD=null});if(my!==fBusy)return;renderChamps()}
-    else{const d=await fameData(fTab);if(my!==fBusy)return;renderFame(d);rememberRank(d)}
+    await champsData().catch(()=>{CHD=null});if(my!==fBusy)return;renderChamps()
   }
   catch(e){if(my!==fBusy)return;fSub.textContent='';fBody.innerHTML=note('Couldn\'t load the wall.','<button class="chip" type="button" data-fretry>Try again</button>')}
   fBody.classList.remove('busy');
 }
-{const ft=$('.fm-tabs');if(ft)ft.addEventListener('click',e=>{const b=e.target.closest('[data-ft]');if(!b||fTab===b.dataset.ft)return;fTab=b.dataset.ft;store.set('cove-fame-tab',fTab);AU.tick();loadFame()})}
 fBody.addEventListener('click',async e=>{
   if(e.target.closest('[data-fretry]')){bust();loadFame();return}
   const x=e.target.closest('[data-fx]');if(!x||!ACCT.admin)return;
   if(x.dataset.sure!=='1'){x.dataset.sure='1';x.textContent='Sure? Tap again';setTimeout(()=>{if(x.isConnected){x.dataset.sure='';x.textContent='Remove'}},4000);return}
   x.disabled=true;x.textContent='Removing…';
-  try{const uid=x.dataset.fx,A=COVE_ACCT.board;await A.remove(KRILL,['all','w'+weekNo(),'d'+dayNo()],uid);await A.remove('xp',['all'],uid);bust();toast({a:'Taken off the wall',b:'They can\'t post scores until you unban them in Firebase'});loadFame()}
+  try{const uid=x.dataset.fx,g=x.dataset.fg||KRILL,A=COVE_ACCT.board;await A.remove(g,g===KRILL?['all','w'+weekNo(),'d'+dayNo()]:['all'],uid);bust();toast({a:'Taken off the board',b:'They can\'t post scores anymore'});loadFame()}
   catch(err){x.disabled=false;x.textContent='Remove';toast({a:'Could not remove',b:'Only admins can do that'})}
 });
 if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){fSeen=true;io.disconnect();loadFame()}},{rootMargin:'120px 0px'});io.observe($('#fame'))}
@@ -1403,7 +1343,6 @@ function nav(t,sec){
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-go]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;
   e.preventDefault();AU.tick();
-  if(a.dataset.ftab&&fTab!==a.dataset.ftab){fTab=a.dataset.ftab;store.set('cove-fame-tab',fTab);if(fSeen)loadFame()}
   nav(a.dataset.go,a.dataset.sec);
 });
 addEventListener('popstate',()=>go(hashTab()));
