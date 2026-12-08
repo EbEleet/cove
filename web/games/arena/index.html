@@ -563,6 +563,15 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
     diff: 'normal',
     opponentName: 'Bot Rook'
   };
+  /* remember the last mode, players, fighters, map and bots */
+  const SETUP_KEY = 'arena.setup';
+  try {
+    const o = JSON.parse(localStorage.getItem(SETUP_KEY) || 'null');
+    if (o && typeof o === 'object') ['mode', 'players', 'p1Class', 'p2Class', 'arenaId', 'diff'].forEach(k => { if (typeof o[k] === 'string' && o[k].length < 24) setup[k] = o[k]; });
+  } catch (_) {}
+  function saveSetup() {
+    try { localStorage.setItem(SETUP_KEY, JSON.stringify({ mode: setup.mode, players: setup.players, p1Class: setup.p1Class, p2Class: setup.p2Class, arenaId: setup.arenaId, diff: setup.diff })); } catch (_) {}
+  }
 
   const playerStats = (() => {
     try {
@@ -2583,6 +2592,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
     else if (b.dataset.k === 'diff') setup.diff = v;
     else if (b.dataset.k === 'map') { setup.arenaId = v; startDemoBattle(); }
     sfx.chime(false);
+    saveSetup();
     renderHomeUI();
     const again = scrHome.querySelector('[data-k="' + b.dataset.k + '"][data-v="' + v + '"]');
     if (again) again.focus({ preventScroll: true });
@@ -2595,6 +2605,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
     if (r) {
       const ids = Object.keys(C0VE.classes);
       setup.p2Class = ids[(ids.indexOf(setup.p2Class) + 1) % ids.length];
+      saveSetup();
       sfx.chime(false);
       renderSelectUI();
       return;
@@ -2603,6 +2614,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
     if (!b) return;
     if (b.dataset.p === '2') setup.p2Class = b.dataset.c;
     else setup.p1Class = b.dataset.c;
+    saveSetup();
     sfx.chime(false);
     renderSelectUI();
     const again = scrSelect.querySelector('[data-p="' + b.dataset.p + '"][data-c="' + b.dataset.c + '"]');
@@ -2641,6 +2653,13 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
     requestAnimationFrame(loop);
   }
 
+  /* a remembered setup from an older version could name things that are gone */
+  if (!C0VE.classes[setup.p1Class]) setup.p1Class = 'vanguard';
+  if (!C0VE.classes[setup.p2Class]) setup.p2Class = 'sludge';
+  if (!C0VE.arenas[setup.arenaId]) setup.arenaId = 'courtyard';
+  if (!DIFFS[setup.diff]) setup.diff = 'normal';
+  if (setup.mode !== '1v1' && setup.mode !== '2v2') setup.mode = '1v1';
+  if (setup.players !== 'solo' && setup.players !== '2p') setup.players = 'solo';
   resize();
   uiReady = true;
   startDemoBattle();

@@ -792,6 +792,19 @@ h1,h2,h3,p{margin:0}
     W: null, B: null, drawOffer: null, rematch: {},
     code: null, token: '', myId: null, host: false, ver: -1, AS: {}, seq: 0, oppId: null, oppRating: 1200, players: [], busy: 0, fails: 0, pend: null, pushing: false, lastHostColor: null, snapKey: '', confirm: null
   };
+  /* remember the last tab, time controls and computer level */
+  const savePrefs = () => { try { localStorage.setItem('chess.prefs', JSON.stringify({ tab: S.tab, tc: S.tc, botLvl: S.botLvl, botSide: S.botSide, botTc: S.botTc, localTc: S.localTc })); } catch (e) {} };
+  try {
+    const o = JSON.parse(localStorage.getItem('chess.prefs') || 'null');
+    if (o) {
+      if (['online', 'bot', 'local'].includes(o.tab) && (o.tab !== 'online' || PARTY)) S.tab = o.tab;
+      if ([60, 180, 300, 600].includes(o.tc)) S.tc = o.tc;
+      if ([0, 1, 2, 3].includes(o.botLvl)) S.botLvl = o.botLvl;
+      if (['w', 'b', 'r'].includes(o.botSide)) S.botSide = o.botSide;
+      if (typeof o.botTc === 'number' && o.botTc >= 0 && o.botTc <= 3600) S.botTc = o.botTc;
+      if (typeof o.localTc === 'number' && o.localTc >= 0 && o.localTc <= 3600) S.localTc = o.localTc;
+    }
+  } catch (e) {}
   const clockOn = () => S.gameTc > 0;
   const myTurn = () => !S.over && S.sid && engine.turn === S.myColor;
   const myRating = () => prof[cat(S.gameTc || S.tc)];
@@ -1366,7 +1379,7 @@ h1,h2,h3,p{margin:0}
   }
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-tab]');
-    if (t) { S.tab = t.dataset.tab; renderTitle(); refreshRooms(); return; }
+    if (t) { S.tab = t.dataset.tab; savePrefs(); renderTitle(); refreshRooms(); return; }
     const k = e.target.closest('[data-k]');
     if (k) {
       const v = k.dataset.v;
@@ -1375,6 +1388,7 @@ h1,h2,h3,p{margin:0}
       else if (k.dataset.k === 'side') S.botSide = v;
       else if (k.dataset.k === 'btc') S.botTc = +v;
       else if (k.dataset.k === 'ltc') S.localTc = +v;
+      savePrefs();
       renderTitle();
       const again = document.querySelector('[data-k="' + k.dataset.k + '"][data-v="' + v + '"]');
       if (again) again.focus();
@@ -1460,6 +1474,8 @@ h1,h2,h3,p{margin:0}
   });
   addEventListener('resize', () => { if (S.page === 'game') renderBoard(); });
   addEventListener('pagehide', () => { if (S.mode === 'online' && S.code) { try { net({ op: 'leave', code: S.code }); } catch (e) {} } });
+  /* C0VE asks this before it closes the game */
+  window.coveBusy = () => S.page === 'game' && !S.over && S.hist && S.hist.length ? (S.mode === 'online' ? (S.hist.length >= 2 ? 'Leave this game? It counts as a loss.' : 'Leave this game?') : 'Leave this game?') : '';
 
   showPage('title');
 })();

@@ -288,6 +288,8 @@ const BOMB=`<svg class="bomb" viewBox="0 0 220 220" aria-hidden="true"><defs><ra
 <g id="spark"><circle r="15" fill="#ffa53a" opacity=".35"/><circle r="8" fill="#ff7a2f" opacity=".6"/><g class="flick"><path d="M0-13 3-3 13 0 3 3 0 13-3 3-13 0-3-3z" fill="#ffd34d"/></g><circle r="3.5" fill="#fff"/></g></svg>`;
 
 let snd=true,scr='lobby',G=null,AC,ONLINE=0,HOST=1,myId='me',token='',CODE='BOMB-404',status='',myName='Echo99',rcode='',pv=-1,busy=0,fails=0,pushing=0,pend=null,spec=0,RN='Friday Night BombParty',rooms=[],fmode='All',openOnly=0,sq='',mn=0,lastMsg=0,uid=0,lastSeats='',fuseL=1;
+/* C0VE asks this before it closes the game */
+window.coveBusy=()=>scr==='game'&&G&&!G.over&&!spec?(ONLINE?'Leave the match? You will be out.':'Quit this match?'):'';
 /* C0VE: inside C0VE, rooms go through the C0VE script and everyone plays under their C0VE username */
 const PARTY=(()=>{try{return parent!==window&&typeof parent.COVE_PARTY==='function'?parent.COVE_PARTY:null}catch(e){return null}})();
 const COVE_NAME=(()=>{try{const m=PARTY&&PARTY.me&&PARTY.me();return m&&m.name?String(m.name):''}catch(e){return ''}})();

@@ -270,6 +270,7 @@ input.f.code::placeholder{letter-spacing:.14em}
 #help ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:9px;color:var(--ink2)}
 #help b{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){#arena.shake,.seat.hit .av i,#vig.on,#vig.hot,.pips.blink i.on3,#popcard,#who.mine{animation:none}.bubble{animation-duration:2.4s}}
+@media (max-height:760px){.hf{width:150px;height:118px}.hero h1{font-size:25px;margin-bottom:8px}.hero p{font-size:17px}.how{margin-top:9px}.how li{font-size:14px;padding:3px 9px 3px 4px}.hero{padding-bottom:10px}.card{padding:15px;gap:12px}.seatrow .av{--av:34px}.seatrow input.f{height:32px}.opts{padding:11px;gap:14px}.btn.go{padding:14px 18px}}
 @media (max-height:640px){#prompt{font-size:24px}.hero h1{font-size:24px}.hf{width:150px;height:120px}#af input{height:44px;font-size:19px}.dock{gap:6px;padding:9px 14px 8px}.d3{min-height:26px}}
 @media (max-width:640px){.gauge .lab{display:none}#glabel{min-width:0}.pr{flex-direction:column;gap:6px}#prompt{font-size:24px}}
 </style>
@@ -1225,7 +1226,7 @@ function heroDraw(now) {
   if (now - (G0.hero || 0) < 33) return;
   G0.hero = now;
   var sec = now / 1000, cyc = (sec % 6) / 6, lv = cyc < 0.4 ? 0 : cyc < 0.65 ? 1 : cyc < 0.85 ? 2 : 3;
-  var R = drawPuffer(c, lv, sec, lv === 3 && Math.floor(sec * 10) % 2 === 0), k = innerHeight < 640 ? 4 : 5;
+  var R = drawPuffer(c, lv, sec, lv === 3 && Math.floor(sec * 10) % 2 === 0), k = innerHeight < 760 ? 4 : 5;
   c.style.width = R.W * k + 'px'; c.style.height = R.H * k + 'px';
   c.style.transform = 'translateY(' + (RM ? 0 : Math.round(Math.sin(sec * 3) * 1.5) * k) + 'px)';
 }
@@ -1431,6 +1432,12 @@ $('exitBtn').onclick = function () {
   else { A.mode = ''; A.local = null; showHome(); }
 };
 function confirmLeave() { var s = cur(); return !s || s.phase === 'over' || window.confirm('Leave the match? You will be out.'); }
+/* C0VE asks this before it closes the game */
+window.coveBusy = function () {
+  if (A.scr !== 'game') return '';
+  var s = cur(); if (!s || s.phase === 'over') return '';
+  return A.mode === 'online' ? (A.spec ? '' : 'Leave the match? You will be out.') : 'Quit this match?';
+};
 addEventListener('keydown', function (e) { if (e.key === 'Escape') $('help').classList.add('hide'); });
 addEventListener('resize', function () { seaBuild(); if (G) layout(); });
 /* closing the game inside C0VE leaves the room, so nobody waits on an empty seat */

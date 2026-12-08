@@ -271,6 +271,7 @@ function signUp(name, pw, device) {
   name = String(name || '').toLowerCase(); pw = String(pw || '');
   if (!/^[a-z0-9_]{3,16}$/.test(name)) throw new Error('cove-format');
   if (pw.length < 6 || pw.length > 100) throw new Error('cove-weak weak-password');
+  if (reservedTag_(name) && admins_().length) throw new Error('cove-reserved');
   var uid = locked_(function () {
     var p = props_(), had = p.getProperty('n:' + name);
     if (had) {
@@ -301,6 +302,7 @@ function saveProfile(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('cove-profile');
   var s = JSON.stringify(data);
   if (s.length > 200000) throw new Error('cove-toobig');
+  if (data.tag && reservedTag_(data.tag) && !isAdmin_(uid)) data.tag = '';
   data.updated = Date.now();
   wj_('p-' + uid, data);
   return true;
@@ -332,6 +334,21 @@ function saveNews(n) {
   return true;
 }
 function isAdmin() { try { return isAdmin_(uid_()); } catch (e) { return false; } }
+/* admins can make other accounts admins (or take it back) by username; there's always at least one left */
+function adminRows_(me) { var pa = props_().getProperties(); return admins_().map(function (u) { return { uid: u, uname: pa['u:' + u] || '?', me: u === me }; }); }
+function adminList() { var uid = member_(); if (!isAdmin_(uid)) throw new Error('cove-notadmin'); return adminRows_(uid); }
+function adminSet(name, on) {
+  var uid = member_(); if (!isAdmin_(uid)) throw new Error('cove-notadmin');
+  name = String(name || '').trim().toLowerCase().replace(/^@/, '');
+  locked_(function () {
+    var p = props_(), who = p.getProperty('n:' + name); if (!who) throw new Error('cove-nouser');
+    var a = admins_(), i = a.indexOf(who);
+    if (on && i < 0) a.push(who);
+    if (!on && i >= 0) { if (a.length <= 1) throw new Error('cove-lastadmin'); a.splice(i, 1); }
+    p.setProperty('admins', JSON.stringify(a));
+  });
+  return adminRows_(uid);
+}
 
 /* ---------------- Wall of Fame boards ----------------
    One file per board: b-<game>-<col>, where col is "all", "w<week>" or "d<Daily Dive number>".
@@ -350,11 +367,22 @@ function bread_(game, col) {
 }
 function bfresh_(game, col) { var n = bname_(game, col), v = rj_(n, {}); return v && typeof v === 'object' ? v : {}; }
 function bwrite_(game, col, v) { var n = bname_(game, col); wj_(n, v); REQ[n] = v; cput_('d:' + n, JSON.stringify(v), BOARD_CACHE_SECS); }
-function card_(c) {
+function card_(c, uid) {
   c = c || {};
   var clean = function (s) { return String(s || '').replace(/[\u0000-\u001f<>]/g, '').slice(0, 12); };
-  return { tag: clean(c.tag), av: Math.max(0, Math.min(8, (c.av | 0))), title: clean(c.title) };
+  var out = { tag: clean(c.tag), av: Math.max(0, Math.min(8, (c.av | 0))), title: clean(c.title) };
+  /* official-looking nicknames are kept for admins; anyone else shows up under their username */
+  if (uid && reservedTag_(out.tag) && !isAdmin_(uid)) { var un = uname_(uid) || ''; out.tag = un && !reservedTag_(un) ? un : 'Player'; }
+  return out;
 }
+/* nicknames that could pass for C0VE staff: admin, c0ve, mod, staff, owner, official (any case, number-for-letter swaps) */
+function reservedTag_(t) {
+  var base = String(t || '').toLowerCase().replace(/[0@]/g, 'o').replace(/[1!|]/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/[5$]/g, 's').replace(/7/g, 't');
+  var words = base.split(/[^a-z]+/).filter(Boolean), flat = words.join('');
+  if (/admin|cove|moderator|staff|owner|official/.test(flat) || /admin/.test(flat.replace(/l/g, 'i'))) return true;
+  return words.some(function (w) { return /^(mods?|devs?|system|support)$/.test(w); });
+}
+function adminSet_() { var a = admins_(), o = {}; a.forEach(function (u) { o[u] = 1; }); return o; }
 function row_(uid, x) { return { uid: uid, tag: x.tag || '', av: x.av | 0, title: x.title || '', v: x.v | 0, runs: x.runs | 0, at: x.at || 0, dno: x.dno == null ? null : x.dno }; }
 function rows_(b) { var out = []; for (var k in b) out.push(row_(k, b[k])); return out; }
 
@@ -364,8 +392,10 @@ function bTop(game, col, n) {
   var top = rows_(bread_(game, col)).sort(function (a, b) { return b.v - a.v || a.at - b.at; }).slice(0, n);
   var pa = REQ.pa || (REQ.pa = props_().getProperties()), s = null;
   try { s = REQ.soc || (REQ.soc = soc_()); } catch (e) {}
+  var adm = REQ.adm || (REQ.adm = adminSet_());
   top.forEach(function (r) {
     r.un = pa['u:' + r.uid] || '';
+    if (adm[r.uid]) r.adm = 1;
     var pod = s && s.pm[r.uid] && s.pods[s.pm[r.uid]];
     if (pod) r.pod = pod.name;
   });
@@ -400,7 +430,7 @@ function bSpread(game, col, edges) {
 function bSubmit(game, run, c, seed, parts) {
   var uid = member_();
   if (bans_().indexOf(uid) >= 0) throw new Error('cove-banned');
-  c = card_(c); run = run || {};
+  c = card_(c, uid); run = run || {};
   parts = Array.isArray(parts) ? parts : ['all', 'week', 'day'];
   var v = Math.max(0, Math.min(7000, Math.round(+run.v || 0))), out = { failed: [] }, now = Date.now();
   var bump = function (col, val) {
@@ -428,7 +458,7 @@ function bSubmit(game, run, c, seed, parts) {
 function bSyncXP(xp, c) {
   var uid = member_();
   if (bans_().indexOf(uid) >= 0) return false;
-  c = card_(c); xp = Math.max(0, Math.min(10000000, Math.round(+xp || 0)));
+  c = card_(c, uid); xp = Math.max(0, Math.min(10000000, Math.round(+xp || 0)));
   return locked_(function () {
     var b = bfresh_('xp', 'all'), o = b[uid], now = Date.now();
     if (!o) { b[uid] = { tag: c.tag, av: c.av, title: c.title, v: Math.min(xp, 50000), runs: 1, at: now }; bwrite_('xp', 'all', b); return true; }
@@ -440,7 +470,7 @@ function bSyncXP(xp, c) {
 }
 /* new tag, icon or title: repaint the player's entry without counting a run */
 function bRefresh(game, col, c) {
-  var uid = member_(); c = card_(c);
+  var uid = member_(); c = card_(c, uid);
   return locked_(function () {
     var b = bfresh_(game, col), o = b[uid];
     if (!o) return false;
@@ -486,8 +516,8 @@ function online_(uids) {
 }
 /* what other players see of someone: their XP board entry and username */
 function who_(uid, xpb) {
-  var x = xpb[uid] || {}, n = uname_(uid);
-  return n ? { uid: uid, uname: n, tag: x.tag || n, av: x.av | 0, title: x.title || '', xp: x.v | 0 } : null;
+  var x = xpb[uid] || {}, n = uname_(uid), adm = REQ.adm || (REQ.adm = adminSet_());
+  return n ? { uid: uid, uname: n, tag: x.tag || n, av: x.av | 0, title: x.title || '', xp: x.v | 0, adm: adm[uid] ? 1 : 0 } : null;
 }
 function podOut_(p, xpb, full) {
   var o = { id: p.id, name: p.name, lead: p.lead, open: !!p.open, n: p.m.length, max: POD_MAX, score: 0 };
@@ -1104,7 +1134,7 @@ function raceSubmit(track, ms) {
 
 var API = {
   boot: boot, signUp: signUp, signIn: signIn, loadProfile: loadProfile, saveProfile: saveProfile, logins: logins,
-  loadSave: loadSave, saveSave: saveSave, loadNews: loadNews, saveNews: saveNews, isAdmin: isAdmin,
+  loadSave: loadSave, saveSave: saveSave, loadNews: loadNews, saveNews: saveNews, isAdmin: isAdmin, adminList: adminList, adminSet: adminSet,
   bTop: bTop, bAbove: bAbove, bTotals: bTotals, bMine: bMine, bAround: bAround, bSpread: bSpread,
   bSubmit: bSubmit, bSyncXP: bSyncXP, bRefresh: bRefresh, bRemove: bRemove, party: party, raceBoard: raceBoard, raceSubmit: raceSubmit,
   social: social, ping: ping, friendAdd: friendAdd, friendAccept: friendAccept, friendDrop: friendDrop,

@@ -8,3 +8,5 @@
 - Party games reach their rooms through `parent.COVE_PARTY` (the `party` function in `Code.gs`). BombParty (`bp`) and Chess (`ch`) are host-run: the host's browser sends the match with `st`, others send moves with `act`. Puffer Party (`pp`) is run by the script. Puffer Party's rules (the `PPE` block) must be identical in `web/games/puffer-party/index.html` and `Code.gs`; the build checks.
 - Storage keys starting with `cove`, `lagoon-` or `firebase` belong to the hub; games must not use them.
 - Site text is plain English. Never put real names or emails in the repo; it is public.
+- A game can define `window.coveBusy()` that returns a question (or nothing); C0VE asks it before closing or restarting the game. Puffer Party, BombParty and Chess use it during a match.
+- Admins are the uids in the script property `admins` (the first account made, plus anyone an admin adds in Profile > Admins). Boards and player lists mark them with `adm`. Nicknames and new usernames that look official (admin, c0ve, mod, staff, owner, official) are kept for admins; `reservedTag_` in Code.gs and `reservedTag` in the hub must stay in step.

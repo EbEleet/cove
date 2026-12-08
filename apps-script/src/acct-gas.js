@@ -82,6 +82,11 @@
     if ('admin' in cached) { var a = cached.admin; delete cached.admin; return Promise.resolve(a); }
     return q('isAdmin').catch(function () { return false; });
   };
+  /* admins only: who the admins are, and adding or removing one by username */
+  api.admins = {
+    list: function () { return q('adminList'); },
+    set: function (name, on) { return q('adminSet', String(name || ''), !!on); }
+  };
   api.board = {
     scope: 'global',
     submit: function (game, uid, run, c, seed, parts) { return q('bSubmit', game, plain(run), plain(c), seed || 0, parts || null); },
