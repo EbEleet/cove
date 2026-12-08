@@ -427,12 +427,15 @@ function bSpread(game, col, edges) {
 }
 
 /* one finished run. The best value only goes up, runs go up by one, and runs must be 15+ seconds apart */
+/* most boards top out at 7,000 (Krillion's deepest dive); Aura counts aura, which runs into the hundreds of thousands */
+var BOARD_CAP = { 'CV-010': 9999999 };
 function bSubmit(game, run, c, seed, parts) {
   var uid = member_();
   if (bans_().indexOf(uid) >= 0) throw new Error('cove-banned');
   c = card_(c, uid); run = run || {};
   parts = Array.isArray(parts) ? parts : ['all', 'week', 'day'];
-  var v = Math.max(0, Math.min(7000, Math.round(+run.v || 0))), out = { failed: [] }, now = Date.now();
+  var cap = BOARD_CAP[game] || 7000;
+  var v = Math.max(0, Math.min(cap, Math.round(+run.v || 0))), out = { failed: [] }, now = Date.now();
   var bump = function (col, val) {
     var b = bfresh_(game, col), o = b[uid];
     if (o && now - (o.at || 0) < 15000) throw new Error('cove-toofast');
@@ -442,7 +445,7 @@ function bSubmit(game, run, c, seed, parts) {
     return o ? { col: col, v: nv, runs: runs, pb: val > (o.v | 0) } : { col: col, v: nv, runs: 1, first: true };
   };
   var part = function (k, f) { if (parts.indexOf(k) < 0) return; try { out[k] = locked_(f); } catch (e) { out.failed.push(k); out.error = String(e && e.message || e); } };
-  part('all', function () { return bump('all', Math.max(v, Math.min(7000, Math.round(+seed || 0)))); });
+  part('all', function () { return bump('all', Math.max(v, Math.min(cap, Math.round(+seed || 0)))); });
   part('week', function () { if (!/^\d{1,7}$/.test(String(run.week))) throw new Error('cove-week'); return bump('w' + run.week, v); });
   if (run.dno != null) part('day', function () {
     if (!/^\d{1,7}$/.test(String(run.dno))) throw new Error('cove-day');

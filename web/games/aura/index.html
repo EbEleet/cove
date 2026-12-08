@@ -1193,6 +1193,8 @@ function gameOver(){
   scene='over'; overT=0;
   const g=G, bk=bestKey(g.mode,g.day), prev=getBest(bk), nb=g.aura>prev;
   if(nb) setBest(bk,Math.floor(g.aura));
+  /* C0VE: send the run to the hub for XP and the Aura board (zen is practice, so it doesn't count) */
+  if(!g.demo&&g.mode!=='zen'){ try{ if(parent!==window){ const a=Math.max(0,Math.floor(g.aura)); parent.postMessage({type:'cove:result',score:a,max:Math.max(1,a),mode:g.mode,wave:g.wave|0,victory:!!g.victory,chain:g.bestCombo|0},'/'); } }catch(e){} }
   let rank=RANKS[0][1]; for(const r of RANKS) if(g.aura>=r[0]) rank=r[1];
   const techs=Object.keys(g.tech).map(id=>TECHS[id].name+' '+ROMAN[g.tech[id]]).concat(Object.keys(g.fus).map(id=>FUSIONS[id].name));
   RES={aura:g.aura,newBest:nb,best:Math.max(prev,Math.floor(g.aura)),rank,wave:g.wave,peak:TIERS[g.peakTier].name,chain:g.bestCombo,

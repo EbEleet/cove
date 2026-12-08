@@ -10,3 +10,4 @@
 - Site text is plain English. Never put real names or emails in the repo; it is public.
 - A game can define `window.coveBusy()` that returns a question (or nothing); C0VE asks it before closing or restarting the game. Puffer Party, BombParty and Chess use it during a match.
 - Admins are the uids in the script property `admins` (the first account made, plus anyone an admin adds in Profile > Admins). Boards and player lists mark them with `adm`. Nicknames and new usernames that look official (admin, c0ve, mod, staff, owner, official) are kept for admins; `reservedTag_` in Code.gs and `reservedTag` in the hub must stay in step.
+- Game boards keep each player's best value up to 7,000; a game that scores higher needs an entry in `BOARD_CAP` (Code.gs) and `BCAP` (hub). A new board also goes in `CHAMPS` in the hub (with the line telling players how to get on it).

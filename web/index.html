@@ -325,7 +325,7 @@ const GAMES=[
  {code:'CV-004',title:'Something Lives in the Woods',genre:'Night survey',status:'dev',motif:'woods',url:'',text:'Walk the woods after dark, log the species you find, and watch the land come back.'},
  {code:'CV-012',saves:['c0ve_stats_v1','arena.setup'],unit:'rounds',title:'Arena',genre:'Top-down brawler',status:'released',motif:'arena',added:'2026-12-07',date:'Dec 2026',src:'games/arena/index.html',shot:'games/arena/shot.jpg',text:'Pick one of four fighters and win two rounds against bots, or fight a friend on the same keyboard.'},
  {code:'CV-011',saves:['chess.profile','chess.sfx','chess.prefs'],unit:'points',title:'Chess',genre:'Board game, online',status:'released',motif:'ridge',added:'2026-12-07',date:'Dec 2026',src:'games/chess/index.html',shot:'games/chess/shot.jpg',text:'Rated online games against other C0VE players, four computer levels, or two players on one Chromebook.'},
- {code:'CV-010',saves:['aurafarm_best','aurafarm_best_endless','aurafarm_trials','aurafarm_burdens','aurafarm_epithets','aurafarm_epi','aurafarm_scarf','aurafarm_rf','aurafarm_mode','aurafarm_audio'],title:'Aura',genre:'Bullet dodger',status:'released',motif:'deep',added:'2026-12-07',date:'Dec 2026',src:'games/aura/index.html',shot:'games/aura/shot.jpg',text:'Graze bullets to gather aura and flick through them at the last second. Stay calm: panic breaks your focus.'},
+ {code:'CV-010',saves:['aurafarm_best','aurafarm_best_endless','aurafarm_trials','aurafarm_burdens','aurafarm_epithets','aurafarm_epi','aurafarm_scarf','aurafarm_rf','aurafarm_mode','aurafarm_audio'],unit:'aura',title:'Aura',genre:'Bullet dodger',status:'released',motif:'deep',added:'2026-12-07',date:'Dec 2026',src:'games/aura/index.html',shot:'games/aura/shot.jpg',text:'Graze bullets to gather aura and flick through them at the last second. Stay calm: panic breaks your focus.'},
  {code:'CV-009',title:'PolyTrack Ranked',genre:'Time trial racing',status:'released',motif:'ridge',added:'2026-12-06',src:'games/polytrack/index.html',text:'Race official and community tracks, then submit your best times to C0VE Ranked Racing.'}
 ];
 const SITE='https://claude.ai/artifact/Jnkj9CaLgzj5u9QN7wZQ2L';
@@ -680,6 +680,13 @@ const XPR={
     if(m.mode==='online'&&res==='win')ms.push(['ch-on','First online win',50]);
     if(m.mode==='bot'&&res==='win'&&(m.lvl|0)>=3)ms.push(['ch-exp','First win vs the Expert computer',100]);
     return{items:it,miles:ms}},
+  /* Aura: XP by how much aura the run gathered (zen runs aren't sent) */
+  'CV-010':(m,c)=>{const a=c.score,base=([[500000,70],[250000,65],[120000,55],[60000,45],[25000,35],[10000,25],[3000,15]].find(r=>a>=r[0])||[0,5])[1],it=[['Run ('+num(a)+' aura)',base]],ms=[];
+    if(m.mode==='rush'&&m.victory){it.push(['Beat Boss Rush',40]);ms.push(['au-rush','First Boss Rush clear',100])}
+    if(m.mode==='daily')it.push(['Daily Storm',15]);
+    if(c.pb)it.push(['New best',20]);
+    if(a>=60000)ms.push(['au-60k','First 60,000 aura run',60]);if(a>=250000)ms.push(['au-250k','First 250,000 aura run',150]);
+    return{items:it,miles:ms}},
   /* Arena: rounds and wins, scaled by bot skill */
   'CV-012':(m,c)=>{const k={easy:.6,normal:1,hard:1.5}[m.diff]||1,win=c.score>=c.max,it=[['Rounds won',Math.round(c.score*15*k)]];
     if(win)it.push(['Match won',Math.round(40*k)]);
@@ -710,7 +717,7 @@ const XPG=[
   ['BombParty',[['Online match (players outlasted)','up to +70'],['Win','+30'],['1, 5, 25, 100 online wins','+40 to +250',['bp-w1','bp-w5','bp-w25','bp-w100']]]],
   ['Chess',[['Online win, draw, or loss','+60, +30, +15'],['Beat the computer (Beginner to Expert)','+15 to +60'],['Draw the computer','+8 to +30'],['Lose to the computer, or play on one Chromebook','+5'],['First online win','+50',['ch-on']],['First win vs the Expert computer','+100',['ch-exp']]]],
   ['Arena',[['Each round won (Easy ×0.6, Normal ×1, Hard ×1.5)','+15'],['Win the match (×difficulty)','+40'],['First win vs Hard bots','+100',['ar-hard']]]],
-  ['Aura',[['First time you open it','+10'],['Each minute you play (shared 30 a day)','+1']]],
+  ['Aura',[['A run (aura gathered, 3,000 to 500,000)','+5 to +70'],['Beat Boss Rush','+40'],['Daily Storm','+15'],['Beat your best','+20'],['First 60,000 and 250,000 aura runs','+60, +150',['au-60k','au-250k']],['First Boss Rush clear','+100',['au-rush']],['Zen runs are practice','no XP']]],
   ['PolyTrack Ranked',[['Finish a race (first 20 a day)','+5'],['Race a track for the first time','+10'],['Beat your best on a track','+20'],['Take #1 on a track','+50'],['First #1 on a track','+50',['pt-top']],['5, 15, 30, 60 tracks raced','+30 to +200',['pt-5','pt-15','pt-30','pt-60']]]]
 ];
 function renderXPGuide(){
@@ -1088,8 +1095,8 @@ const fSub=$('#fmSub'),fBody=$('#fmBody');
 let fSeen=false,fBusy=0;
 const note=(t,btn)=>'<div class="fm-note"><p>'+esc(t)+'</p>'+(btn||'')+'</div>';
 /* ---------------- Leaderboards card: the best player in every game ---------------- */
-/* [game, what its board ranks, unit, word for a run] */
-const CHAMPS=[[KRILL,'Deepest dive','m','dive'],['CV-005','Lagoon score','pts','run'],['CV-006','Most floors','floors','run'],['CV-007','Online wins','wins',''],['CV-008','Online wins','wins',''],['CV-009','Ranked racing','',''],['CV-011','Best rating','rating','game'],['CV-012','Most wins','wins','fight'],['xp','Most XP','','']];
+/* [game, what its board ranks, unit, word for a run, how to get on it] */
+const CHAMPS=[[KRILL,'Deepest dive','m','dive','Finish a dive'],['CV-005','Lagoon score','pts','run','Finish a run'],['CV-006','Most floors','floors','run','Finish a run'],['CV-007','Online wins','wins','','Win an online match against other players'],['CV-008','Online wins','wins','','Win an online match against other players'],['CV-009','Ranked racing','','','Race a track in PolyTrack Ranked'],['CV-011','Best rating','rating','game','Play a rated online game'],['CV-012','Most wins','wins','fight','Win a match'],['CV-010','Most aura','aura','run','Finish an Endless run'],['xp','Most XP','','','Play anything']];
 let CHD=null;
 const chOf=c=>CHAMPS.find(k=>k[0]===c)||[c,'','',''];
 const chGame=c=>GAMES.find(x=>x.code===c);
@@ -1124,18 +1131,47 @@ async function champsData(){
   CHD.forEach(d=>d.top.forEach(x=>{if(x.uid&&d.c!=='CV-009'){const p=PEOPLE.get(x.uid)||{};PEOPLE.set(x.uid,Object.assign(p,{uid:x.uid,tag:x.tag,av:x.av,title:x.title}))}}));
   return CHD;
 }
+/* tap a game on the card: its top 10 opens under it, plus your place if you're further down */
+let chOpen=null;const CHX={};
+async function chLoad(c){
+  const A=COVE_ACCT.board,uid=ACCT.user&&ACCT.user.uid;
+  try{
+    let rows,me=null;
+    if(c==='CV-009'){const r=await memo('race10|',60e3,()=>COVE_ACCT.racing.board('track-1'));rows=(r.overall||[]).slice(0,10).map((x,i)=>Object.assign({tag:x.name,un:x.name,rk:i+1,me:!!(r.mine&&r.mine.uid===x.uid)},x))}
+    else{
+      rows=ranked(await memo('top10|'+c+'|all|',60e3,()=>A.top(c,'all',10)));
+      if(uid&&!rows.some(x=>x.uid===uid)){const m=await memo('me|'+c+'|all|'+uid,30e3,()=>A.mine(c,'all',uid));if(m&&m.v>0){const ab=await memo('ab|'+c+'|all|'+m.v,30e3,()=>A.above(c,'all','v',m.v));me=Object.assign({},m,{rk:ab+1})}}
+      rows.forEach(x=>{if(x.uid){const p=PEOPLE.get(x.uid)||{};PEOPLE.set(x.uid,Object.assign(p,{uid:x.uid,tag:x.tag,av:x.av,title:x.title,adm:x.adm,uname:x.un||p.uname}))}});
+    }
+    CHX[c]={rows,me,t:Date.now()};
+  }catch(e){CHX[c]={err:1,t:Date.now()}}
+  if(chOpen===c&&CHD)renderChamps();
+}
+function chMore(d){
+  const x=CHX[d.c],race=d.c==='CV-009';
+  if(!x)return '<li class="ch-more"><p class="ch-mn">Loading the top 10…</p></li>';
+  if(x.err)return '<li class="ch-more"><p class="ch-mn">Couldn\'t load this board. <button class="lnk" type="button" data-chx="'+d.c+'" data-chre="1">Try again</button></p></li>';
+  if(!x.rows.length)return '<li class="ch-more"><p class="ch-mn">Nobody\'s on this board yet. '+esc(chOf(d.c)[4]||'')+' to be the first.</p></li>';
+  const one=r=>'<li class="'+((r.uid&&mine(r.uid))||r.me?'me':'')+'"><span class="cm-rk">'+r.rk+'</span>'+(r.uid&&!race?'<button type="button" class="lb-who" data-peek="'+esc(r.uid)+'"><b>'+esc(r.tag)+'</b>'+admB(r,1)+'</button>':'<span class="lb-who"><b>'+esc(r.tag||r.name||'Player')+'</b></span>')+'<span class="cm-v">'+chVal(d.c,r)+'</span></li>';
+  return '<li class="ch-more"><ol class="cm-list">'+x.rows.map(one).join('')+'</ol>'
+    +(x.me?'<p class="cm-you">You: #'+x.me.rk+' with '+chVal(d.c,x.me)+'</p>':ACCT.user&&!race&&!x.rows.some(r=>r.uid&&mine(r.uid))?'<p class="cm-you">You\'re not on this one yet. '+esc(chOf(d.c)[4]||'')+'.</p>':'')+'</li>';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-chx]');if(!b||!CHD)return;const c=b.dataset.chx;AU.tick();
+  if(b.dataset.chre){delete CHX[c];bust(c);chLoad(c);renderChamps();return}
+  chOpen=chOpen===c?null:c;if(chOpen&&(!CHX[c]||Date.now()-CHX[c].t>60e3)){delete CHX[c];chLoad(c)}renderChamps();
+  const t=document.querySelector('[data-chx="'+c+'"]');if(t)t.focus({preventScroll:true})});
 function chRows(){
-  return '<ol class="lb-list">'+CHD.map(d=>{const x=d.top[0],race=d.c==='CV-009';
-    const who=!x?'':x.uid&&!race?'<button type="button" class="lb-who" data-peek="'+esc(x.uid)+'"><b>'+esc(x.tag)+'</b>'+admB(x)+'</button>':'<span class="lb-who"><b>'+esc(x.tag||x.name||'Player')+'</b></span>';
+  return '<ol class="lb-list">'+CHD.map(d=>{const x=d.top[0],race=d.c==='CV-009',open=chOpen===d.c;
+    const who=!x?'':x.uid&&!race?'<button type="button" class="lb-who" data-peek="'+esc(x.uid)+'"><b>'+esc(x.tag)+'</b>'+admB(x,1)+'</button>':'<span class="lb-who"><b>'+esc(x.tag||x.name||'Player')+'</b></span>';
     const info=!x?'':infoLine(x,{xp:d.c==='xp'?x.v:CHD.xm.get(x.uid),xpNum:d.c==='xp',runs:d.run,extra:race?nOf(x.wins|0,'wins')+', '+nOf(x.tracks|0,'tracks'):''});
-    return '<li class="lb-r ch-r'+(x&&x.uid&&mine(x.uid)?' me':'')+'"><span class="ch-ic" aria-hidden="true">'+chCover(d.c)+'</span><span class="ch-m"><small class="ch-g">'+esc(chName(d.c))+'</small>'
-      +(x?'<span class="ch-w">'+chCrown+who+'</span>'+info:'<span class="ch-w open">Open. Take it!</span>')+'</span><span class="lb-v">'+chVal(d.c,x)+'</span>'
-      +(x&&x.uid&&!race&&ACCT.admin?'<button class="fm-x" type="button" data-fx="'+esc(x.uid)+'" data-fg="'+d.c+'" aria-label="Take '+esc(x.tag)+' off the '+esc(chName(d.c))+' board">Remove</button>':'')+'</li>'}).join('')+'</ol>';
+    return '<li class="lb-r ch-r'+(x&&x.uid&&mine(x.uid)?' me':'')+(open?' open':'')+'"><button type="button" class="ch-ic" data-chx="'+d.c+'" aria-expanded="'+open+'" aria-label="'+esc(chName(d.c))+' top 10">'+chCover(d.c)+'</button><span class="ch-m"><button type="button" class="ch-g" data-chx="'+d.c+'" aria-expanded="'+open+'">'+esc(chName(d.c))+'<i aria-hidden="true">'+(open?'▴':'▾')+'</i></button>'
+      +(x?'<span class="ch-w">'+chCrown+who+'</span>'+info:'<span class="ch-w open">Open. Take it!</span><small class="lb-in">'+esc(chOf(d.c)[4]||'')+'</small>')+'</span><span class="lb-v">'+chVal(d.c,x)+'</span>'
+      +(x&&x.uid&&!race&&ACCT.admin?'<button class="fm-x" type="button" data-fx="'+esc(x.uid)+'" data-fg="'+d.c+'" aria-label="Take '+esc(x.tag)+' off the '+esc(chName(d.c))+' board">Remove</button>':'')+'</li>'+(open?chMore(d):'')}).join('')+'</ol>';
 }
 function renderChamps(){
   if(!CHD){fSub.textContent='';fBody.innerHTML=note('Couldn\'t load the #1s.','<button class="chip" type="button" data-fretry>Try again</button>');return}
   const n=CHD.filter(d=>d.top[0]&&d.top[0].uid&&mine(d.top[0].uid)).length;
-  fSub.textContent='The best player in every game. Tap a name to see their card.'+(n?' You hold '+n+' of them.':'');
+  fSub.textContent='The best player in every game. Tap a game for its top 10, or a name to see their card.'+(n?' You hold '+n+' of them.':'');
   fBody.innerHTML='<div class="lb-wrap">'+chRows()+(ACCT.user?'':'<div class="lb-you"><p>Sign in to get on the boards.</p><button class="btn sm" type="button" data-gate>Sign in or create account</button></div>')+'</div>';
 }
 
@@ -1247,7 +1283,7 @@ async function renderStats(){
     if(gb.score)r.push(row(g.code==='CV-006'?'Most floors':g.code==='CV-005'?'Most tides held':g.code==='CV-012'?'Most rounds won':'Best',num(gb.score)+(g.code==='CV-006'||g.code==='CV-005'||g.code==='CV-012'?'':' '+esc(g.unit||'pts'))));
     if(g.code==='CV-007'||g.code==='CV-008'||g.code==='CV-012')r.push(row('Wins',num(w)));
     if(g.code==='CV-011'){const cp=lsj('chess.profile',null);if(cp){r.push(row('Rating (blitz)',num(cp.blitz||1200)));r.push(row('Online record',num(cp.w||0)+'-'+num(cp.l||0)+'-'+num(cp.d||0)))}}
-    if(g.code==='CV-010'){const ab=+lsj('aurafarm_best_endless',lsj('aurafarm_best',0))||0;if(ab)r.push(row('Best endless',num(ab)))}
+    if(g.code==='CV-010'&&!gb.score){const ab=+lsj('aurafarm_best_endless',lsj('aurafarm_best',0))||0;if(ab)r.push(row('Best endless',num(ab)+' aura'))}
     if(g.code==='CV-009'&&PR.pt){const tr=Object.keys(PR.pt).length;if(tr)r.push(row('Tracks raced',num(tr)))}
     return '<section class="ys-g"><h4>'+esc(g.title)+'</h4><dl>'+r.join('')+'</dl></section>'}).join('');
   el.innerHTML='<h3 id="pdStT">Your stats</h3><div class="ys">'
@@ -1623,7 +1659,8 @@ function friendBtn(p){
 setInterval(()=>{if(document.hidden||!socOn())return;if(TAB==='online'||TAB==='profile')socLoad(true);else COVE_ACCT.social.ping().catch(()=>{})},90000);
 addEventListener('cove:auth',()=>{SOC=null;PODS=null;socSeenIn=null;setTimeout(()=>socLoad(true),1500);socPaint()});
 
-/* a finished run also goes on that game's board (best value only goes up) */
+/* a finished run also goes on that game's board (best value only goes up); Code.gs caps each board the same way */
+const BCAP={'CV-010':9999999};
 function gameBoard(g,m,c){
   if(!fameOn()||!ACCT.user)return;
   let v=null;
@@ -1631,8 +1668,9 @@ function gameBoard(g,m,c){
   else if(g.code==='CV-006')v=c.score;
   else if((g.code==='CV-007'||g.code==='CV-008'||g.code==='CV-012')&&c.win)v=PR.wins[g.code]||0;
   else if(g.code==='CV-011'&&m.mode==='online'&&m.rated&&m.best>0)v=Math.round(m.best);
+  else if(g.code==='CV-010'&&m.mode==='endless')v=c.score;
   if(v==null||v<=0)return;
-  COVE_ACCT.board.submit(g.code,ACCT.user.uid,{v:Math.min(7000,v),week:weekNo()},cardNow(),0,['all']).then(()=>bust(g.code)).catch(()=>{});
+  COVE_ACCT.board.submit(g.code,ACCT.user.uid,{v:Math.min(BCAP[g.code]||7000,v),week:weekNo()},cardNow(),0,['all']).then(()=>bust(g.code)).catch(()=>{});
 }
 
 /* ---------- Profile: settings (two colorways, games view, sound) ---------- */

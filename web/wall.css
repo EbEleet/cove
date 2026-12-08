@@ -916,3 +916,20 @@ body:not([data-tab=games]) .foot{margin-top:0}
 
 /* live room counts on the multiplayer buttons */
 .mp-n{margin-left:8px;padding:2px 7px 1px;border-radius:999px;background:var(--onacc);color:var(--acc);font:700 11px/1.2 var(--st);letter-spacing:.02em;text-transform:none}
+/* #1s card: tap a game for its top 10 */
+button.ch-ic{padding:0;border:0;background:none;cursor:pointer}
+button.ch-g{display:flex;align-items:center;gap:5px;width:max-content;max-width:100%;padding:2px 0;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
+button.ch-g i{font-style:normal;font-size:9px}
+button.ch-g:hover,button.ch-g:focus-visible,.ch-r.open button.ch-g{opacity:1}
+button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
+.ch-r.open{background:rgba(0,0,0,.22)}
+.ch-more{padding:4px 8px 10px 40px;background:rgba(0,0,0,.22);border-top:1.5px dashed rgba(243,241,234,.18)}
+.cm-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
+.cm-list li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:6px;min-height:28px;border-bottom:1px solid rgba(0,0,0,.25)}
+.cm-list li.me{background:color-mix(in srgb,var(--acc) 35%,transparent)}
+.cm-rk{font:400 13px/1 var(--st);opacity:.7;text-align:right}
+.cm-list .lb-who{min-height:26px}
+.cm-list .lb-who b{font-size:16px}
+.cm-v{font:400 13px/1 var(--st);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cm-you,.ch-mn{margin:7px 0 0;font:700 12px/1.4 var(--st);color:rgba(243,241,234,.8)}
+.ch-mn .lnk{color:var(--acc)}
