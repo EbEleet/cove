@@ -79,6 +79,7 @@
         </div>
         <p class="fm-sub" id="fmSub" aria-live="polite"></p>
         <div class="fm-body" id="fmBody"></div>
+        <div class="champs" id="champs"></div>
       </section>
       <section class="cove-racing" id="coveRacing" aria-labelledby="coveRacingTitle">
         <h3 class="on-h" id="coveRacingTitle">Ranked Racing</h3>
@@ -116,16 +117,17 @@
         <div class="pods-g">
           <div class="denim">
             <h4>Joinable pods</h4>
-            <ul class="patches">
+            <ul class="patches" id="podPatches">
               <li class="patch empty"><span>Open spot</span></li><li class="patch empty"><span>Open spot</span></li><li class="patch empty"><span>Open spot</span></li>
               <li class="patch empty"><span>Open spot</span></li><li class="patch empty"><span>Open spot</span></li>
-              <li class="patch new"><button type="button" disabled><b aria-hidden="true">+</b><span>Create your own pod!</span></button><em class="soon">Soon</em></li>
+              <li class="patch new"><button type="button" data-pnew disabled><b aria-hidden="true">+</b><span>Create your own pod!</span></button></li>
             </ul>
+            <div class="pod-panel" id="podPanel" hidden></div>
           </div>
           <div class="chalk">
             <h4>Pods leaderboard</h4>
-            <ol class="chalk-list" aria-label="Pods leaderboard, empty"><li><span>1</span><i></i></li><li><span>2</span><i></i></li><li><span>3</span><i></i></li><li><span>4</span><i></i></li><li><span>5</span><i></i></li></ol>
-            <p>No pods yet. When pods open, crews climb this board together.</p>
+            <ol class="chalk-list" id="podBoard" aria-label="Pods leaderboard, empty"><li><span>1</span><i></i></li><li><span>2</span><i></i></li><li><span>3</span><i></i></li><li><span>4</span><i></i></li><li><span>5</span><i></i></li></ol>
+            <p id="podNote">Sign in to start or join a pod.</p>
           </div>
         </div>
       </section>
@@ -134,7 +136,7 @@
       <section class="ap" id="players" aria-labelledby="apH">
         <div class="clip"><div class="clip-p">
           <h3 id="apH">Players</h3>
-          <p class="ap-note">Tap a name to see their card. Online status is coming soon.</p>
+          <p class="ap-note">Tap a name to see their card. A green dot means they're online.</p>
           <div id="apList"></div>
         </div></div>
       </section>
@@ -168,7 +170,8 @@
       </div>
     </section>
     <section class="pf-fr" aria-labelledby="frH">
-      <div class="pf-h"><h3 id="frH">Friends</h3><button class="chip" type="button" disabled>Add friend &middot; soon</button></div>
+      <div class="pf-h"><h3 id="frH">Friends</h3><form class="fr-add" data-fform><input class="search" name="u" maxlength="17" placeholder="Add by username" aria-label="Add a friend by username" autocomplete="off" spellcheck="false"><button class="chip sm" type="submit">Add</button></form></div>
+      <p class="fr-msg" role="status"></p>
       <p class="pf-sub">Highest rank on the left. Online status shows here too, but it doesn't change the order.</p>
       <ul class="wp-wall" id="frWall" aria-label="Friends, none yet"></ul>
     </section>
@@ -740,7 +743,7 @@ addEventListener('message',e=>{
   const c={code:g.code,base,score,max:m.max,pb:(pbScore||pbDepth)&&b.runs>1&&(!dk||prev>0),depth,dno,win},rule=XPR[g.code];
   const got=rule?rule(m,c):{items:[['Run',base]].concat(c.pb?[['New best',20]]:[]),miles:[]},pay=payXP(g,got.items,got.miles);
   toast({a:g.title+': +'+pay.xp+' XP',b:(depth!==null?num(depth)+' m · ':'')+num(score)+' '+(g.unit||'pts')+(lines.length&&!(lines[0]==='New best!'&&pay.lines.some(t=>t.startsWith('New best')))?' · '+lines[0]:'')+(pay.lines.length?' · '+pay.lines.slice(0,3).join(' · '):'')});
-  addXP(pay.xp);give('run');renderXPGuide();
+  addXP(pay.xp);give('run');renderXPGuide();try{gameBoard(g,m,c)}catch(e){}
   if(g.code===KRILL){if(depth>=2000)give('deep');if(depth>=5000)give('hadal');if(m.krill>0)give('krill')}
   checkStickers();saveP();renderProfile();
   if(depth!==null)fameRun(g.code,depth,dno);
@@ -795,7 +798,7 @@ function renderMe(){
   $('#meXp').innerHTML='<div class="me-lv"><b>LV '+lv.L+'</b><span class="me-bar" role="progressbar" aria-label="XP toward level '+(lv.L+1)+'" aria-valuemin="0" aria-valuemax="'+lv.need+'" aria-valuenow="'+lv.have+'"><i style="width:'+Math.max(3,lv.have/lv.need*100).toFixed(1)+'%"></i></span><small>'+lv.have+'/'+lv.need+' XP</small></div>'
     +'<dl class="me-st"><div><dt>XP</dt><dd>'+num(PR.xp)+'</dd></div><div><dt>Played</dt><dd>'+num(Object.values(PR.plays).reduce((a,b)=>a+b,0))+'</dd></div><div><dt>Streak</dt><dd>'+st.cur+'d</dd></div><div><dt>Stickers</dt><dd><a href="#book" data-go="profile" data-sec="book">'+Object.keys(PR.stickers).length+'/'+STK.length+'</a></dd></div></dl>'
     +'<button class="btn ghost sm me-share" type="button" data-pshare>Copy my card</button>';
-  $('#mePod').innerHTML='<div><dt>Pod</dt><dd>No pod yet<small>pods are coming soon</small></dd></div><div><dt>Favorite game</dt><dd>'+(fav?esc(fav.title):'None yet')+'</dd></div><div><dt>World placement</dt><dd>'+(kb.rk&&ACCT.user?'<span class="pl-b"><span class="pl-g">'+kThumb()+'</span>#'+kb.rk.r+'</span>':'---')+'</dd></div>';
+  $('#mePod').innerHTML='<div><dt>Pod</dt><dd>'+(SOC&&SOC.pod?esc(SOC.pod.name)+'<small>'+SOC.pod.n+'/'+SOC.pod.max+' · '+num(SOC.pod.score)+' XP</small>':'No pod yet<small>join or start one in Online</small>')+'</dd></div><div><dt>Favorite game</dt><dd>'+(fav?esc(fav.title):'None yet')+'</dd></div><div><dt>World placement</dt><dd>'+(kb.rk&&ACCT.user?'<span class="pl-b"><span class="pl-g">'+kThumb()+'</span>#'+kb.rk.r+'</span>':'---')+'</dd></div>';
   const rows=GAMES.slice(0,5).map(g=>{const b=PR.best[g.code],rel=!!(g.src||g.url);return{g,b,rel,sc:b?(b.depth||b.score||0):0}}).sort((a,b)=>(b.sc>0)-(a.sc>0)||(b.rel-a.rel));
   while(rows.length<5)rows.push(null);
   $('#meBest').innerHTML=rows.map((r,i)=>{
@@ -830,7 +833,6 @@ $('#pdForm').addEventListener('submit',e=>{
   $('#pdMsg').textContent='Saved.';AU.ping();
 });
 /* friends: a wall of wheatpaste portraits, empty until friends ship */
-function renderFriends(){const el=$('#frWall');if(!el||el.firstChild)return;let h='';for(let i=0;i<12;i++)h+='<li class="wp-s" style="--r:'+[-2,1.5,-.5,2,-1.5,.8][i%6]+'deg">'+(i===0?'<span>Your first friend goes here</span>':'')+'</li>';el.innerHTML=h}
 /* notifications: rewards and placements, kept on this device */
 const NKEY=()=>'cove-notifs-'+(ACCT.user?ACCT.user.uid:'guest');
 function readN(){try{const a=JSON.parse(store.get(NKEY())||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
@@ -1096,7 +1098,7 @@ async function loadFame(){
   if(!fameOn()){fSub.textContent='';fBody.innerHTML=note(window.COVE_ACCT&&COVE_ACCT.reason==='offline'?'Can\'t reach the Wall of Fame right now. Check the Wi-Fi, then reload.':'The Wall of Fame turns on once COVE Accounts are set up.');return}
   const my=++fBusy;
   if(!fBody.querySelector('.lb-wrap'))fBody.innerHTML=note('Loading the board…');else fBody.classList.add('busy');
-  try{const d=await fameData(fTab);if(my!==fBusy)return;renderFame(d);rememberRank(d)}
+  try{const d=await fameData(fTab);if(my!==fBusy)return;renderFame(d);rememberRank(d);loadChamps()}
   catch(e){if(my!==fBusy)return;fSub.textContent='';fBody.innerHTML=note('Couldn\'t load the wall.','<button class="chip" type="button" data-fretry>Try again</button>')}
   fBody.classList.remove('busy');
 }
@@ -1336,6 +1338,7 @@ function go(t){
   if(t==='online'){renderNewsBoard();ticker();tkT=setInterval(tickCD,1000)}
   if(t==='profile')initProfile();
   if(t==='shop')shopIn();
+  if(t==='online'||t==='profile')try{socLoad(true)}catch(e){}
   return was!==t;
 }
 function nav(t,sec){
@@ -1401,7 +1404,7 @@ const mine=uid=>!!(ACCT.user&&ACCT.user.uid===uid);
 const avOf=(uid,av)=>mine(uid)?kitIco(PR.av):'<span class="kit dflt">'+ico(AVS[av]||'can')+'</span>';
 const kThumb=()=>{const g=GAMES.find(x=>x.code===KRILL);return g?cover(g,true):ico('krill')};
 const placeB=p=>p.krk?'<span class="pl-b" title="Krillion world placement"><span class="pl-g">'+kThumb()+'</span>#'+p.krk+'</span>':'<span class="pl-b lv">LV '+lvl(p.xp||0).L+'</span>';
-async function loadPlayers(){
+async function loadPlayers(){socLoad();
   const el=$('#apList');if(!el)return;plSeen=true;
   if(ACCT.on===null){el.innerHTML='<p class="ap-none">Loading players…</p>';return}
   if(!fameOn()){el.innerHTML='<p class="ap-none">'+(window.COVE_ACCT&&COVE_ACCT.reason==='offline'?'Can\'t reach the players list right now.':'Players show up once COVE Accounts are set up.')+'</p>';return}
@@ -1411,7 +1414,7 @@ async function loadPlayers(){
     if(my!==plBusy)return;
     const kr=new Map(ranked(ks).map(x=>[x.uid,x]));
     const list=ranked(xs).map(x=>{const k=kr.get(x.uid),p=Object.assign(PEOPLE.get(x.uid)||{},{uid:x.uid,tag:x.tag,av:x.av,title:x.title,xp:x.v,kv:k?k.v:0,krk:k?k.rk:0});PEOPLE.set(x.uid,p);return p});
-    el.innerHTML='<h4 class="ap-h">Friends</h4><p class="ap-none">No friends yet. Friend requests are coming soon.</p>'
+    el.innerHTML='<div id="apFr">'+friendsHTML()+'</div>'
       +'<h4 class="ap-h">Everyone <small>'+list.length+'</small></h4>'
       +(list.length?'<ol class="ap-list">'+list.map(p=>'<li'+(mine(p.uid)?' class="me"':'')+'><button type="button" class="ap-r" data-peek="'+esc(p.uid)+'"><span class="ap-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><b>'+esc(p.tag)+(mine(p.uid)?'<small> you</small>':'')+'</b>'+placeB(p)+'</button></li>').join('')+'</ol>':'<p class="ap-none">Nobody here yet.</p>');
   }catch(e){if(my!==plBusy)return;el.innerHTML='<p class="ap-none">Couldn\'t load players.</p><button class="chip" type="button" data-pretry>Try again</button>'}
@@ -1425,7 +1428,7 @@ function peekHTML(p){
   const row=(k,v)=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>';
   return '<span class="pk-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><h3 id="pkT">'+esc(p.tag)+'</h3><p class="pk-t">'+esc(p.title||'Player')+(p.xp!=null?' &middot; LV '+lvl(p.xp).L:'')+(mine(p.uid)?' &middot; you':'')+'</p>'
     +'<dl class="pk-st">'+row('XP',p.xp!=null?num(p.xp):'---')+row('Krillion best',p.kv?num(p.kv)+' m':'---')+row('World placement',p.krk?'#'+p.krk+' in Krillion':'---')+'</dl>'
-    +'<div class="pk-act"><button class="chip" type="button" disabled>Add friend</button><button class="chip" type="button" disabled>Challenge</button></div><p class="pk-soon">Friends and challenges are coming soon.</p>';
+    +'<div class="pk-act">'+friendBtn(p)+'<button class="chip" type="button" disabled>Challenge</button></div><p class="fr-msg" role="status"></p><p class="pk-soon">'+(p.uname?'@'+esc(p.uname)+' · ':'')+'Challenges are coming soon.</p>';
 }
 async function peek(uid,from){
   let p=PEOPLE.get(uid);if(!p)return;pkFrom=from||null;
@@ -1440,6 +1443,139 @@ async function peek(uid,from){
 function unpeek(){if($('#peek').hidden)return;$('#peek').hidden=true;if(pkFrom&&pkFrom.isConnected)pkFrom.focus();pkFrom=null}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-peek]');if(b){peek(b.dataset.peek,b);return}if(e.target.id==='peek'||e.target.closest('#pkX'))unpeek()});
 addEventListener('keydown',e=>{if(e.key==='Escape')unpeek()});
+
+/* ---------------- friends and pods ----------------
+   SOC holds what the script said last: friends (with online dots), requests both ways, your pod, every pod. */
+let SOC=null,PODS=null,socBusy=false,socSeenIn=null,socT=0;
+const socOn=()=>fameOn()&&ACCT.user&&window.COVE_ACCT&&COVE_ACCT.social;
+const socMsg=e=>{const c=String(e&&e.message||e);
+  return /nouser/.test(c)?'No player with that username.':/self/.test(c)?'That\'s you!':/full/.test(c)?'That list is full.':/podtaken/.test(c)?'A pod already has that name.':/podname/.test(c)?'Pod names are 3 to 20 characters.'
+    :/inpod/.test(c)?'Leave your pod first.':/podfull/.test(c)?'That pod is full.':/podclosed/.test(c)?'That pod is invite only: the leader has to be your friend.':/nopod/.test(c)?'That pod is gone.':/busy/.test(c)?'Busy, try again.':'Something went wrong. Try again.'};
+async function socLoad(force){
+  if(!socOn()||socBusy)return;
+  if(!force&&SOC&&Date.now()-socT<20000)return;
+  socBusy=true;
+  try{
+    const [s,p]=await Promise.all([COVE_ACCT.social.get(),COVE_ACCT.social.pods()]);SOC=s;PODS=p;socT=Date.now();
+    (s.friends.concat(s.incoming,s.outgoing)).forEach(f=>{const p0=PEOPLE.get(f.uid)||{};PEOPLE.set(f.uid,Object.assign(p0,{uid:f.uid,tag:f.tag,av:f.av,title:f.title,xp:f.xp,uname:f.uname}))});
+    const ids=s.incoming.map(x=>x.uid).join(',');
+    if(socSeenIn!==null)s.incoming.filter(x=>!socSeenIn.includes(x.uid)).forEach(x=>{const t={a:'Friend request',b:x.tag+' (@'+x.uname+') wants to be friends',i:'star'};toast(t);logN(t)});
+    socSeenIn=ids;
+  }catch(e){}
+  socBusy=false;socPaint();
+}
+function socPaint(){renderFriendsBox();renderFriends();renderPods();if(TAB==='profile')renderMe()}
+const dot=on=>'<i class="on-dot'+(on?' on':'')+'" title="'+(on?'Online now':'Offline')+'"></i>';
+/* Online tab, Players box: friends first */
+function friendsHTML(){
+  if(!ACCT.user)return '<h4 class="ap-h">Friends</h4><p class="ap-none">Sign in to add friends.</p>';
+  if(!SOC)return '<h4 class="ap-h">Friends</h4><p class="ap-none">Loading friends…</p>';
+  const fr=SOC.friends.slice().sort((a,b)=>(b.on-a.on)||(b.xp-a.xp));
+  return '<h4 class="ap-h">Friends <small>'+fr.length+'</small></h4>'
+    +(SOC.incoming.length?'<ol class="ap-list ap-req">'+SOC.incoming.map(p=>'<li class="req"><span class="ap-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><b>'+esc(p.tag)+' <small>wants to be friends</small></b><span class="req-b"><button class="chip sm" type="button" data-facc="'+esc(p.uid)+'">Accept</button><button class="chip sm" type="button" data-fdrop="'+esc(p.uid)+'" aria-label="Decline '+esc(p.tag)+'">No</button></span></li>').join('')+'</ol>':'')
+    +(fr.length?'<ol class="ap-list">'+fr.map(p=>'<li><button type="button" class="ap-r" data-peek="'+esc(p.uid)+'"><span class="ap-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><b>'+dot(p.on)+esc(p.tag)+'</b><span class="ap-lv">LV '+lvl(p.xp).L+'</span></button></li>').join('')+'</ol>':'<p class="ap-none">No friends yet. Add someone by username.</p>')
+    +(SOC.outgoing.length?'<p class="ap-out">Waiting on: '+SOC.outgoing.map(p=>esc(p.tag)+' <button class="lnk" type="button" data-fdrop="'+esc(p.uid)+'">cancel</button>').join(', ')+'</p>':'')
+    +'<form class="fr-add" data-fform><input class="search" name="u" maxlength="17" placeholder="Add by username" aria-label="Add a friend by username" autocomplete="off" spellcheck="false"><button class="chip sm" type="submit">Add</button></form><p class="fr-msg" role="status"></p>';
+}
+function renderFriendsBox(){const el=$('#apFr');if(el)el.innerHTML=friendsHTML()}
+/* Profile tab: the friends wall, highest XP on the left */
+function renderFriends(){
+  const el=$('#frWall');if(!el)return;
+  const fr=SOC&&ACCT.user?SOC.friends.slice().sort((a,b)=>b.xp-a.xp):[];
+  const rot=[-2,1.5,-.5,2,-1.5,.8];let h='';
+  fr.slice(0,12).forEach((p,i)=>{h+='<li class="wp-s fr-s" style="--r:'+rot[i%6]+'deg"><button type="button" data-peek="'+esc(p.uid)+'"><span class="fr-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><b>'+dot(p.on)+esc(p.tag)+'</b><small>LV '+lvl(p.xp).L+' · '+(p.on?'online':'offline')+'</small></button></li>'});
+  for(let i=fr.length;i<12;i++)h+='<li class="wp-s" style="--r:'+rot[i%6]+'deg">'+(i===0?'<span>'+(ACCT.user?'Your first friend goes here':'Sign in to add friends')+'</span>':'')+'</li>';
+  el.innerHTML=h;el.setAttribute('aria-label',fr.length?'Friends, '+fr.length:'Friends, none yet');
+}
+/* Online tab: pods you can join, your own pod, and the pods leaderboard */
+function renderPods(){
+  const pe=$('#podPatches'),pb=$('#podBoard'),pn=$('#podNote');if(!pe||!pb)return;
+  const my=SOC&&SOC.pod,list=PODS||[];
+  let h='';
+  if(my)h+='<li class="patch mine"><button type="button" data-pmine><b>'+esc(my.name)+'</b><small>Your pod · '+my.n+'/'+my.max+'</small></button></li>';
+  list.filter(p=>p.open&&p.n<p.max&&(!my||p.id!==my.id)).slice(0,my?4:5).forEach(p=>{h+='<li class="patch pod"><button type="button" data-pjoin="'+esc(p.id)+'"'+(my||!ACCT.user?' disabled':'')+'><b>'+esc(p.name)+'</b><small>'+p.n+'/'+p.max+(my||!ACCT.user?'':' · join')+'</small></button></li>'});
+  const n=(h.match(/<li/g)||[]).length;for(let i=n;i<5;i++)h+='<li class="patch empty"><span>Open spot</span></li>';
+  h+='<li class="patch new"><button type="button" data-pnew'+(my||!ACCT.user?' disabled':'')+'><b aria-hidden="true">+</b><span>'+(my?'You\'re in a pod':'Create your own pod!')+'</span></button></li>';
+  pe.innerHTML=h;
+  const top=list.slice(0,5);
+  pb.innerHTML=[0,1,2,3,4].map(i=>{const p=top[i];return '<li><span>'+(i+1)+'</span>'+(p?'<b>'+esc(p.name)+'</b><small>'+num(p.score)+' XP</small>':'<i></i>')+'</li>'}).join('');
+  pb.setAttribute('aria-label',top.length?'Pods leaderboard':'Pods leaderboard, empty');
+  if(pn)pn.textContent=top.length?'Every member\'s XP adds up. Up to '+(list[0]?list[0].max:6)+' per pod.':(ACCT.user?'No pods yet. Start one and get your crew in.':'Sign in to start or join a pod.');
+  podPanel();
+}
+/* the panel under the patches: make a pod, or manage yours */
+function podPanel(open){
+  const el=$('#podPanel');if(!el)return;
+  if(open==='new'){el.hidden=false;el.innerHTML='<form class="pod-f" data-pcreate><label>Pod name<input class="search" name="n" maxlength="20" required autocomplete="off"></label><label class="pod-ck"><input type="checkbox" name="o" checked> Anyone can join <small>(off: only your friends)</small></label><div class="pod-b"><button class="chip" type="submit">Create pod</button><button class="chip" type="button" data-pclose>Cancel</button></div><p class="fr-msg" role="status"></p></form>';el.querySelector('input').focus();return}
+  if(open==='mine'&&SOC&&SOC.pod){const p=SOC.pod,lead=p.lead===SOC.me;el.hidden=false;
+    el.innerHTML='<div class="pod-m"><h5>'+esc(p.name)+' <small>'+num(p.score)+' XP · '+(p.open?'open':'invite only')+'</small></h5><ol>'+p.m.map(x=>'<li><button type="button" class="lnk" data-peek="'+esc(x.uid)+'">'+esc(x.tag)+'</button>'+(x.uid===p.lead?' <small>leader</small>':'')+' <span>'+num(x.xp)+' XP</span>'+(lead&&x.uid!==SOC.me?' <button class="lnk" type="button" data-pkick="'+esc(x.uid)+'">remove</button>':'')+'</li>').join('')+'</ol>'
+      +'<div class="pod-b">'+(lead?'<button class="chip" type="button" data-popen="'+(p.open?0:1)+'">'+(p.open?'Make invite only':'Let anyone join')+'</button>':'')+'<button class="chip" type="button" data-pleave>Leave pod</button><button class="chip" type="button" data-pclose>Close</button></div><p class="fr-msg" role="status"></p></div>';return}
+  el.hidden=true;el.innerHTML='';
+}
+async function socDo(btn,f,msgEl){
+  if(btn)btn.disabled=true;
+  try{await f();AU.tick();await socLoad(true);return true}
+  catch(e){const m=msgEl||(btn&&btn.closest('form,.pod-m,#apFr,.pk-act')||document).querySelector('.fr-msg');if(m)m.textContent=socMsg(e);if(btn)btn.disabled=false;return false}
+}
+document.addEventListener('submit',e=>{
+  const f=e.target;
+  if(f.matches('[data-fform]')){e.preventDefault();const u=f.u.value.trim();if(!u)return;socDo(f.querySelector('button'),()=>COVE_ACCT.social.add(u).then(r=>{const m=f.querySelector('.fr-msg')||f.nextElementSibling;if(m)m.textContent=r.state==='friends'?'You\'re friends now!':'Request sent.'}),f.nextElementSibling);return}
+  if(f.matches('[data-pcreate]')){e.preventDefault();socDo(f.querySelector('[type=submit]'),()=>COVE_ACCT.social.podCreate(f.n.value,f.o.checked).then(()=>podPanel()),f.querySelector('.fr-msg'));}
+});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-facc],[data-fdrop],[data-fadd],[data-pjoin],[data-pnew],[data-pmine],[data-pclose],[data-pleave],[data-pkick],[data-popen]');if(!t||!socOn())return;
+  const S=COVE_ACCT.social,d=t.dataset;
+  if(d.facc)socDo(t,()=>S.accept(d.facc));
+  else if(d.fdrop)socDo(t,()=>S.drop(d.fdrop));
+  else if(d.fadd)socDo(t,()=>S.add(d.fadd)).then(ok=>{if(ok&&!$('#peek').hidden){const p=PEOPLE.get(d.fadd);if(p)$('#pkBody').innerHTML=peekHTML(p)}});
+  else if(d.pjoin)socDo(t,()=>S.podJoin(d.pjoin),$('#podNote'));
+  else if('pnew' in d){AU.tick();podPanel('new')}
+  else if('pmine' in d){AU.tick();podPanel('mine')}
+  else if('pclose' in d){AU.tick();podPanel()}
+  else if('pleave' in d){if(d.sure!=='1'){d.sure='1';t.textContent='Sure? Tap again';return}socDo(t,()=>S.podLeave().then(()=>podPanel()))}
+  else if(d.pkick)socDo(t,()=>S.podSet({kick:d.pkick}).then(()=>podPanel('mine')));
+  else if(d.popen)socDo(t,()=>S.podSet({open:d.popen==='1'}).then(()=>podPanel('mine')));
+});
+/* the friend button on a player's card */
+function friendBtn(p){
+  if(!ACCT.user||mine(p.uid))return '<button class="chip" type="button" disabled>Add friend</button>';
+  if(!SOC)return '<button class="chip" type="button" data-fadd="'+esc(p.uid)+'">Add friend</button>';
+  if(SOC.friends.some(x=>x.uid===p.uid))return '<button class="chip" type="button" disabled>Friends ✓</button><button class="chip" type="button" data-fdrop="'+esc(p.uid)+'">Unfriend</button>';
+  if(SOC.incoming.some(x=>x.uid===p.uid))return '<button class="chip" type="button" data-facc="'+esc(p.uid)+'">Accept request</button>';
+  if(SOC.outgoing.some(x=>x.uid===p.uid))return '<button class="chip" type="button" disabled>Request sent</button>';
+  return '<button class="chip" type="button" data-fadd="'+esc(p.uid)+'">Add friend</button>';
+}
+/* check in so friends see you online; refresh while the Online or Profile tab is open */
+setInterval(()=>{if(document.hidden||!socOn())return;if(TAB==='online'||TAB==='profile')socLoad(true);else COVE_ACCT.social.ping().catch(()=>{})},90000);
+addEventListener('cove:auth',()=>{SOC=null;PODS=null;socSeenIn=null;setTimeout(()=>socLoad(true),1500);socPaint()});
+
+/* ---------------- the #1 in every game (Leaderboards card) ----------------
+   Krillion: deepest dive. Hold the Lagoon: lagoon score (tides x difficulty). Levels: most floors in a run.
+   Puffer Party and BombParty: online wins. PolyTrack: best average placement. Plus the top XP. */
+const CHAMPS=[['CV-001','m','Deepest dive'],['CV-005','pts','Lagoon score'],['CV-006','floors','Most floors'],['CV-007','wins','Online wins'],['CV-008','wins','Online wins'],['CV-009','','Ranked racing'],['xp','XP','Most XP']];
+async function loadChamps(){
+  const el=$('#champs');if(!el)return;
+  if(!fameOn()){el.innerHTML='';return}
+  const A=COVE_ACCT.board;
+  try{
+    const tops=await Promise.all(CHAMPS.map(([c])=>c==='CV-009'?memo('champ|race|',60e3,()=>COVE_ACCT.racing.board('track-1').then(r=>(r.overall||[]).slice(0,1)).catch(()=>[])):memo('top1|'+c+'|',60e3,()=>A.top(c,'all',1).catch(()=>[]))));
+    el.innerHTML='<h4 class="ch-h">#1 in every game</h4><ol class="ch-list">'+CHAMPS.map(([c,u,what],i)=>{
+      const g=GAMES.find(x=>x.code===c),t=(tops[i]||[])[0],name=g?g.title:'C0VE';
+      const who=t?esc(t.tag||t.name||'Player'):'<i>open</i>',val=!t?'':c==='CV-009'?num(t.wins)+' wins · '+(+t.avgPlace).toFixed(1)+' avg':c==='xp'?'LV '+lvl(t.v).L:num(t.v)+(u?' '+u:'');
+      return '<li><span class="ch-g">'+esc(name)+'<small>'+what+'</small></span><span class="ch-w">'+(t&&t.uid&&c!=='CV-009'?'<button type="button" class="lnk" data-peek="'+esc(t.uid)+'">'+who+'</button>':who)+'</span><span class="ch-v">'+val+'</span></li>'}).join('')+'</ol>';
+    tops.forEach((t,i)=>{const x=(t||[])[0];if(x&&x.uid&&CHAMPS[i][0]!=='CV-009'){const p=PEOPLE.get(x.uid)||{};PEOPLE.set(x.uid,Object.assign(p,{uid:x.uid,tag:x.tag,av:x.av,title:x.title}))}});
+  }catch(e){el.innerHTML=''}
+}
+/* a finished run also goes on that game's board (best value only goes up) */
+function gameBoard(g,m,c){
+  if(!fameOn()||!ACCT.user)return;
+  let v=null;
+  if(g.code==='CV-005'){const d=HTL_DIFF[m.diff]||HTL_DIFF.normal,mu=Array.isArray(m.muts)?m.muts.filter(x=>HTL_MUTS.includes(x)).length:0;v=Math.round(c.score*d[1]*(1+.15*mu)*10)}
+  else if(g.code==='CV-006')v=c.score;
+  else if((g.code==='CV-007'||g.code==='CV-008')&&c.win)v=PR.wins[g.code]||0;
+  if(v==null||v<=0)return;
+  COVE_ACCT.board.submit(g.code,ACCT.user.uid,{v:Math.min(7000,v),week:weekNo()},cardNow(),0,['all']).then(()=>bust(g.code)).catch(()=>{});
+}
 
 /* ---------- Profile: settings (two colorways, games view, sound) ---------- */
 function canSvg(p){

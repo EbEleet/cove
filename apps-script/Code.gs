@@ -446,6 +446,151 @@ function bRemove(game, cols, who) {
   return true;
 }
 
+/* ---------------- friends and pods ----------------
+   One Drive file, "social": { f: { uid: [friend uids] }, rq: { uid: [uids asking to be their friend] },
+   pods: { id: { id, name, lead, m: [uids], open, at } }, pm: { uid: pod id } }.
+   Names, icons and XP come from the XP board, so nothing here needs a profile read.
+   "Online" means the player's C0VE page checked in within the last 3 minutes (kept in the script cache only). */
+var POD_MAX = 6, FRIEND_MAX = 100;
+function soc_() {
+  var c = cget_('d:social'), v = null;
+  if (c != null) { try { v = JSON.parse(c); } catch (e) {} }
+  if (!v) v = rj_('social', null);
+  v = v && typeof v === 'object' ? v : {};
+  ['f', 'rq', 'pods', 'pm'].forEach(function (k) { if (!v[k] || typeof v[k] !== 'object' || Array.isArray(v[k])) v[k] = {}; });
+  return v;
+}
+function socSave_(v) { wj_('social', v); cput_('d:social', JSON.stringify(v), 60); }
+function socEdit_(fn) { return locked_(function () { cdel_('d:social'); var v = soc_(); var out = fn(v); socSave_(v); return out; }); }
+function ping_(uid) { try { CacheService.getScriptCache().put('on:' + uid, String(Date.now()), 300); } catch (e) {} }
+function online_(uids) {
+  if (!uids.length) return {};
+  var got = CacheService.getScriptCache().getAll(uids.map(function (u) { return 'on:' + u; })), out = {}, now = Date.now();
+  uids.forEach(function (u) { var t = +got['on:' + u] || 0; if (now - t < 180000) out[u] = t; });
+  return out;
+}
+/* what other players see of someone: their XP board entry and username */
+function who_(uid, xpb) {
+  var x = xpb[uid] || {}, n = uname_(uid);
+  return n ? { uid: uid, uname: n, tag: x.tag || n, av: x.av | 0, title: x.title || '', xp: x.v | 0 } : null;
+}
+function podOut_(p, xpb, full) {
+  var o = { id: p.id, name: p.name, lead: p.lead, open: !!p.open, n: p.m.length, max: POD_MAX, score: 0 };
+  p.m.forEach(function (u) { o.score += (xpb[u] && xpb[u].v) | 0; });
+  if (full) o.m = p.m.map(function (u) { return who_(u, xpb); }).filter(Boolean);
+  return o;
+}
+function arr_(o, k) { if (!Array.isArray(o[k])) o[k] = []; return o[k]; }
+function socClean_(s) { return String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim(); }
+
+/* everything the Online and Profile tabs show about you: friends (with online dots), requests, your pod */
+function social() {
+  var uid = member_(), v = soc_(), xpb = bread_('xp', 'all');
+  ping_(uid);
+  var fr = arr_(v.f, uid).slice(), inc = arr_(v.rq, uid).slice(), out = [];
+  for (var k in v.rq) if (k !== uid && v.rq[k].indexOf(uid) >= 0) out.push(k);
+  var on = online_(fr);
+  var pod = v.pm[uid] && v.pods[v.pm[uid]] ? podOut_(v.pods[v.pm[uid]], xpb, true) : null;
+  return {
+    me: uid,
+    friends: fr.map(function (u) { var w = who_(u, xpb); if (w) w.on = !!on[u]; return w; }).filter(Boolean),
+    incoming: inc.map(function (u) { return who_(u, xpb); }).filter(Boolean),
+    outgoing: out.map(function (u) { return who_(u, xpb); }).filter(Boolean),
+    pod: pod
+  };
+}
+function ping() { ping_(member_()); return true; }
+/* ask by username or player id; if they already asked you, you're friends right away */
+function friendAdd(to) {
+  var uid = member_(), t = String(to || '').trim().toLowerCase().replace(/^@/, '');
+  var them = /^[a-z0-9_]{3,16}$/.test(t) ? props_().getProperty('n:' + t) : null;
+  if (!them && /^[A-Za-z0-9_-]{20}$/.test(String(to || ''))) them = uname_(String(to)) ? String(to) : null;
+  if (!them) throw new Error('cove-nouser');
+  if (them === uid) throw new Error('cove-self');
+  return socEdit_(function (v) {
+    var mine = arr_(v.f, uid), theirs = arr_(v.f, them), myIn = arr_(v.rq, uid), theirIn = arr_(v.rq, them);
+    if (mine.indexOf(them) >= 0) return { state: 'friends' };
+    if (myIn.indexOf(them) >= 0) {
+      if (mine.length >= FRIEND_MAX || theirs.length >= FRIEND_MAX) throw new Error('cove-full');
+      v.rq[uid] = myIn.filter(function (u) { return u !== them; }); mine.push(them); theirs.push(uid);
+      return { state: 'friends' };
+    }
+    if (theirIn.indexOf(uid) < 0) { if (theirIn.length >= 50) throw new Error('cove-full'); theirIn.push(uid); }
+    return { state: 'sent' };
+  });
+}
+function friendAccept(from) { return friendAdd(String(from || '')); }
+/* turns down a request, takes back your own request, or unfriends */
+function friendDrop(other) {
+  var uid = member_(), o = String(other || '');
+  if (!/^[A-Za-z0-9_-]{20}$/.test(o)) throw new Error('cove-nouser');
+  return socEdit_(function (v) {
+    var rm = function (k, x) { if (Array.isArray(v[k][x])) v[k][x] = v[k][x].filter(function (u) { return u !== (x === uid ? o : uid); }); };
+    rm('rq', uid); rm('rq', o); rm('f', uid); rm('f', o);
+    return true;
+  });
+}
+/* pods: open ones anyone can join, closed ones by invite code only. Score = everyone's XP added up */
+function podList() {
+  var v = soc_(), xpb = bread_('xp', 'all'), all = [];
+  for (var k in v.pods) all.push(podOut_(v.pods[k], xpb, false));
+  all.sort(function (a, b) { return b.score - a.score || a.name.localeCompare(b.name); });
+  return all.slice(0, 60);
+}
+function podCreate(name, open) {
+  var uid = member_(), n = socClean_(name).slice(0, 20);
+  if (n.length < 3) throw new Error('cove-podname');
+  return socEdit_(function (v) {
+    if (v.pm[uid]) throw new Error('cove-inpod');
+    for (var k in v.pods) if (v.pods[k].name.toLowerCase() === n.toLowerCase()) throw new Error('cove-podtaken');
+    var id = 'P' + Utilities.getUuid().replace(/-/g, '').slice(0, 7).toUpperCase();
+    v.pods[id] = { id: id, name: n, lead: uid, m: [uid], open: open !== false, at: Date.now() };
+    v.pm[uid] = id;
+    return { id: id };
+  });
+}
+function podJoin(id) {
+  var uid = member_(); id = String(id || '').toUpperCase();
+  return socEdit_(function (v) {
+    var p = v.pods[id];
+    if (!p) throw new Error('cove-nopod');
+    if (v.pm[uid] === id) return { id: id };
+    if (v.pm[uid]) throw new Error('cove-inpod');
+    if (p.m.length >= POD_MAX) throw new Error('cove-podfull');
+    if (!p.open && arr_(v.f, p.lead).indexOf(uid) < 0) throw new Error('cove-podclosed');
+    p.m.push(uid); v.pm[uid] = id;
+    return { id: id };
+  });
+}
+function podLeave() {
+  var uid = member_();
+  return socEdit_(function (v) {
+    var id = v.pm[uid], p = id && v.pods[id];
+    delete v.pm[uid];
+    if (!p) return true;
+    p.m = p.m.filter(function (u) { return u !== uid; });
+    if (!p.m.length) delete v.pods[id];
+    else if (p.lead === uid) p.lead = p.m[0];
+    return true;
+  });
+}
+/* the pod's leader: open or close it, rename it, or take someone out */
+function podSet(o) {
+  var uid = member_(); o = o && typeof o === 'object' ? o : {};
+  return socEdit_(function (v) {
+    var p = v.pods[v.pm[uid]];
+    if (!p || p.lead !== uid) throw new Error('cove-notlead');
+    if (o.open != null) p.open = !!o.open;
+    if (o.name != null) {
+      var n = socClean_(o.name).slice(0, 20); if (n.length < 3) throw new Error('cove-podname');
+      for (var k in v.pods) if (k !== p.id && v.pods[k].name.toLowerCase() === n.toLowerCase()) throw new Error('cove-podtaken');
+      p.name = n;
+    }
+    if (o.kick && o.kick !== uid && p.m.indexOf(o.kick) >= 0) { p.m = p.m.filter(function (u) { return u !== o.kick; }); delete v.pm[o.kick]; }
+    return true;
+  });
+}
+
 /* PPE:BEGIN  Puffer Party rules. The same code runs in the game page and in Code.gs, so both always agree on
    when the puffer pops. Keep the two copies identical (tools/build_gas.py checks). */
 var PPE = (function () {
@@ -939,7 +1084,9 @@ var API = {
   boot: boot, signUp: signUp, signIn: signIn, loadProfile: loadProfile, saveProfile: saveProfile, logins: logins,
   loadSave: loadSave, saveSave: saveSave, loadNews: loadNews, saveNews: saveNews, isAdmin: isAdmin,
   bTop: bTop, bAbove: bAbove, bTotals: bTotals, bMine: bMine, bAround: bAround, bSpread: bSpread,
-  bSubmit: bSubmit, bSyncXP: bSyncXP, bRefresh: bRefresh, bRemove: bRemove, party: party, raceBoard: raceBoard, raceSubmit: raceSubmit
+  bSubmit: bSubmit, bSyncXP: bSyncXP, bRefresh: bRefresh, bRemove: bRemove, party: party, raceBoard: raceBoard, raceSubmit: raceSubmit,
+  social: social, ping: ping, friendAdd: friendAdd, friendAccept: friendAccept, friendDrop: friendDrop,
+  podList: podList, podCreate: podCreate, podJoin: podJoin, podLeave: podLeave, podSet: podSet
 };
 function batch(list, tok) {
   if (!Array.isArray(list) || list.length > 40) throw new Error('cove-batch');

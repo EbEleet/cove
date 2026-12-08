@@ -101,6 +101,20 @@
     submit: function(track, ms) { return q('raceSubmit', String(track || ''), Math.round(+ms)); }
   };
 
+  /* friends and pods */
+  api.social = {
+    get: function () { return q('social'); },
+    ping: function () { return q('ping'); },
+    add: function (who) { return q('friendAdd', String(who || '')); },
+    accept: function (uid) { return q('friendAccept', String(uid || '')); },
+    drop: function (uid) { return q('friendDrop', String(uid || '')); },
+    pods: function () { return q('podList'); },
+    podCreate: function (name, open) { return q('podCreate', String(name || ''), !!open); },
+    podJoin: function (id) { return q('podJoin', String(id || '')); },
+    podLeave: function () { return q('podLeave'); },
+    podSet: function (o) { return q('podSet', plain(o)); }
+  };
+
   /* party games (BombParty, Puffer Party) reach their rooms through here; rooms use the player's C0VE username */
   var party = function (o) { return q('party', plain(o)); };
   party.me = function () { return api.user ? { name: api.user.uname } : null; };
