@@ -623,10 +623,11 @@ function profOnLink(code){const g=GAMES.find(x=>x.code===code);if(!g)return;prof
 /* ---------------- XP: what every game pays ----------------
    A finished run pays up to 70 for how far you got, plus that game's bonuses. Runs and bonuses stop paying after
    XP_DAY_CAP in one game per day; one-time milestones always pay. */
-const XP_DAY_CAP=400;
+const XP_DAY_CAP=400,XP_CAPS={'CV-005':1500};   /* Hold the Lagoon runs are long and hard, so its cap is higher */
+const capOf=code=>XP_CAPS[code]||XP_DAY_CAP;
 function xpDay(){if(PR.xd.d!==today())PR.xd={d:today(),g:{},f:{}};return PR.xd}
 function payXP(g,items,miles){
-  const d=xpDay();let left=Math.max(0,XP_DAY_CAP-(d.g[g.code]||0)),xp=0,capped=false;const lines=[];
+  const d=xpDay();let left=Math.max(0,capOf(g.code)-(d.g[g.code]||0)),xp=0,capped=false;const lines=[];
   if(!d.f.first){d.f.first=1;items.push(['First run today',15])}
   items.forEach(([t,x])=>{x=Math.round(x);if(x<=0)return;const p=Math.min(x,left);left-=p;xp+=p;if(p<x)capped=true;if(p>0)lines.push(t+' +'+p)});
   d.g[g.code]=(d.g[g.code]||0)+xp;
@@ -634,6 +635,9 @@ function payXP(g,items,miles){
   if(capped)lines.push('Daily cap reached in '+g.title);
   return{xp,lines};
 }
+/* Hold the Lagoon difficulties: [name, XP multiplier, first-clear milestone] */
+const HTL_DIFF={easy:['Easy',.8,60],normal:['Normal',1,100],hard:['Hard',1.4,160],expert:['Expert',2,250],nightmare:['Nightmare',2.75,400],impossible:['Impossible',4,750]};
+const HTL_MUTS=['stealth','regrow','fort','poor','riptide','swarm'];
 const steps=(v,list,pre,what)=>list.filter(([n])=>v>=n).map(([n,x])=>[pre+n,what(n),x]);
 const winsMiles=(code,pre)=>steps(PR.wins[code]||0,[[1,40],[5,60],[25,120],[100,250]],pre,n=>n===1?'First online win':n+' online wins');
 function partyXP(c,pre){const it=[['Players outlasted',c.base]];if(c.win)it.push(['Win',30]);return{items:it,miles:c.win?winsMiles(c.code,pre):[]}}
@@ -644,9 +648,13 @@ const XPR={
     if(m.krill>0)it.push(['One-in-a-krillion answers',Math.min(3,m.krill|0)*5]);
     if(c.pb)it.push(['New best',20]);
     return{items:it,miles:steps(c.depth||0,[[1000,20],[2000,30],[3000,40],[4000,50],[5000,60]],'k',n=>'First dive past '+num(n)+' m')}},
-  'CV-005':(m,c)=>{const it=[['Tides held',c.base]],clear=c.score>=c.max;
-    if(clear)it.push(['Held the lagoon',50]);if(c.pb)it.push(['New best',20]);
-    const ms=[];if(c.score>=c.max/2)ms.push(['h-half','First time halfway',20]);if(clear)ms.push(['h-clear','First full clear',80]);
+  /* Hold the Lagoon: harder difficulties and every mutator multiply the run */
+  'CV-005':(m,c)=>{const id=HTL_DIFF[m.diff]?m.diff:'normal',d=HTL_DIFF[id],muts=Array.isArray(m.muts)?[...new Set(m.muts.filter(x=>HTL_MUTS.includes(x)))]:[];
+    const k=Math.round(d[1]*(1+.15*muts.length)*100)/100,clear=c.score>=c.max;
+    const it=[['Tides held ('+d[0]+(muts.length?' + '+muts.length+' mutator'+(muts.length>1?'s':''):'')+' ×'+k+')',c.base*k]];
+    if(clear)it.push(['Held the lagoon',50*k]);if(c.pb)it.push(['New best',20]);
+    const ms=[];if(c.score>=c.max/2)ms.push(['h-half','First time halfway',20]);
+    if(clear){ms.push(['h-c-'+id,'First '+d[0]+' clear',d[2]]);if(muts.length>=3)ms.push(['h-m3','First clear with 3+ mutators',150]);if(muts.length>=6)ms.push(['h-m6','First clear with every mutator',400])}
     return{items:it,miles:ms}},
   'CV-006':(m,c)=>{const story=m.mode!=='endless',f=Math.max(0,Math.floor(m.score)),it=[[story?'Floors climbed':'Floors dropped',c.base]];
     if(story&&c.score>=c.max)it.push(['Escaped the basement',60]);
@@ -675,7 +683,8 @@ function raceXP(track,r){
 const XPG=[
   ['Every game',[['Open a game for the first time','+10'],['Each minute you play (up to 30 a day)','+1'],['First finished run of the day','+15'],['Stickers','+10 to +40 each']]],
   ['Krillion',[['A dive (how deep you got)','up to +70'],["Today's Daily Dive",'+25'],['Each one-in-a-krillion answer (up to 3)','+5'],['Beat your best','+20'],['First dive past 1,000 to 5,000 m','+20 to +60',['k1000','k2000','k3000','k4000','k5000']]]],
-  ['Hold the Lagoon',[['A run (tides held)','up to +70'],['Hold every tide','+50'],['Beat your best','+20'],['First time halfway','+20',['h-half']],['First full clear','+80',['h-clear']]]],
+  ['Hold the Lagoon',[['A run (tides held)','up to +70'],['Difficulty multiplies the run: Easy ×0.8, Normal ×1, Hard ×1.4, Expert ×2, Nightmare ×2.75, Impossible ×4','up to ×4'],['Each mutator on','+15%'],['Hold every tide (×difficulty)','+50'],['Beat your best','+20'],['First time halfway','+20',['h-half']],
+    ['First clear on each difficulty (Easy to Impossible)','+60 to +750',['h-c-easy','h-c-normal','h-c-hard','h-c-expert','h-c-nightmare','h-c-impossible']],['First clear with 3+ mutators','+150',['h-m3']],['First clear with all 6 mutators','+400',['h-m6']]]],
   ['Levels',[['Story run (floors climbed)','up to +70'],['Escape the basement','+60'],['Endless: each floor past 15 (up to +80)','+4'],['Beat your best','+20'],['First escape','+100',['l-story']],['Endless: 10, 20, 30, 50 floors','+20 to +100',['l-e10','l-e20','l-e30','l-e50']]]],
   ['Puffer Party',[['Online match (players outlasted)','up to +70'],['Win','+30'],['1, 5, 25, 100 online wins','+40 to +250',['pp-w1','pp-w5','pp-w25','pp-w100']]]],
   ['BombParty',[['Online match (players outlasted)','up to +70'],['Win','+30'],['1, 5, 25, 100 online wins','+40 to +250',['bp-w1','bp-w5','bp-w25','bp-w100']]]],
@@ -686,7 +695,7 @@ function renderXPGuide(){
   el.innerHTML=XPG.map(([t,rows])=>'<section class="xpg-c"><h4>'+esc(t)+'</h4><ul>'+rows.map(([what,x,keys])=>{
     const done=keys?keys.filter(k=>PR.ms[k]).length:0;
     return '<li'+(keys&&done===keys.length?' class="done"':'')+'><span>'+esc(what)+(keys?' <small>'+done+'/'+keys.length+'</small>':'')+'</span><b>'+esc(x)+'</b></li>'}).join('')+'</ul></section>').join('')
-    +'<p class="xpg-n">Runs and their bonuses pay up to '+XP_DAY_CAP+' XP per game each day. One-time milestones always pay.</p>';
+    +'<p class="xpg-n">Runs and their bonuses pay up to '+XP_DAY_CAP+' XP per game each day ('+num(capOf('CV-005'))+' in Hold the Lagoon). One-time milestones always pay.</p>';
 }
 renderXPGuide();
 
@@ -719,14 +728,16 @@ addEventListener('message',e=>{
   const g=plGame,score=g.code==='CV-006'&&m.mode==='endless'?Math.min(Math.floor(m.score),999):Math.min(m.score,m.max),b=PR.best[g.code]||{score:0,depth:0,runs:0};
   const base=Math.round(Math.min(score,m.max)/m.max*70);PR.runs++;b.runs=(b.runs||0)+1;
   let lines=[];
-  const pbScore=score>b.score,depth=fin(m.depth)?Math.round(m.depth):null,pbDepth=depth!==null&&depth>b.depth;
-  if((pbScore||pbDepth)&&b.runs>1){lines.push('New best!');give('pb')}
+  /* Hold the Lagoon keeps a best for each difficulty */
+  const dk=g.code==='CV-005'&&HTL_DIFF[m.diff]?m.diff:null,prev=dk?((b.bd||{})[dk]||0):b.score;
+  const pbScore=score>prev,depth=fin(m.depth)?Math.round(m.depth):null,pbDepth=depth!==null&&depth>b.depth;
+  if((pbScore||pbDepth)&&b.runs>1&&(!dk||prev>0)){lines.push('New best!');give('pb')}
   else if(depth!==null&&b.depth>depth)lines.push(num(b.depth-depth)+' m short of your best');
-  else if(b.score>score)lines.push(num(b.score-score)+' '+(g.unit||'pts')+' short of your best');
-  b.score=Math.max(b.score,score);if(depth!==null){b.depth=Math.max(b.depth,depth);b.sum=(b.sum||0)+depth;b.sn=(b.sn||0)+1}PR.best[g.code]=b;
+  else if(prev>score)lines.push(num(prev-score)+' '+(g.unit||'pts')+' short of your best'+(dk?' on '+HTL_DIFF[dk][0]:''));
+  b.score=Math.max(b.score,score);if(dk){b.bd=Object.assign({},b.bd);b.bd[dk]=Math.max(prev,score)}if(depth!==null){b.depth=Math.max(b.depth,depth);b.sum=(b.sum||0)+depth;b.sn=(b.sn||0)+1}PR.best[g.code]=b;
   const dno=m.mode==='daily'&&Number.isInteger(m.dno)&&Math.abs(m.dno-dayNo())<=1?m.dno:null;if(dno!==null)b.dl=(b.dl||0)+1;
   const win=(g.code==='CV-007'||g.code==='CV-008')&&score>=m.max;if(win)PR.wins[g.code]=(PR.wins[g.code]||0)+1;
-  const c={code:g.code,base,score,max:m.max,pb:(pbScore||pbDepth)&&b.runs>1,depth,dno,win},rule=XPR[g.code];
+  const c={code:g.code,base,score,max:m.max,pb:(pbScore||pbDepth)&&b.runs>1&&(!dk||prev>0),depth,dno,win},rule=XPR[g.code];
   const got=rule?rule(m,c):{items:[['Run',base]].concat(c.pb?[['New best',20]]:[]),miles:[]},pay=payXP(g,got.items,got.miles);
   toast({a:g.title+': +'+pay.xp+' XP',b:(depth!==null?num(depth)+' m · ':'')+num(score)+' '+(g.unit||'pts')+(lines.length&&!(lines[0]==='New best!'&&pay.lines.some(t=>t.startsWith('New best')))?' · '+lines[0]:'')+(pay.lines.length?' · '+pay.lines.slice(0,3).join(' · '):'')});
   addXP(pay.xp);give('run');renderXPGuide();

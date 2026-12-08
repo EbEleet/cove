@@ -2015,7 +2015,7 @@ function endTide(){
   if(G.auto)G.autoT=2.5;
 }
 /* C0VE: when a run ends, tell the hub how far it got (XP and personal bests). Once per run, only inside C0VE. */
-function coveReport(){try{if(!G||G.demo||G.coveSent||parent===window)return;G.coveSent=1;parent.postMessage({type:'cove:result',score:Math.max(0,G.over?G.tide-1:G.tide),max:G.endT||1},'/')}catch(e){}}
+function coveReport(){try{if(!G||G.demo||G.coveSent||parent===window)return;G.coveSent=1;parent.postMessage({type:'cove:result',score:Math.max(0,G.over?G.tide-1:G.tide),max:G.endT||1,diff:G.diff&&G.diff.id,muts:Object.keys(G.mut||{}).filter(k=>G.mut[k])},'/')}catch(e){}}
 function loseRun(){
   if(G.over)return;
   G.over=true;G.phase='ended';G.retry=G.diff.noRetry?null:G.saved;LS.del('run');G.saved=null;
