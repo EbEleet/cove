@@ -534,10 +534,6 @@ main{min-height:calc(100vh - 216px)}
 .steel::before,.steel::after{content:"";position:absolute;top:8px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#eee 0 18%,#8d8c86 40%,#45443f)}
 .steel::before{left:8px}.steel::after{right:8px}
 .lb .on-h{color:#f3f1ea}
-.lb-game{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:400 15px/1 var(--st);text-transform:uppercase}
-.lb-game small{margin-left:auto;font:700 10.5px/1.2 var(--st);text-transform:none;opacity:.65;text-align:right;max-width:110px}
-.lb-gi{flex:none;width:26px;height:26px;border-radius:5px;overflow:hidden;box-shadow:0 0 0 2px rgba(243,241,234,.6)}
-.lb-gi>*{width:100%;height:100%;display:block}.lb-gi svg,.lb-gi img{width:100%;height:100%;object-fit:cover}
 .lb .fm-tabs{gap:6px;flex-wrap:wrap}
 .lb .chip{min-height:34px;padding:0 11px;font-size:12px;border-color:rgba(243,241,234,.7);color:#f3f1ea}
 .lb .chip[aria-pressed=true]{background:#f3f1ea;color:#262521;border-color:#f3f1ea}
@@ -905,16 +901,24 @@ body:not([data-tab=games]) .foot{margin-top:0}
 .chalk-list li b{font:400 21px/1 var(--mk);max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chalk-list li small{margin-left:auto;font:400 16px/1 var(--mk);opacity:.8}
 /* #1 in every game */
-.champs:empty{display:none}
-.champs{margin-top:16px;padding-top:12px;border-top:2px dashed rgba(243,241,234,.35)}
-.ch-h{margin:0 0 6px;font:400 15px/1 var(--st);text-transform:uppercase}
-.ch-list{list-style:none;margin:0;padding:0}
-.ch-list li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 2px;border-top:2px solid rgba(0,0,0,.3);font:400 14px/1.2 var(--st)}
-.ch-g{display:flex;flex-direction:column}
-.ch-g small{font:700 10.5px var(--st);opacity:.65}
-.ch-w{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
-.ch-w i{opacity:.55}
-.ch-v{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}
+/* the #1s tab */
+.ch-crown{flex:none;display:inline-flex;width:15px;height:15px;margin-right:5px;color:var(--acc)}
+.ch-crown svg{width:100%;height:100%}
+.ch-ic{display:block;width:30px;height:30px;justify-self:center;overflow:hidden;border-radius:5px;box-shadow:0 0 0 2px rgba(243,241,234,.45)}
+.ch-ic>*{display:block;width:100%;height:100%;object-fit:cover}
+.ch-ic .ch-xp{display:grid;place-items:center;background:var(--acc);color:var(--onacc);font:400 13px/1 var(--st)}
+.ch-r{grid-template-columns:30px minmax(0,1fr) auto;padding:7px 2px}
+.ch-m{display:flex;flex-direction:column;min-width:0}
+.ch-g{font:700 10.5px/1.2 var(--st);opacity:.65;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch-w{display:flex;align-items:center;min-width:0}
+.ch-w .lb-who{min-height:26px}
+.ch-w.open{font:400 17px/1.3 var(--mk);opacity:.55}
+/* the small line under every name: @username, level, title, pod, runs */
+.lb-nm{display:flex;flex-direction:column;min-width:0}
+.lb-in{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;margin-top:1px;font:700 10.5px/1.3 var(--st);color:rgba(243,241,234,.68);overflow:hidden;overflow-wrap:anywhere}
+.lb-r.me .lb-in{color:rgba(243,241,234,.9)}
+.lb .fm-tabs{gap:4px}
+.lb .fm-tabs .chip{padding:0 7px}
 
 </style>
 <script>
@@ -1128,16 +1132,15 @@ body:not([data-tab=games]) .foot{margin-top:0}
     <div class="on-l">
       <section class="lb steel" id="fame" aria-labelledby="fameH">
         <h3 class="on-h" id="fameH">Leaderboards</h3>
-        <div class="lb-game"><span class="lb-gi" aria-hidden="true"></span><span>Krillion</span><small>More games join when they drop</small></div>
         <div class="ctl fm-tabs" role="group" aria-label="Board">
           <button class="chip" type="button" data-ft="day" aria-pressed="true">Today</button>
           <button class="chip" type="button" data-ft="week" aria-pressed="false">Week</button>
           <button class="chip" type="button" data-ft="all" aria-pressed="false">All time</button>
           <button class="chip" type="button" data-ft="lv" aria-pressed="false">XP</button>
+          <button class="chip" type="button" data-ft="top" aria-pressed="false">#1s</button>
         </div>
         <p class="fm-sub" id="fmSub" aria-live="polite"></p>
         <div class="fm-body" id="fmBody"></div>
-        <div class="champs" id="champs"></div>
       </section>
       <section class="cove-racing" id="coveRacing" aria-labelledby="coveRacingTitle">
         <h3 class="on-h" id="coveRacingTitle">Ranked Racing</h3>
@@ -2199,10 +2202,10 @@ const badTag=t=>{const s=t.toLowerCase().replace(/[0@4]/g,c=>({'0':'o','@':'a','
 
 async function fameData(tab){
   const A=COVE_ACCT.board,sp=tab==='lv'?FL:FB,game=sp.game,col=colOf(tab),key='|'+game+'|'+col+'|',uid=ACCT.user&&ACCT.user.uid;
-  const [top,tot,spread,mine]=await Promise.all([
+  const [top,tot,xm,mine]=await Promise.all([
     memo('top'+key,60e3,()=>A.top(game,col,10)),
     memo('tot'+key,60e3,()=>A.totals(game,col)),
-    null,
+    xpMap().catch(()=>new Map()),
     uid?memo('me'+key+uid,30e3,()=>A.mine(game,col,uid)):null]);
   let place=null,near=null;
   if(mine){
@@ -2210,17 +2213,17 @@ async function fameData(tab){
     place={r:ab+1,n:Math.max(tot.players,ab+1)};
     near=await memo('nr'+key+uid+'|'+mine.v,30e3,()=>A.around(game,col,mine.v,uid,1));
   }
-  return {tab,game,col,sp,top:ranked(top),tot,spread,mine,place,near};
+  return {tab,game,col,sp,top:ranked(top),tot,xm,mine,place,near};
 }
 
 const fSub=$('#fmSub'),fBody=$('#fmBody');
-let fTab=['day','week','all','lv'].includes(store.get('cove-fame-tab'))?store.get('cove-fame-tab'):'day',fSeen=false,fBusy=0;
+let fTab=['day','week','all','lv','top'].includes(store.get('cove-fame-tab'))?store.get('cove-fame-tab'):'day',fSeen=false,fBusy=0;
 const note=(t,btn)=>'<div class="fm-note"><p>'+esc(t)+'</p>'+(btn||'')+'</div>';
 function subLine(d){
   const t=d.tot,avg=t.avg?(d.tab==='lv'?'LV '+lvl(t.avg).L:num(t.avg)+' m'):'';
-  const s=d.tab==='day'?(t.players?'Daily Dive #'+dayNo()+': '+num(t.players)+' '+(t.players===1?'diver':'divers')+' so far today. Average '+avg+'.':'Daily Dive #'+dayNo()+': nobody has placed yet today.')
-    :d.tab==='week'?(t.players?'Best dives since Monday: '+num(t.players)+' '+(t.players===1?'diver':'divers')+', '+num(t.runs)+' '+(t.runs===1?'dive':'dives')+'.':'Nobody has dived this week yet.')
-    :d.tab==='all'?(t.players?'Best dives of all time: '+num(t.players)+' '+(t.players===1?'diver':'divers')+', '+num(t.runs)+' dives, average '+avg+'.':'Nobody is on the wall yet.')
+  const s=d.tab==='day'?(t.players?'Krillion Daily Dive #'+dayNo()+': '+num(t.players)+' '+(t.players===1?'diver':'divers')+' so far today. Average '+avg+'.':'Krillion Daily Dive #'+dayNo()+': nobody has placed yet today.')
+    :d.tab==='week'?(t.players?'Best Krillion dives since Monday: '+num(t.players)+' '+(t.players===1?'diver':'divers')+', '+num(t.runs)+' '+(t.runs===1?'dive':'dives')+'.':'Nobody has dived in Krillion this week yet.')
+    :d.tab==='all'?(t.players?'Best Krillion dives of all time: '+num(t.players)+' '+(t.players===1?'diver':'divers')+', '+num(t.runs)+' dives, average '+avg+'.':'Nobody is on the wall yet.')
     :(t.players?'Every player by XP: '+num(t.players)+' '+(t.players===1?'player':'players')+', average '+avg+'.':'Nobody is on the wall yet.');
   return s+(onDevice()?' Showing the players on this Chromebook.':'');
 }
@@ -2229,7 +2232,7 @@ const fmtV2=(tab,v)=>tab==='lv'?num(v)+' XP':num(v)+' m';
 function lbRows(d){
   if(!d.top.length)return '<p class="lb-empty">'+(d.tab==='day'?'Nobody yet today. Do the Daily Dive and take #1.':d.tab==='lv'?'Nobody has XP on the board yet.':'Blank board. Finish a Krillion dive to get on it.')+'</p>';
   return '<ol class="lb-list">'+d.top.map(x=>{const me=mine(x.uid),p=PEOPLE.get(x.uid)||{uid:x.uid};Object.assign(p,{uid:x.uid,tag:x.tag,av:x.av,title:x.title});if(d.tab==='lv')p.xp=x.v;if(d.tab==='all'){p.kv=x.v;p.krk=x.rk}PEOPLE.set(x.uid,p);
-    return '<li class="lb-r'+(x.rk<=3?' t'+x.rk:'')+(me?' me':'')+'"><span class="lb-rk">'+x.rk+'</span><button type="button" class="lb-who" data-peek="'+esc(x.uid)+'"><span class="lb-av" aria-hidden="true">'+avOf(x.uid,x.av)+'</span><b>'+esc(x.tag)+'</b></button><span class="lb-v">'+(d.tab==='lv'?'LV '+lvl(x.v).L:num(x.v)+' m')+'</span>'+rmBtn(x)+'</li>'}).join('')+'</ol>';
+    return '<li class="lb-r'+(x.rk<=3?' t'+x.rk:'')+(me?' me':'')+'"><span class="lb-rk">'+x.rk+'</span><button type="button" class="lb-who" data-peek="'+esc(x.uid)+'"><span class="lb-av" aria-hidden="true">'+avOf(x.uid,x.av)+'</span><span class="lb-nm"><b>'+esc(x.tag)+'</b>'+infoLine(x,{xp:d.tab==='lv'?x.v:d.xm.get(x.uid),xpNum:d.tab==='lv',runs:d.tab==='week'||d.tab==='all'?'dive':''})+'</span></button><span class="lb-v">'+(d.tab==='lv'?'LV '+lvl(x.v).L:num(x.v)+' m')+'</span>'+rmBtn(x)+'</li>'}).join('')+'</ol>';
 }
 function lbYou(d){
   if(!ACCT.user)return '<p>Sign in to get on the board.</p><button class="btn sm" type="button" data-gate>'+(window.COVE_ACCT&&COVE_ACCT.google?'Pick a username':'Sign in or create account')+'</button>';
@@ -2247,6 +2250,57 @@ function rememberRank(d){
   const b=PR.best[KRILL];if(!b)return;
   if(!b.rk||b.rk.r!==d.place.r||b.rk.n!==d.place.n){b.rk={r:d.place.r,n:d.place.n};saveP(true);renderProfile()}
 }
+/* ---------------- the #1s tab: the best player in every game ---------------- */
+/* [game, what its board ranks, unit, word for a run] */
+const CHAMPS=[[KRILL,'Deepest dive','m','dive'],['CV-005','Lagoon score','pts','run'],['CV-006','Most floors','floors','run'],['CV-007','Online wins','wins',''],['CV-008','Online wins','wins',''],['CV-009','Ranked racing','',''],['xp','Most XP','','']];
+let CHD=null;
+const chOf=c=>CHAMPS.find(k=>k[0]===c)||[c,'','',''];
+const chGame=c=>GAMES.find(x=>x.code===c);
+const chName=c=>c==='xp'?'C0VE XP':(chGame(c)||{}).title||c;
+const chCover=c=>{const g=chGame(c);return g?cover(g,true):'<span class="ch-xp">XP</span>'};
+const plural=(n,w)=>w&&n===1&&/s$/.test(w)?w.slice(0,-1):w;
+const nOf=(n,w)=>num(n)+' '+plural(n,w+(/s$/.test(w)?'':'s'));
+const chVal=(c,x)=>!x?'':c==='CV-009'?'avg #'+(+x.avgPlace||0).toFixed(1):c==='xp'?'LV '+lvl(x.v).L:num(x.v)+' '+plural(x.v|0,chOf(c)[2]);
+const chCrown='<span class="ch-crown" aria-hidden="true">'+ico('crown')+'</span>';
+/* everyone's XP, so every row can show a level */
+const xpMap=()=>memo('xpmap|xp|all|',60e3,()=>COVE_ACCT.board.top('xp','all',100).then(l=>new Map(l.map(x=>[x.uid,x.v]))));
+const isFriend=uid=>!!(SOC&&SOC.friends&&SOC.friends.some(f=>f.uid===uid));
+/* the small line under a name: @username, level, title, pod, runs, friend */
+function infoLine(x,o){
+  o=o||{};const p=[],tag=String(x.tag||x.name||'').toLowerCase();
+  if(x.un&&x.un!==tag)p.push('@'+x.un);
+  if(o.xp!=null)p.push(o.xpNum?num(o.xp)+' XP':'LV '+lvl(o.xp).L);
+  if(x.title)p.push(x.title);
+  if(x.pod)p.push(x.pod+' pod');
+  if(o.runs&&x.runs>0)p.push(nOf(x.runs,o.runs));
+  if(o.extra)p.push(o.extra);
+  if(x.uid&&!mine(x.uid)&&isFriend(x.uid))p.push('friend');
+  return p.length?'<small class="lb-in">'+esc(p.join(' · '))+'</small>':'';
+}
+async function champsData(){
+  const A=COVE_ACCT.board;
+  const [tops,xm]=await Promise.all([Promise.all(CHAMPS.map(([c])=>c==='CV-009'
+    ?memo('champ|race|',60e3,()=>COVE_ACCT.racing.board('track-1').then(r=>(r.overall||[]).slice(0,1).map(x=>Object.assign({tag:x.name,un:x.name},x)))).catch(()=>[])
+    :memo('top1|'+c+'|all|',60e3,()=>A.top(c,'all',1)).catch(()=>[]))),xpMap().catch(()=>new Map())]);
+  CHD=CHAMPS.map(([c,what,u,run],i)=>({c,what,run,top:tops[i]||[]}));
+  CHD.xm=xm;
+  CHD.forEach(d=>d.top.forEach(x=>{if(x.uid&&d.c!=='CV-009'){const p=PEOPLE.get(x.uid)||{};PEOPLE.set(x.uid,Object.assign(p,{uid:x.uid,tag:x.tag,av:x.av,title:x.title}))}}));
+  return CHD;
+}
+function chRows(){
+  return '<ol class="lb-list">'+CHD.map(d=>{const x=d.top[0],race=d.c==='CV-009';
+    const who=!x?'':x.uid&&!race?'<button type="button" class="lb-who" data-peek="'+esc(x.uid)+'"><b>'+esc(x.tag)+'</b></button>':'<span class="lb-who"><b>'+esc(x.tag||x.name||'Player')+'</b></span>';
+    const info=!x?'':infoLine(x,{xp:d.c==='xp'?x.v:CHD.xm.get(x.uid),xpNum:d.c==='xp',runs:d.run,extra:race?nOf(x.wins|0,'wins')+', '+nOf(x.tracks|0,'tracks'):''});
+    return '<li class="lb-r ch-r'+(x&&x.uid&&mine(x.uid)?' me':'')+'"><span class="ch-ic" aria-hidden="true">'+chCover(d.c)+'</span><span class="ch-m"><small class="ch-g">'+esc(chName(d.c))+'</small>'
+      +(x?'<span class="ch-w">'+chCrown+who+'</span>'+info:'<span class="ch-w open">Open. Take it!</span>')+'</span><span class="lb-v">'+chVal(d.c,x)+'</span></li>'}).join('')+'</ol>';
+}
+function renderChamps(){
+  if(!CHD){fSub.textContent='';fBody.innerHTML=note('Couldn\'t load the #1s.','<button class="chip" type="button" data-fretry>Try again</button>');return}
+  const n=CHD.filter(d=>d.top[0]&&d.top[0].uid&&mine(d.top[0].uid)).length;
+  fSub.textContent='The best player in every game. Tap a name to see their card.'+(n?' You hold '+n+' of them.':'');
+  fBody.innerHTML='<div class="lb-wrap">'+chRows()+'</div>';
+}
+
 async function loadFame(){
   if(!fBody)return;
   $$('[data-ft]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ft===fTab));
@@ -2254,11 +2308,14 @@ async function loadFame(){
   if(!fameOn()){fSub.textContent='';fBody.innerHTML=note(window.COVE_ACCT&&COVE_ACCT.reason==='offline'?'Can\'t reach the Wall of Fame right now. Check the Wi-Fi, then reload.':'The Wall of Fame turns on once COVE Accounts are set up.');return}
   const my=++fBusy;
   if(!fBody.querySelector('.lb-wrap'))fBody.innerHTML=note('Loading the board…');else fBody.classList.add('busy');
-  try{const d=await fameData(fTab);if(my!==fBusy)return;renderFame(d);rememberRank(d);loadChamps()}
+  try{
+    if(fTab==='top'){await champsData().catch(()=>{CHD=null});if(my!==fBusy)return;renderChamps()}
+    else{const d=await fameData(fTab);if(my!==fBusy)return;renderFame(d);rememberRank(d)}
+  }
   catch(e){if(my!==fBusy)return;fSub.textContent='';fBody.innerHTML=note('Couldn\'t load the wall.','<button class="chip" type="button" data-fretry>Try again</button>')}
   fBody.classList.remove('busy');
 }
-$$('[data-ft]').forEach(b=>b.addEventListener('click',()=>{if(fTab===b.dataset.ft)return;fTab=b.dataset.ft;store.set('cove-fame-tab',fTab);AU.tick();loadFame()}));
+{const ft=$('.fm-tabs');if(ft)ft.addEventListener('click',e=>{const b=e.target.closest('[data-ft]');if(!b||fTab===b.dataset.ft)return;fTab=b.dataset.ft;store.set('cove-fame-tab',fTab);AU.tick();loadFame()})}
 fBody.addEventListener('click',async e=>{
   if(e.target.closest('[data-fretry]')){bust();loadFame();return}
   const x=e.target.closest('[data-fx]');if(!x||!ACCT.admin)return;
@@ -2705,23 +2762,6 @@ function friendBtn(p){
 setInterval(()=>{if(document.hidden||!socOn())return;if(TAB==='online'||TAB==='profile')socLoad(true);else COVE_ACCT.social.ping().catch(()=>{})},90000);
 addEventListener('cove:auth',()=>{SOC=null;PODS=null;socSeenIn=null;setTimeout(()=>socLoad(true),1500);socPaint()});
 
-/* ---------------- the #1 in every game (Leaderboards card) ----------------
-   Krillion: deepest dive. Hold the Lagoon: lagoon score (tides x difficulty). Levels: most floors in a run.
-   Puffer Party and BombParty: online wins. PolyTrack: best average placement. Plus the top XP. */
-const CHAMPS=[['CV-001','m','Deepest dive'],['CV-005','pts','Lagoon score'],['CV-006','floors','Most floors'],['CV-007','wins','Online wins'],['CV-008','wins','Online wins'],['CV-009','','Ranked racing'],['xp','XP','Most XP']];
-async function loadChamps(){
-  const el=$('#champs');if(!el)return;
-  if(!fameOn()){el.innerHTML='';return}
-  const A=COVE_ACCT.board;
-  try{
-    const tops=await Promise.all(CHAMPS.map(([c])=>c==='CV-009'?memo('champ|race|',60e3,()=>COVE_ACCT.racing.board('track-1').then(r=>(r.overall||[]).slice(0,1)).catch(()=>[])):memo('top1|'+c+'|',60e3,()=>A.top(c,'all',1).catch(()=>[]))));
-    el.innerHTML='<h4 class="ch-h">#1 in every game</h4><ol class="ch-list">'+CHAMPS.map(([c,u,what],i)=>{
-      const g=GAMES.find(x=>x.code===c),t=(tops[i]||[])[0],name=g?g.title:'C0VE';
-      const who=t?esc(t.tag||t.name||'Player'):'<i>open</i>',val=!t?'':c==='CV-009'?num(t.wins)+' wins · '+(+t.avgPlace).toFixed(1)+' avg':c==='xp'?'LV '+lvl(t.v).L:num(t.v)+(u?' '+u:'');
-      return '<li><span class="ch-g">'+esc(name)+'<small>'+what+'</small></span><span class="ch-w">'+(t&&t.uid&&c!=='CV-009'?'<button type="button" class="lnk" data-peek="'+esc(t.uid)+'">'+who+'</button>':who)+'</span><span class="ch-v">'+val+'</span></li>'}).join('')+'</ol>';
-    tops.forEach((t,i)=>{const x=(t||[])[0];if(x&&x.uid&&CHAMPS[i][0]!=='CV-009'){const p=PEOPLE.get(x.uid)||{};PEOPLE.set(x.uid,Object.assign(p,{uid:x.uid,tag:x.tag,av:x.av,title:x.title}))}});
-  }catch(e){el.innerHTML=''}
-}
 /* a finished run also goes on that game's board (best value only goes up) */
 function gameBoard(g,m,c){
   if(!fameOn()||!ACCT.user)return;
@@ -2858,7 +2898,7 @@ function adoptSaves(uid){GAMES.forEach(g=>{const s=svRead('guest',g.code);if(s){
 
 /* header icons + start on the tab in the address bar (Games by default) */
 $('.tools .rnd').innerHTML=SVG('<rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M8.5 8.5h.01M15.5 15.5h.01M12 12h.01M15.5 8.5h.01M8.5 15.5h.01" stroke-width="3"/>');
-{const gi=$('.lb-game .lb-gi'),kg=GAMES.find(g=>g.code===KRILL);if(gi&&kg)gi.innerHTML=cover(kg,true)}
+
 go(hashTab());
 if(location.hash==='#fame')requestAnimationFrame(()=>$('#fame').scrollIntoView());
 

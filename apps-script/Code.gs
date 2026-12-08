@@ -355,7 +355,19 @@ function card_(c) {
 function row_(uid, x) { return { uid: uid, tag: x.tag || '', av: x.av | 0, title: x.title || '', v: x.v | 0, runs: x.runs | 0, at: x.at || 0, dno: x.dno == null ? null : x.dno }; }
 function rows_(b) { var out = []; for (var k in b) out.push(row_(k, b[k])); return out; }
 
-function bTop(game, col, n) { n = Math.max(1, Math.min(100, n | 0)); return rows_(bread_(game, col)).sort(function (a, b) { return b.v - a.v || a.at - b.at; }).slice(0, n); }
+/* the top of a board, with each player's username and pod for the Leaderboards card */
+function bTop(game, col, n) {
+  n = Math.max(1, Math.min(100, n | 0));
+  var top = rows_(bread_(game, col)).sort(function (a, b) { return b.v - a.v || a.at - b.at; }).slice(0, n);
+  var pa = REQ.pa || (REQ.pa = props_().getProperties()), s = null;
+  try { s = REQ.soc || (REQ.soc = soc_()); } catch (e) {}
+  top.forEach(function (r) {
+    r.un = pa['u:' + r.uid] || '';
+    var pod = s && s.pm[r.uid] && s.pods[s.pm[r.uid]];
+    if (pod) r.pod = pod.name;
+  });
+  return top;
+}
 function bAbove(game, col, field, value) {
   if (field !== 'v' && field !== 'runs') throw new Error('cove-field');
   var b = bread_(game, col), n = 0; value = +value;
