@@ -101,7 +101,7 @@
           <h3 class="car-tag" id="mpH">Play multiplayer!</h3>
           <div class="car-act">
             <p><b>Live now.</b> Make a room, share the code, and play with friends under your C0VE username.</p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" data-play="CV-007">Puffer Party<span class="mp-n" data-mpn="pp" hidden></span></button><button class="btn sm" type="button" data-play="CV-008">BombParty<span class="mp-n" data-mpn="bp" hidden></span></button><button class="btn sm" type="button" data-play="CV-011">Chess<span class="mp-n" data-mpn="ch" hidden></span></button></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" data-play="CV-007">Puffer Party<span class="mp-n" data-mpn="pp" hidden></span></button><button class="btn sm" type="button" data-play="CV-008">BombParty<span class="mp-n" data-mpn="bp" hidden></span></button><button class="btn sm" type="button" data-play="CV-011">Chess<span class="mp-n" data-mpn="ch" hidden></span></button><button class="btn sm" type="button" data-play="CV-013">WorldGuessr<span class="mp-n" data-mpn="wg" hidden></span></button></div>
           </div>
         </div>
       </section>
@@ -325,6 +325,7 @@ const GAMES=[
  {code:'CV-004',title:'Something Lives in the Woods',genre:'Night survey',status:'dev',motif:'woods',url:'',text:'Walk the woods after dark, log the species you find, and watch the land come back.'},
  {code:'CV-012',saves:['c0ve_stats_v1','arena.setup'],unit:'rounds',title:'Arena',genre:'Top-down brawler',status:'released',motif:'arena',added:'2026-12-07',date:'Dec 2026',src:'games/arena/index.html',shot:'games/arena/shot.jpg',text:'Pick one of four fighters and win two rounds against bots, or fight a friend on the same keyboard.'},
  {code:'CV-011',saves:['chess.profile','chess.sfx','chess.prefs'],unit:'points',title:'Chess',genre:'Board game, online',status:'released',motif:'ridge',added:'2026-12-07',date:'Dec 2026',src:'games/chess/index.html',shot:'games/chess/shot.jpg',text:'Rated online games against other C0VE players, four computer levels, or two players on one Chromebook.'},
+ {code:'CV-013',saves:['wg_move_mode','wg_hide_road_names'],unit:'pts',title:'WorldGuessr',genre:'Geo guessing, online',status:'released',motif:'ridge',added:'2026-12-08',date:'Dec 2026',src:'games/worldguessr/index.html',shot:'games/worldguessr/shot.jpg',text:'Drop into Street View somewhere on Earth and pin where you are. Five rounds solo, or duel a friend: the closer guess deals the damage.'},
  {code:'CV-010',saves:['aurafarm_best','aurafarm_best_endless','aurafarm_trials','aurafarm_burdens','aurafarm_epithets','aurafarm_epi','aurafarm_scarf','aurafarm_rf','aurafarm_mode','aurafarm_audio'],unit:'aura',title:'Aura',genre:'Bullet dodger',status:'released',motif:'deep',added:'2026-12-07',date:'Dec 2026',src:'games/aura/index.html',shot:'games/aura/shot.jpg',text:'Graze bullets to gather aura and flick through them at the last second. Stay calm: panic breaks your focus.'},
  {code:'CV-009',title:'PolyTrack Ranked',genre:'Time trial racing',status:'released',motif:'ridge',added:'2026-12-06',src:'games/polytrack/index.html',text:'Race official and community tracks, then submit your best times to C0VE Ranked Racing.'}
 ];
@@ -680,6 +681,12 @@ const XPR={
     if(m.mode==='online'&&res==='win')ms.push(['ch-on','First online win',50]);
     if(m.mode==='bot'&&res==='win'&&(m.lvl|0)>=3)ms.push(['ch-exp','First win vs the Expert computer',100]);
     return{items:it,miles:ms}},
+  /* WorldGuessr: a 5-round game by score; duels by result */
+  'CV-013':(m,c)=>{const it=[],ms=[];
+    if(m.mode==='classic'){it.push(['5-round game',Math.round(Math.min(c.score,25000)/25000*70)]);if(c.pb)it.push(['New best',20]);if(c.score>=20000&&m.map==='ALL')ms.push(['wg-20k','First 20,000+ World game',60])}
+    else if(m.mode==='duel'){it.push([c.score>=1?'Duel won':'Duel played',c.score>=1?50:15]);if(c.score>=1)ms.push(['wg-duel','First online duel win',50])}
+    else it.push([c.score>=1?'Beat GeoBot':'Duel vs GeoBot',c.score>=1?15:5]);
+    return{items:it,miles:ms}},
   /* Aura: XP by how much aura the run gathered (zen runs aren't sent) */
   'CV-010':(m,c)=>{const a=c.score,base=([[500000,70],[250000,65],[120000,55],[60000,45],[25000,35],[10000,25],[3000,15]].find(r=>a>=r[0])||[0,5])[1],it=[['Run ('+num(a)+' aura)',base]],ms=[];
     if(m.mode==='rush'&&m.victory){it.push(['Beat Boss Rush',40]);ms.push(['au-rush','First Boss Rush clear',100])}
@@ -717,6 +724,7 @@ const XPG=[
   ['BombParty',[['Online match (players outlasted)','up to +70'],['Win','+30'],['1, 5, 25, 100 online wins','+40 to +250',['bp-w1','bp-w5','bp-w25','bp-w100']]]],
   ['Chess',[['Online win, draw, or loss','+60, +30, +15'],['Beat the computer (Beginner to Expert)','+15 to +60'],['Draw the computer','+8 to +30'],['Lose to the computer, or play on one Chromebook','+5'],['First online win','+50',['ch-on']],['First win vs the Expert computer','+100',['ch-exp']]]],
   ['Arena',[['Each round won (Easy ×0.6, Normal ×1, Hard ×1.5)','+15'],['Win the match (×difficulty)','+40'],['First win vs Hard bots','+100',['ar-hard']]]],
+  ['WorldGuessr',[['5-round game (your score out of 25,000)','up to +70'],['Beat your best','+20'],['Online duel: win or play','+50, +15'],['Duel vs GeoBot: win or play','+15, +5'],['First 20,000+ World game','+60',['wg-20k']],['First online duel win','+50',['wg-duel']]]],
   ['Aura',[['A run (aura gathered, 3,000 to 500,000)','+5 to +70'],['Beat Boss Rush','+40'],['Daily Storm','+15'],['Beat your best','+20'],['First 60,000 and 250,000 aura runs','+60, +150',['au-60k','au-250k']],['First Boss Rush clear','+100',['au-rush']],['Zen runs are practice','no XP']]],
   ['PolyTrack Ranked',[['Finish a race (first 20 a day)','+5'],['Race a track for the first time','+10'],['Beat your best on a track','+20'],['Take #1 on a track','+50'],['First #1 on a track','+50',['pt-top']],['5, 15, 30, 60 tracks raced','+30 to +200',['pt-5','pt-15','pt-30','pt-60']]]]
 ];
@@ -760,11 +768,12 @@ addEventListener('message',e=>{
   let lines=[];
   /* Hold the Lagoon keeps a best for each difficulty */
   const dk=g.code==='CV-005'&&HTL_DIFF[m.diff]?m.diff:null,prev=dk?((b.bd||{})[dk]||0):b.score;
-  const pbScore=score>prev,depth=fin(m.depth)?Math.round(m.depth):null,pbDepth=depth!==null&&depth>b.depth;
+  const noBest=g.code==='CV-013'&&m.mode!=='classic';
+  const pbScore=!noBest&&score>prev,depth=fin(m.depth)?Math.round(m.depth):null,pbDepth=depth!==null&&depth>b.depth;
   if((pbScore||pbDepth)&&b.runs>1&&(!dk||prev>0)){lines.push('New best!');give('pb')}
   else if(depth!==null&&b.depth>depth)lines.push(num(b.depth-depth)+' m short of your best');
-  else if(prev>score)lines.push(num(prev-score)+' '+(g.unit||'pts')+' short of your best'+(dk?' on '+HTL_DIFF[dk][0]:''));
-  b.score=Math.max(b.score,score);if(dk){b.bd=Object.assign({},b.bd);b.bd[dk]=Math.max(prev,score)}if(depth!==null){b.depth=Math.max(b.depth,depth);b.sum=(b.sum||0)+depth;b.sn=(b.sn||0)+1}PR.best[g.code]=b;
+  else if(prev>score&&!noBest)lines.push(num(prev-score)+' '+(g.unit||'pts')+' short of your best'+(dk?' on '+HTL_DIFF[dk][0]:''));
+  if(!noBest)b.score=Math.max(b.score,score);if(dk){b.bd=Object.assign({},b.bd);b.bd[dk]=Math.max(prev,score)}if(depth!==null){b.depth=Math.max(b.depth,depth);b.sum=(b.sum||0)+depth;b.sn=(b.sn||0)+1}PR.best[g.code]=b;
   const dno=m.mode==='daily'&&Number.isInteger(m.dno)&&Math.abs(m.dno-dayNo())<=1?m.dno:null;if(dno!==null)b.dl=(b.dl||0)+1;
   const win=(g.code==='CV-007'||g.code==='CV-008'||g.code==='CV-012')&&score>=m.max;if(win)PR.wins[g.code]=(PR.wins[g.code]||0)+1;
   const c={code:g.code,base,score,max:m.max,pb:(pbScore||pbDepth)&&b.runs>1&&(!dk||prev>0),depth,dno,win},rule=XPR[g.code];
@@ -1096,7 +1105,7 @@ let fSeen=false,fBusy=0;
 const note=(t,btn)=>'<div class="fm-note"><p>'+esc(t)+'</p>'+(btn||'')+'</div>';
 /* ---------------- Leaderboards card: the best player in every game ---------------- */
 /* [game, what its board ranks, unit, word for a run, how to get on it] */
-const CHAMPS=[[KRILL,'Deepest dive','m','dive','Finish a dive'],['CV-005','Lagoon score','pts','run','Finish a run'],['CV-006','Most floors','floors','run','Finish a run'],['CV-007','Online wins','wins','','Win an online match against other players'],['CV-008','Online wins','wins','','Win an online match against other players'],['CV-009','Ranked racing','','','Race a track in PolyTrack Ranked'],['CV-011','Best rating','rating','game','Play a rated online game'],['CV-012','Most wins','wins','fight','Win a match'],['CV-010','Most aura','aura','run','Finish an Endless run'],['xp','Most XP','','','Play anything']];
+const CHAMPS=[[KRILL,'Deepest dive','m','dive','Finish a dive'],['CV-005','Lagoon score','pts','run','Finish a run'],['CV-006','Most floors','floors','run','Finish a run'],['CV-007','Online wins','wins','','Win an online match against other players'],['CV-008','Online wins','wins','','Win an online match against other players'],['CV-009','Ranked racing','','','Race a track in PolyTrack Ranked'],['CV-011','Best rating','rating','game','Play a rated online game'],['CV-012','Most wins','wins','fight','Win a match'],['CV-010','Most aura','aura','run','Finish an Endless run'],['CV-013','Best World game','pts','game','Finish a 5-round game on the World map'],['xp','Most XP','','','Play anything']];
 let CHD=null;
 const chOf=c=>CHAMPS.find(k=>k[0]===c)||[c,'','',''];
 const chGame=c=>GAMES.find(x=>x.code===c);
@@ -1442,7 +1451,7 @@ let mpT=0;
 function mpLive(){
   clearTimeout(mpT);if(TAB!=='online'||!window.COVE_PARTY)return;
   if(document.hidden){mpT=setTimeout(mpLive,5000);return}
-  ['pp','bp','ch'].forEach(g=>{
+  ['pp','bp','ch','wg'].forEach(g=>{
     Promise.resolve(COVE_PARTY({g,op:'list'})).then(r=>{
       const el=document.querySelector('[data-mpn="'+g+'"]');if(!el||!r||r.err)return;
       const rooms=r.rooms||[],open=rooms.filter(x=>x.phase==='lobby'&&x.n<x.max).length,on=rooms.filter(x=>x.phase!=='lobby').length;
@@ -1660,7 +1669,7 @@ setInterval(()=>{if(document.hidden||!socOn())return;if(TAB==='online'||TAB==='p
 addEventListener('cove:auth',()=>{SOC=null;PODS=null;socSeenIn=null;setTimeout(()=>socLoad(true),1500);socPaint()});
 
 /* a finished run also goes on that game's board (best value only goes up); Code.gs caps each board the same way */
-const BCAP={'CV-010':9999999};
+const BCAP={'CV-010':9999999,'CV-013':25000};
 function gameBoard(g,m,c){
   if(!fameOn()||!ACCT.user)return;
   let v=null;
@@ -1669,6 +1678,7 @@ function gameBoard(g,m,c){
   else if((g.code==='CV-007'||g.code==='CV-008'||g.code==='CV-012')&&c.win)v=PR.wins[g.code]||0;
   else if(g.code==='CV-011'&&m.mode==='online'&&m.rated&&m.best>0)v=Math.round(m.best);
   else if(g.code==='CV-010'&&m.mode==='endless')v=c.score;
+  else if(g.code==='CV-013'&&m.mode==='classic'&&m.map==='ALL')v=c.score;
   if(v==null||v<=0)return;
   COVE_ACCT.board.submit(g.code,ACCT.user.uid,{v:Math.min(BCAP[g.code]||7000,v),week:weekNo()},cardNow(),0,['all']).then(()=>bust(g.code)).catch(()=>{});
 }

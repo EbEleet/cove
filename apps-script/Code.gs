@@ -26,9 +26,10 @@ var FILES = {
   'aura': 'web/games/aura/index.html',
   'chess': 'web/games/chess/index.html',
   'arena': 'web/games/arena/index.html',
+  'worldguessr': 'web/games/worldguessr/index.html',
   'music': 'web/music/cove-theme.ogg'
 };
-var GAME_FILES = ['krillion', 'hold-the-lagoon', 'levels', 'puffer-party', 'bombparty', 'polytrack', 'aura', 'chess', 'arena'];
+var GAME_FILES = ['krillion', 'hold-the-lagoon', 'levels', 'puffer-party', 'bombparty', 'polytrack', 'aura', 'chess', 'arena', 'worldguessr'];
 var SITE_CACHE_SECS = 600;   /* pushes show up within about 10 minutes (run clearSiteCache to see them now) */
 var BOARD_CACHE_SECS = 60;
 var DATA_FOLDER = 'C0VE data', SITE_FOLDER = 'C0VE site';
@@ -428,7 +429,7 @@ function bSpread(game, col, edges) {
 
 /* one finished run. The best value only goes up, runs go up by one, and runs must be 15+ seconds apart */
 /* most boards top out at 7,000 (Krillion's deepest dive); Aura counts aura, which runs into the hundreds of thousands */
-var BOARD_CAP = { 'CV-010': 9999999 };
+var BOARD_CAP = { 'CV-010': 9999999, 'CV-013': 25000 };
 function bSubmit(game, run, c, seed, parts) {
   var uid = member_();
   if (bans_().indexOf(uid) >= 0) throw new Error('cove-banned');
@@ -820,10 +821,10 @@ var PPE = (function () {
    Puffer Party: this script keeps the answers; the rules above (PPE) work out the rest, the same way in
    every browser. Only lobby changes wait for the script lock, so a busy moment never stalls a match. */
 var PARTY_TTL = 21600, PARTY_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-var PARTY_MAX = { bp: 8, pp: 10, ch: 2 };
-var PARTY_BOTS = { bp: ['NovaQ', 'Lexi', 'Quill', 'Mango', 'Riff', 'Zed', 'Pip', 'Juno'], pp: ['Kelp', 'Barnacle', 'Sandy', 'Coral', 'Drift', 'Pebble', 'Squid', 'Murk', 'Ripple'], ch: [] };
+var PARTY_MAX = { bp: 8, pp: 10, ch: 2, wg: 2 };
+var PARTY_BOTS = { bp: ['NovaQ', 'Lexi', 'Quill', 'Mango', 'Riff', 'Zed', 'Pip', 'Juno'], pp: ['Kelp', 'Barnacle', 'Sandy', 'Coral', 'Drift', 'Pebble', 'Squid', 'Murk', 'Ripple'], ch: [], wg: [] };
 /* games where the host's browser runs the match */
-function prelay_(g) { return g === 'bp' || g === 'ch'; }
+function prelay_(g) { return g === 'bp' || g === 'ch' || g === 'wg'; }
 
 function pc_() { return CacheService.getScriptCache(); }
 function pget_(k) { var v = pc_().get(k); return v ? JSON.parse(v) : null; }
@@ -853,6 +854,7 @@ function pcfg_(g, c) {
   if (g === 'pp') return PPE.cfg(c);
   c = c && typeof c === 'object' ? c : {};
   if (g === 'ch') return { tc: [60, 180, 300, 600].indexOf(+c.tc) >= 0 ? +c.tc : 300, pub: c.pub !== false };
+  if (g === 'wg') return { map: ['ALL', 'STATE:NY', 'REGION:LI', 'THEME_PARKS:NA', 'COUNTRY:KR'].indexOf(c.map) >= 0 ? c.map : 'ALL', rules: ['MOVE', 'NO_MOVE', 'NMPZ'].indexOf(c.rules) >= 0 ? c.rules : 'MOVE', pub: c.pub !== false };
   return {
     dict: c.dict === 'sc' ? 'sc' : 'bp',
     mode: ['Classic', 'Blitz', 'Alphabet'].indexOf(c.mode) >= 0 ? c.mode : 'Classic',
@@ -894,7 +896,7 @@ var PARTY_OPS = {
       var v = got['pm:' + c]; if (!v) return;
       if (now - (+got['ph:' + c] || 0) > 45000) return;          /* the host stopped checking in */
       var r = JSON.parse(v), st = got['ps:' + c] ? JSON.parse(got['ps:' + c]) : null, h = r.ps.filter(function (p) { return p.host; })[0];
-      if (g === 'ch' && r.cfg && r.cfg.pub === false) return;      /* private chess rooms join by code only */
+      if ((g === 'ch' || g === 'wg') && r.cfg && r.cfg.pub === false) return;      /* private rooms join by code only */
       var o = { code: c, name: r.name, host: h ? h.n : '?', phase: prelay_(g) ? (st ? st.phase : 'lobby') : r.phase, n: r.ps.length, max: PARTY_MAX[g], cfg: r.cfg };
       if (g === 'bp') { o.mode = r.cfg.mode; o.fuse = r.cfg.fuse; o.lives = r.cfg.lives; o.round = st && st.state && st.state.round || 1; }
       if (g === 'ch') o.tc = r.cfg.tc;
@@ -987,7 +989,7 @@ var PARTY_OPS = {
       return { ok: 1 };
     });
   },
-  /* BombParty and Chess: the host sends the match; a player sends a word or a move */
+  /* BombParty, Chess and WorldGuessr: the host sends the match; a player sends a word, a move or a guess */
   st: function (q, g) {
     if (!prelay_(g)) throw new Error('Unknown op');
     var r = proom_(q.code, g); phost_(r, q.k);
@@ -1051,7 +1053,7 @@ var PARTY_OPS = {
 function party(q) {
   try {
     q = q && typeof q === 'object' ? q : {};
-    var g = q.g === 'bp' || q.g === 'pp' || q.g === 'ch' ? q.g : null;
+    var g = q.g === 'bp' || q.g === 'pp' || q.g === 'ch' || q.g === 'wg' ? q.g : null;
     if (!g) throw new Error('Unknown game');
     if (!Object.prototype.hasOwnProperty.call(PARTY_OPS, q.op)) throw new Error('Unknown op');
     return PARTY_OPS[q.op](q, g);
