@@ -100,7 +100,7 @@
           <h3 class="car-tag" id="mpH">Play multiplayer!</h3>
           <div class="car-act">
             <p><b>Live now.</b> Make a room, share the code, and play with friends under your C0VE username.</p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" data-play="CV-007">Puffer Party</button><button class="btn sm" type="button" data-play="CV-008">BombParty</button></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" data-play="CV-007">Puffer Party</button><button class="btn sm" type="button" data-play="CV-008">BombParty</button><button class="btn sm" type="button" data-play="CV-011">Chess</button></div>
           </div>
         </div>
       </section>
@@ -321,6 +321,9 @@ const GAMES=[
  {code:'CV-002',title:'The Lagoon',genre:'Survival arena',status:'released',motif:'arena',url:'',text:'Hold out against wave after wave in a survivors-style arena.'},
  {code:'CV-003',title:'First Light',genre:'Camping, free roam',status:'dev',motif:'ridge',url:'',text:'Free-roam camping across parks from every part of the US, Utah included.'},
  {code:'CV-004',title:'Something Lives in the Woods',genre:'Night survey',status:'dev',motif:'woods',url:'',text:'Walk the woods after dark, log the species you find, and watch the land come back.'},
+ {code:'CV-012',saves:['c0ve_stats_v1'],unit:'rounds',title:'Arena',genre:'Top-down brawler',status:'released',motif:'arena',added:'2026-12-07',date:'Dec 2026',src:'games/arena/index.html',shot:'games/arena/shot.jpg',text:'Pick one of four fighters and win two rounds against bots, or fight a friend on the same keyboard.'},
+ {code:'CV-011',saves:['chess.profile','chess.sfx'],unit:'points',title:'Chess',genre:'Board game, online',status:'released',motif:'ridge',added:'2026-12-07',date:'Dec 2026',src:'games/chess/index.html',shot:'games/chess/shot.jpg',text:'Rated online games against other C0VE players, four computer levels, or two players on one Chromebook.'},
+ {code:'CV-010',saves:['aurafarm_best','aurafarm_best_endless','aurafarm_trials','aurafarm_burdens','aurafarm_epithets','aurafarm_epi','aurafarm_scarf','aurafarm_rf','aurafarm_mode','aurafarm_audio'],title:'Aura',genre:'Bullet dodger',status:'released',motif:'deep',added:'2026-12-07',date:'Dec 2026',src:'games/aura/index.html',shot:'games/aura/shot.jpg',text:'Graze bullets to gather aura and flick through them at the last second. Stay calm: panic breaks your focus.'},
  {code:'CV-009',title:'PolyTrack Ranked',genre:'Time trial racing',status:'released',motif:'ridge',added:'2026-12-06',src:'games/polytrack/index.html',text:'Race official and community tracks, then submit your best times to C0VE Ranked Racing.'}
 ];
 const SITE='https://claude.ai/artifact/Jnkj9CaLgzj5u9QN7wZQ2L';
@@ -658,7 +661,19 @@ const XPR={
     const ms=story?(c.score>=c.max?[['l-story','First escape',100]]:[]):steps(f,[[10,20],[20,40],[30,60],[50,100]],'l-e',n=>'Endless: '+n+' floors');
     return{items:it,miles:ms}},
   'CV-007':(m,c)=>partyXP(c,'pp-w'),
-  'CV-008':(m,c)=>partyXP(c,'bp-w')
+  'CV-008':(m,c)=>partyXP(c,'bp-w'),
+  /* Chess: online games pay most; beating a stronger computer pays more */
+  'CV-011':(m,c)=>{const res=m.res,it=[],ms=[];
+    if(m.mode==='online')it.push([res==='win'?'Online win':res==='draw'?'Online draw':'Online game',res==='win'?60:res==='draw'?30:15]);
+    else if(m.mode==='bot'){const l=Math.max(0,Math.min(3,m.lvl|0)),n=['Beginner','Casual','Strong','Expert'][l];it.push([res==='win'?'Beat the '+n+' computer':res==='draw'?'Drew the '+n+' computer':'Game vs computer',res==='win'?[15,25,40,60][l]:res==='draw'?[8,12,20,30][l]:5])}
+    else it.push(['Game on one Chromebook',5]);
+    if(m.mode==='online'&&res==='win')ms.push(['ch-on','First online win',50]);
+    if(m.mode==='bot'&&res==='win'&&(m.lvl|0)>=3)ms.push(['ch-exp','First win vs the Expert computer',100]);
+    return{items:it,miles:ms}},
+  /* Arena: rounds and wins, scaled by bot skill */
+  'CV-012':(m,c)=>{const k={easy:.6,normal:1,hard:1.5}[m.diff]||1,win=c.score>=c.max,it=[['Rounds won',Math.round(c.score*15*k)]];
+    if(win)it.push(['Match won',Math.round(40*k)]);
+    return{items:it,miles:win&&m.diff==='hard'?[['ar-hard','First win vs Hard bots',100]]:[]}}
 };
 /* PolyTrack pays per race: r is what the racing board said back */
 function raceXP(track,r){
@@ -731,7 +746,7 @@ addEventListener('message',e=>{
   else if(prev>score)lines.push(num(prev-score)+' '+(g.unit||'pts')+' short of your best'+(dk?' on '+HTL_DIFF[dk][0]:''));
   b.score=Math.max(b.score,score);if(dk){b.bd=Object.assign({},b.bd);b.bd[dk]=Math.max(prev,score)}if(depth!==null){b.depth=Math.max(b.depth,depth);b.sum=(b.sum||0)+depth;b.sn=(b.sn||0)+1}PR.best[g.code]=b;
   const dno=m.mode==='daily'&&Number.isInteger(m.dno)&&Math.abs(m.dno-dayNo())<=1?m.dno:null;if(dno!==null)b.dl=(b.dl||0)+1;
-  const win=(g.code==='CV-007'||g.code==='CV-008')&&score>=m.max;if(win)PR.wins[g.code]=(PR.wins[g.code]||0)+1;
+  const win=(g.code==='CV-007'||g.code==='CV-008'||g.code==='CV-012')&&score>=m.max;if(win)PR.wins[g.code]=(PR.wins[g.code]||0)+1;
   const c={code:g.code,base,score,max:m.max,pb:(pbScore||pbDepth)&&b.runs>1&&(!dk||prev>0),depth,dno,win},rule=XPR[g.code];
   const got=rule?rule(m,c):{items:[['Run',base]].concat(c.pb?[['New best',20]]:[]),miles:[]},pay=payXP(g,got.items,got.miles);
   toast({a:g.title+': +'+pay.xp+' XP',b:(depth!==null?num(depth)+' m · ':'')+num(score)+' '+(g.unit||'pts')+(lines.length&&!(lines[0]==='New best!'&&pay.lines.some(t=>t.startsWith('New best')))?' · '+lines[0]:'')+(pay.lines.length?' · '+pay.lines.slice(0,3).join(' · '):'')});
@@ -1034,7 +1049,7 @@ let fSeen=false,fBusy=0;
 const note=(t,btn)=>'<div class="fm-note"><p>'+esc(t)+'</p>'+(btn||'')+'</div>';
 /* ---------------- Leaderboards card: the best player in every game ---------------- */
 /* [game, what its board ranks, unit, word for a run] */
-const CHAMPS=[[KRILL,'Deepest dive','m','dive'],['CV-005','Lagoon score','pts','run'],['CV-006','Most floors','floors','run'],['CV-007','Online wins','wins',''],['CV-008','Online wins','wins',''],['CV-009','Ranked racing','',''],['xp','Most XP','','']];
+const CHAMPS=[[KRILL,'Deepest dive','m','dive'],['CV-005','Lagoon score','pts','run'],['CV-006','Most floors','floors','run'],['CV-007','Online wins','wins',''],['CV-008','Online wins','wins',''],['CV-009','Ranked racing','',''],['CV-011','Best rating','rating','game'],['CV-012','Most wins','wins','fight'],['xp','Most XP','','']];
 let CHD=null;
 const chOf=c=>CHAMPS.find(k=>k[0]===c)||[c,'','',''];
 const chGame=c=>GAMES.find(x=>x.code===c);
@@ -1547,7 +1562,8 @@ function gameBoard(g,m,c){
   let v=null;
   if(g.code==='CV-005'){const d=HTL_DIFF[m.diff]||HTL_DIFF.normal,mu=Array.isArray(m.muts)?m.muts.filter(x=>HTL_MUTS.includes(x)).length:0;v=Math.round(c.score*d[1]*(1+.15*mu)*10)}
   else if(g.code==='CV-006')v=c.score;
-  else if((g.code==='CV-007'||g.code==='CV-008')&&c.win)v=PR.wins[g.code]||0;
+  else if((g.code==='CV-007'||g.code==='CV-008'||g.code==='CV-012')&&c.win)v=PR.wins[g.code]||0;
+  else if(g.code==='CV-011'&&m.mode==='online'&&m.rated&&m.best>0)v=Math.round(m.best);
   if(v==null||v<=0)return;
   COVE_ACCT.board.submit(g.code,ACCT.user.uid,{v:Math.min(7000,v),week:weekNo()},cardNow(),0,['all']).then(()=>bust(g.code)).catch(()=>{});
 }

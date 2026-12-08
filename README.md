@@ -1,6 +1,6 @@
 # C0VE
 
-A game hub for Chromebooks, with Krillion, Hold the Lagoon, Levels, Puffer Party and BombParty. It runs on Google Apps Script: players make a C0VE account (username + password, no Google account needed), and their saves, profiles and leaderboard spots are kept in the owner's Google Drive.
+A game hub for Chromebooks, with Krillion, Hold the Lagoon, Levels, Puffer Party, BombParty, PolyTrack Ranked, Aura, Chess and Arena. It runs on Google Apps Script: players make a C0VE account (username + password, no Google account needed), and their saves, profiles and leaderboard spots are kept in the owner's Google Drive.
 
 The site lives in this repo. The Apps Script pulls it from here, so pushing to `main` updates C0VE within about 10 minutes.
 
@@ -20,7 +20,7 @@ Krillion itself comes from its own repo, [nathan-vincent-dev/krillion-answers](h
 
 1. At script.google.com, click **New project** and name it `C0VE`.
 2. Delete the few lines in `Code.gs`, paste in everything from [`apps-script/Code.gs`](apps-script/Code.gs) (open it, then **Copy raw file** at the top right), and press **Ctrl+S**.
-3. Pick `setupCheck` from the function list in the toolbar and click **Run**. Allow the permissions it asks for. The log should say `OK` once for each file (eight of them).
+3. Pick `setupCheck` from the function list in the toolbar and click **Run**. Allow the permissions it asks for. The log should say `OK` once for each file (eleven of them).
 4. **Deploy → New deployment** → gear → **Web app**. Execute as: **Me**. Who has access: **Anyone**. **Deploy**, then copy the **Web app URL**. That's C0VE's link.
 5. Open the link and create your account first: the first account made is the admin (news pop-ups, removing players from the Wall of Fame).
 

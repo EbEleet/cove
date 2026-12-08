@@ -23,9 +23,12 @@ var FILES = {
   'levels': 'web/games/levels/index.html',
   'puffer-party': 'web/games/puffer-party/index.html',
   'bombparty': 'web/games/bombparty/index.html',
+  'aura': 'web/games/aura/index.html',
+  'chess': 'web/games/chess/index.html',
+  'arena': 'web/games/arena/index.html',
   'music': 'web/music/cove-theme.ogg'
 };
-var GAME_FILES = ['krillion', 'hold-the-lagoon', 'levels', 'puffer-party', 'bombparty', 'polytrack'];
+var GAME_FILES = ['krillion', 'hold-the-lagoon', 'levels', 'puffer-party', 'bombparty', 'polytrack', 'aura', 'chess', 'arena'];
 var SITE_CACHE_SECS = 600;   /* pushes show up within about 10 minutes (run clearSiteCache to see them now) */
 var BOARD_CACHE_SECS = 60;
 var DATA_FOLDER = 'C0VE data', SITE_FOLDER = 'C0VE site';
@@ -777,14 +780,17 @@ var PPE = (function () {
 })();
 /* PPE:END */
 
-/* ---------------- party games: rooms for BombParty and Puffer Party ----------------
+/* ---------------- party games: rooms for BombParty, Puffer Party and Chess ----------------
    Rooms live in the script cache for up to 6 hours. A player's C0VE username is their name in every room.
-   BombParty: the host's browser runs the match and sends it here; the others read it and send their words.
+   BombParty and Chess: the host's browser runs the match and sends it here; the others read it and send
+   their words or moves.
    Puffer Party: this script keeps the answers; the rules above (PPE) work out the rest, the same way in
    every browser. Only lobby changes wait for the script lock, so a busy moment never stalls a match. */
 var PARTY_TTL = 21600, PARTY_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-var PARTY_MAX = { bp: 8, pp: 10 };
-var PARTY_BOTS = { bp: ['NovaQ', 'Lexi', 'Quill', 'Mango', 'Riff', 'Zed', 'Pip', 'Juno'], pp: ['Kelp', 'Barnacle', 'Sandy', 'Coral', 'Drift', 'Pebble', 'Squid', 'Murk', 'Ripple'] };
+var PARTY_MAX = { bp: 8, pp: 10, ch: 2 };
+var PARTY_BOTS = { bp: ['NovaQ', 'Lexi', 'Quill', 'Mango', 'Riff', 'Zed', 'Pip', 'Juno'], pp: ['Kelp', 'Barnacle', 'Sandy', 'Coral', 'Drift', 'Pebble', 'Squid', 'Murk', 'Ripple'], ch: [] };
+/* games where the host's browser runs the match */
+function prelay_(g) { return g === 'bp' || g === 'ch'; }
 
 function pc_() { return CacheService.getScriptCache(); }
 function pget_(k) { var v = pc_().get(k); return v ? JSON.parse(v) : null; }
@@ -813,6 +819,7 @@ function pclean_(p) { return { id: p.id, n: p.n, av: p.av | 0, ready: !!p.ready,
 function pcfg_(g, c) {
   if (g === 'pp') return PPE.cfg(c);
   c = c && typeof c === 'object' ? c : {};
+  if (g === 'ch') return { tc: [60, 180, 300, 600].indexOf(+c.tc) >= 0 ? +c.tc : 300, pub: c.pub !== false };
   return {
     dict: c.dict === 'sc' ? 'sc' : 'bp',
     mode: ['Classic', 'Blitz', 'Alphabet'].indexOf(c.mode) >= 0 ? c.mode : 'Classic',
@@ -824,7 +831,7 @@ function pstate_(code) { return pget_('ps:' + code) || { ver: 0, phase: 'lobby',
 /* what everyone in the room may see (no player keys) */
 function ppub_(r, st) {
   var o = { code: r.code, g: r.g, name: r.name, phase: r.phase, cfg: r.cfg, players: r.ps.map(pclean_) };
-  if (r.g === 'bp') { st = st || pstate_(r.code); o.phase = st.phase; o.state = st.state; o.ver = r.ver + '.' + st.ver; }
+  if (prelay_(r.g)) { st = st || pstate_(r.code); o.phase = st.phase; o.state = st.state; o.ver = r.ver + '.' + st.ver; }
   else { o.ver = r.ver; o.m = r.m || null; o.left = r.left || {}; }
   return o;
 }
@@ -848,14 +855,16 @@ var PARTY_OPS = {
   },
   list: function (q, g) {
     var ix = pget_('pi:' + g) || [], keys = [];
-    ix.forEach(function (c) { keys.push('pm:' + c, 'ph:' + c); if (g === 'bp') keys.push('ps:' + c); });
+    ix.forEach(function (c) { keys.push('pm:' + c, 'ph:' + c); if (prelay_(g)) keys.push('ps:' + c); });
     var got = keys.length ? pc_().getAll(keys) : {}, now = Date.now(), out = [];
     ix.forEach(function (c) {
       var v = got['pm:' + c]; if (!v) return;
       if (now - (+got['ph:' + c] || 0) > 45000) return;          /* the host stopped checking in */
       var r = JSON.parse(v), st = got['ps:' + c] ? JSON.parse(got['ps:' + c]) : null, h = r.ps.filter(function (p) { return p.host; })[0];
-      var o = { code: c, name: r.name, host: h ? h.n : '?', phase: g === 'bp' ? (st ? st.phase : 'lobby') : r.phase, n: r.ps.length, max: PARTY_MAX[g], cfg: r.cfg };
+      if (g === 'ch' && r.cfg && r.cfg.pub === false) return;      /* private chess rooms join by code only */
+      var o = { code: c, name: r.name, host: h ? h.n : '?', phase: prelay_(g) ? (st ? st.phase : 'lobby') : r.phase, n: r.ps.length, max: PARTY_MAX[g], cfg: r.cfg };
       if (g === 'bp') { o.mode = r.cfg.mode; o.fuse = r.cfg.fuse; o.lives = r.cfg.lives; o.round = st && st.state && st.state.round || 1; }
+      if (g === 'ch') o.tc = r.cfg.tc;
       out.push(o);
     });
     return { rooms: out.reverse() };
@@ -865,22 +874,22 @@ var PARTY_OPS = {
     return plock_(function () {
       var r = proom_(q.code, g);
       for (var i = 0; i < r.ps.length; i++) if (r.ps[i].u === who.uid) return { id: r.ps[i].id, token: r.ps[i].k, room: ppub_(r), back: true };
-      var phase = g === 'bp' ? pstate_(r.code).phase : r.phase;
+      var phase = prelay_(g) ? pstate_(r.code).phase : r.phase;
       if (phase !== 'lobby') throw new Error('Game already in progress');
       if (r.ps.length >= PARTY_MAX[g]) throw new Error('Room is full');
-      var me = { id: pid_(), n: who.name, av: r.ps.length % 8, ready: g === 'pp', u: who.uid, k: Utilities.getUuid() };
+      var me = { id: pid_(), n: who.name, av: r.ps.length % 8, ready: g !== 'bp', u: who.uid, k: Utilities.getUuid() };
       r.ps.push(me); psave_(r);
       return { id: me.id, token: me.k, room: ppub_(r) };
     });
   },
   spectate: function (q, g) { var r = proom_(q.code, g); return { id: 's' + pid_(), room: ppub_(r) }; },
   sync: function (q, g) {
-    var code = pcode_(q.code), t = Date.now(), keys = ['pm:' + code, 'ph:' + code, g === 'bp' ? 'ps:' + code : 'pe:' + code];
+    var code = pcode_(q.code), t = Date.now(), keys = ['pm:' + code, 'ph:' + code, prelay_(g) ? 'ps:' + code : 'pe:' + code];
     var got = pc_().getAll(keys);
     if (!got['pm:' + code]) throw new Error('Room not found');
     var r = JSON.parse(got['pm:' + code]), me = pme_(r, q.k), out;
     if (me && me.host) pbeat_(code, got['ph:' + code]);
-    if (g === 'bp') {
+    if (prelay_(g)) {
       var st = got['ps:' + code] ? JSON.parse(got['ps:' + code]) : { ver: 0, phase: 'lobby', state: null }, ver = r.ver + '.' + st.ver;
       out = { ver: ver };
       if (q.ver !== ver) out.room = ppub_(r, st);
@@ -910,7 +919,7 @@ var PARTY_OPS = {
     return plock_(function () {
       var code = pcode_(q.code), r = pget_('pm:' + code); if (!r) return { ok: 1 };
       var me = pme_(r, q.k); if (!me) return { ok: 1 };
-      if (g === 'bp' && me.host) { pc_().removeAll(['pm:' + code, 'ps:' + code]); return { ok: 1 }; }
+      if (prelay_(g) && me.host) { pc_().removeAll(['pm:' + code, 'ps:' + code]); return { ok: 1 }; }
       if (g === 'pp' && r.phase === 'play' && r.m) {
         for (var i = 0; i < r.m.ps.length; i++) if (r.m.ps[i].id === me.id && !(i in r.left)) r.left[i] = Date.now();
       }
@@ -927,6 +936,7 @@ var PARTY_OPS = {
   addbot: function (q, g) {
     return plock_(function () {
       var r = proom_(q.code, g); phost_(r, q.k);
+      if (!PARTY_BOTS[g].length) throw new Error('No bots in this game');
       if (r.ps.length >= PARTY_MAX[g]) throw new Error('Room is full');
       if (g === 'pp' && r.phase !== 'lobby') throw new Error('Game already in progress');
       var used = r.ps.map(function (p) { return p.n; }), n = PARTY_BOTS[g].filter(function (x) { return used.indexOf(x) < 0; })[0] || 'Bot' + r.ps.length;
@@ -944,16 +954,16 @@ var PARTY_OPS = {
       return { ok: 1 };
     });
   },
-  /* BombParty: the host sends the match; a player sends a word */
+  /* BombParty and Chess: the host sends the match; a player sends a word or a move */
   st: function (q, g) {
-    if (g !== 'bp') throw new Error('Unknown op');
+    if (!prelay_(g)) throw new Error('Unknown op');
     var r = proom_(q.code, g); phost_(r, q.k);
     var st = pstate_(r.code);
     pput_('ps:' + r.code, { ver: (st.ver | 0) + 1, phase: ['lobby', 'game', 'podium'].indexOf(q.phase) >= 0 ? q.phase : st.phase, state: q.state || null });
     return { ok: 1 };
   },
   act: function (q, g) {
-    if (g !== 'bp') throw new Error('Unknown op');
+    if (!prelay_(g)) throw new Error('Unknown op');
     var r = proom_(q.code, g), me = pme_(r, q.k);
     if (!me) throw new Error('Not in room');
     var k = 'pa:' + r.code + ':' + me.id, l = pget_(k) || [];
@@ -1004,11 +1014,11 @@ var PARTY_OPS = {
     });
   }
 };
-/* one door for both games; problems come back as { err } so a match never throws mid-turn */
+/* one door for every party game; problems come back as { err } so a match never throws mid-turn */
 function party(q) {
   try {
     q = q && typeof q === 'object' ? q : {};
-    var g = q.g === 'bp' || q.g === 'pp' ? q.g : null;
+    var g = q.g === 'bp' || q.g === 'pp' || q.g === 'ch' ? q.g : null;
     if (!g) throw new Error('Unknown game');
     if (!Object.prototype.hasOwnProperty.call(PARTY_OPS, q.op)) throw new Error('Unknown op');
     return PARTY_OPS[q.op](q, g);

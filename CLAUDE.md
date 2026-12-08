@@ -5,6 +5,6 @@
 - `web/games/hold-the-lagoon/index.html` and `web/music/cove-theme.ogg` are served directly by the script (no build step). Krillion is assembled by the script from nathan-vincent-dev/krillion-answers; `apps-script/site/krillion.cove` is its backup (rebuilt from `web/games/krillion/game/` by the build script).
 - `apps-script/Code.gs` is pasted into Apps Script by the owner by hand. If it changes, tell the owner to paste it and deploy a new version.
 - A new game: add it to `web/games/<name>/`, to `GAMES` in `web/index.html` (with `saves` keys and `unit` if it reports results), to `FILES` and `GAME_FILES` in `Code.gs`, and rebuild.
-- Party games reach their rooms through `parent.COVE_PARTY` (the `party` function in `Code.gs`). Puffer Party's rules (the `PPE` block) must be identical in `web/games/puffer-party/index.html` and `Code.gs`; the build checks.
+- Party games reach their rooms through `parent.COVE_PARTY` (the `party` function in `Code.gs`). BombParty (`bp`) and Chess (`ch`) are host-run: the host's browser sends the match with `st`, others send moves with `act`. Puffer Party (`pp`) is run by the script. Puffer Party's rules (the `PPE` block) must be identical in `web/games/puffer-party/index.html` and `Code.gs`; the build checks.
 - Storage keys starting with `cove`, `lagoon-` or `firebase` belong to the hub; games must not use them.
 - Site text is plain English. Never put real names or emails in the repo; it is public.
