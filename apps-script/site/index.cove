@@ -1241,6 +1241,73 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
 .led-b{display:inline-grid;place-items:center;width:1.3em;height:1.3em;border-radius:50%;background:var(--acc);color:#0c0a08;text-shadow:none;letter-spacing:0;font-size:.85em}
 @media(max-width:620px){.car-doors{grid-template-columns:repeat(2,minmax(0,1fr))}.car-map{justify-content:center}.car-map::before{display:none}}
 @media(prefers-reduced-motion:reduce){.dr-l,.dr-r{transition:none}.car-map li.live::after{animation:none}}
+/* ===== name styles (ns-), card backgrounds (bg- on a banner), icon moves (an-) ===== */
+.ns-1{background:linear-gradient(180deg,#fff 0,#9aa0a6 45%,#e9ecef 55%,#6b7075);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-stroke:.6px #141210}
+.ns-2{background:linear-gradient(180deg,#fff1b8,#f2c230 45%,#b8860b 55%,#ffe27a);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-stroke:.6px #5a3d00}
+.ns-3{color:#ff2e88!important;text-shadow:0 0 6px #ff2e88,0 0 14px rgba(255,46,136,.6)}
+.ns-4{background:linear-gradient(0deg,#ffd23f,#ff7a1a 45%,#e8241a);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-stroke:.6px #5a0d0d}
+.ns-5{background:linear-gradient(90deg,#ff4d4d,#ffd23f,#39ff14,#00b3ff,#b98cff);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-stroke:.5px #141210}
+.ns-6{color:#fbfaf6!important;-webkit-text-stroke:1.6px #141210;paint-order:stroke fill;text-shadow:2px 2px 0 var(--acc)}
+.pk-ban.bg-1{background:linear-gradient(rgba(0,0,0,.15),rgba(0,0,0,.15)),repeating-linear-gradient(0deg,transparent 0 15px,#d8cfc0 15px 17px),repeating-linear-gradient(90deg,#9c3b2a 0 30px,#d8cfc0 30px 32px);background-blend-mode:normal}
+.pk-ban.bg-2{background:repeating-linear-gradient(0deg,#f4f1ea 0 13px,#9aa0a6 13px 15px),repeating-linear-gradient(90deg,transparent 0 26px,#9aa0a6 26px 28px);background-blend-mode:multiply}
+.pk-ban.bg-3{background:radial-gradient(circle at 20% 30%,#fff 0 1px,transparent 2px) 0 0/34px 34px,radial-gradient(circle at 60% 70%,#fff 0 1.2px,transparent 2px) 0 0/52px 52px,radial-gradient(circle at 85% 20%,#f2c230 0 9px,transparent 10px),linear-gradient(180deg,#0b1030,#1f2f6b)}
+.pk-ban.bg-4{background:repeating-linear-gradient(45deg,transparent 0 9px,#b3b6b9 9px 11px),repeating-linear-gradient(-45deg,transparent 0 9px,#8d9195 9px 11px),var(--c2)}
+.pk-ban.bg-5{background:radial-gradient(circle at 20% 30%,#4f5a2a 0 16px,transparent 17px),radial-gradient(circle at 65% 65%,#2e3519 0 20px,transparent 21px),radial-gradient(circle at 85% 20%,#7a6a3a 0 13px,transparent 14px) 0 0/90px 90px,#66733a}
+.pk-ban.bg-6{background:radial-gradient(circle,var(--c1) 0 3px,transparent 3.5px) 0 0/12px 12px,var(--c2)}
+.pk-ban.bg-7{background:linear-gradient(110deg,transparent 0 20%,var(--c1) 20% 23%,transparent 23% 60%,var(--c1) 60% 62%,transparent 62%),radial-gradient(ellipse at 30% 60%,color-mix(in srgb,var(--c1) 70%,transparent) 0 28%,transparent 30%),radial-gradient(ellipse at 75% 35%,color-mix(in srgb,var(--c2) 80%,#fff) 0 22%,transparent 24%),#2b2622}
+.pk-ban.bg-8{background:radial-gradient(circle at 30% 40%,#fff 0 2px,transparent 2.5px) 0 0/26px 26px,radial-gradient(circle at 70% 80%,#fff 0 1.5px,transparent 2px) 0 0/18px 18px,linear-gradient(180deg,#3a5a8a,#9ec3e6)}
+.an-1 svg.cube,.pk-av.an-1 svg.cube{animation:anBounce 1.4s cubic-bezier(.3,0,.5,1) infinite}
+.an-2 svg.cube,.pk-av.an-2 svg.cube{animation:anWob 2.2s ease-in-out infinite}
+.an-3 svg.cube,.pk-av.an-3 svg.cube{animation:anPulse 1.6s ease-in-out infinite}
+@keyframes anBounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-14%)}55%{transform:translateY(0) scaleY(.9)}65%{transform:scaleY(1)}}
+@keyframes anWob{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+@keyframes anPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){[class*=an-] svg.cube{animation:none!important}}
+.trail-cv{position:fixed;inset:0;z-index:90;pointer-events:none}
+/* shop previews and the daily deal */
+.si-name{display:grid;place-items:center;width:100%;height:84px}.si-name b{font:400 26px/1 var(--mk);color:#f0ead4}
+.si-bg{display:block;width:96px;height:62px;border:3px solid #141210;border-radius:8px}
+.si-trail{position:relative;display:block;width:90px;height:60px}
+.si-trail i{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--c1)}
+.si-trail i:nth-child(1){left:6px;top:40px;opacity:.3;transform:scale(.6)}.si-trail i:nth-child(2){left:22px;top:32px;opacity:.5;transform:scale(.75)}.si-trail i:nth-child(3){left:40px;top:24px;opacity:.7}.si-trail i:nth-child(4){left:58px;top:16px;opacity:.85;background:var(--c2)}.si-trail i:nth-child(5){left:74px;top:8px}
+.si-trail.tr-2 i{background:#ffd23f;box-shadow:0 0 6px #ff9a1a;border-radius:2px;transform:rotate(45deg) scale(.7)}
+.si-trail.tr-3 i{background:none;border:2px solid #9ae9ff}
+.si-trail.tr-4 i:nth-child(1){background:#ff4d4d}.si-trail.tr-4 i:nth-child(2){background:#ffd23f}.si-trail.tr-4 i:nth-child(3){background:#39ff14}.si-trail.tr-4 i:nth-child(4){background:#00b3ff}.si-trail.tr-4 i:nth-child(5){background:#b98cff}
+.si-trail.tr-5 i{background:#ff2e88;box-shadow:0 0 10px #ff2e88}
+.si-trail.tr-6 i{background:#fff;box-shadow:0 0 4px #cfefff}
+.si-was{margin-right:-2px;font:700 12px var(--st);color:var(--mute)}
+.deal:empty{display:none}
+.deal{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 18px;margin:0 0 26px;padding:14px 18px 14px 14px;border:3px dashed #f2c230;border-radius:12px;background:rgba(242,194,48,.1)}
+.deal .si-art{width:70px;height:70px;margin:0}.deal .si-art .kit{width:66px;height:66px}
+.dl-tag{position:absolute;top:-13px;left:16px;padding:3px 10px 2px;background:#f2c230;color:#141210;font:400 13px var(--st);text-transform:uppercase;transform:rotate(-3deg)}
+.dl-t b{display:block;font:400 22px/1.1 var(--st);text-transform:uppercase}.dl-t small{font:700 12px var(--st);color:var(--mute)}
+.deal .si-act{flex-direction:row;align-items:center;margin:0;min-height:0}
+@media(max-width:560px){.deal{grid-template-columns:auto 1fr}.deal .si-act{grid-column:1/-1}}
+.crate-box.winter{margin-top:30px;padding-top:26px;border-top:3px dashed rgba(207,239,255,.35)}
+.crate-box.winter .cr-art svg path:first-child{fill:#cfefff}
+.crate-box.winter h3{color:#cfefff}
+/* kit picker: name style, background and trail swatches */
+.kg-ns{font:400 20px/1 var(--mk);color:var(--ink)}
+.kg-bg{display:block;width:44px;height:28px;border:2px solid #141210;border-radius:5px}
+.kg-tr{width:44px;height:28px}.kg-tr i{width:8px;height:8px}.kg-tr i:nth-child(1){left:2px;top:18px}.kg-tr i:nth-child(2){left:16px;top:10px}.kg-tr i:nth-child(3){left:30px;top:3px}
+/* favorites: a star on each poster */
+.wp .paper{position:relative}
+.fav-b{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border:2px solid currentColor;border-radius:50%;background:transparent;color:inherit;cursor:pointer;opacity:.55}
+.fav-b svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.fav-b[aria-pressed=true]{opacity:1;background:#f2c230;border-color:#141210;color:#141210}.fav-b[aria-pressed=true] svg{fill:#141210}
+.fav-b:hover{opacity:1}
+.wp .fav-b{position:absolute;top:44px;right:8px;z-index:3;background:rgba(251,250,246,.9);color:#141210}
+.row .act{display:flex;align-items:center;gap:8px}
+/* cards: pinned badges */
+.pk-pins{display:flex;justify-content:center;gap:10px;margin:10px 0 0}
+/* rival */
+.rv-none{margin:0;color:var(--mute)}
+.rv-sc{display:flex;align-items:center;gap:14px;margin:0 0 12px}
+.rv-sc b{font:400 40px/1 var(--st);color:var(--acc)}.rv-sc span{font:400 16px var(--st);text-transform:uppercase}
+.rv-l{display:grid;gap:6px;margin:0 0 12px;padding:0;list-style:none;max-width:640px}
+.rv-l li{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto auto 64px;align-items:center;gap:10px;padding:6px 10px;border:2px solid var(--line);border-radius:8px}
+.rv-l li.w{border-color:#2fbf5b}.rv-l li.l{border-color:#c0392b}
+.rv-l b{font:400 15px var(--st)}.rv-v{font:400 16px var(--st);font-variant-numeric:tabular-nums}.rv-vs{font:700 11px var(--st);color:var(--mute)}.rv-l small{font:700 11px var(--st);color:var(--mute)}
 
 </style>
 <script>
@@ -1576,6 +1643,10 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
         <h4 id="kc2L">Color 2 <small>details</small></h4><div class="caps" id="kitC2" role="group" aria-labelledby="kc2L"></div>
         <h4 id="kgL">Glow</h4><div class="kit-gl" id="kitGl" role="group" aria-labelledby="kgL"></div>
         <h4 id="kfL">Card frame</h4><div class="kit-gl" id="kitFr" role="group" aria-labelledby="kfL"></div>
+        <h4 id="knL">Name style</h4><div class="kit-gl" id="kitNs" role="group" aria-labelledby="knL"></div>
+        <h4 id="kbL">Card background</h4><div class="kit-gl" id="kitBg" role="group" aria-labelledby="kbL"></div>
+        <h4 id="kaL">Icon move</h4><div class="kit-gl" id="kitAn" role="group" aria-labelledby="kaL"></div>
+        <h4 id="ktL">Trail</h4><div class="kit-gl" id="kitTr" role="group" aria-labelledby="ktL"></div>
       </div>
       <p class="pf-sub">Colors and glow cover your whole kit, and everyone sees them on the boards. Locked icons and colors are in the <a href="#shop" data-go="shop">shop</a>.</p>
     </section>
@@ -1607,6 +1678,7 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
     <h4 id="seaH">Season</h4><div class="sea" id="sea" aria-labelledby="seaH"></div>
     <h4 id="gbH">Game badges <small>pin up to 3 to your card</small></h4><ul class="gb" id="gb" aria-labelledby="gbH"></ul>
   </section>
+  <section class="pd-book rv" id="rival" aria-labelledby="rvH"></section>
   <section class="pd-book" id="xpGuide" aria-labelledby="pdXpT">
     <h3 id="pdXpT">How to earn XP</h3>
     <div class="xpg" id="xpG"></div>
@@ -1622,6 +1694,7 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
     <div class="bd-win">
       <div class="bd-shut" aria-hidden="true"><b>Open</b><i></i></div>
       <div class="sh-top"><p class="wallet" id="wallet"></p><div class="aisles" id="aisles" role="tablist" aria-label="Shop aisles"></div></div>
+      <div class="deal" id="deal"></div>
       <ul class="shelf" id="shelf" role="tabpanel"></ul>
     </div>
   </div>
@@ -1950,16 +2023,18 @@ let view=store.get('lagoon-view3')||(innerWidth<600?'rows':'grid');
 const q=$('#q'), list=$('#list');
 const ROT=[-1.8,1.2,-.7,1.9,-1.3,.8];
 const VIC={grid:SVG('<rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/>'),rows:SVG('<path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.5M4 12h.5M4 18h.5" stroke-width="3"/>')};
+function favs(){try{return PR.fav||[]}catch(e){return[]}}
+function favB(g){const on=favs().includes(g.code);return '<button type="button" class="fav-b" data-fav="'+esc(g.code)+'" aria-pressed="'+on+'" aria-label="'+(on?'Unpin ':'Pin ')+esc(g.title)+(on?' from':' to')+' the top" title="'+(on?'Pinned to the top':'Pin to the top')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>'}
 function renderIndex(){
   const s=q.value.trim().toLowerCase();
   $$('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
   {const vb=$('#vBtn'),nx=view==='grid'?'rows':'grid';if(vb){vb.innerHTML=VIC[nx];vb.dataset.to=nx;vb.setAttribute('aria-label',nx==='rows'?'Show games as a list':'Show games as posters');vb.title=nx==='rows'?'List view':'Poster view'}}
-  const out=ORDER.filter(g=>!s||(g.title+' '+g.genre+' '+g.code).toLowerCase().includes(s));
+  const fv=favs(),out=ORDER.filter(g=>!s||(g.title+' '+g.genre+' '+g.code).toLowerCase().includes(s)).map((g,i)=>[g,i]).sort((a,b)=>(fv.includes(b[0].code)-fv.includes(a[0].code))||a[1]-b[1]).map(x=>x[0]);
   list.className=view;
   if(!out.length){list.className='';list.innerHTML='<li class="empty">Nothing matches that search. <button class="chip" type="button" id="clr">Clear search</button></li>';return}
   list.innerHTML=out.map((g,i)=>{const k=GAMES.indexOf(g);return view==='grid'
-    ?'<li class="wp" id="g-'+esc(g.code)+'" style="--r:'+ROT[k%ROT.length]+'deg;--tear:'+tear(g.code,6,10)+'"><div class="paper"><div class="ph b'+(k%3)+'"><span>'+esc(g.code)+'</span><span>C0VE</span></div><div class="cv"'+(g.src?' data-play="'+esc(g.code)+'" title="Play '+esc(g.title)+'"':'')+'>'+cover(g,false,false)+'</div><div class="pb"><b class="pt">'+esc(g.title)+newTag(g)+gotdTag(g)+'</b><small>'+gmeta(g)+'</small><div class="pf">'+play(g,true)+'</div></div></div>'+(g.code==='CV-001'&&g.src&&krillDaily()&&!krillDaily().done?'<span class="dsk" aria-hidden="true">Daily ready</span>':'')+'<i class="tp '+(i%2?'c':'l')+'"></i>'+(i%2?'':'<i class="tp r"></i>')+'</li>'
-    :'<li class="row" id="g-'+esc(g.code)+'"><span class="thumb">'+cover(g,true)+'</span><span class="code">'+esc(g.code)+'</span><span class="tt"><b>'+esc(g.title)+newTag(g)+gotdTag(g)+'</b><small>'+gmeta(g)+(g.code==='CV-001'&&g.src&&krillDaily()&&!krillDaily().done?' / Daily ready':'')+'</small></span><span class="act">'+play(g,true)+'</span></li>'}).join('');
+    ?'<li class="wp" id="g-'+esc(g.code)+'" style="--r:'+ROT[k%ROT.length]+'deg;--tear:'+tear(g.code,6,10)+'"><div class="paper"><div class="ph b'+(k%3)+'"><span>'+esc(g.code)+'</span><span>C0VE</span></div>'+(g.src||g.url?favB(g):'')+'<div class="cv"'+(g.src?' data-play="'+esc(g.code)+'" title="Play '+esc(g.title)+'"':'')+'>'+cover(g,false,false)+'</div><div class="pb"><b class="pt">'+esc(g.title)+newTag(g)+gotdTag(g)+'</b><small>'+gmeta(g)+'</small><div class="pf">'+play(g,true)+'</div></div></div>'+(g.code==='CV-001'&&g.src&&krillDaily()&&!krillDaily().done?'<span class="dsk" aria-hidden="true">Daily ready</span>':'')+'<i class="tp '+(i%2?'c':'l')+'"></i>'+(i%2?'':'<i class="tp r"></i>')+'</li>'
+    :'<li class="row" id="g-'+esc(g.code)+'"><span class="thumb">'+cover(g,true)+'</span><span class="code">'+esc(g.code)+'</span><span class="tt"><b>'+esc(g.title)+newTag(g)+gotdTag(g)+'</b><small>'+gmeta(g)+(g.code==='CV-001'&&g.src&&krillDaily()&&!krillDaily().done?' / Daily ready':'')+'</small></span><span class="act">'+(g.src||g.url?favB(g):'')+play(g,true)+'</span></li>'}).join('');
 }
 q.addEventListener('input',renderIndex);
 /* Enter plays the first match, Esc clears the search */
@@ -2057,19 +2132,24 @@ document.addEventListener('click',e=>{
    parent.postMessage({type:'cove:result', score, max, depth?, krill?}, '*') from inside their iframe. */
 const GKEY='cove-player-v1';
 const KC=['#f0ead4','#e2832f','#f2c230','#7cc46b','#3fc4b8','#4b8df0','#8a6cf0','#e85d9a','#e24a3b','#9aa0a6','#2b2622','#ffffff',
-  '#39ff14','#ff2e88','#00b3ff','#b6f23a','#e8b923','#8ef0c8','#c3a6ff','#ff7a59','#1f2f6b','#7a1f2b','#1f5a3a','#8fd3ff','#7a4a2a'];
+  '#39ff14','#ff2e88','#00b3ff','#b6f23a','#e8b923','#8ef0c8','#c3a6ff','#ff7a59','#1f2f6b','#7a1f2b','#1f5a3a','#8fd3ff','#7a4a2a','#cfefff','#ff4f6d'];
 const KCN=['Cream','Orange','Yellow','Green','Teal','Blue','Purple','Pink','Red','Grey','Black','White',
-  'Neon green','Hot pink','Electric blue','Lime','Gold','Mint','Lavender','Coral','Navy','Maroon','Forest','Sky','Brown'];
+  'Neon green','Hot pink','Electric blue','Lime','Gold','Mint','Lavender','Coral','Navy','Maroon','Forest','Sky','Brown','Frost','Candy cane'];
+/* name styles, card backgrounds, icon moves and cursor trails */
+const NSN=['None','Chrome','Gold','Neon','Fire','Rainbow','Outline'];
+const BGN=['Your colors','Brick','Subway tile','Night sky','Chain-link','Camo','Halftone','Graffiti','Snowfall'];
+const ANN=['None','Bounce','Wobble','Pulse'];
+const TRN=['None','Spray','Sparks','Bubbles','Rainbow','Neon','Snow'];
 /* glows (behind the icon) and card frames (around your player card) */
 const GL=[null,'#ffffff','#ffe14d','#4df3ff','#ff5ec8','#6dff6d','#ff4d4d','#b98cff'];
 const GLN=['None','White','Yellow','Cyan','Pink','Green','Red','Purple'];
 const FRN=['None','Caution','Camo','Fire','Chrome','Gold','Neon','Holo'];
-const N_ICONS=32;
+const N_ICONS=35;
 function normKit(k,av){k=k&&typeof k==='object'?k:{};let set=Array.isArray(k.set)?k.set.map(n=>n|0).filter((n,i,a)=>n>=0&&n<N_ICONS&&a.indexOf(n)===i).slice(0,4):[];
   if(!set.length)set=[Math.min(N_ICONS-1,Math.max(0,av|0))];for(const d of [0,3,5,7,1,2,4,6,8])if(set.length<4&&!set.includes(d))set.push(d);
-  const m=Math.min(3,Math.max(0,k.main|0));const sm=n=>Math.min(7,Math.max(0,n|0));return{set,main:m,c1:KC.includes(k.c1)?k.c1:'#f0ead4',c2:KC.includes(k.c2)?k.c2:'#e2832f',gl:sm(k.gl),fr:sm(k.fr)}}
+  const m=Math.min(3,Math.max(0,k.main|0));const sm=(n,mx)=>Math.min(mx||7,Math.max(0,n|0));return{set,main:m,c1:KC.includes(k.c1)?k.c1:'#f0ead4',c2:KC.includes(k.c2)?k.c2:'#e2832f',gl:sm(k.gl),fr:sm(k.fr),ns:sm(k.ns,6),bg:sm(k.bg,8),an:sm(k.an,3),tr:sm(k.tr,6)}}
 const P0=()=>({v:1,tag:'',av:0,title:'',xp:0,plays:{},runs:0,days:[],best:{},last:'',stickers:{},mins:{d:'',n:0},sbest:0,kit:normKit(null,0),wins:{},ms:{},xd:{d:'',g:{},f:{}},pt:{},own:{},spent:0,cb:0,qs:{},lsd:'',pins:[],pres:0,pxp:0,sea:{m:'',xp:0,got:0},fav:[]});
-const norm=o=>{const p=Object.assign(P0(),o&&typeof o==='object'?o:{});['plays','best','stickers','wins','ms','pt','own'].forEach(k=>{if(!p[k]||typeof p[k]!=='object'||Array.isArray(p[k]))p[k]={}});p.spent=Math.max(0,Math.floor(+p.spent||0));p.cb=Math.max(0,Math.floor(+p.cb||0));p.pres=Math.max(0,p.pres|0);p.pxp=Math.min(p.xp,Math.max(0,Math.floor(+p.pxp||0)));if(!p.qs||typeof p.qs!=='object')p.qs={};if(!Array.isArray(p.pins))p.pins=[];p.pins=p.pins.filter(x=>typeof x==='string').slice(0,3);if(!Array.isArray(p.fav))p.fav=[];p.fav=p.fav.filter(x=>typeof x==='string').slice(0,20);if(!p.sea||typeof p.sea!=='object')p.sea={m:'',xp:0,got:0};if(!p.xd||typeof p.xd!=='object'||!p.xd.g||!p.xd.f)p.xd={d:'',g:{},f:{}};if(!Array.isArray(p.days))p.days=[];if(!p.mins||typeof p.mins!=='object')p.mins={d:'',n:0};p.xp=Math.max(0,Math.floor(+p.xp||0));p.tag=String(p.tag||'').slice(0,12);p.kit=normKit(p.kit,p.av);p.av=p.kit.set[p.kit.main];p.v=1;delete p.updated;delete p.uname;return p};
+const norm=o=>{const p=Object.assign(P0(),o&&typeof o==='object'?o:{});['plays','best','stickers','wins','ms','pt','own'].forEach(k=>{if(!p[k]||typeof p[k]!=='object'||Array.isArray(p[k]))p[k]={}});p.spent=Math.max(0,Math.floor(+p.spent||0));p.cb=Math.max(0,Math.floor(+p.cb||0));p.pres=Math.max(0,p.pres|0);p.pxp=Math.min(p.xp,Math.max(0,Math.floor(+p.pxp||0)));if(!p.qs||typeof p.qs!=='object')p.qs={};if(!Array.isArray(p.pins))p.pins=[];p.pins=p.pins.filter(x=>typeof x==='string').slice(0,3);if(!Array.isArray(p.fav))p.fav=[];p.fav=p.fav.filter(x=>typeof x==='string').slice(0,20);if(!p.sea||typeof p.sea!=='object')p.sea={m:'',xp:0,got:0};if(!p.rival||typeof p.rival!=='object'||typeof p.rival.uid!=='string')p.rival=null;if(!p.xd||typeof p.xd!=='object'||!p.xd.g||!p.xd.f)p.xd={d:'',g:{},f:{}};if(!Array.isArray(p.days))p.days=[];if(!p.mins||typeof p.mins!=='object')p.mins={d:'',n:0};p.xp=Math.max(0,Math.floor(+p.xp||0));p.tag=String(p.tag||'').slice(0,12);p.kit=normKit(p.kit,p.av);p.av=p.kit.set[p.kit.main];p.v=1;delete p.updated;delete p.uname;return p};
 const readLocal=k=>{try{const o=JSON.parse(store.get(k)||'null');if(o&&o.v===1)return norm(o)}catch(e){}return null};
 /* ACCT.on: null while checking, true when COVE Accounts work, false when they're off or unreachable */
 const ACCT={on:null,user:null};
@@ -2121,7 +2201,7 @@ const ICON={
   krill:'<path d="M20 9c-1-3.5-5-5-9-3.5S4.5 11 5 15c.3 2.6 2.4 4 4.6 3.6"/><path d="M9.5 18.6 6 21M7.2 17.8 4 19M11.5 9.5l1.5 2M14.5 8.2l1.2 2.3M17.4 8.4l.6 2.3M20 9l2-3.5M20 9l2.2-.5"/>'
 };
 const kitStyle=()=>'--k1:'+PR.kit.c1+';--k2:'+PR.kit.c2;
-const kitIco=(i,gl)=>'<span class="kit" style="'+kitStyle()+'">'+cubeSvg(i,GL[gl==null?PR.kit.gl:gl])+'</span>';
+const kitIco=(i,gl,an)=>'<span class="kit'+((an==null?PR.kit.an:an)?' an-'+(an==null?PR.kit.an:an):'')+'" style="'+kitStyle()+'">'+cubeSvg(i,GL[gl==null?PR.kit.gl:gl])+'</span>';
 const ico=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICON[k]||ICON.star)+'</svg>';
 /* ---------- icons: cubes in color 1 (body) and color 2 (details), with a black outline. The first 9 are free; the rest are in the shop ---------- */
 const lnS='stroke="#111" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"';
@@ -2195,8 +2275,15 @@ const CUBE=[
  '<path d="M24 6a14 14 0 1 0 10 22A11 11 0 0 1 24 6z" '+ck2+'/><path d="M30 8.5l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1zM33 19l.7 1.4 1.4.7-1.4.7-.7 1.4-.7-1.4-1.4-.7 1.4-.7z" fill="#fff" stroke="#111" stroke-width="1"/><rect x="13" y="18" width="3" height="4.5" '+cdk+'/><path d="M13 27c2 1.5 4.5 1.5 6.5 0" '+lnS+' fill="none"/>',
  /* 31 target */
  '<rect x="8.5" y="8.5" width="23" height="23" rx="1.5" '+ck2+'/><rect x="13.5" y="13.5" width="13" height="13" rx="1" fill="var(--k1)" '+lnS+'/><rect x="17.5" y="17.5" width="5" height="5" '+cdk+'/>'
+,
+ /* 32 snowman (winter) */
+ '<circle cx="20" cy="27" r="8.5" fill="#fff" '+lnS+'/><circle cx="20" cy="15" r="6.5" fill="#fff" '+lnS+'/><path d="M13 9.5h14M15.5 9.5V4h9v5.5" fill="var(--k2)" '+lnS+'/><path d="M14.5 20.5h11" stroke="var(--k2)" stroke-width="3.5" stroke-linecap="round"/><circle cx="17.6" cy="14" r="1.2" '+cdk+'/><circle cx="22.4" cy="14" r="1.2" '+cdk+'/><path d="M20 16l4 1.5-4 .8z" fill="#ff7a1a" stroke="#111" stroke-width="1"/><circle cx="20" cy="26" r="1.2" '+cdk+'/><circle cx="20" cy="30.5" r="1.2" '+cdk+'/>',
+ /* 33 gift (winter) */
+ '<rect x="8" y="15" width="24" height="20" rx="1.5" '+ck2+'/><rect x="6.5" y="11" width="27" height="6" rx="1.5" '+ck2+'/><path d="M20 11v24" stroke="#fff" stroke-width="4"/><path d="M20 11v24M6.5 17h27" '+lnS+' fill="none"/><path d="M20 11c-3-6-10-6-8-1 1 2 5 1 8 1zM20 11c3-6 10-6 8-1-1 2-5 1-8 1z" fill="#fff" '+lnS+'/>',
+ /* 34 snowflake (winter) */
+ '<path d="M20 6v28M8 13l24 14M8 27l24-14" stroke="#111" stroke-width="5.5" stroke-linecap="round"/><path d="M20 6v28M8 13l24 14M8 27l24-14" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M16.5 8.5 20 11l3.5-2.5M16.5 31.5 20 29l3.5 2.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="20" r="4.5" '+ck2+'/>'
 ];
-const CUBE_NAMES=['Spray can','Crown','Lightning','Star','Flame','Wave','Ghost','Fish','Controller','Shades','Grin','Cyclops','Robot','Visor','Split','Chevron','Brick','Drip','Boombox','Headphones','Cat','Diamond','Krill','Puffer','Bomb','Checker','Pin','Flag','Tower','Skull','Moon','Target'];
+const CUBE_NAMES=['Spray can','Crown','Lightning','Star','Flame','Wave','Ghost','Fish','Controller','Shades','Grin','Cyclops','Robot','Visor','Split','Chevron','Brick','Drip','Boombox','Headphones','Cat','Diamond','Krill','Puffer','Bomb','Checker','Pin','Flag','Tower','Skull','Moon','Target','Snowman','Gift','Snowflake'];
 /* glow (optional) goes behind the body */
 function cubeSvg(n,glow){
   return '<svg class="cube" viewBox="-2 -2 44 44" aria-hidden="true">'
@@ -2473,7 +2560,7 @@ function cardHTML(){
   const fav=Object.entries(PR.plays).sort((a,b)=>b[1]-a[1])[0],favG=fav&&GAMES.find(g=>g.code===fav[0]);
   const got=STK.filter(s=>PR.stickers[s.id]).sort((a,b)=>PR.stickers[b.id]<PR.stickers[a.id]?-1:1).slice(0,4);
   const top=PR.tag
-    ?'<div class="pc-hello frm" data-fr="'+PR.kit.fr+'"><div class="pc-hb" aria-hidden="true"><b>Hello</b><small>my name is</small></div><div class="pc-top"><span class="pc-av">'+kitIco(PR.av)+'</span><div class="pc-who"><b class="pc-name n-'+(PR.tag.length<=7?'s':PR.tag.length<=10?'m':'l')+'">'+esc(PR.tag)+'</b><small class="pc-sub">'+esc(titleNow())+(ACCT.user?' · @'+esc(ACCT.user.uname):' · Guest')+'</small></div></div></div>'
+    ?'<div class="pc-hello frm" data-fr="'+PR.kit.fr+'"><div class="pc-hb" aria-hidden="true"><b>Hello</b><small>my name is</small></div><div class="pc-top"><span class="pc-av">'+kitIco(PR.av)+'</span><div class="pc-who"><b class="pc-name ns-'+PR.kit.ns+' n-'+(PR.tag.length<=7?'s':PR.tag.length<=10?'m':'l')+'">'+esc(PR.tag)+'</b><small class="pc-sub">'+esc(titleNow())+(ACCT.user?' · @'+esc(ACCT.user.uname):' · Guest')+'</small></div></div></div>'
     :'<button class="pc-hello" type="button" data-pedit><span class="pc-hb" aria-hidden="true"><b>Hello</b><small>my name is</small></span><span class="pc-blank"><b>Write your tag</b><small>Pick a tag and an icon for +10 XP</small></span></button>';
   return top+'<div class="pc-slip">'
    +'<div class="pc-lv"><span class="pc-lvn">'+starTxt()+'LV '+lv.L+'</span><span class="pc-bar" role="progressbar" aria-label="XP toward level '+(lv.L+1)+'" aria-valuemin="0" aria-valuemax="'+lv.need+'" aria-valuenow="'+lv.have+'"><i style="width:'+Math.max(3,lv.have/lv.need*100).toFixed(1)+'%"></i></span><span class="pc-xp">'+lv.have+'/'+lv.need+'</span></div>'
@@ -2487,7 +2574,8 @@ function cardHTML(){
 function renderProfile(){
   ['#pcard','#pcard2'].forEach(s=>{const el=$(s);if(el)el.innerHTML=cardHTML()});
   const ta=$('#tabProfile .tb-av');if(ta)ta.innerHTML=kitIco(PR.av);
-  if(TAB==='profile'){renderMe();renderQuests()}
+  if(TAB==='profile'){renderMe();renderQuests();renderRival()}
+  try{trailSet()}catch(e){}
   if(TAB==='shop')renderShop();
   renderToday();
   try{renderXPGuide()}catch(e){}
@@ -2536,16 +2624,22 @@ function renderKit(){
   const k=PR.kit,b=$('#booth');if(!b)return;b.setAttribute('style',kitStyle());
   $('#kitBig').innerHTML=kitIco(k.set[kSlot]);$('#kitSlotN').textContent='Icon '+(kSlot+1)+(kSlot===k.main?' · your icon':'');
   $('#kitSlots').innerHTML=k.set.map((n,i)=>'<button type="button" class="ks" data-ks="'+i+'" aria-pressed="'+(i===kSlot)+'">'+kitIco(n)+'<b>Icon '+(i+1)+'</b>'+(i===k.main?'<small>yours</small>':'')+'</button>').join('');
-  $('#kitIcs').innerHTML=CUBE.map((_,n)=>{const own=owns('i'+n),at=k.set.indexOf(n);
+  $('#kitIcs').innerHTML=CUBE.map((_,n)=>{const own=owns('i'+n),at=k.set.indexOf(n);if(!own&&n>=32)return '';
     return '<button type="button" class="ki'+(own?'':' lk')+'" data-ki="'+n+'" aria-pressed="'+(own&&k.set[kSlot]===n)+'" aria-label="'+AV_NAMES[n]+(own?(at>=0?', in slot '+(at+1):''):', locked: get it in the shop')+'" style="'+kitStyle()+'">'+cubeSvg(n)
      +(own?(at>=0&&at!==kSlot?'<i aria-hidden="true">'+(at+1)+'</i>':''):'<em aria-hidden="true">'+LOCK+'</em>')+'</button>'}).join('');
-  ['c1','c2'].forEach(c=>{$('#kit'+c.toUpperCase()).innerHTML=KC.map((h,i)=>owns('c'+i)
+  ['c1','c2'].forEach(c=>{$('#kit'+c.toUpperCase()).innerHTML=KC.map((h,i)=>i>=25&&!owns('c'+i)?'':owns('c'+i)
     ?'<button type="button" class="cap" data-kc="'+c+'" data-h="'+h+'" style="--c:'+h+'" aria-pressed="'+(k[c]===h)+'" aria-label="'+KCN[i]+'"></button>'
     :'<button type="button" class="cap lk" data-shop="c'+i+'" style="--c:'+h+'" aria-label="'+KCN[i]+', locked: get it in the shop">'+LOCK+'</button>').join('')});
   const opt=(kind,n,label,on,art)=>'<button type="button" class="kg" data-'+kind+'="'+n+'" aria-pressed="'+on+'">'+art+'<span>'+label+'</span></button>';
   const gl=GL.map((_,n)=>n).filter(n=>owns('g'+n)),fr=FRN.map((_,n)=>n).filter(n=>owns('f'+n));
   $('#kitGl').innerHTML=gl.map(n=>opt('kg',n,GLN[n],k.gl===n,kitIco(PR.av,n))).join('')+(gl.length<GL.length?'<a class="kg more" href="#shop" data-shopk="glow">'+(GL.length-gl.length)+' more in the shop</a>':'');
   $('#kitFr').innerHTML=fr.map(n=>opt('kf',n,FRN[n],k.fr===n,'<span class="kg-fr frm" data-fr="'+n+'"></span>')).join('')+(fr.length<FRN.length?'<a class="kg more" href="#shop" data-shopk="frame">'+(FRN.length-fr.length)+' more in the shop</a>':'');
+  const row=(el,pre,names,f,shopk,art)=>{const have=names.map((_,n)=>n).filter(n=>owns(pre+n)),more=CATALOG.filter(x=>x.k===shopk&&!x.w&&!owns(x.id)).length;
+    $(el).innerHTML=have.map(n=>'<button type="button" class="kg" data-kx="'+f+'" data-n="'+n+'" aria-pressed="'+(k[f]===n)+'">'+art(n)+'<span>'+names[n]+'</span></button>').join('')+(more?'<a class="kg more" href="#shop" data-shopk="'+shopk+'">'+more+' more in the shop</a>':'')};
+  row('#kitNs','n',NSN,'ns','name',n=>'<b class="kg-ns ns-'+n+'">Aa</b>');
+  row('#kitBg','b',BGN,'bg','bg',n=>'<span class="kg-bg pk-ban bg-'+n+'" style="--c1:'+k.c1+';--c2:'+k.c2+'"></span>');
+  row('#kitAn','a',ANN,'an','anim',n=>kitIco(PR.av,null,n));
+  row('#kitTr','t',TRN,'tr','trail',n=>'<span class="kg-tr si-trail tr-'+n+'" style="--c1:'+k.c1+';--c2:'+k.c2+'"><i></i><i></i><i></i></span>');
 }
 /* the icon on the leaderboards follows the slot you use, a moment after you stop changing it */
 function kitChanged(){saveP();renderProfile();clearTimeout(kitT);kitT=setTimeout(fameCard,1500)}
@@ -2556,6 +2650,7 @@ document.addEventListener('click',e=>{
   const c=e.target.closest('[data-kc]');if(c){PR.kit[c.dataset.kc]=c.dataset.h;AU.tick();kitChanged();return}
   const g=e.target.closest('[data-kg]');if(g){PR.kit.gl=+g.dataset.kg;AU.tick();kitChanged();return}
   const f=e.target.closest('[data-kf]');if(f){PR.kit.fr=+f.dataset.kf;AU.tick();kitChanged();return}
+  const kx=e.target.closest('[data-kx]');if(kx){PR.kit[kx.dataset.kx]=+kx.dataset.n;if(kx.dataset.kx==='tr')trailSet();AU.tick();kitChanged();return}
   const sp=e.target.closest('[data-shop]');if(sp){e.preventDefault();AU.tick();shopGo(sp.dataset.shop);return}
   const sk=e.target.closest('[data-shopk]');if(sk){e.preventDefault();AU.tick();aisle=sk.dataset.shopk;nav('shop')}
 });
@@ -2736,7 +2831,7 @@ checkStickers();saveP();renderProfile();
 function krillDaily(){try{const st=JSON.parse(store.get('krillion.v2')||'{}'),d=st&&st.daily,M={krillion:1000,deep:850,rare:600,school:300,clever:150,plank:100,pass:0},n=new Date(),tk=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');if(d&&d.day===tk&&Array.isArray(d.h)&&d.h.length>=7)return{done:1,m:d.h.reduce((a,x)=>a+(M[x&&x.t]||0),0)};return{done:0}}catch(e){return null}}
 function buildQuick(){
   const el=$('#quick');if(!el)return;
-  const lp=typeof PR!=='undefined'?PR.last:'',list=lp?[...ORDER].sort((a,b)=>(b.code===lp)-(a.code===lp)):ORDER;
+  const lp=typeof PR!=='undefined'?PR.last:'',fv=favs(),list=[...ORDER].sort((a,b)=>(fv.includes(b.code)-fv.includes(a.code))||((b.code===lp)-(a.code===lp)));
   el.innerHTML=list.map(g=>{
     const live=g.src||g.url,kd=g.code===KRILL&&g.src?krillDaily():null,sub=(g.code===lp?'<small class="lp">Last played</small>':'')+(kd?(kd.done?'<small class="dn">Daily done: '+num(kd.m)+' m</small>':'<small class="go">Daily ready</small>'):live?'<small class="go">Play now</small>':'<small>'+(g.status==='released'?'Link coming':'Coming soon')+'</small>');
     const inner='<span class="qt">'+cover(g,true)+'</span><span class="qx"><b>'+esc(g.title)+'</b>'+sub+'</span>';
@@ -2799,7 +2894,7 @@ const weekNo=()=>Math.floor((Date.now()/864e5+3)/7);
 const dayNo=()=>{const n=new Date();return Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(2026,0,1))/864e5)+1};
 const fameOn=()=>!!(ACCT.on===true&&window.COVE_ACCT&&COVE_ACCT.enabled&&COVE_ACCT.board);
 const onDevice=()=>!!(window.COVE_ACCT&&COVE_ACCT.board&&COVE_ACCT.board.scope==='device');
-const cardNow=()=>({tag:(PR.tag||(ACCT.user?ACCT.user.uname:'')||'Player').slice(0,12),av:avCode(),title:titleNow()});
+const cardNow=()=>({tag:(PR.tag||(ACCT.user?ACCT.user.uname:'')||'Player').slice(0,12),av:avCode(),title:titleNow(),x:xEnc()});
 function topPct(r,n){return n>1?Math.max(1,Math.ceil(r/n*100)):null}
 const placeLine=(r,n,who)=>n<=1?'First one on the wall':r===1?'Number one of '+num(n)+' '+who:topPct(r,n)<=50?'Top '+topPct(r,n)+'% of '+num(n)+' '+who:'#'+r+' of '+num(n)+' '+who;
 const brag=(r,n)=>n>1&&(r===1||topPct(r,n)<=50);
@@ -3301,10 +3396,10 @@ async function loadPlayers(){socLoad();
   try{
     const A=COVE_ACCT.board,[xs,bp]=await Promise.all([memo('top25|xp|all|',60e3,()=>A.top('xp','all',25)),bestPlaces()]);
     if(my!==plBusy)return;
-    const list=ranked(xs).map(x=>{const p=setPlaces(Object.assign(PEOPLE.get(x.uid)||{},{uid:x.uid,tag:x.tag,av:x.av,title:x.title,xp:x.v,adm:x.adm,pod:x.pod||'',uname:x.un||(PEOPLE.get(x.uid)||{}).uname}),bp.get(x.uid));PEOPLE.set(x.uid,p);return p});
+    const list=ranked(xs).map(x=>{const p=setPlaces(Object.assign(PEOPLE.get(x.uid)||{},{uid:x.uid,tag:x.tag,av:x.av,x:x.x||'',title:x.title,xp:x.v,adm:x.adm,pod:x.pod||'',uname:x.un||(PEOPLE.get(x.uid)||{}).uname}),bp.get(x.uid));PEOPLE.set(x.uid,p);return p});
     el.innerHTML='<div id="apFr">'+friendsHTML()+'</div>'
       +'<h4 class="ap-h">Everyone <small>'+list.length+'</small></h4>'
-      +(list.length?'<ol class="ap-list ap-all">'+list.map(p=>'<li'+(mine(p.uid)?' class="me"':'')+'><button type="button" class="ap-r" data-peek="'+esc(p.uid)+'"><span class="ap-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><b>'+(ONLINE?dot(onOf(p.uid)):'')+esc(p.tag)+(mine(p.uid)?'<small> you</small>':'')+unB(p)+'</b>'+admB(p,1)+placeB(p)+'</button></li>').join('')+'</ol>':'<p class="ap-none">Nobody here yet.</p>');
+      +(list.length?'<ol class="ap-list ap-all">'+list.map(p=>'<li'+(mine(p.uid)?' class="me"':'')+'><button type="button" class="ap-r" data-peek="'+esc(p.uid)+'"><span class="ap-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><b>'+(ONLINE?dot(onOf(p.uid)):'')+'<span class="ns-'+lookOf(p).ns+'">'+esc(p.tag)+'</span>'+(mine(p.uid)?'<small> you</small>':'')+unB(p)+'</b>'+admB(p,1)+placeB(p)+'</button></li>').join('')+'</ol>':'<p class="ap-none">Nobody here yet.</p>');
     if(list.length)loadOnline(list.map(p=>p.uid));
   }catch(e){if(my!==plBusy)return;el.innerHTML='<p class="ap-none">Couldn\'t load players.</p><button class="chip" type="button" data-pretry>Try again</button>'}
 }
@@ -3313,24 +3408,32 @@ if(window.IntersectionObserver){const io3=new IntersectionObserver(es=>{if(es.so
 
 /* tap a player: their card pops up like a die-cut sticker */
 let pkFrom=null;
+/* the extra looks a player wears: name style, card background, icon move, prestige, pinned badges */
+/* x: your extra looks, sent with your card so other players see them (n name style, b background, a move, p prestige, l level, g pinned badges) */
+function xEnc(){const k=PR.kit;return ('n'+k.ns+'b'+k.bg+'a'+k.an+'p'+Math.min(99,PR.pres)+'l'+myLv().L+'g'+PR.pins.map(c=>c.slice(3)+':'+badgeOf(c).t).join('.')).slice(0,48)}
+function xDec(x){x=String(x||'');const g=(k,mx)=>{const m=new RegExp(k+'(\\d+)').exec(x);return m?Math.min(mx,+m[1]):0};const pm=/g([0-9.:]*)$/.exec(x);
+  return{ns:g('n',6),bg:g('b',8),an:g('a',3),pres:g('p',99),l:g('l',999),pins:pm&&pm[1]?pm[1].split('.').map(t=>{const[c,tt]=t.split(':');return 'CV-'+c}).filter(c=>GAMES.some(q=>q.code===c)).slice(0,3):[],pt:pm&&pm[1]?pm[1].split('.').map(t=>+(t.split(':')[1]||0)):[]}}
+function lookOf(p){if(mine(p.uid))return{ns:PR.kit.ns,bg:PR.kit.bg,an:PR.kit.an,pres:PR.pres,l:myLv().L,pins:PR.pins,pt:PR.pins.map(c=>badgeOf(c).t)};return xDec(p.x)}
 /* a player's card: their colors on the banner, icon, online status, level, every board they're on, and friend buttons */
 const statusOf=p=>mine(p.uid)?true:ONLINE?ONLINE.has(p.uid):p.on!=null?!!p.on:null;
 function peekHTML(p){
-  const d=avDec(mine(p.uid)?avCode():p.av),lv=p.xp!=null?lvl(p.xp):null,on=statusOf(p),pl=p.places,champ=pl&&pl.some(x=>x.rk===1);
+  const d=avDec(mine(p.uid)?avCode():p.av),lv0=p.xp!=null?lvl(p.xp):null,on=statusOf(p),pl=p.places,champ=pl&&pl.some(x=>x.rk===1);
   const cell=(k,v)=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>';
   const place=x=>{const g=GAMES.find(y=>y.code===x.c),ch=CHAMPS.find(c=>c[0]===x.c)||[];
     return '<li'+(x.rk<=3?' class="m'+x.rk+'"':'')+'><span class="pk-rk">#'+x.rk+'</span><span class="pk-g">'+(g?cover(g,true):'')+'</span><span class="pk-gn"><b>'+esc(gTitle(x.c))+'</b><small>'+(x.v!=null?num(x.v)+(ch[2]?' '+esc(ch[2]):''):esc(ch[1]||''))+'</small></span></li>'};
-  return '<div class="pk-ban" style="--c1:'+d.c1+';--c2:'+d.c2+'" aria-hidden="true">'+(champ?'<span class="pk-champ">Champ</span>':'')+'</div>'
-    +'<span class="pk-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span>'
-    +'<h3 id="pkT">'+esc(p.tag)+'</h3>'
+  const lk=lookOf(p),lv=lv0&&lk.l&&lk.l!==lv0.L&&!mine(p.uid)?{L:lk.l,have:0,need:1,x:1}:mine(p.uid)?myLv():lv0;
+  return '<div class="pk-ban bg-'+lk.bg+'" style="--c1:'+d.c1+';--c2:'+d.c2+'" aria-hidden="true">'+(champ?'<span class="pk-champ">Champ</span>':'')+'</div>'
+    +'<span class="pk-av'+(lk.an?' an-'+lk.an:'')+'" aria-hidden="true">'+avOf(p.uid,p.av)+'</span>'
+    +'<h3 id="pkT" class="ns-'+lk.ns+'">'+esc(p.tag)+'</h3>'
     +'<p class="pk-who">'+(p.uname?'<span>@'+esc(p.uname)+'</span>':'')+admB(p)+(mine(p.uid)?'<span class="pk-you">You</span>':'')+'</p>'
     +(on==null?'':'<p class="pk-on'+(on?' on':'')+'">'+dot(on)+(on?'Online now':'Offline')+'</p>')
-    +(lv?'<div class="pk-lv"><b>LV '+lv.L+'</b><span>'+esc(p.title||'Player')+'</span><small>'+lv.have+'/'+lv.need+' XP</small><i class="pk-bar" role="progressbar" aria-label="XP toward level '+(lv.L+1)+'" aria-valuemin="0" aria-valuemax="'+lv.need+'" aria-valuenow="'+lv.have+'"><i style="width:'+Math.max(3,lv.have/lv.need*100).toFixed(1)+'%"></i></i></div>':'')
+    +(lk.pins&&lk.pins.length?'<p class="pk-pins">'+lk.pins.map((c,i)=>badgeIco(c,lk.pt[i]||1,1)).join('')+'</p>':'')
+    +(lv?'<div class="pk-lv"><b>'+(lk.pres?'<span class="pres">'+'&#9733;'.repeat(Math.min(5,lk.pres))+'</span>':'')+'LV '+lv.L+'</b><span>'+esc(p.title||'Player')+'</span>'+(lv.x?'':'<small>'+lv.have+'/'+lv.need+' XP</small><i class="pk-bar" role="progressbar" aria-label="XP toward level '+(lv.L+1)+'" aria-valuemin="0" aria-valuemax="'+lv.need+'" aria-valuenow="'+lv.have+'"><i style="width:'+Math.max(3,lv.have/lv.need*100).toFixed(1)+'%"></i></i>')+'</div>':'')
     +'<section class="pk-pl" aria-label="Placements"><h4>Placements</h4>'
       +(pl===undefined?'<p class="pk-none">Checking the boards…</p>':pl.length?'<ol>'+pl.slice(0,3).map(place).join('')+'</ol>'+(pl.length>3?'<p class="pk-more">+'+(pl.length-3)+' more '+(pl.length-3===1?'board':'boards')+'</p>':''):'<p class="pk-none">Not on a game board yet. Finish a run to get on one.</p>')
     +'</section>'
     +'<dl class="pk-st">'+cell('XP',p.xp!=null?num(p.xp):'---')+cell('Boards',pl?pl.length:'---')+cell('Pod',p.pod?esc(p.pod):'---')+'</dl>'
-    +'<div class="pk-act">'+(mine(p.uid)?'<button class="chip" type="button" data-pedit>Edit your card</button>':friendBtn(p)+'<button class="chip" type="button" disabled title="Challenges are coming soon">Challenge <small>soon</small></button>')+'</div><p class="fr-msg" role="status"></p>';
+    +'<div class="pk-act">'+(mine(p.uid)?'<button class="chip" type="button" data-pedit>Edit your card</button>':friendBtn(p)+(ACCT.user?'<button class="chip" type="button" data-rival="'+(PR.rival&&PR.rival.uid===p.uid?'':esc(p.uid))+'">'+(PR.rival&&PR.rival.uid===p.uid?'Your rival &#10003;':'Make rival')+'</button>':'')+'<button class="chip" type="button" disabled title="Challenges are coming soon">Challenge <small>soon</small></button>')+'</div><p class="fr-msg" role="status"></p>';
 }
 async function peek(uid,from){
   let p=PEOPLE.get(uid);if(!p)return;pkFrom=from||null;
@@ -3556,6 +3659,27 @@ function renderQuests(){
     const pr=$('#presBox');if(pr)pr.innerHTML=myLv().L>=50?'<button class="btn sm" type="button" data-prestige>Prestige: back to LV 1 for a star</button>':'';
   }catch(e){}
 }
+/* rival: pick anyone from their card; Profile shows you vs them on every board */
+let rvKey=null,rvAt=0;
+async function renderRival(force){
+  const el=$('#rival');if(!el)return;const r=PR.rival,key=r&&r.uid||'';if(!force&&key===rvKey&&Date.now()-rvAt<60e3)return;rvKey=key;rvAt=Date.now();
+  if(!r||!r.uid){el.innerHTML='<h3 id="rvH">Rival</h3><p class="rv-none">No rival yet. Open anyone\'s card on the Online tab and tap Make rival.</p>';return}
+  el.innerHTML='<h3 id="rvH">Rival: you vs '+esc(r.tag||'them')+'</h3><p class="rv-none">Checking the boards…</p>';
+  if(!fameOn()||!ACCT.user){el.querySelector('.rv-none').textContent='Sign in to see the rivalry.';return}
+  const A=COVE_ACCT.board,me=ACCT.user.uid,codes=placeCodes();
+  try{
+    const rows=await Promise.all(codes.map(c=>Promise.all([memo('me|'+c+'|all|'+me,30e3,()=>A.mine(c,'all',me)).catch(()=>null),memo('me|'+c+'|all|'+r.uid,30e3,()=>A.mine(c,'all',r.uid)).catch(()=>null)]).then(([a,b])=>({c,a:a?a.v:0,b:b?b.v:0}))));
+    const on=rows.filter(x=>x.a||x.b),w=on.filter(x=>x.a>x.b).length,l=on.filter(x=>x.b>x.a).length,ch=c=>CHAMPS.find(q=>q[0]===c)||[];
+    if(PR.rival!==r)return;
+    el.innerHTML='<h3 id="rvH">Rival: you vs '+esc(r.tag||'them')+'</h3><p class="rv-sc"><b>'+w+'</b><span>'+(w>l?'You lead':w<l?'They lead':'All tied')+'</span><b>'+l+'</b></p>'
+      +(on.length?'<ul class="rv-l">'+on.map(x=>'<li class="'+(x.a>x.b?'w':x.b>x.a?'l':'')+'"><span class="pk-g">'+cover(GAMES.find(g=>g.code===x.c),true)+'</span><b>'+esc(gTitle(x.c))+'</b><span class="rv-v">'+(x.a?num(x.a):'---')+'</span><span class="rv-vs">vs</span><span class="rv-v">'+(x.b?num(x.b):'---')+'</span><small>'+esc(ch(x.c)[2]||'')+'</small></li>').join('')+'</ul>':'<p class="rv-none">Neither of you is on a board yet.</p>')
+      +'<button class="chip" type="button" data-rival="">Drop rival</button>';
+  }catch(e){el.querySelector('.rv-none').textContent='Couldn\'t load the boards.'}
+}
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-fav]');if(f){const c=f.dataset.fav,i=PR.fav.indexOf(c);if(i>=0)PR.fav.splice(i,1);else PR.fav.push(c);AU.tick();saveP();renderIndex();buildQuick();return}
+  const rv=e.target.closest('[data-rival]');if(rv){const uid=rv.dataset.rival,p=PEOPLE.get(uid);PR.rival=uid&&p?{uid,tag:p.tag}:null;AU.tick();saveP();if(!$('#peek').hidden&&p)$('#pkBody').innerHTML=peekHTML(p);if(TAB==='profile')renderRival(true);return}
+});
 let presSure=0;
 document.addEventListener('click',e=>{
   const p=e.target.closest('[data-pin]');if(p){const c=p.dataset.pin,i=PR.pins.indexOf(c);if(i>=0)PR.pins.splice(i,1);else{if(PR.pins.length>=3)PR.pins.shift();PR.pins.push(c)}AU.tick();saveP();renderProfile();renderQuests();clearTimeout(kitT);kitT=setTimeout(fameCard,1500);return}
@@ -3573,15 +3697,27 @@ const CATALOG=(()=>{const a=[];
   for(let n=FREE_COLORS;n<KC.length;n++){const t=n<15?'r':'c';a.push({id:'c'+n,k:'color',n,name:KCN[n],t,p:t==='r'?300:150})}
   [[1,'c',400],[2,'r',600],[3,'r',600],[4,'r',600],[5,'r',600],[6,'r',600],[7,'e',800]].forEach(([n,t,p])=>a.push({id:'g'+n,k:'glow',n,name:GLN[n]+' glow',t,p}));
   [[1,'c',500],[2,'c',500],[3,'r',700],[4,'r',900],[5,'e',1200],[6,'e',1200],[7,'l',1800]].forEach(([n,t,p])=>a.push({id:'f'+n,k:'frame',n,name:FRN[n]+' frame',t,p}));
+  [[1,'r',600],[2,'e',900],[3,'e',900],[4,'r',600],[5,'l',1500],[6,'c',300]].forEach(([n,t,p])=>a.push({id:'n'+n,k:'name',n,name:NSN[n]+' name',t,p}));
+  [[1,'c',400],[2,'c',400],[3,'r',700],[4,'c',400],[5,'c',400],[6,'r',700],[7,'e',1200]].forEach(([n,t,p])=>a.push({id:'b'+n,k:'bg',n,name:BGN[n],t,p}));
+  [[1,'r',600],[2,'r',600],[3,'e',900]].forEach(([n,t,p])=>a.push({id:'a'+n,k:'anim',n,name:ANN[n],t,p}));
+  [[1,'c',500],[2,'r',700],[3,'r',700],[4,'e',1200],[5,'e',900]].forEach(([n,t,p])=>a.push({id:'t'+n,k:'trail',n,name:TRN[n]+' trail',t,p}));
+  /* winter: only from the winter crate (December to February) */
+  [['i32','icon',32,'Snowman','e'],['i33','icon',33,'Gift','r'],['i34','icon',34,'Snowflake','l'],['c25','color',25,'Frost','r'],['c26','color',26,'Candy cane','r'],['b8','bg',8,'Snowfall','e'],['t6','trail',6,'Snow trail','e']]
+    .forEach(([id,k,n,name,t])=>a.push({id,k,n,name,t,p:TIER[t][1],w:1}));
   return a})();
+const isWinter=()=>{const m=new Date().getMonth();return m===11||m<=1};
+const WCRATE=500;
+/* one item a day at 40% off */
+function deal(){const pool=CATALOG.filter(x=>!x.w&&!owns(x.id));return pool.length?pool[hashStr('deal'+dayKey())%pool.length]:null}
+const priceOf=it=>{const d=deal();return d&&d.id===it.id?Math.round(it.p*.6/10)*10:it.p};
 const item=id=>CATALOG.find(x=>x.id===id);
-function owns(id){const m=/^([icgf])(\d+)$/.exec(id);if(!m)return false;const n=+m[2];
-  if(m[1]==='i'&&n<FREE_ICONS||m[1]==='c'&&n<FREE_COLORS||n===0&&(m[1]==='g'||m[1]==='f'))return true;return !!PR.own[id]}
+function owns(id){const m=/^([icgfnbat])(\d+)$/.exec(id);if(!m)return false;const n=+m[2];
+  if(m[1]==='i'&&n<FREE_ICONS||m[1]==='c'&&n<FREE_COLORS||n===0&&m[1]!=='i'&&m[1]!=='c')return true;return !!PR.own[id]}
 const coins=()=>Math.max(0,PR.xp+PR.cb-PR.spent);
 const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="#111"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="#111" stroke-width="2.6"/><circle cx="12" cy="15.5" r="1.6" fill="#fff"/></svg>';
 const COIN='<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f2c230" stroke="#111" stroke-width="2"/><circle cx="12" cy="12" r="6" fill="none" stroke="#9a720a" stroke-width="2"/><path d="M8.5 7.5a5.5 5.5 0 0 1 3-1.3" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>';
-const KIND={icon:'icon',color:'color',glow:'glow',frame:'card frame'};
-const AISLES=[['icon','Icons'],['color','Colors'],['glow','Glows'],['frame','Frames'],['crate','Mystery crate']];
+const KIND={icon:'icon',color:'color',glow:'glow',frame:'card frame',name:'name style',bg:'card background',anim:'icon move',trail:'trail'};
+const AISLES=[['icon','Icons'],['color','Colors'],['glow','Glows'],['frame','Frames'],['name','Names'],['bg','Backgrounds'],['anim','Moves'],['trail','Trails'],['crate','Crates']];
 let aisle='icon',sure='',sureT=0,lastCrate=null,crating=false;
 const canArt=c=>'<svg class="si-can" viewBox="0 0 80 90" aria-hidden="true"><rect x="35" y="6" width="10" height="8" rx="2" fill="#d9d6cf" stroke="#111" stroke-width="2.5"/><path d="M24 27c0-9 6.5-13 16-13s16 4 16 13z" fill="'+c+'" stroke="#111" stroke-width="3"/><rect x="21" y="27" width="38" height="58" rx="6" fill="#ece8dc" stroke="#111" stroke-width="3"/><rect x="21" y="43" width="38" height="24" fill="'+c+'" stroke="#111" stroke-width="3"/><rect x="25.5" y="31" width="4" height="50" rx="2" fill="#fff" opacity=".55"/></svg>';
 const CRATE_ART='<svg viewBox="0 0 120 110" aria-hidden="true"><path d="M8 34 60 14l52 20-52 20z" fill="#b07a3c" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M8 34v50l52 20V54z" fill="#8d5a26" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M112 34v50l-52 20V54z" fill="#a86d31" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M8 51l52 20M60 71l52-20M8 68l52 20M60 88l52-20" stroke="#111" stroke-width="2.5" opacity=".45"/><path d="M26 27l52 20M42 21l52 20" stroke="#f2c230" stroke-width="5"/><text x="86" y="113" text-anchor="middle" font-family="Saira Stencil One,Impact,sans-serif" font-size="34" fill="#f0ead4" stroke="#111" stroke-width="1.5" transform="skewY(-21)">?</text></svg>';
@@ -3589,67 +3725,93 @@ function prevHTML(it){
   if(it.k==='icon')return kitIco(it.n);
   if(it.k==='glow')return kitIco(PR.av,it.n);
   if(it.k==='color')return canArt(KC[it.n]);
+  if(it.k==='name')return '<span class="si-name"><b class="ns-'+it.n+'">'+esc(PR.tag||'Player')+'</b></span>';
+  if(it.k==='bg')return '<span class="si-bg pk-ban bg-'+it.n+'" style="--c1:'+PR.kit.c1+';--c2:'+PR.kit.c2+'"></span>';
+  if(it.k==='anim')return kitIco(PR.av,null,it.n);
+  if(it.k==='trail')return '<span class="si-trail tr-'+it.n+'" style="--c1:'+PR.kit.c1+';--c2:'+PR.kit.c2+'"><i></i><i></i><i></i><i></i><i></i></span>';
   return '<span class="si-card frm" data-fr="'+it.n+'"><span class="si-av">'+kitIco(PR.av)+'</span><i></i><i></i></span>';
 }
 function actHTML(it){
-  if(!owns(it.id)){const c=coins(),can=c>=it.p,s=sure===it.id;
-    return '<button type="button" class="si-buy'+(s?' sure':'')+'" data-buy="'+it.id+'"'+(can?'':' disabled')+' aria-label="'+(s?'Tap again to buy ':'Buy ')+esc(it.name)+' for '+it.p+' coins">'+(s?'Tap to buy':COIN+num(it.p))+'</button>'
-      +(can?'':'<small class="si-need">'+num(it.p-c)+' more coins</small>')}
+  if(!owns(it.id)){if(it.w)return '<small class="si-need">Winter crate only</small>';const c=coins(),pr=priceOf(it),can=c>=pr,s=sure===it.id;
+    return (pr<it.p?'<s class="si-was">'+num(it.p)+'</s>':'')+'<button type="button" class="si-buy'+(s?' sure':'')+'" data-buy="'+it.id+'"'+(can?'':' disabled')+' aria-label="'+(s?'Tap again to buy ':'Buy ')+esc(it.name)+' for '+pr+' coins">'+(s?'Tap to buy':COIN+num(pr))+'</button>'
+      +(can?'':'<small class="si-need">'+num(pr-c)+' more coins</small>')}
   const k=PR.kit;
   if(it.k==='icon'){const on=PR.av===it.n;return '<button type="button" class="si-use" data-use="'+it.id+'" aria-pressed="'+on+'">'+(on?'Your icon':'Use')+'</button>'}
   if(it.k==='color')return '<span class="si-two"><button type="button" class="si-use" data-use="'+it.id+'" data-slot="c1" aria-pressed="'+(k.c1===KC[it.n])+'">Color 1</button><button type="button" class="si-use" data-use="'+it.id+'" data-slot="c2" aria-pressed="'+(k.c2===KC[it.n])+'">Color 2</button></span>';
-  const on=(it.k==='glow'?k.gl:k.fr)===it.n;return '<button type="button" class="si-use" data-use="'+it.id+'" aria-pressed="'+on+'">'+(on?'Take off':'Use')+'</button>';
+  const on=k[SLOT[it.k]]===it.n;return '<button type="button" class="si-use" data-use="'+it.id+'" aria-pressed="'+on+'">'+(on?'Take off':'Use')+'</button>';
 }
-function crateOdds(){const left=CATALOG.filter(x=>!owns(x.id)),tot=left.reduce((s,x)=>s+CRATE_W[x.t],0);
+function crateOdds(w){const left=CATALOG.filter(x=>!owns(x.id)&&!!x.w===!!w),tot=left.reduce((s,x)=>s+CRATE_W[x.t],0);
   return{left,tot,odds:['c','r','e','l'].map(t=>[t,tot?left.filter(x=>x.t===t).length*CRATE_W[t]/tot:0])}}
 const gotHTML=it=>'<div class="got t-'+it.t+'"><span class="si-art">'+prevHTML(it)+'</span><span class="got-t"><small>You got a '+TIER[it.t][0].toLowerCase()+' '+KIND[it.k]+'</small><b>'+esc(it.name)+'</b><span class="si-act">'+actHTML(it)+'</span></span></div>';
-function crateHTML(){
-  const o=crateOdds(),c=coins(),can=o.left.length>0&&c>=CRATE,s=sure==='crate';
-  return '<li class="crate-box"><div class="cr-art'+(crating?' shake':'')+'" id="crArt">'+CRATE_ART+'</div><div class="cr-info"><h3>Mystery crate</h3><p>One random item you don\'t own yet. It can be worth way more than the crate.</p>'
+function crateHTML(){return crateBox(false)+(isWinter()?crateBox(true):'')}
+function crateBox(w){
+  const o=crateOdds(w),c=coins(),cost=w?WCRATE:CRATE,can=o.left.length>0&&c>=cost,key=w?'wcrate':'crate',s=sure===key,busy=crating===key,got=lastCrate&&!!lastCrate.w===w;
+  return '<li class="crate-box'+(w?' winter':'')+'"><div class="cr-art'+(busy?' shake':'')+'">'+CRATE_ART+'</div><div class="cr-info"><h3>'+(w?'Winter crate':'Mystery crate')+'</h3><p>'+(w?'Winter items you can only get from this crate, through February: three icons, two colors, a background and a trail.':'One random item you don\'t own yet. It can be worth way more than the crate.')+'</p>'
     +(o.left.length?'<ul class="cr-odds">'+o.odds.filter(x=>x[1]>0).map(([t,p])=>'<li class="t-'+t+'"><b>'+TIER[t][0]+'</b>'+(p<.01?'under 1':Math.round(p*100))+'%</li>').join('')+'</ul>'
-      +'<button type="button" class="si-buy big'+(s?' sure':'')+'" data-crate'+(can&&!crating?'':' disabled')+' aria-label="'+(s?'Tap again to open a crate':'Open a crate')+' for '+CRATE+' coins">'+(s?'Tap to open':COIN+num(CRATE))+'</button>'+(c<CRATE?'<small class="si-need">'+num(CRATE-c)+' more coins</small>':'')
-      :'<p class="cr-done">You own everything in the shop.</p>')
-    +'<div class="cr-got" role="status">'+(lastCrate?gotHTML(lastCrate):'')+'</div></div></li>';
+      +'<button type="button" class="si-buy big'+(s?' sure':'')+'" data-crate="'+key+'"'+(can&&!crating?'':' disabled')+' aria-label="'+(s?'Tap again to open':'Open')+' the '+(w?'winter':'mystery')+' crate for '+cost+' coins">'+(s?'Tap to open':COIN+num(cost))+'</button>'+(c<cost?'<small class="si-need">'+num(cost-c)+' more coins</small>':'')
+      :'<p class="cr-done">'+(w?'You own every winter item.':'You own everything in the shop.')+'</p>')
+    +'<div class="cr-got" role="status">'+(got?gotHTML(lastCrate):'')+'</div></div></li>';
 }
 function renderShop(){
   const w=$('#wallet');if(!w)return;
   w.innerHTML=COIN+'<b>'+num(coins())+'</b><span>coins</span>';
-  $('#aisles').innerHTML=AISLES.map(([k,n])=>{const all=CATALOG.filter(x=>x.k===k),got=all.filter(x=>owns(x.id)).length;
+  const dl=deal();$('#deal').innerHTML=dl?'<span class="dl-tag">Today\'s deal</span><span class="si-art">'+prevHTML(dl)+'</span><span class="dl-t"><b>'+esc(dl.name)+'</b><small>'+TIER[dl.t][0]+' '+KIND[dl.k]+' &middot; 40% off until midnight</small></span><span class="si-act">'+actHTML(dl)+'</span>':'';
+  $('#aisles').innerHTML=AISLES.map(([k,n])=>{const all=CATALOG.filter(x=>x.k===k&&!x.w),got=all.filter(x=>owns(x.id)).length;
     return '<button type="button" class="chip" role="tab" data-aisle="'+k+'" aria-selected="'+(aisle===k)+'">'+n+(all.length?' <small>'+got+'/'+all.length+'</small>':'')+'</button>'}).join('');
   const sh=$('#shelf');
   if(aisle==='crate'){sh.className='shelf crate-v';sh.innerHTML=crateHTML();return}
   sh.className='shelf';
-  sh.innerHTML=CATALOG.filter(x=>x.k===aisle).map(it=>'<li class="si t-'+it.t+(owns(it.id)?' own':'')+'" id="si-'+it.id+'"><span class="si-art">'+prevHTML(it)+'</span><b class="si-n">'+esc(it.name)+'</b><small class="si-t">'+TIER[it.t][0]+'</small><span class="si-act">'+actHTML(it)+'</span></li>').join('');
+  sh.innerHTML=CATALOG.filter(x=>x.k===aisle&&(!x.w||owns(x.id))).map(it=>'<li class="si t-'+it.t+(owns(it.id)?' own':'')+'" id="si-'+it.id+'"><span class="si-art">'+prevHTML(it)+'</span><b class="si-n">'+esc(it.name)+'</b><small class="si-t">'+TIER[it.t][0]+'</small><span class="si-act">'+actHTML(it)+'</span></li>').join('');
 }
 const refocus=sel=>{const el=$(sel);if(el)el.focus()};
+const SLOT={glow:'gl',frame:'fr',name:'ns',bg:'bg',anim:'an',trail:'tr'};
 function useItem(it,slot){
   const k=PR.kit;
   if(it.k==='icon'){const j=k.set.indexOf(it.n);if(j>=0)k.main=j;else k.set[k.main]=it.n;PR.av=k.set[k.main];kSlot=k.main}
   else if(it.k==='color')k[slot==='c2'?'c2':'c1']=KC[it.n];
-  else if(it.k==='glow')k.gl=k.gl===it.n?0:it.n;
-  else k.fr=k.fr===it.n?0:it.n;
+  else{const f=SLOT[it.k];k[f]=k[f]===it.n?0:it.n;if(it.k==='trail')trailSet()}
   kitChanged();
 }
 function bought(it){give('buy');toast({i:'coin',p:1,a:'Bought: '+it.name,b:TIER[it.t][0]+' '+KIND[it.k]+' · it\'s in your icon kit'});saveP();renderProfile()}
 function askSure(id){sure=id;clearTimeout(sureT);sureT=setTimeout(()=>{if(sure===id){sure='';renderShop()}},3500);AU.tick();renderShop()}
-function openCrate(){
-  const o=crateOdds();if(!o.left.length||coins()<CRATE||crating)return;
+function openCrate(key){
+  const w=key==='wcrate',cost=w?WCRATE:CRATE,o=crateOdds(w);if(!o.left.length||coins()<cost||crating||(w&&!isWinter()))return;
   let r=Math.random()*o.tot,pick=o.left[o.left.length-1];for(const x of o.left){r-=CRATE_W[x.t];if(r<=0){pick=x;break}}
-  PR.own[pick.id]=today();PR.spent+=CRATE;saveP();
-  crating=!calm();lastCrate=null;renderShop();if(crating)AU.noise(.6,.16,260);
+  PR.own[pick.id]=today();PR.spent+=cost;saveP();
+  crating=calm()?false:key;lastCrate=null;renderShop();if(crating)AU.noise(.6,.16,260);
   setTimeout(()=>{crating=false;lastCrate=pick;bought(pick);if(TAB==='shop'&&aisle==='crate'){renderShop();refocus('.cr-got .si-use')}},crating?950:0);
 }
 function shopGo(id){const it=item(id);if(!it)return;aisle=it.k;nav('shop');
   setTimeout(()=>{const el=$('#si-'+id);if(!el)return;el.scrollIntoView({block:'center',behavior:calm()?'auto':'smooth'});el.classList.add('hi');const b=el.querySelector('button');if(b)b.focus({preventScroll:true});setTimeout(()=>el.classList.remove('hi'),1800)},120)}
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-aisle]');if(a){aisle=a.dataset.aisle;sure='';AU.tick();renderShop();refocus('[data-aisle="'+aisle+'"]');return}
-  const b=e.target.closest('[data-buy]');if(b){const it=item(b.dataset.buy);if(!it||owns(it.id)||coins()<it.p)return;
+  const b=e.target.closest('[data-buy]');if(b){const it=item(b.dataset.buy);if(!it||it.w||owns(it.id)||coins()<priceOf(it))return;
     if(sure!==it.id){askSure(it.id);refocus('[data-buy="'+it.id+'"]');return}
-    sure='';PR.own[it.id]=today();PR.spent+=it.p;AU.chime();bought(it);renderShop();refocus('[data-use="'+it.id+'"]');return}
-  const cr=e.target.closest('[data-crate]');if(cr){if(sure!=='crate'){askSure('crate');refocus('[data-crate]');return}sure='';openCrate();return}
+    sure='';PR.own[it.id]=today();PR.spent+=priceOf(it);AU.chime();bought(it);renderShop();refocus('[data-use="'+it.id+'"]');return}
+  const cr=e.target.closest('[data-crate]');if(cr){const k=cr.dataset.crate;if(sure!==k){askSure(k);refocus('[data-crate="'+k+'"]');return}sure='';openCrate(k);return}
   const u=e.target.closest('[data-use]');if(u){const it=item(u.dataset.use);if(!it||!owns(it.id))return;useItem(it,u.dataset.slot);AU.tick();renderShop();
     refocus(it.k==='color'?'[data-use="'+it.id+'"][data-slot="'+(u.dataset.slot||'c1')+'"]':(aisle==='crate'?'.cr-got ':'')+'[data-use="'+it.id+'"]')}
 });
+/* trails: paint that follows your pointer around C0VE (not inside games), in your trail's style */
+let trCv=null,trCx=null,trP=[],trRaf=0;
+function trailSet(){
+  const n=PR.kit.tr;if(!n||calm()){if(trCv){trCv.remove();trCv=null}return}
+  if(!trCv){trCv=document.createElement('canvas');trCv.className='trail-cv';trCv.setAttribute('aria-hidden','true');document.body.appendChild(trCv);trCx=trCv.getContext('2d');const fit=()=>{if(!trCv)return;trCv.width=innerWidth;trCv.height=innerHeight};fit();addEventListener('resize',fit)}
+}
+const TRC=n=>n===1?[PR.kit.c1,PR.kit.c2]:n===2?['#ffd23f','#ff9a1a']:n===3?['#9ae9ff','#ffffff']:n===4?['#ff4d4d','#ffd23f','#39ff14','#00b3ff','#b98cff']:n===5?['#ff2e88','#00e5ff']:['#ffffff','#cfefff'];
+addEventListener('pointermove',e=>{
+  if(!trCv||!player.hidden)return;const n=PR.kit.tr,cs=TRC(n);
+  for(let i=0;i<(n===1?3:2);i++)trP.push({x:e.clientX+(Math.random()-.5)*(n===1?14:8),y:e.clientY+(Math.random()-.5)*(n===1?14:8),vx:(Math.random()-.5)*(n===2?2.4:.6),vy:n===6?Math.random()*1.2+.4:n===3?-Math.random()*1.2:(Math.random()-.5)*.6,r:n===3?3+Math.random()*4:n===1?2+Math.random()*3:1.5+Math.random()*2.5,c:cs[(Math.random()*cs.length)|0],a:1,k:n});
+  if(trP.length>260)trP.splice(0,trP.length-260);if(!trRaf)trRaf=requestAnimationFrame(trDraw);
+},{passive:true});
+function trDraw(){
+  trRaf=0;if(!trCv)return;trCx.clearRect(0,0,trCv.width,trCv.height);
+  trP=trP.filter(p=>(p.a-=p.k===3?.022:.035)>0);
+  for(const p of trP){p.x+=p.vx;p.y+=p.vy;trCx.globalAlpha=Math.max(0,p.a);
+    if(p.k===3){trCx.strokeStyle=p.c;trCx.lineWidth=1.5;trCx.beginPath();trCx.arc(p.x,p.y,p.r,0,7);trCx.stroke()}
+    else{trCx.fillStyle=p.c;if(p.k===5){trCx.shadowColor=p.c;trCx.shadowBlur=8}else trCx.shadowBlur=0;trCx.beginPath();trCx.arc(p.x,p.y,p.r,0,7);trCx.fill()}}
+  trCx.globalAlpha=1;trCx.shadowBlur=0;if(trP.length)trRaf=requestAnimationFrame(trDraw);
+}
 /* the cellar doors on the sidewalk: knock and they blow open with a boom and a cloud of smoke */
 let trapBusy=false;
 function boom(){
