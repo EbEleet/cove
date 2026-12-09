@@ -181,10 +181,12 @@
       </div>
       <div class="kit-pick">
         <h4 id="kiL">Icons</h4><div class="kit-ics" id="kitIcs" role="group" aria-labelledby="kiL"></div>
-        <h4 id="kc1L">Color 1</h4><div class="caps" id="kitC1" role="group" aria-labelledby="kc1L"></div>
-        <h4 id="kc2L">Color 2</h4><div class="caps" id="kitC2" role="group" aria-labelledby="kc2L"></div>
+        <h4 id="kc1L">Color 1 <small>body</small></h4><div class="caps" id="kitC1" role="group" aria-labelledby="kc1L"></div>
+        <h4 id="kc2L">Color 2 <small>details</small></h4><div class="caps" id="kitC2" role="group" aria-labelledby="kc2L"></div>
+        <h4 id="kgL">Glow</h4><div class="kit-gl" id="kitGl" role="group" aria-labelledby="kgL"></div>
+        <h4 id="kfL">Card frame</h4><div class="kit-gl" id="kitFr" role="group" aria-labelledby="kfL"></div>
       </div>
-      <p class="pf-sub">Colors cover your whole kit. More icons and colors are coming to the shop.</p>
+      <p class="pf-sub">Colors and glow cover your whole kit, and everyone sees them on the boards. Locked icons and colors are in the <a href="#shop" data-go="shop">shop</a>.</p>
     </section>
   </div>
   <div class="pf-more">
@@ -218,11 +220,12 @@
     <div class="bd-sign"><h2 id="shopH" tabindex="-1">Shop</h2><span>Corner store &middot; Est. 2026</span></div>
     <div class="awn" aria-hidden="true"></div>
     <div class="bd-win">
-      <div class="bd-shut" aria-hidden="true"><b>Opening soon</b><i></i></div>
-      <ul class="shelf" id="shelf"></ul>
+      <div class="bd-shut" aria-hidden="true"><b>Open</b><i></i></div>
+      <div class="sh-top"><p class="wallet" id="wallet"></p><div class="aisles" id="aisles" role="tablist" aria-label="Shop aisles"></div></div>
+      <ul class="shelf" id="shelf" role="tabpanel"></ul>
     </div>
   </div>
-  <p class="bd-note">Nothing's for sale yet. When the shop opens, you'll unlock new icons, kit colors, card frames and more by playing.</p>
+  <p class="bd-note">Every XP you earn also puts a coin in your pocket, and spending coins never takes away XP or levels. What you buy goes straight into your icon kit on the Profile page.</p>
 </div></section>
 </div>
 
@@ -282,7 +285,7 @@
     <p class="gt-small">Your progress saves to your account, so you can sign in on any Chromebook.</p>
   </div>
 </div>
-<div class="peek" id="peek" hidden><div class="pk-card" role="dialog" aria-modal="true" aria-labelledby="pkT"><button class="pk-x" id="pkX" type="button" aria-label="Close">&times;</button><div id="pkBody"></div></div></div>
+<div class="peek" id="peek" hidden><div class="pk-card frm" data-fr="0" role="dialog" aria-modal="true" aria-labelledby="pkT"><button class="pk-x" id="pkX" type="button" aria-label="Close">&times;</button><div id="pkBody"></div></div></div>
 <div id="rew" aria-live="polite"></div>
 <div id="newsDlg" hidden role="dialog" aria-modal="true" aria-labelledby="ndT">
   <form class="nd" id="ndForm" novalidate>
@@ -493,13 +496,20 @@ document.addEventListener('click',e=>{
    Saved in this browser only (localStorage). Games report finished runs to the hub with
    parent.postMessage({type:'cove:result', score, max, depth?, krill?}, '*') from inside their iframe. */
 const GKEY='cove-player-v1';
-const KC=['#f0ead4','#e2832f','#f2c230','#7cc46b','#3fc4b8','#4b8df0','#8a6cf0','#e85d9a','#e24a3b','#9aa0a6','#2b2622','#ffffff'];
-const KCN=['Cream','Orange','Yellow','Green','Teal','Blue','Purple','Pink','Red','Grey','Black','White'];
-function normKit(k,av){k=k&&typeof k==='object'?k:{};let set=Array.isArray(k.set)?k.set.map(n=>n|0).filter((n,i,a)=>n>=0&&n<9&&a.indexOf(n)===i).slice(0,4):[];
-  if(!set.length)set=[Math.min(8,Math.max(0,av|0))];for(const d of [0,3,5,7,1,2,4,6,8])if(set.length<4&&!set.includes(d))set.push(d);
-  const m=Math.min(3,Math.max(0,k.main|0));return{set,main:m,c1:KC.includes(k.c1)?k.c1:'#f0ead4',c2:KC.includes(k.c2)?k.c2:'#e2832f'}}
-const P0=()=>({v:1,tag:'',av:0,title:'',xp:0,plays:{},runs:0,days:[],best:{},last:'',stickers:{},mins:{d:'',n:0},sbest:0,kit:normKit(null,0),wins:{},ms:{},xd:{d:'',g:{},f:{}},pt:{}});
-const norm=o=>{const p=Object.assign(P0(),o&&typeof o==='object'?o:{});['plays','best','stickers','wins','ms','pt'].forEach(k=>{if(!p[k]||typeof p[k]!=='object'||Array.isArray(p[k]))p[k]={}});if(!p.xd||typeof p.xd!=='object'||!p.xd.g||!p.xd.f)p.xd={d:'',g:{},f:{}};if(!Array.isArray(p.days))p.days=[];if(!p.mins||typeof p.mins!=='object')p.mins={d:'',n:0};p.xp=Math.max(0,Math.floor(+p.xp||0));p.tag=String(p.tag||'').slice(0,12);p.kit=normKit(p.kit,p.av);p.av=p.kit.set[p.kit.main];p.v=1;delete p.updated;delete p.uname;return p};
+const KC=['#f0ead4','#e2832f','#f2c230','#7cc46b','#3fc4b8','#4b8df0','#8a6cf0','#e85d9a','#e24a3b','#9aa0a6','#2b2622','#ffffff',
+  '#39ff14','#ff2e88','#00b3ff','#b6f23a','#e8b923','#8ef0c8','#c3a6ff','#ff7a59','#1f2f6b','#7a1f2b','#1f5a3a','#8fd3ff','#7a4a2a'];
+const KCN=['Cream','Orange','Yellow','Green','Teal','Blue','Purple','Pink','Red','Grey','Black','White',
+  'Neon green','Hot pink','Electric blue','Lime','Gold','Mint','Lavender','Coral','Navy','Maroon','Forest','Sky','Brown'];
+/* glows (behind the icon) and card frames (around your player card) */
+const GL=[null,'#ffffff','#ffe14d','#4df3ff','#ff5ec8','#6dff6d','#ff4d4d','#b98cff'];
+const GLN=['None','White','Yellow','Cyan','Pink','Green','Red','Purple'];
+const FRN=['None','Caution','Camo','Fire','Chrome','Gold','Neon','Holo'];
+const N_ICONS=32;
+function normKit(k,av){k=k&&typeof k==='object'?k:{};let set=Array.isArray(k.set)?k.set.map(n=>n|0).filter((n,i,a)=>n>=0&&n<N_ICONS&&a.indexOf(n)===i).slice(0,4):[];
+  if(!set.length)set=[Math.min(N_ICONS-1,Math.max(0,av|0))];for(const d of [0,3,5,7,1,2,4,6,8])if(set.length<4&&!set.includes(d))set.push(d);
+  const m=Math.min(3,Math.max(0,k.main|0));const sm=n=>Math.min(7,Math.max(0,n|0));return{set,main:m,c1:KC.includes(k.c1)?k.c1:'#f0ead4',c2:KC.includes(k.c2)?k.c2:'#e2832f',gl:sm(k.gl),fr:sm(k.fr)}}
+const P0=()=>({v:1,tag:'',av:0,title:'',xp:0,plays:{},runs:0,days:[],best:{},last:'',stickers:{},mins:{d:'',n:0},sbest:0,kit:normKit(null,0),wins:{},ms:{},xd:{d:'',g:{},f:{}},pt:{},own:{},spent:0});
+const norm=o=>{const p=Object.assign(P0(),o&&typeof o==='object'?o:{});['plays','best','stickers','wins','ms','pt','own'].forEach(k=>{if(!p[k]||typeof p[k]!=='object'||Array.isArray(p[k]))p[k]={}});p.spent=Math.max(0,Math.floor(+p.spent||0));if(!p.xd||typeof p.xd!=='object'||!p.xd.g||!p.xd.f)p.xd={d:'',g:{},f:{}};if(!Array.isArray(p.days))p.days=[];if(!p.mins||typeof p.mins!=='object')p.mins={d:'',n:0};p.xp=Math.max(0,Math.floor(+p.xp||0));p.tag=String(p.tag||'').slice(0,12);p.kit=normKit(p.kit,p.av);p.av=p.kit.set[p.kit.main];p.v=1;delete p.updated;delete p.uname;return p};
 const readLocal=k=>{try{const o=JSON.parse(store.get(k)||'null');if(o&&o.v===1)return norm(o)}catch(e){}return null};
 /* ACCT.on: null while checking, true when COVE Accounts work, false when they're off or unreachable */
 const ACCT={on:null,user:null};
@@ -546,13 +556,98 @@ const ICON={
   grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/>',
   drop:'<path d="M12 3c3.5 4.5 6 7.8 6 11a6 6 0 0 1-12 0c0-3.2 2.5-6.5 6-11z"/>',
   share:'<path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/>',
+  coin:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/>',
   krill:'<path d="M20 9c-1-3.5-5-5-9-3.5S4.5 11 5 15c.3 2.6 2.4 4 4.6 3.6"/><path d="M9.5 18.6 6 21M7.2 17.8 4 19M11.5 9.5l1.5 2M14.5 8.2l1.2 2.3M17.4 8.4l.6 2.3M20 9l2-3.5M20 9l2.2-.5"/>'
 };
 const kitStyle=()=>'--k1:'+PR.kit.c1+';--k2:'+PR.kit.c2;
-const kitIco=i=>'<span class="kit" style="'+kitStyle()+'">'+ico(AVS[i]||'can')+'</span>';
+const kitIco=(i,gl)=>'<span class="kit" style="'+kitStyle()+'">'+cubeSvg(i,GL[gl==null?PR.kit.gl:gl])+'</span>';
 const ico=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICON[k]||ICON.star)+'</svg>';
-const AVS=['can','crown','bolt','star','flame','wave','ghost','fish','pad'];
-const AV_NAMES=['Spray can','Crown','Lightning','Star','Flame','Wave','Ghost','Fish','Controller'];
+/* ---------- icons: cubes in color 1 (body) and color 2 (details), with a black outline. The first 9 are free; the rest are in the shop ---------- */
+const lnS='stroke="#111" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"';
+const ck2='fill="var(--k2)" '+lnS;
+const ck1='fill="var(--k1)" '+lnS;
+const cdk='fill="#111"';
+const cEye=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" '+cdk+'/><rect x="'+(x+1)+'" y="'+(y+1)+'" width="'+Math.max(1.6,w*.3)+'" height="'+Math.max(1.6,h*.3)+'" fill="#fff"/>';
+const cEyes=(y,s,gap)=>{s=s||6;gap=gap||6;const x0=20-gap/2-s;return cEye(x0,y,s,s)+cEye(20+gap/2,y,s,s)};
+const CUBE=[
+ /* 0 spray can */
+ '<rect x="14" y="14" width="12" height="19" rx="2" '+ck2+'/><rect x="14" y="20" width="12" height="7" '+cdk+'/><rect x="16.5" y="9.5" width="7" height="5" rx="1" '+cdk+'/><path d="M24 11.5h4.5" '+lnS+' fill="none"/><circle cx="31.5" cy="8.5" r="1.3" '+cdk+'/><circle cx="32" cy="13" r="1.1" '+cdk+'/><circle cx="29.5" cy="7" r="1" '+cdk+'/>',
+ /* 1 crown */
+ '<path d="M7 17V7l6 5 7-6 7 6 6-5v10z" '+ck2+'/><circle cx="20" cy="11.5" r="1.8" fill="#fff"/>'+cEyes(21,6,6)+'<path d="M15 31h10" '+lnS+' fill="none"/>',
+ /* 2 lightning */
+ '<path d="M24 4 9 22h9l-4 14 17-20h-9l4-12z" '+ck2+'/>',
+ /* 3 star */
+ '<path d="m20 5.5 4.3 9 9.8 1.2-7.2 6.7 1.9 9.7-8.8-4.8-8.8 4.8 1.9-9.7-7.2-6.7 9.8-1.2z" '+ck2+'/><rect x="15.5" y="16" width="3" height="5" '+cdk+'/><rect x="21.5" y="16" width="3" height="5" '+cdk+'/>',
+ /* 4 flame */
+ '<path d="M20 36c7 0 12-4.4 12-10.6 0-5.6-4-9-6.8-12.4-.6 3-2 4.8-3.8 5.4C22 12 20 7 16 4c.4 5.2-8 9.8-8 19.4C8 31.6 13 36 20 36z" '+ck2+'/><path d="M20 36c3.3 0 5.5-2.2 5.5-5.2 0-2.6-2-4.4-3.4-6-.4 1.5-1.2 2.4-2.1 2.6.1-2.4-1-4.6-2.9-6 .1 2.6-3.6 4.6-3.6 9.2 0 3 2.6 5.4 6.5 5.4z" fill="var(--k1)" '+lnS+'/>',
+ /* 5 wave */
+ cEyes(9,6,8)+'<path d="M3.5 24c3.5-4 7-4 10.5 0s7 4 10.5 0 7-4 12 0v13h-33z" '+ck2+'/><path d="M3.5 31c3.5-3 7-3 10.5 0s7 3 10.5 0 7-3 12 0" '+lnS+' fill="none"/>',
+ /* 6 ghost */
+ '<path d="M9 34V17a11 11 0 0 1 22 0v17l-3.7-3-3.6 3-3.7-3-3.6 3-3.7-3z" '+ck2+'/><ellipse cx="16" cy="17" rx="2.4" ry="3.4" '+cdk+'/><ellipse cx="24" cy="17" rx="2.4" ry="3.4" '+cdk+'/><ellipse cx="20" cy="25" rx="2" ry="2.6" '+cdk+'/>',
+ /* 7 fish */
+ '<path d="M10 20c4-6 9-9 14-9 4.5 0 8 3.4 10 9-2 5.6-5.5 9-10 9-5 0-10-3-14-9z" '+ck2+'/><path d="M10 20 4.5 14v12z" '+ck2+'/><circle cx="27" cy="18" r="2.4" '+cdk+'/><circle cx="27.6" cy="17.3" r=".8" fill="#fff"/><path d="M19 15c1.6 3 1.6 7 0 10" '+lnS+' fill="none"/>',
+ /* 8 controller */
+ '<path d="M12 12h16a7 7 0 0 1 7 7v5.5a5 5 0 0 1-9 3L24 25h-8l-2 2.5a5 5 0 0 1-9-3V19a7 7 0 0 1 7-7z" '+ck2+'/><path d="M12 16v6M9 19h6" '+lnS+' fill="none"/><circle cx="26" cy="17.5" r="1.7" '+cdk+'/><circle cx="29.5" cy="21" r="1.7" '+cdk+'/>',
+ /* 9 shades */
+ '<path d="M5 14h30v3l-2 0-1.5 6.5a2 2 0 0 1-2 1.5h-5a2 2 0 0 1-2-1.5L21 17h-2l-1.5 6.5a2 2 0 0 1-2 1.5h-5a2 2 0 0 1-2-1.5L7 17H5z" '+cdk+'/><path d="M10 17.5l4 0-.6 2.5h-3z" fill="var(--k2)"/><path d="M24 17.5l4 0-.6 2.5h-3z" fill="var(--k2)"/><path d="M16 30.5c3 1.6 6 1.6 9-1" '+lnS+' fill="none"/>',
+ /* 10 grin */
+ '<path d="M9 12l7 3M31 12l-7 3" '+lnS+' fill="none"/>'+cEyes(15,5,8)+'<path d="M8 24h24v4a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6z" fill="#fff" '+lnS+'/><path d="M8 28.5h24M14 24v10M20 24v10M26 24v10" '+lnS+' fill="none"/>',
+ /* 11 cyclops */
+ '<circle cx="20" cy="18" r="10" fill="#fff" '+lnS+'/><circle cx="20" cy="18" r="6" '+ck2+'/><circle cx="20" cy="18" r="3" '+cdk+'/><circle cx="18.6" cy="16.4" r="1.2" fill="#fff"/><path d="M14 32h12" '+lnS+' fill="none"/>',
+ /* 12 robot */
+ '<rect x="8" y="9" width="24" height="12" rx="3" '+ck2+'/><circle cx="14.5" cy="15" r="2.6" fill="#fff" '+lnS+'/><circle cx="25.5" cy="15" r="2.6" fill="#fff" '+lnS+'/><rect x="11" y="25" width="18" height="7" rx="1.5" '+ck2+'/><path d="M15 25v7M20 25v7M25 25v7" '+lnS+' fill="none"/>',
+ /* 13 visor */
+ '<rect x="3.5" y="12" width="33" height="11" '+ck2+'/><rect x="8" y="16" width="24" height="3" '+cdk+'/><rect x="3.5" y="28" width="33" height="3" '+cdk+'/>',
+ /* 14 split */
+ '<path d="M36.5 7v26.5a3 3 0 0 1-3 3H7z" '+ck2+'/>'+cEye(9,10,6,6)+cEye(19,10,6,6),
+ /* 15 chevron */
+ '<path d="M6 8l10 12-10 12h7l10-12L13 8z" '+ck2+'/><path d="M19 8l10 12-10 12h7l10-12L26 8z" '+ck2+'/>',
+ /* 16 brick */
+ '<path d="M3.5 12.5h33M3.5 20.5h33M3.5 28.5h33M14 3.5v9M28 3.5v9M9 12.5v8M22 12.5v8M33 12.5v8M14 20.5v8M28 20.5v8M9 28.5v8M22 28.5v8" '+lnS+' fill="none"/><rect x="15.5" y="14" width="5" height="5" fill="var(--k2)"/><rect x="24" y="30" width="7" height="5" fill="var(--k2)"/><rect x="5" y="22" width="7.5" height="5" fill="var(--k2)"/>',
+ /* 17 drip */
+ '<path d="M3.5 3.5h33v9c-2 0-2.5 1.5-2.5 4v6a2.5 2.5 0 0 1-5 0v-7c0-2-1-3-2.5-3s-2.5 1-2.5 3v13a2.5 2.5 0 0 1-5 0V16c0-2-1-3.5-3-3.5s-3 1.5-3 3.5v4a2.5 2.5 0 0 1-5 0v-4c0-2.3-1-3.5-4.5-3.5z" '+ck2+'/>'+cEye(9,24,5,5)+cEye(27,28,5,5),
+ /* 18 boombox */
+ '<path d="M12 10V6.5h16V10" '+lnS+' fill="none"/><rect x="5" y="10" width="30" height="22" rx="3" '+ck2+'/><circle cx="13" cy="22" r="5" fill="var(--k1)" '+lnS+'/><circle cx="27" cy="22" r="5" fill="var(--k1)" '+lnS+'/><circle cx="13" cy="22" r="1.8" '+cdk+'/><circle cx="27" cy="22" r="1.8" '+cdk+'/><rect x="17.5" y="13" width="5" height="3" '+cdk+'/>',
+ /* 19 headphones */
+ '<path d="M8 22v-4a12 12 0 0 1 24 0v4" fill="none" stroke="#111" stroke-width="5"/><path d="M8 22v-4a12 12 0 0 1 24 0v4" fill="none" stroke="var(--k2)" stroke-width="2"/><rect x="4.5" y="20" width="7" height="12" rx="2.5" '+ck2+'/><rect x="28.5" y="20" width="7" height="12" rx="2.5" '+ck2+'/>'+cEye(15,21,4,5)+cEye(21,21,4,5),
+ /* 20 cat */
+ '<path d="M3.5 3.5 13 3.5 3.5 13z" '+ck2+'/><path d="M36.5 3.5 27 3.5 36.5 13z" '+ck2+'/><path d="M12 19q3-3 6 0M22 19q3-3 6 0" '+lnS+' fill="none"/><path d="M18 24l2 2 2-2z" '+cdk+' '+lnS+'/><path d="M20 26c-1 2.5-3.5 3-5 1.5M20 26c1 2.5 3.5 3 5 1.5M4 24l7 1M4 29l7-1.5M36 24l-7 1M36 29l-7-1.5" '+lnS+' fill="none"/>',
+ /* 21 diamond */
+ '<path d="M12 9h16l6 8-14 17L6 17z" '+ck2+'/><path d="M6 17h28M16 9l-3 8 7 17 7-17-3-8" '+lnS+' fill="none"/><path d="M13.5 12l-2.3 3.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+ /* 22 krill */
+ '<path d="M30 12c-3-5-10-6-15-3s-7 9-5 14c1.6 4 5.5 6 9.5 5" fill="none" stroke="#111" stroke-width="9" stroke-linecap="round"/><path d="M30 12c-3-5-10-6-15-3s-7 9-5 14c1.6 4 5.5 6 9.5 5" fill="none" stroke="var(--k2)" stroke-width="4.6" stroke-linecap="round"/><path d="M14.5 13l3 3M11.5 18.5l3.8 1.5M12.5 24.5l3.6-.8" '+lnS+' fill="none"/><path d="M19.5 28l-2.5 6.5 5-3.5 2.5 4.5 1-6" '+ck2+'/><circle cx="27.2" cy="11" r="1.6" '+cdk+'/><path d="M31 11.5 35 6M31 13l4.5-1" '+lnS+' fill="none"/>',
+ /* 23 puffer */
+ '<path d="M20 5.5l2.5 4 4-2.5.5 4.6 4.6-.6-1.6 4.4 4.5 1.6-3.6 3 3.6 3-4.5 1.6 1.6 4.4-4.6-.6-.5 4.6-4-2.5-2.5 4-2.5-4-4 2.5-.5-4.6-4.6.6 1.6-4.4L5 23l3.6-3L5 17l4.5-1.6L7.9 11l4.6.6.5-4.6 4 2.5z" '+ck2+'/><circle cx="20" cy="20" r="9" fill="var(--k1)" '+lnS+'/><circle cx="16.5" cy="18" r="2" '+cdk+'/><circle cx="23.5" cy="18" r="2" '+cdk+'/><ellipse cx="20" cy="24" rx="2.2" ry="1.6" '+cdk+'/>',
+ /* 24 bomb */
+ '<circle cx="18" cy="23" r="10.5" '+ck2+'/><rect x="21" y="9.5" width="7" height="5" rx="1" transform="rotate(40 24.5 12)" '+cdk+'/><path d="M27 8.5c1.5-2.5 4-3 6-1" '+lnS+' fill="none"/><path d="M33 4.5v3M35.5 7H32.5M34.8 5.2l-2 2" stroke="#ffd23f" stroke-width="2" stroke-linecap="round"/><path d="M12 19.5a7 7 0 0 1 4-4" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/>',
+ /* 25 checker */
+ '<path d="M3.5 3.5h8.5v8.5H3.5zM20.5 3.5H29V12h-8.5zM12 12h8.5v8.5H12zM29 12h7.5v8.5H29zM3.5 20.5H12V29H3.5zM20.5 20.5H29V29h-8.5zM12 29h8.5v7.5H12zM29 29h7.5v7.5H29z" fill="var(--k2)"/><path d="M12 3.5v33M20.5 3.5v33M29 3.5v33M3.5 12h33M3.5 20.5h33M3.5 29h33" stroke="#111" stroke-width="1.4"/>',
+ /* 26 pin */
+ '<path d="M20 35s-10-10.5-10-18a10 10 0 0 1 20 0c0 7.5-10 18-10 18z" '+ck2+'/><circle cx="20" cy="17" r="4" fill="var(--k1)" '+lnS+'/>',
+ /* 27 flag */
+ '<path d="M10 35V5" stroke="#111" stroke-width="3" stroke-linecap="round"/><path d="M11 6h22v16H11z" fill="#fff" '+lnS+'/><path d="M11 6h5.5v4H11zM22 6h5.5v4H22zM16.5 10H22v4h-5.5zM27.5 10H33v4h-5.5zM11 14h5.5v4H11zM22 14h5.5v4H22zM16.5 18H22v4h-5.5zM27.5 18H33v4h-5.5z" fill="var(--k2)"/><path d="M11 6h22v16H11z" fill="none" '+lnS+'/>',
+ /* 28 tower */
+ '<path d="M8 36.5V10h4.5v4h4v-4h7v4h4v-4H32v26.5z" '+ck2+'/><path d="M16 36.5v-8a4 4 0 0 1 8 0v8z" '+cdk+'/><rect x="17.5" y="18.5" width="5" height="4" '+cdk+'/>',
+ /* 29 skull */
+ '<path d="M8 19a12 12 0 0 1 24 0c0 4-1.6 6.4-3.5 7.5V31a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-4.5C9.6 25.4 8 23 8 19z" '+ck2+'/><circle cx="15" cy="19.5" r="3.4" '+cdk+'/><circle cx="25" cy="19.5" r="3.4" '+cdk+'/><path d="M20 24l-1.8 3h3.6z" '+cdk+'/><path d="M16 33v-3M20 33v-3M24 33v-3" '+lnS+' fill="none"/>',
+ /* 30 moon */
+ '<path d="M24 6a14 14 0 1 0 10 22A11 11 0 0 1 24 6z" '+ck2+'/><path d="M30 8.5l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1zM33 19l.7 1.4 1.4.7-1.4.7-.7 1.4-.7-1.4-1.4-.7 1.4-.7z" fill="#fff" stroke="#111" stroke-width="1"/><rect x="13" y="18" width="3" height="4.5" '+cdk+'/><path d="M13 27c2 1.5 4.5 1.5 6.5 0" '+lnS+' fill="none"/>',
+ /* 31 target */
+ '<rect x="8.5" y="8.5" width="23" height="23" rx="1.5" '+ck2+'/><rect x="13.5" y="13.5" width="13" height="13" rx="1" fill="var(--k1)" '+lnS+'/><rect x="17.5" y="17.5" width="5" height="5" '+cdk+'/>'
+];
+const CUBE_NAMES=['Spray can','Crown','Lightning','Star','Flame','Wave','Ghost','Fish','Controller','Shades','Grin','Cyclops','Robot','Visor','Split','Chevron','Brick','Drip','Boombox','Headphones','Cat','Diamond','Krill','Puffer','Bomb','Checker','Pin','Flag','Tower','Skull','Moon','Target'];
+/* glow (optional) goes behind the body */
+function cubeSvg(n,glow){
+  return '<svg class="cube" viewBox="-2 -2 44 44" aria-hidden="true">'
+   +(glow?'<rect x="3" y="3" width="34" height="34" rx="3" fill="none" stroke="'+glow+'" stroke-width="7.5"/>':'')
+   +'<rect x="3" y="3" width="34" height="34" rx="3" fill="var(--k1)"/>'+(CUBE[n]||CUBE[0])
+   +'<rect x="3" y="3" width="34" height="34" rx="3" fill="none" stroke="#111" stroke-width="3"/></svg>';
+}
+const AV_NAMES=CUBE_NAMES;
+/* the icon others see: icon, both colors, glow and card frame packed in one number */
+const avCode=()=>{const k=PR.kit;return (PR.av&63)|((KC.indexOf(k.c1)+1)<<6)|((KC.indexOf(k.c2)+1)<<11)|((k.gl&7)<<16)|((k.fr&7)<<19)};
+const avDec=v=>{v=Math.max(0,v|0);return{i:Math.min(N_ICONS-1,v&63),c1:KC[((v>>6)&31)-1]||KC[0],c2:KC[((v>>11)&31)-1]||KC[1],gl:(v>>16)&7,fr:(v>>19)&7}};
+const avIco=v=>{const d=avDec(v);return '<span class="kit" style="--k1:'+d.c1+';--k2:'+d.c2+'">'+cubeSvg(d.i,GL[d.gl])+'</span>'};
 
 /* levels: level 2 comes fast, each level after needs 20 more XP than the last */
 const need=L=>40+20*(L-1);
@@ -576,6 +671,7 @@ const STK=[
   {id:'krill',n:'One in a Krillion',how:'Land a one-in-a-krillion answer',r:'r',i:'gem',xp:20},
   {id:'week',n:'Full week',how:'Keep a 5-day school streak',r:'r',i:'flame',xp:25,p:()=>[Math.min(streak().cur,5),5]},
   {id:'wall',n:'Wall walker',how:'Play every game on the wall',r:'r',i:'grid',xp:20,p:()=>{const r=released();return[r.filter(g=>PR.plays[g.code]).length,r.length]}},
+  {id:'buy',n:'Customer',how:'Buy something in the shop',r:'c',i:'coin',xp:10},
   {id:'hadal',n:'Hadal zone',how:'Reach 5,000 m in one Krillion dive',r:'u',i:'crown',xp:40,p:()=>[Math.min((PR.best[KRILL]||{}).depth||0,5000),5000,' m']}
 ];
 const RAR={c:'Common',r:'Rare',u:'Ultra rare'};
@@ -812,7 +908,7 @@ function cardHTML(){
   const fav=Object.entries(PR.plays).sort((a,b)=>b[1]-a[1])[0],favG=fav&&GAMES.find(g=>g.code===fav[0]);
   const got=STK.filter(s=>PR.stickers[s.id]).sort((a,b)=>PR.stickers[b.id]<PR.stickers[a.id]?-1:1).slice(0,4);
   const top=PR.tag
-    ?'<div class="pc-hello"><div class="pc-hb" aria-hidden="true"><b>Hello</b><small>my name is</small></div><div class="pc-top"><span class="pc-av">'+kitIco(PR.av)+'</span><div class="pc-who"><b class="pc-name n-'+(PR.tag.length<=7?'s':PR.tag.length<=10?'m':'l')+'">'+esc(PR.tag)+'</b><small class="pc-sub">'+esc(titleNow())+(ACCT.user?' · @'+esc(ACCT.user.uname):' · Guest')+'</small></div></div></div>'
+    ?'<div class="pc-hello frm" data-fr="'+PR.kit.fr+'"><div class="pc-hb" aria-hidden="true"><b>Hello</b><small>my name is</small></div><div class="pc-top"><span class="pc-av">'+kitIco(PR.av)+'</span><div class="pc-who"><b class="pc-name n-'+(PR.tag.length<=7?'s':PR.tag.length<=10?'m':'l')+'">'+esc(PR.tag)+'</b><small class="pc-sub">'+esc(titleNow())+(ACCT.user?' · @'+esc(ACCT.user.uname):' · Guest')+'</small></div></div></div>'
     :'<button class="pc-hello" type="button" data-pedit><span class="pc-hb" aria-hidden="true"><b>Hello</b><small>my name is</small></span><span class="pc-blank"><b>Write your tag</b><small>Pick a tag and an icon for +10 XP</small></span></button>';
   return top+'<div class="pc-slip">'
    +'<div class="pc-lv"><span class="pc-lvn">LV '+lv.L+'</span><span class="pc-bar" role="progressbar" aria-label="XP toward level '+(lv.L+1)+'" aria-valuemin="0" aria-valuemax="'+lv.need+'" aria-valuenow="'+lv.have+'"><i style="width:'+Math.max(3,lv.have/lv.need*100).toFixed(1)+'%"></i></span><span class="pc-xp">'+lv.have+'/'+lv.need+'</span></div>'
@@ -826,6 +922,7 @@ function renderProfile(){
   ['#pcard','#pcard2'].forEach(s=>{const el=$(s);if(el)el.innerHTML=cardHTML()});
   const ta=$('#tabProfile .tb-av');if(ta)ta.innerHTML=kitIco(PR.av);
   if(TAB==='profile')renderMe();
+  if(TAB==='shop')renderShop();
   try{renderXPGuide()}catch(e){}
 }
 function renderBook(){
@@ -853,7 +950,7 @@ function renderMe(){
   $('#mePick').innerHTML=k.set.map((n,i)=>'<button type="button" class="mp-b" data-main="'+i+'" aria-pressed="'+(i===k.main)+'" aria-label="Use icon '+(i+1)+': '+AV_NAMES[n]+'">'+kitIco(n)+'</button>').join('');
   $('#meUn').innerHTML=ACCT.user?'<b>@'+esc(ACCT.user.uname)+'</b><small>username, picked when you signed up</small>':'<b>Guest</b><small>sign in to keep a username</small>';
   $('#meXp').innerHTML='<div class="me-lv"><b>LV '+lv.L+'</b><span class="me-bar" role="progressbar" aria-label="XP toward level '+(lv.L+1)+'" aria-valuemin="0" aria-valuemax="'+lv.need+'" aria-valuenow="'+lv.have+'"><i style="width:'+Math.max(3,lv.have/lv.need*100).toFixed(1)+'%"></i></span><small>'+lv.have+'/'+lv.need+' XP</small></div>'
-    +'<dl class="me-st"><div><dt>XP</dt><dd>'+num(PR.xp)+'</dd></div><div><dt>Played</dt><dd>'+num(Object.values(PR.plays).reduce((a,b)=>a+b,0))+'</dd></div><div><dt>Streak</dt><dd>'+st.cur+'d</dd></div><div><dt>Stickers</dt><dd><a href="#book" data-go="profile" data-sec="book">'+Object.keys(PR.stickers).length+'/'+STK.length+'</a></dd></div></dl>'
+    +'<dl class="me-st"><div><dt>XP</dt><dd>'+num(PR.xp)+'</dd></div><div><dt>Coins</dt><dd><a href="#shop" data-go="shop">'+num(coins())+'</a></dd></div><div><dt>Played</dt><dd>'+num(Object.values(PR.plays).reduce((a,b)=>a+b,0))+'</dd></div><div><dt>Streak</dt><dd>'+st.cur+'d</dd></div><div><dt>Stickers</dt><dd><a href="#book" data-go="profile" data-sec="book">'+Object.keys(PR.stickers).length+'/'+STK.length+'</a></dd></div></dl>'
     +'<button class="btn ghost sm me-share" type="button" data-pshare>Copy my card</button>';
   $('#mePod').innerHTML='<div><dt>Pod</dt><dd>'+(SOC&&SOC.pod?esc(SOC.pod.name)+'<small>'+SOC.pod.n+'/'+SOC.pod.max+' · '+num(SOC.pod.score)+' XP</small>':'No pod yet<small>join or start one in Online</small>')+'</dd></div><div><dt>Favorite game</dt><dd>'+(fav?esc(fav.title):'None yet')+'</dd></div><div><dt>World placement</dt><dd>'+(kb.rk&&ACCT.user?'<span class="pl-b"><span class="pl-g">'+kThumb()+'</span>#'+kb.rk.r+'</span>':'---')+'</dd></div>';
   /* your five: games with a best first, then the ones you open most */
@@ -871,16 +968,28 @@ function renderKit(){
   const k=PR.kit,b=$('#booth');if(!b)return;b.setAttribute('style',kitStyle());
   $('#kitBig').innerHTML=kitIco(k.set[kSlot]);$('#kitSlotN').textContent='Icon '+(kSlot+1)+(kSlot===k.main?' · your icon':'');
   $('#kitSlots').innerHTML=k.set.map((n,i)=>'<button type="button" class="ks" data-ks="'+i+'" aria-pressed="'+(i===kSlot)+'">'+kitIco(n)+'<b>Icon '+(i+1)+'</b>'+(i===k.main?'<small>yours</small>':'')+'</button>').join('');
-  $('#kitIcs').innerHTML=AVS.map((a,n)=>{const at=k.set.indexOf(n);return '<button type="button" class="ki" data-ki="'+n+'" aria-pressed="'+(k.set[kSlot]===n)+'" aria-label="'+AV_NAMES[n]+(at>=0?', in slot '+(at+1):'')+'">'+ico(a)+(at>=0&&at!==kSlot?'<i aria-hidden="true">'+(at+1)+'</i>':'')+'</button>'}).join('');
-  ['c1','c2'].forEach(c=>{$('#kit'+c.toUpperCase()).innerHTML=KC.map((h,i)=>'<button type="button" class="cap" data-kc="'+c+'" data-h="'+h+'" style="--c:'+h+'" aria-pressed="'+(k[c]===h)+'" aria-label="'+KCN[i]+'"></button>').join('')});
+  $('#kitIcs').innerHTML=CUBE.map((_,n)=>{const own=owns('i'+n),at=k.set.indexOf(n);
+    return '<button type="button" class="ki'+(own?'':' lk')+'" data-ki="'+n+'" aria-pressed="'+(own&&k.set[kSlot]===n)+'" aria-label="'+AV_NAMES[n]+(own?(at>=0?', in slot '+(at+1):''):', locked: get it in the shop')+'" style="'+kitStyle()+'">'+cubeSvg(n)
+     +(own?(at>=0&&at!==kSlot?'<i aria-hidden="true">'+(at+1)+'</i>':''):'<em aria-hidden="true">'+LOCK+'</em>')+'</button>'}).join('');
+  ['c1','c2'].forEach(c=>{$('#kit'+c.toUpperCase()).innerHTML=KC.map((h,i)=>owns('c'+i)
+    ?'<button type="button" class="cap" data-kc="'+c+'" data-h="'+h+'" style="--c:'+h+'" aria-pressed="'+(k[c]===h)+'" aria-label="'+KCN[i]+'"></button>'
+    :'<button type="button" class="cap lk" data-shop="c'+i+'" style="--c:'+h+'" aria-label="'+KCN[i]+', locked: get it in the shop">'+LOCK+'</button>').join('')});
+  const opt=(kind,n,label,on,art)=>'<button type="button" class="kg" data-'+kind+'="'+n+'" aria-pressed="'+on+'">'+art+'<span>'+label+'</span></button>';
+  const gl=GL.map((_,n)=>n).filter(n=>owns('g'+n)),fr=FRN.map((_,n)=>n).filter(n=>owns('f'+n));
+  $('#kitGl').innerHTML=gl.map(n=>opt('kg',n,GLN[n],k.gl===n,kitIco(PR.av,n))).join('')+(gl.length<GL.length?'<a class="kg more" href="#shop" data-shopk="glow">'+(GL.length-gl.length)+' more in the shop</a>':'');
+  $('#kitFr').innerHTML=fr.map(n=>opt('kf',n,FRN[n],k.fr===n,'<span class="kg-fr frm" data-fr="'+n+'"></span>')).join('')+(fr.length<FRN.length?'<a class="kg more" href="#shop" data-shopk="frame">'+(FRN.length-fr.length)+' more in the shop</a>':'');
 }
 /* the icon on the leaderboards follows the slot you use, a moment after you stop changing it */
-function kitChanged(boards){saveP();renderProfile();if(boards){clearTimeout(kitT);kitT=setTimeout(fameCard,1500)}}
+function kitChanged(){saveP();renderProfile();clearTimeout(kitT);kitT=setTimeout(fameCard,1500)}
 document.addEventListener('click',e=>{
   const m=e.target.closest('[data-main]');if(m){PR.kit.main=+m.dataset.main;PR.av=PR.kit.set[PR.kit.main];kSlot=PR.kit.main;AU.tick();kitChanged(true);return}
   const s=e.target.closest('[data-ks]');if(s){kSlot=+s.dataset.ks;AU.tick();renderKit();return}
-  const ic=e.target.closest('[data-ki]');if(ic){const n=+ic.dataset.ki,k=PR.kit,j=k.set.indexOf(n);if(j===kSlot)return;if(j>=0)k.set[j]=k.set[kSlot];k.set[kSlot]=n;PR.av=k.set[k.main];AU.swap();kitChanged(kSlot===k.main||j===k.main);return}
-  const c=e.target.closest('[data-kc]');if(c){PR.kit[c.dataset.kc]=c.dataset.h;AU.tick();kitChanged(false)}
+  const ic=e.target.closest('[data-ki]');if(ic){const n=+ic.dataset.ki,k=PR.kit,j=k.set.indexOf(n);if(!owns('i'+n)){AU.tick();shopGo('i'+n);return}if(j===kSlot)return;if(j>=0)k.set[j]=k.set[kSlot];k.set[kSlot]=n;PR.av=k.set[k.main];AU.swap();kitChanged(kSlot===k.main||j===k.main);return}
+  const c=e.target.closest('[data-kc]');if(c){PR.kit[c.dataset.kc]=c.dataset.h;AU.tick();kitChanged();return}
+  const g=e.target.closest('[data-kg]');if(g){PR.kit.gl=+g.dataset.kg;AU.tick();kitChanged();return}
+  const f=e.target.closest('[data-kf]');if(f){PR.kit.fr=+f.dataset.kf;AU.tick();kitChanged();return}
+  const sp=e.target.closest('[data-shop]');if(sp){e.preventDefault();AU.tick();shopGo(sp.dataset.shop);return}
+  const sk=e.target.closest('[data-shopk]');if(sk){e.preventDefault();AU.tick();aisle=sk.dataset.shopk;nav('shop')}
 });
 $('#pdForm').addEventListener('submit',e=>{
   e.preventDefault();
@@ -1104,7 +1213,7 @@ const weekNo=()=>Math.floor((Date.now()/864e5+3)/7);
 const dayNo=()=>{const n=new Date();return Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(2026,0,1))/864e5)+1};
 const fameOn=()=>!!(ACCT.on===true&&window.COVE_ACCT&&COVE_ACCT.enabled&&COVE_ACCT.board);
 const onDevice=()=>!!(window.COVE_ACCT&&COVE_ACCT.board&&COVE_ACCT.board.scope==='device');
-const cardNow=()=>({tag:(PR.tag||(ACCT.user?ACCT.user.uname:'')||'Player').slice(0,12),av:PR.av|0,title:titleNow()});
+const cardNow=()=>({tag:(PR.tag||(ACCT.user?ACCT.user.uname:'')||'Player').slice(0,12),av:avCode(),title:titleNow()});
 function topPct(r,n){return n>1?Math.max(1,Math.ceil(r/n*100)):null}
 const placeLine=(r,n,who)=>n<=1?'First one on the wall':r===1?'Number one of '+num(n)+' '+who:topPct(r,n)<=50?'Top '+topPct(r,n)+'% of '+num(n)+' '+who:'#'+r+' of '+num(n)+' '+who;
 const brag=(r,n)=>n>1&&(r===1||topPct(r,n)<=50);
@@ -1513,6 +1622,7 @@ function ticker(){
 /* ---------- Online: news, pasted up as tear-off flyers ---------- */
 /* ---- Edit this list to post announcements (newest first) ---- */
 const POSTS=[
+ {d:'2026-12-09',tag:'Shop',title:'The shop is open',text:'Every XP you earn now puts a coin in your pocket. Spend them on new icons, colors, glows and card frames, or try your luck with a mystery crate. Icons got a glow-up too.'},
  {d:'2026-12-04',tag:'Games',title:'Three new games',text:'Puffer Party and BombParty have online rooms: make one, share the code, and everyone plays under their C0VE username. Levels saves your best runs. Finished runs and online matches earn XP.'},
  {d:'2026-12-04',tag:'Games',title:'Hold the Lagoon is here',text:'Build a reef of sea creatures and hold the giant clam from dawn to dark. Your progress and Lagoon Knowledge save to your account, and every run you finish earns XP.'},
  {d:'2026-12-04',tag:'Krillion',title:'The newest Krillion is here',text:'152 prompts now, from food and animals to movies, science, travel and a whole lot of sports. Your stats and streak carry over.'},
@@ -1541,7 +1651,7 @@ $('#newsBoard').addEventListener('click',e=>{if(e.target.closest('[data-newsall]
 /* ---------- Online: players, written on a clipboard. Each row shows their best world placement next to that game's icon ---------- */
 let plSeen=false,plBusy=0;const PEOPLE=new Map();
 const mine=uid=>!!(ACCT.user&&ACCT.user.uid===uid);
-const avOf=(uid,av)=>mine(uid)?kitIco(PR.av):'<span class="kit dflt">'+ico(AVS[av]||'can')+'</span>';
+const avOf=(uid,av)=>mine(uid)?kitIco(PR.av):avIco(av);
 const kThumb=()=>{const g=GAMES.find(x=>x.code===KRILL);return g?cover(g,true):ico('krill')};
 const placeB=p=>p.krk?'<span class="pl-b" title="Krillion world placement"><span class="pl-g">'+kThumb()+'</span>#'+p.krk+'</span>':'<span class="pl-b lv">LV '+lvl(p.xp||0).L+'</span>';
 async function loadPlayers(){socLoad();
@@ -1572,7 +1682,7 @@ function peekHTML(p){
 }
 async function peek(uid,from){
   let p=PEOPLE.get(uid);if(!p)return;pkFrom=from||null;
-  $('#pkBody').innerHTML=peekHTML(p);$('#peek').hidden=false;AU.tick();setTimeout(()=>$('#pkX').focus(),30);
+  $('#pkBody').innerHTML=peekHTML(p);$('.pk-card').dataset.fr=avDec(mine(p.uid)?avCode():p.av).fr;$('#peek').hidden=false;AU.tick();setTimeout(()=>$('#pkX').focus(),30);
   if((p.xp==null||!p.krk)&&fameOn()){
     const A=COVE_ACCT.board;
     try{const [x,k]=await Promise.all([memo('me|xp|all|'+uid,30e3,()=>A.mine('xp','all',uid)),memo('me|'+KRILL+'|all|'+uid,30e3,()=>A.mine(KRILL,'all',uid))]);
@@ -1715,19 +1825,96 @@ function wearCW(i){wear(i,true);AU.swap();checkStickers();saveP();renderProfile(
 document.addEventListener('click',e=>{const b=e.target.closest('.can[data-i]');if(b&&+b.dataset.i!==cur)wearCW(+b.dataset.i)});
 $('#cwBtn').addEventListener('click',()=>wearCW(cur+1));
 
-/* ---------- Shop: a corner store with the shutter half down ---------- */
-const SHOP=[['New icons','box'],['Kit colors','sheet'],['Card frames','frame'],['Tag styles','marker'],['Spray trails','can'],['Mystery crate','crate']];
-const SHOP_ART={
-  frame:'<rect x="14" y="14" width="52" height="72" rx="3" fill="var(--paper)"/><rect x="21" y="21" width="38" height="58" fill="none" stroke="var(--acc)" stroke-width="5"/><path d="M27 70l9-12 6 7 5-5 7 10z" fill="var(--blk)"/><circle cx="33" cy="35" r="4" fill="var(--blk)"/>',
-  marker:'<rect x="30" y="30" width="22" height="56" rx="4" fill="var(--paper)"/><rect x="30" y="50" width="22" height="18" fill="var(--acc)"/><rect x="31" y="8" width="20" height="24" rx="4" fill="var(--blk)"/><rect x="34" y="34" width="4" height="48" rx="2" fill="#fff" opacity=".35"/>',
-  can:'<rect x="36" y="8" width="8" height="6" rx="1.5" fill="#d9d6cf"/><path d="M25 26c0-8 6-12 15-12s15 4 15 12z" fill="var(--acc)"/><rect x="22" y="26" width="36" height="60" rx="6" fill="var(--paper)"/><rect x="22" y="44" width="36" height="22" fill="var(--blk)"/><rect x="26" y="30" width="4" height="52" rx="2" fill="#fff" opacity=".35"/>',
-  box:'<rect x="10" y="36" width="60" height="50" rx="3" fill="var(--blk)"/><path d="M10 36l8-12h44l8 12z" fill="var(--paper)"/><circle cx="40" cy="61" r="12" fill="var(--paper)"/><path d="m40 52 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="var(--acc)"/>',
-  sheet:'<g transform="rotate(-6 40 52)"><rect x="14" y="18" width="52" height="68" rx="4" fill="var(--white)"/><circle cx="30" cy="38" r="9" fill="var(--acc)"/><circle cx="51" cy="37" r="9" fill="#4b8df0"/><circle cx="30" cy="63" r="9" fill="#f2c230"/><circle cx="51" cy="62" r="9" fill="#e85d9a"/></g>',
-  crate:'<rect x="8" y="30" width="64" height="56" rx="2" fill="var(--blk)"/><path d="M8 48h64M8 67h64" stroke="rgba(0,0,0,.3)" stroke-width="3"/><text x="40" y="74" text-anchor="middle" font-family="Saira Stencil One,Impact,sans-serif" font-size="38" fill="var(--paper)">?</text>'
-};
+/* ---------- Shop: a corner store. Every XP you earn also puts a coin in your pocket; spending never takes XP away.
+   Bought items live in PR.own; PR.spent is everything spent so far, so coins = XP - spent. ---------- */
+const TIER={c:['Common',200],r:['Rare',450],e:['Epic',900],l:['Legendary',1800]};
+const ICON_T={9:'r',10:'e',11:'e',12:'r',13:'c',14:'c',15:'c',16:'c',17:'e',18:'r',19:'r',20:'r',21:'e',22:'l',23:'l',24:'e',25:'c',26:'r',27:'r',28:'e',29:'l',30:'e',31:'c'};
+const FREE_ICONS=9,FREE_COLORS=12,CRATE=350,CRATE_W={c:10,r:5,e:2,l:.7};
+const CATALOG=(()=>{const a=[];
+  for(let n=FREE_ICONS;n<N_ICONS;n++){const t=ICON_T[n]||'c';a.push({id:'i'+n,k:'icon',n,name:CUBE_NAMES[n],t,p:TIER[t][1]})}
+  for(let n=FREE_COLORS;n<KC.length;n++){const t=n<15?'r':'c';a.push({id:'c'+n,k:'color',n,name:KCN[n],t,p:t==='r'?300:150})}
+  [[1,'c',400],[2,'r',600],[3,'r',600],[4,'r',600],[5,'r',600],[6,'r',600],[7,'e',800]].forEach(([n,t,p])=>a.push({id:'g'+n,k:'glow',n,name:GLN[n]+' glow',t,p}));
+  [[1,'c',500],[2,'c',500],[3,'r',700],[4,'r',900],[5,'e',1200],[6,'e',1200],[7,'l',1800]].forEach(([n,t,p])=>a.push({id:'f'+n,k:'frame',n,name:FRN[n]+' frame',t,p}));
+  return a})();
+const item=id=>CATALOG.find(x=>x.id===id);
+function owns(id){const m=/^([icgf])(\d+)$/.exec(id);if(!m)return false;const n=+m[2];
+  if(m[1]==='i'&&n<FREE_ICONS||m[1]==='c'&&n<FREE_COLORS||n===0&&(m[1]==='g'||m[1]==='f'))return true;return !!PR.own[id]}
+const coins=()=>Math.max(0,PR.xp-PR.spent);
+const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="#111"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="#111" stroke-width="2.6"/><circle cx="12" cy="15.5" r="1.6" fill="#fff"/></svg>';
+const COIN='<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f2c230" stroke="#111" stroke-width="2"/><circle cx="12" cy="12" r="6" fill="none" stroke="#9a720a" stroke-width="2"/><path d="M8.5 7.5a5.5 5.5 0 0 1 3-1.3" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>';
+const KIND={icon:'icon',color:'color',glow:'glow',frame:'card frame'};
+const AISLES=[['icon','Icons'],['color','Colors'],['glow','Glows'],['frame','Frames'],['crate','Mystery crate']];
+let aisle='icon',sure='',sureT=0,lastCrate=null,crating=false;
+const canArt=c=>'<svg class="si-can" viewBox="0 0 80 90" aria-hidden="true"><rect x="35" y="6" width="10" height="8" rx="2" fill="#d9d6cf" stroke="#111" stroke-width="2.5"/><path d="M24 27c0-9 6.5-13 16-13s16 4 16 13z" fill="'+c+'" stroke="#111" stroke-width="3"/><rect x="21" y="27" width="38" height="58" rx="6" fill="#ece8dc" stroke="#111" stroke-width="3"/><rect x="21" y="43" width="38" height="24" fill="'+c+'" stroke="#111" stroke-width="3"/><rect x="25.5" y="31" width="4" height="50" rx="2" fill="#fff" opacity=".55"/></svg>';
+const CRATE_ART='<svg viewBox="0 0 120 110" aria-hidden="true"><path d="M8 34 60 14l52 20-52 20z" fill="#b07a3c" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M8 34v50l52 20V54z" fill="#8d5a26" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M112 34v50l-52 20V54z" fill="#a86d31" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M8 51l52 20M60 71l52-20M8 68l52 20M60 88l52-20" stroke="#111" stroke-width="2.5" opacity=".45"/><path d="M26 27l52 20M42 21l52 20" stroke="#f2c230" stroke-width="5"/><text x="86" y="113" text-anchor="middle" font-family="Saira Stencil One,Impact,sans-serif" font-size="34" fill="#f0ead4" stroke="#111" stroke-width="1.5" transform="skewY(-21)">?</text></svg>';
+function prevHTML(it){
+  if(it.k==='icon')return kitIco(it.n);
+  if(it.k==='glow')return kitIco(PR.av,it.n);
+  if(it.k==='color')return canArt(KC[it.n]);
+  return '<span class="si-card frm" data-fr="'+it.n+'"><span class="si-av">'+kitIco(PR.av)+'</span><i></i><i></i></span>';
+}
+function actHTML(it){
+  if(!owns(it.id)){const c=coins(),can=c>=it.p,s=sure===it.id;
+    return '<button type="button" class="si-buy'+(s?' sure':'')+'" data-buy="'+it.id+'"'+(can?'':' disabled')+' aria-label="'+(s?'Tap again to buy ':'Buy ')+esc(it.name)+' for '+it.p+' coins">'+(s?'Tap to buy':COIN+num(it.p))+'</button>'
+      +(can?'':'<small class="si-need">'+num(it.p-c)+' more coins</small>')}
+  const k=PR.kit;
+  if(it.k==='icon'){const on=PR.av===it.n;return '<button type="button" class="si-use" data-use="'+it.id+'" aria-pressed="'+on+'">'+(on?'Your icon':'Use')+'</button>'}
+  if(it.k==='color')return '<span class="si-two"><button type="button" class="si-use" data-use="'+it.id+'" data-slot="c1" aria-pressed="'+(k.c1===KC[it.n])+'">Color 1</button><button type="button" class="si-use" data-use="'+it.id+'" data-slot="c2" aria-pressed="'+(k.c2===KC[it.n])+'">Color 2</button></span>';
+  const on=(it.k==='glow'?k.gl:k.fr)===it.n;return '<button type="button" class="si-use" data-use="'+it.id+'" aria-pressed="'+on+'">'+(on?'Take off':'Use')+'</button>';
+}
+function crateOdds(){const left=CATALOG.filter(x=>!owns(x.id)),tot=left.reduce((s,x)=>s+CRATE_W[x.t],0);
+  return{left,tot,odds:['c','r','e','l'].map(t=>[t,tot?left.filter(x=>x.t===t).length*CRATE_W[t]/tot:0])}}
+const gotHTML=it=>'<div class="got t-'+it.t+'"><span class="si-art">'+prevHTML(it)+'</span><span class="got-t"><small>You got a '+TIER[it.t][0].toLowerCase()+' '+KIND[it.k]+'</small><b>'+esc(it.name)+'</b><span class="si-act">'+actHTML(it)+'</span></span></div>';
+function crateHTML(){
+  const o=crateOdds(),c=coins(),can=o.left.length>0&&c>=CRATE,s=sure==='crate';
+  return '<li class="crate-box"><div class="cr-art'+(crating?' shake':'')+'" id="crArt">'+CRATE_ART+'</div><div class="cr-info"><h3>Mystery crate</h3><p>One random item you don\'t own yet. It can be worth way more than the crate.</p>'
+    +(o.left.length?'<ul class="cr-odds">'+o.odds.filter(x=>x[1]>0).map(([t,p])=>'<li class="t-'+t+'"><b>'+TIER[t][0]+'</b>'+(p<.01?'under 1':Math.round(p*100))+'%</li>').join('')+'</ul>'
+      +'<button type="button" class="si-buy big'+(s?' sure':'')+'" data-crate'+(can&&!crating?'':' disabled')+' aria-label="'+(s?'Tap again to open a crate':'Open a crate')+' for '+CRATE+' coins">'+(s?'Tap to open':COIN+num(CRATE))+'</button>'+(c<CRATE?'<small class="si-need">'+num(CRATE-c)+' more coins</small>':'')
+      :'<p class="cr-done">You own everything in the shop.</p>')
+    +'<div class="cr-got" role="status">'+(lastCrate?gotHTML(lastCrate):'')+'</div></div></li>';
+}
+function renderShop(){
+  const w=$('#wallet');if(!w)return;
+  w.innerHTML=COIN+'<b>'+num(coins())+'</b><span>coins</span>';
+  $('#aisles').innerHTML=AISLES.map(([k,n])=>{const all=CATALOG.filter(x=>x.k===k),got=all.filter(x=>owns(x.id)).length;
+    return '<button type="button" class="chip" role="tab" data-aisle="'+k+'" aria-selected="'+(aisle===k)+'">'+n+(all.length?' <small>'+got+'/'+all.length+'</small>':'')+'</button>'}).join('');
+  const sh=$('#shelf');
+  if(aisle==='crate'){sh.className='shelf crate-v';sh.innerHTML=crateHTML();return}
+  sh.className='shelf';
+  sh.innerHTML=CATALOG.filter(x=>x.k===aisle).map(it=>'<li class="si t-'+it.t+(owns(it.id)?' own':'')+'" id="si-'+it.id+'"><span class="si-art">'+prevHTML(it)+'</span><b class="si-n">'+esc(it.name)+'</b><small class="si-t">'+TIER[it.t][0]+'</small><span class="si-act">'+actHTML(it)+'</span></li>').join('');
+}
+const refocus=sel=>{const el=$(sel);if(el)el.focus()};
+function useItem(it,slot){
+  const k=PR.kit;
+  if(it.k==='icon'){const j=k.set.indexOf(it.n);if(j>=0)k.main=j;else k.set[k.main]=it.n;PR.av=k.set[k.main];kSlot=k.main}
+  else if(it.k==='color')k[slot==='c2'?'c2':'c1']=KC[it.n];
+  else if(it.k==='glow')k.gl=k.gl===it.n?0:it.n;
+  else k.fr=k.fr===it.n?0:it.n;
+  kitChanged();
+}
+function bought(it){give('buy');toast({i:'coin',p:1,a:'Bought: '+it.name,b:TIER[it.t][0]+' '+KIND[it.k]+' · it\'s in your icon kit'});saveP();renderProfile()}
+function askSure(id){sure=id;clearTimeout(sureT);sureT=setTimeout(()=>{if(sure===id){sure='';renderShop()}},3500);AU.tick();renderShop()}
+function openCrate(){
+  const o=crateOdds();if(!o.left.length||coins()<CRATE||crating)return;
+  let r=Math.random()*o.tot,pick=o.left[o.left.length-1];for(const x of o.left){r-=CRATE_W[x.t];if(r<=0){pick=x;break}}
+  PR.own[pick.id]=today();PR.spent+=CRATE;saveP();
+  crating=!calm();lastCrate=null;renderShop();if(crating)AU.noise(.6,.16,260);
+  setTimeout(()=>{crating=false;lastCrate=pick;bought(pick);if(TAB==='shop'&&aisle==='crate'){renderShop();refocus('.cr-got .si-use')}},crating?950:0);
+}
+function shopGo(id){const it=item(id);if(!it)return;aisle=it.k;nav('shop');
+  setTimeout(()=>{const el=$('#si-'+id);if(!el)return;el.scrollIntoView({block:'center',behavior:calm()?'auto':'smooth'});el.classList.add('hi');const b=el.querySelector('button');if(b)b.focus({preventScroll:true});setTimeout(()=>el.classList.remove('hi'),1800)},120)}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-aisle]');if(a){aisle=a.dataset.aisle;sure='';AU.tick();renderShop();refocus('[data-aisle="'+aisle+'"]');return}
+  const b=e.target.closest('[data-buy]');if(b){const it=item(b.dataset.buy);if(!it||owns(it.id)||coins()<it.p)return;
+    if(sure!==it.id){askSure(it.id);refocus('[data-buy="'+it.id+'"]');return}
+    sure='';PR.own[it.id]=today();PR.spent+=it.p;AU.chime();bought(it);renderShop();refocus('[data-use="'+it.id+'"]');return}
+  const cr=e.target.closest('[data-crate]');if(cr){if(sure!=='crate'){askSure('crate');refocus('[data-crate]');return}sure='';openCrate();return}
+  const u=e.target.closest('[data-use]');if(u){const it=item(u.dataset.use);if(!it||!owns(it.id))return;useItem(it,u.dataset.slot);AU.tick();renderShop();
+    refocus(it.k==='color'?'[data-use="'+it.id+'"][data-slot="'+(u.dataset.slot||'c1')+'"]':(aisle==='crate'?'.cr-got ':'')+'[data-use="'+it.id+'"]')}
+});
 function shopIn(){
-  const el=$('#shelf');if(el&&!el.firstChild)el.innerHTML=SHOP.map(([n,k],i)=>'<li class="it" style="--k:'+i+'"><svg class="it-art" viewBox="0 0 80 90" aria-hidden="true">'+SHOP_ART[k]+'</svg><b>'+n+'</b><span class="it-tag">Soon</span></li>').join('');
-  const w=$('.bd-win');if(w&&!calm()){w.classList.remove('drop');void w.offsetWidth;w.classList.add('drop');AU.noise(.35,.12,500)}
+  renderShop();
+  const w=$('.bd-win');if(w&&!calm()){w.classList.remove('up');void w.offsetWidth;w.classList.add('up');AU.noise(.35,.12,500)}
 }
 
 /* ---------- background music: the C0VE theme loops while you browse.

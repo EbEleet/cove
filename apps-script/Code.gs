@@ -371,7 +371,8 @@ function bwrite_(game, col, v) { var n = bname_(game, col); wj_(n, v); REQ[n] = 
 function card_(c, uid) {
   c = c || {};
   var clean = function (s) { return String(s || '').replace(/[\u0000-\u001f<>]/g, '').slice(0, 12); };
-  var out = { tag: clean(c.tag), av: Math.max(0, Math.min(8, (c.av | 0))), title: clean(c.title) };
+  /* av packs the icon, both kit colors, glow and card frame (see avCode in the hub) */
+  var out = { tag: clean(c.tag), av: Math.max(0, Math.min(4194303, (c.av | 0))), title: clean(c.title) };
   /* official-looking nicknames are kept for admins; anyone else shows up under their username */
   if (uid && reservedTag_(out.tag) && !isAdmin_(uid)) { var un = uname_(uid) || ''; out.tag = un && !reservedTag_(un) ? un : 'Player'; }
   return out;
