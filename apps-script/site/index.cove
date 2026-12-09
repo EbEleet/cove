@@ -2056,13 +2056,13 @@ function checkStickers(){
   const r=released();if(r.length&&r.every(g=>PR.plays[g.code]))give('wall');
 }
 
-/* plays: opening a game counts toward Played, the streak and Last played; time played earns 1 XP a minute (30 a day max) */
+/* plays: opening a game counts toward Played, the streak and Last played; time played earns 1 XP a minute, no daily cap */
 let sesMin=0,minT=0;
 function profOnOpen(g){
   const first=!PR.plays[g.code];PR.plays[g.code]=(PR.plays[g.code]||0)+1;PR.last=g.code;
   const t=today();if(!PR.days.includes(t)){PR.days.push(t);PR.days=PR.days.slice(-120)}
   hold=true;sesMin=0;clearInterval(minT);
-  minT=setInterval(()=>{if(document.hidden||player.hidden)return;if(PR.mins.d!==today())PR.mins={d:today(),n:0};if(PR.mins.n>=30)return;PR.mins.n++;sesMin++;addXP(1);saveP(true);renderProfile()},60000);
+  minT=setInterval(()=>{if(document.hidden||player.hidden)return;if(PR.mins.d!==today())PR.mins={d:today(),n:0};PR.mins.n++;sesMin++;addXP(1);saveP(true);renderProfile()},60000);
   if(first)toast({a:'New game: '+g.title,b:'+10 XP'}),addXP(10);
   checkStickers();saveP();renderProfile();buildQuick();
 }
@@ -2158,7 +2158,7 @@ function raceXP(track,r){
 }
 /* the "How to earn XP" list on the Profile tab, with one-time milestones ticked off */
 const XPG=[
-  ['Every game',[['Open a game for the first time','+10'],['Each minute you play (up to 30 a day)','+1'],['First finished run of the day','+15'],['Stickers','+10 to +40 each']]],
+  ['Every game',[['Open a game for the first time','+10'],['Each minute you play','+1'],['First finished run of the day','+15'],['Stickers','+10 to +40 each']]],
   ['Krillion',[['A dive (how deep you got)','up to +70'],["Today's Daily Dive",'+25'],['Each one-in-a-krillion answer (up to 3)','+5'],['Beat your best','+20'],['First dive past 1,000 to 5,000 m','+20 to +60',['k1000','k2000','k3000','k4000','k5000']]]],
   ['Hold the Lagoon',[['A run (tides held)','up to +70'],['Difficulty multiplies the run: Easy ×0.8, Normal ×1, Hard ×1.4, Expert ×2, Nightmare ×2.75, Impossible ×4','up to ×4'],['Each mutator on','+15%'],['Hold every tide (×difficulty)','+50'],['Beat your best','+20'],['First time halfway','+20',['h-half']],
     ['First clear on each difficulty (Easy to Impossible)','+60 to +750',['h-c-easy','h-c-normal','h-c-hard','h-c-expert','h-c-nightmare','h-c-impossible']],['First clear with 3+ mutators','+150',['h-m3']],['First clear with all 6 mutators','+400',['h-m6']]]],
