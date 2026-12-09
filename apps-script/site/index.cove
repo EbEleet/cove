@@ -1173,6 +1173,7 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
   api.social = {
     get: function () { return q('social'); },
     ping: function () { return q('ping'); },
+    online: function (uids) { return q('onlineNow', (uids || []).map(String)); },
     add: function (who) { return q('friendAdd', String(who || '')); },
     accept: function (uid) { return q('friendAccept', String(uid || '')); },
     drop: function (uid) { return q('friendDrop', String(uid || '')); },
@@ -1335,7 +1336,7 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
       <section class="ap" id="players" aria-labelledby="apH">
         <div class="clip"><div class="clip-p">
           <h3 id="apH">Players</h3>
-          <p class="ap-note">Tap a name to see their card. A green dot means they're online.</p>
+          <p class="ap-note">Tap a name to see their card. Green dot: online now. Gray dot: offline.</p>
           <div id="apList"></div>
         </div></div>
       </section>
@@ -2240,14 +2241,15 @@ function initProfile(){
 }
 function favGame(){const f=Object.entries(PR.plays).sort((a,b)=>b[1]-a[1])[0];return f&&GAMES.find(g=>g.code===f[0])}
 function renderMe(){
-  const k=PR.kit,lv=lvl(PR.xp),st=streak(),kb=PR.best[KRILL]||{},fav=favGame();
+  const k=PR.kit,lv=lvl(PR.xp),st=streak(),kb=PR.best[KRILL]||{},fav=favGame();let mb=null;try{mb=myBest()}catch(e){}
   $('#meIcon').innerHTML=kitIco(PR.av);
   $('#mePick').innerHTML=k.set.map((n,i)=>'<button type="button" class="mp-b" data-main="'+i+'" aria-pressed="'+(i===k.main)+'" aria-label="Use icon '+(i+1)+': '+AV_NAMES[n]+'">'+kitIco(n)+'</button>').join('');
   $('#meUn').innerHTML=ACCT.user?'<b>@'+esc(ACCT.user.uname)+'</b><small>username, picked when you signed up</small>':'<b>Guest</b><small>sign in to keep a username</small>';
   $('#meXp').innerHTML='<div class="me-lv"><b>LV '+lv.L+'</b><span class="me-bar" role="progressbar" aria-label="XP toward level '+(lv.L+1)+'" aria-valuemin="0" aria-valuemax="'+lv.need+'" aria-valuenow="'+lv.have+'"><i style="width:'+Math.max(3,lv.have/lv.need*100).toFixed(1)+'%"></i></span><small>'+lv.have+'/'+lv.need+' XP</small></div>'
     +'<dl class="me-st"><div><dt>XP</dt><dd>'+num(PR.xp)+'</dd></div><div><dt>Coins</dt><dd><a href="#shop" data-go="shop">'+num(coins())+'</a></dd></div><div><dt>Played</dt><dd>'+num(Object.values(PR.plays).reduce((a,b)=>a+b,0))+'</dd></div><div><dt>Streak</dt><dd>'+st.cur+'d</dd></div><div><dt>Stickers</dt><dd><a href="#book" data-go="profile" data-sec="book">'+Object.keys(PR.stickers).length+'/'+STK.length+'</a></dd></div></dl>'
     +'<button class="btn ghost sm me-share" type="button" data-pshare>Copy my card</button>';
-  $('#mePod').innerHTML='<div><dt>Pod</dt><dd>'+(SOC&&SOC.pod?esc(SOC.pod.name)+'<small>'+SOC.pod.n+'/'+SOC.pod.max+' · '+num(SOC.pod.score)+' XP</small>':'No pod yet<small>join or start one in Online</small>')+'</dd></div><div><dt>Favorite game</dt><dd>'+(fav?esc(fav.title):'None yet')+'</dd></div><div><dt>World placement</dt><dd>'+(kb.rk&&ACCT.user?'<span class="pl-b"><span class="pl-g">'+kThumb()+'</span>#'+kb.rk.r+'</span>':'---')+'</dd></div>';
+  $('#mePod').innerHTML='<div><dt>Pod</dt><dd>'+(SOC&&SOC.pod?esc(SOC.pod.name)+'<small>'+SOC.pod.n+'/'+SOC.pod.max+' · '+num(SOC.pod.score)+' XP</small>':'No pod yet<small>join or start one in Online</small>')+'</dd></div><div><dt>Favorite game</dt><dd>'+(fav?esc(fav.title):'None yet')+'</dd></div><div><dt>Best placement</dt><dd>'+(mb?placeB({best:mb})+'<small>'+esc(gTitle(mb.c))+'</small>':kb.rk&&ACCT.user?'<span class="pl-b"><span class="pl-g">'+kThumb()+'</span>#'+kb.rk.r+'</span>':'---')+'</dd></div>';
+  try{wantMyBest()}catch(e){}
   /* your five: games with a best first, then the ones you open most */
   const rows=GAMES.filter(g=>g.src||g.url).map((g,i)=>{const b=PR.best[g.code];return{g,b,i,rel:true,pl:PR.plays[g.code]||0,sc:b?(b.depth||b.score||0):0}}).sort((a,b)=>(b.sc>0)-(a.sc>0)||b.pl-a.pl||a.i-b.i).slice(0,5);
   while(rows.length<5)rows.push(null);
@@ -2961,25 +2963,58 @@ function renderNewsBoard(){
 }
 $('#newsBoard').addEventListener('click',e=>{if(e.target.closest('[data-newsall]')){newsAll=!newsAll;AU.tick();renderNewsBoard()}});
 
-/* ---------- Online: players, written on a clipboard. Each row shows their best world placement next to that game's icon ---------- */
+/* ---------- Online: players, written on a clipboard. Each row shows an online dot and their best placement on any game's board, next to that game's icon ---------- */
 let plSeen=false,plBusy=0;const PEOPLE=new Map();
 const mine=uid=>!!(ACCT.user&&ACCT.user.uid===uid);
 const avOf=(uid,av)=>mine(uid)?kitIco(PR.av):avIco(av);
 const kThumb=()=>{const g=GAMES.find(x=>x.code===KRILL);return g?cover(g,true):ico('krill')};
-const placeB=p=>p.krk?'<span class="pl-b" title="Krillion world placement"><span class="pl-g">'+kThumb()+'</span>#'+p.krk+'</span>':'<span class="pl-b lv">LV '+lvl(p.xp||0).L+'</span>';
+/* the game boards a placement can come from (PolyTrack keeps its own race times, and XP is the list itself) */
+const placeCodes=()=>CHAMPS.map(c=>c[0]).filter(c=>c!=='xp'&&c!=='CV-009'&&GAMES.some(g=>g.code===c));
+const gTitle=c=>(GAMES.find(g=>g.code===c)||{}).title||'';
+/* best placement per player from the top 25 of every board; a tie goes to the bigger board */
+async function bestPlaces(){
+  const A=COVE_ACCT.board,codes=placeCodes();
+  const tops=await Promise.all(codes.map(c=>memo('top25|'+c+'|all|',60e3,()=>A.top(c,'all',25)).catch(()=>[])));
+  const best=new Map();
+  tops.forEach((t,i)=>{const r=ranked(t||[]);r.forEach(x=>{if(!x.uid)return;const o=best.get(x.uid),c={c:codes[i],rk:x.rk,n:r.length};if(!o||c.rk<o.rk||c.rk===o.rk&&c.n>o.n)best.set(x.uid,c)})});
+  return best;
+}
+/* one player's best placement, for a card opened from outside the lists */
+async function bestOf(uid){
+  const A=COVE_ACCT.board,codes=placeCodes();
+  const mine=await Promise.all(codes.map(c=>memo('me|'+c+'|all|'+uid,30e3,()=>A.mine(c,'all',uid)).catch(()=>null)));
+  const rks=await Promise.all(mine.map((m,i)=>m&&m.v>0?memo('ab|'+codes[i]+'|all|'+m.v,30e3,()=>A.above(codes[i],'all','v',m.v)).then(n=>({c:codes[i],rk:n+1})).catch(()=>null):null));
+  return rks.filter(Boolean).sort((a,b)=>a.rk-b.rk)[0]||null;
+}
+const placeTxt=b=>'#'+b.rk+' in '+gTitle(b.c);
+const placeB=p=>{const b=p.best,g=b&&GAMES.find(x=>x.code===b.c);return g?'<span class="pl-b" title="Best placement: '+esc(placeTxt(b))+'"><span class="pl-g">'+cover(g,true)+'</span>#'+b.rk+'</span>':'<span class="pl-b lv">LV '+lvl(p.xp||0).L+'</span>'};
+/* your own best placement for the Profile page, looked up at most once a minute */
+var myBestAt=0;
+const myBest=()=>{const p=ACCT.user&&PEOPLE.get(ACCT.user.uid);return p&&p.best||null};
+function wantMyBest(){
+  if(!ACCT.user||!fameOn()||Date.now()-myBestAt<60e3)return;myBestAt=Date.now();const uid=ACCT.user.uid;
+  bestOf(uid).then(b=>{const p=PEOPLE.get(uid)||{uid};p.best=b;PEOPLE.set(uid,p);if(TAB==='profile'&&ACCT.user&&ACCT.user.uid===uid&&b)renderMe()}).catch(()=>{});
+}
+/* online dots: green if their C0VE checked in during the last 3 minutes (you're always online to yourself) */
+let ONLINE=null;
+const onOf=uid=>mine(uid)||!!(ONLINE&&ONLINE.has(uid));
+async function loadOnline(uids){
+  try{const a=await COVE_ACCT.social.online(uids);ONLINE=new Set(Array.isArray(a)?a:[])}catch(e){ONLINE=null}
+  $$('#apList .ap-all [data-peek]').forEach(b=>{const d=b.querySelector('.on-dot');if(ONLINE&&!d)b.querySelector('b').insertAdjacentHTML('afterbegin',dot(onOf(b.dataset.peek)));else if(d){d.classList.toggle('on',onOf(b.dataset.peek));d.title=onOf(b.dataset.peek)?'Online now':'Offline'}});
+}
 async function loadPlayers(){socLoad();
   const el=$('#apList');if(!el)return;plSeen=true;
   if(ACCT.on===null){el.innerHTML='<p class="ap-none">Loading players…</p>';return}
   if(!fameOn()){el.innerHTML='<p class="ap-none">'+(window.COVE_ACCT&&COVE_ACCT.reason==='offline'?'Can\'t reach the players list right now.':'Players show up once COVE Accounts are set up.')+'</p>';return}
   const my=++plBusy;
   try{
-    const A=COVE_ACCT.board,[xs,ks]=await Promise.all([memo('top25|xp|all|',60e3,()=>A.top('xp','all',25)),memo('top25|'+KRILL+'|all|',60e3,()=>A.top(KRILL,'all',25))]);
+    const A=COVE_ACCT.board,[xs,bp]=await Promise.all([memo('top25|xp|all|',60e3,()=>A.top('xp','all',25)),bestPlaces()]);
     if(my!==plBusy)return;
-    const kr=new Map(ranked(ks).map(x=>[x.uid,x]));
-    const list=ranked(xs).map(x=>{const k=kr.get(x.uid),p=Object.assign(PEOPLE.get(x.uid)||{},{uid:x.uid,tag:x.tag,av:x.av,title:x.title,xp:x.v,kv:k?k.v:0,krk:k?k.rk:0,adm:x.adm,uname:x.un||(PEOPLE.get(x.uid)||{}).uname});PEOPLE.set(x.uid,p);return p});
+    const list=ranked(xs).map(x=>{const p=Object.assign(PEOPLE.get(x.uid)||{},{uid:x.uid,tag:x.tag,av:x.av,title:x.title,xp:x.v,best:bp.get(x.uid)||null,adm:x.adm,uname:x.un||(PEOPLE.get(x.uid)||{}).uname});PEOPLE.set(x.uid,p);return p});
     el.innerHTML='<div id="apFr">'+friendsHTML()+'</div>'
       +'<h4 class="ap-h">Everyone <small>'+list.length+'</small></h4>'
-      +(list.length?'<ol class="ap-list">'+list.map(p=>'<li'+(mine(p.uid)?' class="me"':'')+'><button type="button" class="ap-r" data-peek="'+esc(p.uid)+'"><span class="ap-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><b>'+esc(p.tag)+(mine(p.uid)?'<small> you</small>':'')+unB(p)+'</b>'+admB(p,1)+placeB(p)+'</button></li>').join('')+'</ol>':'<p class="ap-none">Nobody here yet.</p>');
+      +(list.length?'<ol class="ap-list ap-all">'+list.map(p=>'<li'+(mine(p.uid)?' class="me"':'')+'><button type="button" class="ap-r" data-peek="'+esc(p.uid)+'"><span class="ap-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><b>'+(ONLINE?dot(onOf(p.uid)):'')+esc(p.tag)+(mine(p.uid)?'<small> you</small>':'')+unB(p)+'</b>'+admB(p,1)+placeB(p)+'</button></li>').join('')+'</ol>':'<p class="ap-none">Nobody here yet.</p>');
+    if(list.length)loadOnline(list.map(p=>p.uid));
   }catch(e){if(my!==plBusy)return;el.innerHTML='<p class="ap-none">Couldn\'t load players.</p><button class="chip" type="button" data-pretry>Try again</button>'}
 }
 $('#apList').addEventListener('click',e=>{if(e.target.closest('[data-pretry]')){bust('xp');loadPlayers()}});
@@ -2990,16 +3025,16 @@ let pkFrom=null;
 function peekHTML(p){
   const row=(k,v)=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>';
   return '<span class="pk-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><h3 id="pkT">'+esc(p.tag)+admB(p)+'</h3><p class="pk-t">'+esc(p.title||'Player')+(p.xp!=null?' &middot; LV '+lvl(p.xp).L:'')+(mine(p.uid)?' &middot; you':'')+'</p>'
-    +'<dl class="pk-st">'+row('XP',p.xp!=null?num(p.xp):'---')+row('Krillion best',p.kv?num(p.kv)+' m':'---')+row('World placement',p.krk?'#'+p.krk+' in Krillion':'---')+'</dl>'
+    +'<dl class="pk-st">'+row('XP',p.xp!=null?num(p.xp):'---')+row('Best placement',p.best?esc(placeTxt(p.best)):'---')+row('Status',ONLINE||mine(p.uid)?(onOf(p.uid)?'Online now':'Offline'):'---')+'</dl>'
     +'<div class="pk-act">'+friendBtn(p)+'<button class="chip" type="button" disabled>Challenge</button></div><p class="fr-msg" role="status"></p><p class="pk-soon">'+(p.uname?'@'+esc(p.uname)+' · ':'')+'Challenges are coming soon.</p>';
 }
 async function peek(uid,from){
   let p=PEOPLE.get(uid);if(!p)return;pkFrom=from||null;
   $('#pkBody').innerHTML=peekHTML(p);$('.pk-card').dataset.fr=avDec(mine(p.uid)?avCode():p.av).fr;$('#peek').hidden=false;AU.tick();setTimeout(()=>$('#pkX').focus(),30);
-  if((p.xp==null||!p.krk)&&fameOn()){
+  if((p.xp==null||p.best===undefined)&&fameOn()){
     const A=COVE_ACCT.board;
-    try{const [x,k]=await Promise.all([memo('me|xp|all|'+uid,30e3,()=>A.mine('xp','all',uid)),memo('me|'+KRILL+'|all|'+uid,30e3,()=>A.mine(KRILL,'all',uid))]);
-      if(x)p.xp=x.v;if(k){p.kv=k.v;p.krk=(await memo('ab|'+KRILL+'|all|'+k.v,30e3,()=>A.above(KRILL,'all','v',k.v)))+1}
+    try{const [x,b]=await Promise.all([memo('me|xp|all|'+uid,30e3,()=>A.mine('xp','all',uid)),bestOf(uid)]);
+      if(x)p.xp=x.v;p.best=b;
       if(!$('#peek').hidden&&$('#pkT')&&$('#pkT').textContent===p.tag)$('#pkBody').innerHTML=peekHTML(p)}catch(e){}
   }
 }
@@ -3109,6 +3144,7 @@ function friendBtn(p){
   return '<button class="chip" type="button" data-fadd="'+esc(p.uid)+'">Add friend</button>';
 }
 /* check in so friends see you online; refresh while the Online or Profile tab is open */
+setInterval(()=>{if(!document.hidden&&TAB==='online'&&fameOn()){const u=$$('#apList .ap-all [data-peek]').map(b=>b.dataset.peek);if(u.length)loadOnline(u)}},60000);
 setInterval(()=>{if(document.hidden||!socOn())return;if(TAB==='online'||TAB==='profile')socLoad(true);else COVE_ACCT.social.ping().catch(()=>{})},90000);
 addEventListener('cove:auth',()=>{SOC=null;PODS=null;socSeenIn=null;setTimeout(()=>socLoad(true),1500);socPaint()});
 

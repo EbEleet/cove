@@ -110,6 +110,7 @@
   api.social = {
     get: function () { return q('social'); },
     ping: function () { return q('ping'); },
+    online: function (uids) { return q('onlineNow', (uids || []).map(String)); },
     add: function (who) { return q('friendAdd', String(who || '')); },
     accept: function (uid) { return q('friendAccept', String(uid || '')); },
     drop: function (uid) { return q('friendDrop', String(uid || '')); },

@@ -550,6 +550,12 @@ function social() {
   };
 }
 function ping() { ping_(member_()); return true; }
+/* which of these players are online right now (their C0VE pinged in the last 3 minutes), for the dots on the players list */
+function onlineNow(uids) {
+  if (!Array.isArray(uids)) return [];
+  var list = uids.filter(function (u) { return typeof u === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(u); }).slice(0, 100);
+  return Object.keys(online_(list));
+}
 /* ask by username or player id; if they already asked you, you're friends right away */
 function friendAdd(to) {
   var uid = member_(), t = String(to || '').trim().toLowerCase().replace(/^@/, '');
@@ -1143,7 +1149,7 @@ var API = {
   loadSave: loadSave, saveSave: saveSave, loadNews: loadNews, saveNews: saveNews, isAdmin: isAdmin, adminList: adminList, adminSet: adminSet,
   bTop: bTop, bAbove: bAbove, bTotals: bTotals, bMine: bMine, bAround: bAround, bSpread: bSpread,
   bSubmit: bSubmit, bSyncXP: bSyncXP, bRefresh: bRefresh, bRemove: bRemove, party: party, raceBoard: raceBoard, raceSubmit: raceSubmit,
-  social: social, ping: ping, friendAdd: friendAdd, friendAccept: friendAccept, friendDrop: friendDrop,
+  social: social, ping: ping, onlineNow: onlineNow, friendAdd: friendAdd, friendAccept: friendAccept, friendDrop: friendDrop,
   podList: podList, podCreate: podCreate, podJoin: podJoin, podLeave: podLeave, podSet: podSet
 };
 function batch(list, tok) {
