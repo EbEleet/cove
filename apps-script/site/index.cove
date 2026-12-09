@@ -668,18 +668,48 @@ main{min-height:calc(100vh - 216px)}
 /* a player's card: a die-cut sticker */
 .peek{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.55)}
 .peek[hidden]{display:none}
-.pk-card{position:relative;width:min(340px,100%);padding:26px 22px 20px;border-radius:28px;background:var(--paper);color:var(--pink);text-align:center;box-shadow:0 0 0 8px #fff,0 0 0 10px rgba(0,0,0,.25),0 14px 0 10px rgba(0,0,0,.3);transform:rotate(-2deg);animation:slap .35s cubic-bezier(.2,1.4,.4,1)}
+.pk-card{position:relative;width:min(360px,100%);max-height:calc(100vh - 32px);overflow:auto;overscroll-behavior:contain;padding:0 0 16px;border-radius:28px;background:var(--paper);color:var(--pink);text-align:center;box-shadow:0 0 0 8px #fff,0 0 0 10px rgba(0,0,0,.25),0 14px 0 10px rgba(0,0,0,.3);transform:rotate(-2deg);animation:slap .35s cubic-bezier(.2,1.4,.4,1);scrollbar-width:thin}
 @keyframes slap{from{transform:rotate(-9deg) scale(1.15);opacity:0}}
-.pk-x{position:absolute;top:8px;right:10px;width:40px;height:40px;border:0;background:none;color:var(--pink);font-size:28px;cursor:pointer}
-.pk-av{display:block;width:84px;height:84px;margin:0 auto 10px}
-.pk-card h3{margin:0;font:400 40px/1 var(--mk);overflow-wrap:anywhere}
-.pk-t{margin:4px 0 12px;font:700 13px var(--st);color:#5a5148}
-.pk-st{margin:0;text-align:left}
-.pk-st div{display:flex;justify-content:space-between;gap:8px;padding:7px 1px;border-bottom:1.5px dashed #b3a894}
-.pk-st div:first-child{border-top:1.5px dashed #b3a894}
-.pk-st dt{font:700 11.5px/1.2 var(--st);color:#5a5148;text-transform:uppercase;letter-spacing:.04em}
-.pk-st dd{margin:0;font:400 16px/1.1 var(--st)}
-.pk-act{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.pk-x{position:absolute;top:10px;right:12px;z-index:7;display:grid;place-items:center;width:36px;height:36px;border:2.5px solid #141210;border-radius:50%;background:rgba(255,255,255,.92);color:#141210;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+/* banner: the player's two kit colors, sprayed in a diagonal band with overspray dots */
+.pk-ban{position:relative;height:88px;background:radial-gradient(circle at 18% 30%,rgba(255,255,255,.35) 0 2px,transparent 3px) 0 0/22px 22px,radial-gradient(circle at 70% 70%,rgba(0,0,0,.18) 0 1.5px,transparent 2.5px) 0 0/16px 16px,linear-gradient(115deg,var(--c2) 0 34%,var(--c1) 34% 58%,var(--c2) 58% 64%,var(--c1) 64% 70%,var(--c2) 70%);border-bottom:4px solid #141210}
+.pk-champ{position:absolute;left:14px;top:14px;padding:5px 12px 4px;border:2.5px solid #141210;border-radius:6px;background:#f2c230;color:#141210;font:400 16px/1 var(--st);text-transform:uppercase;letter-spacing:.08em;transform:rotate(-8deg);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.pk-av{position:relative;z-index:2;display:block;width:96px;height:96px;margin:-58px auto 4px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.28))}
+.pk-card h3{margin:0 18px;font:400 40px/1 var(--mk);overflow-wrap:anywhere}
+.pk-who{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:6px 18px 0;font:700 13px var(--st);color:#5a5148}
+.pk-you{padding:2px 7px;border-radius:999px;background:#141210;color:#f0ead4;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.pk-on{display:inline-flex;align-items:center;margin:8px 0 0;padding:4px 11px 4px 8px;border:2px solid #b3a894;border-radius:999px;font:700 12px var(--st);color:#5a5148}
+.pk-on .on-dot{margin:0 6px 0 0}
+.pk-on.on{border-color:#2fbf5b;color:#1d7a3a;background:rgba(47,191,91,.1)}
+.pk-lv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:2px 8px;margin:12px 20px 0;text-align:left}
+.pk-lv b{font:400 22px/1 var(--st)}
+.pk-lv span{font:700 13px var(--st);color:#5a5148;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-lv small{font:700 11px var(--st);color:#6a6158;font-variant-numeric:tabular-nums}
+.pk-bar{grid-column:1/-1;display:block;height:9px;margin-top:5px;border:2px solid #141210;border-radius:999px;background:#fff;overflow:hidden}
+.pk-bar i{display:block;height:100%;background:var(--acc)}
+.pk-pl{margin:12px 20px 0;text-align:left}
+.pk-pl h4{margin:0 0 6px;font:700 11.5px var(--st);text-transform:uppercase;letter-spacing:.08em;color:#5a5148}
+.pk-pl ol{display:grid;gap:5px;margin:0;padding:0;list-style:none}
+.pk-pl li{display:grid;grid-template-columns:38px 28px minmax(0,1fr);align-items:center;gap:9px;padding:4px 8px 4px 5px;border:2px solid rgba(20,18,16,.18);border-radius:10px;background:rgba(255,255,255,.55)}
+.pk-rk{display:grid;place-items:center;width:38px;height:28px;border:2.5px solid #141210;border-radius:8px;background:#e7e0d1;font:400 16px/1 var(--st);font-variant-numeric:tabular-nums}
+.pk-pl li.m1 .pk-rk{background:linear-gradient(150deg,#fff1b8,#f2c230 45%,#c8960f)}
+.pk-pl li.m2 .pk-rk{background:linear-gradient(150deg,#ffffff,#cfd4d9 45%,#9aa0a6)}
+.pk-pl li.m3 .pk-rk{background:linear-gradient(150deg,#ffd9b3,#d98c4a 45%,#a65e26)}
+.pk-pl li.m1{border-color:rgba(200,150,15,.6);background:rgba(242,194,48,.14)}
+.pk-g{display:block;width:28px;height:28px;border-radius:7px;overflow:hidden;box-shadow:0 0 0 2px #141210}
+.pk-g>*,.pk-g img,.pk-g svg{display:block;width:100%;height:100%;object-fit:cover}
+.pk-gn{display:flex;flex-direction:column;min-width:0}
+.pk-gn b{font:400 15px/1.1 var(--st);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-gn small{font:700 11.5px var(--st);color:#6a6158;font-variant-numeric:tabular-nums}
+.pk-none,.pk-more{margin:0;font:700 13px var(--st);color:#6a6158}
+.pk-more{margin-top:6px}
+.pk-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 20px 0;border:2px dashed #b3a894;border-radius:10px}
+.pk-st div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px;min-width:0}
+.pk-st div+div{border-left:2px dashed #b3a894}
+.pk-st dt{font:700 10.5px/1.2 var(--st);color:#5a5148;text-transform:uppercase;letter-spacing:.06em}
+.pk-st dd{margin:0;max-width:100%;font:400 17px/1.1 var(--st);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-act{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 18px 0}
+.pk-act .chip small{font-size:.75em;opacity:.8;text-transform:uppercase}
 .pk-act .chip{border-color:var(--pink);color:var(--pink)}
 .chip:disabled{opacity:.5;cursor:not-allowed}
 .pk-soon{margin:8px 0 0;font:700 12px var(--st);color:#6a6158}
@@ -2971,21 +3001,24 @@ const kThumb=()=>{const g=GAMES.find(x=>x.code===KRILL);return g?cover(g,true):i
 /* the game boards a placement can come from (PolyTrack keeps its own race times, and XP is the list itself) */
 const placeCodes=()=>CHAMPS.map(c=>c[0]).filter(c=>c!=='xp'&&c!=='CV-009'&&GAMES.some(g=>g.code===c));
 const gTitle=c=>(GAMES.find(g=>g.code===c)||{}).title||'';
-/* best placement per player from the top 25 of every board; a tie goes to the bigger board */
+/* every placement per player from the top 25 of every board, best first (a tie goes to the bigger board) */
+const byPlace=(a,b)=>a.rk-b.rk||b.n-a.n;
 async function bestPlaces(){
   const A=COVE_ACCT.board,codes=placeCodes();
   const tops=await Promise.all(codes.map(c=>memo('top25|'+c+'|all|',60e3,()=>A.top(c,'all',25)).catch(()=>[])));
-  const best=new Map();
-  tops.forEach((t,i)=>{const r=ranked(t||[]);r.forEach(x=>{if(!x.uid)return;const o=best.get(x.uid),c={c:codes[i],rk:x.rk,n:r.length};if(!o||c.rk<o.rk||c.rk===o.rk&&c.n>o.n)best.set(x.uid,c)})});
-  return best;
+  const all=new Map();
+  tops.forEach((t,i)=>{const r=ranked(t||[]);r.forEach(x=>{if(!x.uid)return;if(!all.has(x.uid))all.set(x.uid,[]);all.get(x.uid).push({c:codes[i],rk:x.rk,n:r.length,v:x.v})})});
+  all.forEach(a=>a.sort(byPlace));
+  return all;
 }
-/* one player's best placement, for a card opened from outside the lists */
-async function bestOf(uid){
+/* one player's placements, for a card opened from outside the lists */
+async function placesOf(uid){
   const A=COVE_ACCT.board,codes=placeCodes();
   const mine=await Promise.all(codes.map(c=>memo('me|'+c+'|all|'+uid,30e3,()=>A.mine(c,'all',uid)).catch(()=>null)));
-  const rks=await Promise.all(mine.map((m,i)=>m&&m.v>0?memo('ab|'+codes[i]+'|all|'+m.v,30e3,()=>A.above(codes[i],'all','v',m.v)).then(n=>({c:codes[i],rk:n+1})).catch(()=>null):null));
-  return rks.filter(Boolean).sort((a,b)=>a.rk-b.rk)[0]||null;
+  const rks=await Promise.all(mine.map((m,i)=>m&&m.v>0?memo('ab|'+codes[i]+'|all|'+m.v,30e3,()=>A.above(codes[i],'all','v',m.v)).then(n=>({c:codes[i],rk:n+1,n:0,v:m.v})).catch(()=>null):null));
+  return rks.filter(Boolean).sort(byPlace);
 }
+const setPlaces=(p,a)=>{p.places=a||[];p.best=p.places[0]||null;return p};
 const placeTxt=b=>'#'+b.rk+' in '+gTitle(b.c);
 const placeB=p=>{const b=p.best,g=b&&GAMES.find(x=>x.code===b.c);return g?'<span class="pl-b" title="Best placement: '+esc(placeTxt(b))+'"><span class="pl-g">'+cover(g,true)+'</span>#'+b.rk+'</span>':'<span class="pl-b lv">LV '+lvl(p.xp||0).L+'</span>'};
 /* your own best placement for the Profile page, looked up at most once a minute */
@@ -2993,7 +3026,7 @@ var myBestAt=0;
 const myBest=()=>{const p=ACCT.user&&PEOPLE.get(ACCT.user.uid);return p&&p.best||null};
 function wantMyBest(){
   if(!ACCT.user||!fameOn()||Date.now()-myBestAt<60e3)return;myBestAt=Date.now();const uid=ACCT.user.uid;
-  bestOf(uid).then(b=>{const p=PEOPLE.get(uid)||{uid};p.best=b;PEOPLE.set(uid,p);if(TAB==='profile'&&ACCT.user&&ACCT.user.uid===uid&&b)renderMe()}).catch(()=>{});
+  placesOf(uid).then(a=>{const p=setPlaces(PEOPLE.get(uid)||{uid},a);PEOPLE.set(uid,p);if(TAB==='profile'&&ACCT.user&&ACCT.user.uid===uid&&p.best)renderMe()}).catch(()=>{});
 }
 /* online dots: green if their C0VE checked in during the last 3 minutes (you're always online to yourself) */
 let ONLINE=null;
@@ -3010,7 +3043,7 @@ async function loadPlayers(){socLoad();
   try{
     const A=COVE_ACCT.board,[xs,bp]=await Promise.all([memo('top25|xp|all|',60e3,()=>A.top('xp','all',25)),bestPlaces()]);
     if(my!==plBusy)return;
-    const list=ranked(xs).map(x=>{const p=Object.assign(PEOPLE.get(x.uid)||{},{uid:x.uid,tag:x.tag,av:x.av,title:x.title,xp:x.v,best:bp.get(x.uid)||null,adm:x.adm,uname:x.un||(PEOPLE.get(x.uid)||{}).uname});PEOPLE.set(x.uid,p);return p});
+    const list=ranked(xs).map(x=>{const p=setPlaces(Object.assign(PEOPLE.get(x.uid)||{},{uid:x.uid,tag:x.tag,av:x.av,title:x.title,xp:x.v,adm:x.adm,pod:x.pod||'',uname:x.un||(PEOPLE.get(x.uid)||{}).uname}),bp.get(x.uid));PEOPLE.set(x.uid,p);return p});
     el.innerHTML='<div id="apFr">'+friendsHTML()+'</div>'
       +'<h4 class="ap-h">Everyone <small>'+list.length+'</small></h4>'
       +(list.length?'<ol class="ap-list ap-all">'+list.map(p=>'<li'+(mine(p.uid)?' class="me"':'')+'><button type="button" class="ap-r" data-peek="'+esc(p.uid)+'"><span class="ap-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><b>'+(ONLINE?dot(onOf(p.uid)):'')+esc(p.tag)+(mine(p.uid)?'<small> you</small>':'')+unB(p)+'</b>'+admB(p,1)+placeB(p)+'</button></li>').join('')+'</ol>':'<p class="ap-none">Nobody here yet.</p>');
@@ -3022,24 +3055,37 @@ if(window.IntersectionObserver){const io3=new IntersectionObserver(es=>{if(es.so
 
 /* tap a player: their card pops up like a die-cut sticker */
 let pkFrom=null;
+/* a player's card: their colors on the banner, icon, online status, level, every board they're on, and friend buttons */
+const statusOf=p=>mine(p.uid)?true:ONLINE?ONLINE.has(p.uid):p.on!=null?!!p.on:null;
 function peekHTML(p){
-  const row=(k,v)=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>';
-  return '<span class="pk-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><h3 id="pkT">'+esc(p.tag)+admB(p)+'</h3><p class="pk-t">'+esc(p.title||'Player')+(p.xp!=null?' &middot; LV '+lvl(p.xp).L:'')+(mine(p.uid)?' &middot; you':'')+'</p>'
-    +'<dl class="pk-st">'+row('XP',p.xp!=null?num(p.xp):'---')+row('Best placement',p.best?esc(placeTxt(p.best)):'---')+row('Status',ONLINE||mine(p.uid)?(onOf(p.uid)?'Online now':'Offline'):'---')+'</dl>'
-    +'<div class="pk-act">'+friendBtn(p)+'<button class="chip" type="button" disabled>Challenge</button></div><p class="fr-msg" role="status"></p><p class="pk-soon">'+(p.uname?'@'+esc(p.uname)+' · ':'')+'Challenges are coming soon.</p>';
+  const d=avDec(mine(p.uid)?avCode():p.av),lv=p.xp!=null?lvl(p.xp):null,on=statusOf(p),pl=p.places,champ=pl&&pl.some(x=>x.rk===1);
+  const cell=(k,v)=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>';
+  const place=x=>{const g=GAMES.find(y=>y.code===x.c),ch=CHAMPS.find(c=>c[0]===x.c)||[];
+    return '<li'+(x.rk<=3?' class="m'+x.rk+'"':'')+'><span class="pk-rk">#'+x.rk+'</span><span class="pk-g">'+(g?cover(g,true):'')+'</span><span class="pk-gn"><b>'+esc(gTitle(x.c))+'</b><small>'+(x.v!=null?num(x.v)+(ch[2]?' '+esc(ch[2]):''):esc(ch[1]||''))+'</small></span></li>'};
+  return '<div class="pk-ban" style="--c1:'+d.c1+';--c2:'+d.c2+'" aria-hidden="true">'+(champ?'<span class="pk-champ">Champ</span>':'')+'</div>'
+    +'<span class="pk-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span>'
+    +'<h3 id="pkT">'+esc(p.tag)+'</h3>'
+    +'<p class="pk-who">'+(p.uname?'<span>@'+esc(p.uname)+'</span>':'')+admB(p)+(mine(p.uid)?'<span class="pk-you">You</span>':'')+'</p>'
+    +(on==null?'':'<p class="pk-on'+(on?' on':'')+'">'+dot(on)+(on?'Online now':'Offline')+'</p>')
+    +(lv?'<div class="pk-lv"><b>LV '+lv.L+'</b><span>'+esc(p.title||'Player')+'</span><small>'+lv.have+'/'+lv.need+' XP</small><i class="pk-bar" role="progressbar" aria-label="XP toward level '+(lv.L+1)+'" aria-valuemin="0" aria-valuemax="'+lv.need+'" aria-valuenow="'+lv.have+'"><i style="width:'+Math.max(3,lv.have/lv.need*100).toFixed(1)+'%"></i></i></div>':'')
+    +'<section class="pk-pl" aria-label="Placements"><h4>Placements</h4>'
+      +(pl===undefined?'<p class="pk-none">Checking the boards…</p>':pl.length?'<ol>'+pl.slice(0,3).map(place).join('')+'</ol>'+(pl.length>3?'<p class="pk-more">+'+(pl.length-3)+' more '+(pl.length-3===1?'board':'boards')+'</p>':''):'<p class="pk-none">Not on a game board yet. Finish a run to get on one.</p>')
+    +'</section>'
+    +'<dl class="pk-st">'+cell('XP',p.xp!=null?num(p.xp):'---')+cell('Boards',pl?pl.length:'---')+cell('Pod',p.pod?esc(p.pod):'---')+'</dl>'
+    +'<div class="pk-act">'+(mine(p.uid)?'<button class="chip" type="button" data-pedit>Edit your card</button>':friendBtn(p)+'<button class="chip" type="button" disabled title="Challenges are coming soon">Challenge <small>soon</small></button>')+'</div><p class="fr-msg" role="status"></p>';
 }
 async function peek(uid,from){
   let p=PEOPLE.get(uid);if(!p)return;pkFrom=from||null;
   $('#pkBody').innerHTML=peekHTML(p);$('.pk-card').dataset.fr=avDec(mine(p.uid)?avCode():p.av).fr;$('#peek').hidden=false;AU.tick();setTimeout(()=>$('#pkX').focus(),30);
-  if((p.xp==null||p.best===undefined)&&fameOn()){
+  if((p.xp==null||p.places===undefined)&&fameOn()){
     const A=COVE_ACCT.board;
-    try{const [x,b]=await Promise.all([memo('me|xp|all|'+uid,30e3,()=>A.mine('xp','all',uid)),bestOf(uid)]);
-      if(x)p.xp=x.v;p.best=b;
+    try{const [x,a]=await Promise.all([memo('me|xp|all|'+uid,30e3,()=>A.mine('xp','all',uid)),placesOf(uid)]);
+      if(x){p.xp=x.v;if(x.pod)p.pod=x.pod}setPlaces(p,a);
       if(!$('#peek').hidden&&$('#pkT')&&$('#pkT').textContent===p.tag)$('#pkBody').innerHTML=peekHTML(p)}catch(e){}
   }
 }
 function unpeek(){if($('#peek').hidden)return;$('#peek').hidden=true;if(pkFrom&&pkFrom.isConnected)pkFrom.focus();pkFrom=null}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-peek]');if(b){peek(b.dataset.peek,b);return}if(e.target.id==='peek'||e.target.closest('#pkX'))unpeek()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-peek]');if(b){peek(b.dataset.peek,b);return}if(e.target.id==='peek'||e.target.closest('#pkX')||e.target.closest('#peek [data-pedit]'))unpeek()});
 addEventListener('keydown',e=>{if(e.key==='Escape')unpeek()});
 
 /* ---------------- friends and pods ----------------

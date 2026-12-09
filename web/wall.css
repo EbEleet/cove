@@ -652,18 +652,48 @@ main{min-height:calc(100vh - 216px)}
 /* a player's card: a die-cut sticker */
 .peek{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.55)}
 .peek[hidden]{display:none}
-.pk-card{position:relative;width:min(340px,100%);padding:26px 22px 20px;border-radius:28px;background:var(--paper);color:var(--pink);text-align:center;box-shadow:0 0 0 8px #fff,0 0 0 10px rgba(0,0,0,.25),0 14px 0 10px rgba(0,0,0,.3);transform:rotate(-2deg);animation:slap .35s cubic-bezier(.2,1.4,.4,1)}
+.pk-card{position:relative;width:min(360px,100%);max-height:calc(100vh - 32px);overflow:auto;overscroll-behavior:contain;padding:0 0 16px;border-radius:28px;background:var(--paper);color:var(--pink);text-align:center;box-shadow:0 0 0 8px #fff,0 0 0 10px rgba(0,0,0,.25),0 14px 0 10px rgba(0,0,0,.3);transform:rotate(-2deg);animation:slap .35s cubic-bezier(.2,1.4,.4,1);scrollbar-width:thin}
 @keyframes slap{from{transform:rotate(-9deg) scale(1.15);opacity:0}}
-.pk-x{position:absolute;top:8px;right:10px;width:40px;height:40px;border:0;background:none;color:var(--pink);font-size:28px;cursor:pointer}
-.pk-av{display:block;width:84px;height:84px;margin:0 auto 10px}
-.pk-card h3{margin:0;font:400 40px/1 var(--mk);overflow-wrap:anywhere}
-.pk-t{margin:4px 0 12px;font:700 13px var(--st);color:#5a5148}
-.pk-st{margin:0;text-align:left}
-.pk-st div{display:flex;justify-content:space-between;gap:8px;padding:7px 1px;border-bottom:1.5px dashed #b3a894}
-.pk-st div:first-child{border-top:1.5px dashed #b3a894}
-.pk-st dt{font:700 11.5px/1.2 var(--st);color:#5a5148;text-transform:uppercase;letter-spacing:.04em}
-.pk-st dd{margin:0;font:400 16px/1.1 var(--st)}
-.pk-act{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.pk-x{position:absolute;top:10px;right:12px;z-index:7;display:grid;place-items:center;width:36px;height:36px;border:2.5px solid #141210;border-radius:50%;background:rgba(255,255,255,.92);color:#141210;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+/* banner: the player's two kit colors, sprayed in a diagonal band with overspray dots */
+.pk-ban{position:relative;height:88px;background:radial-gradient(circle at 18% 30%,rgba(255,255,255,.35) 0 2px,transparent 3px) 0 0/22px 22px,radial-gradient(circle at 70% 70%,rgba(0,0,0,.18) 0 1.5px,transparent 2.5px) 0 0/16px 16px,linear-gradient(115deg,var(--c2) 0 34%,var(--c1) 34% 58%,var(--c2) 58% 64%,var(--c1) 64% 70%,var(--c2) 70%);border-bottom:4px solid #141210}
+.pk-champ{position:absolute;left:14px;top:14px;padding:5px 12px 4px;border:2.5px solid #141210;border-radius:6px;background:#f2c230;color:#141210;font:400 16px/1 var(--st);text-transform:uppercase;letter-spacing:.08em;transform:rotate(-8deg);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.pk-av{position:relative;z-index:2;display:block;width:96px;height:96px;margin:-58px auto 4px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.28))}
+.pk-card h3{margin:0 18px;font:400 40px/1 var(--mk);overflow-wrap:anywhere}
+.pk-who{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:6px 18px 0;font:700 13px var(--st);color:#5a5148}
+.pk-you{padding:2px 7px;border-radius:999px;background:#141210;color:#f0ead4;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.pk-on{display:inline-flex;align-items:center;margin:8px 0 0;padding:4px 11px 4px 8px;border:2px solid #b3a894;border-radius:999px;font:700 12px var(--st);color:#5a5148}
+.pk-on .on-dot{margin:0 6px 0 0}
+.pk-on.on{border-color:#2fbf5b;color:#1d7a3a;background:rgba(47,191,91,.1)}
+.pk-lv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:2px 8px;margin:12px 20px 0;text-align:left}
+.pk-lv b{font:400 22px/1 var(--st)}
+.pk-lv span{font:700 13px var(--st);color:#5a5148;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-lv small{font:700 11px var(--st);color:#6a6158;font-variant-numeric:tabular-nums}
+.pk-bar{grid-column:1/-1;display:block;height:9px;margin-top:5px;border:2px solid #141210;border-radius:999px;background:#fff;overflow:hidden}
+.pk-bar i{display:block;height:100%;background:var(--acc)}
+.pk-pl{margin:12px 20px 0;text-align:left}
+.pk-pl h4{margin:0 0 6px;font:700 11.5px var(--st);text-transform:uppercase;letter-spacing:.08em;color:#5a5148}
+.pk-pl ol{display:grid;gap:5px;margin:0;padding:0;list-style:none}
+.pk-pl li{display:grid;grid-template-columns:38px 28px minmax(0,1fr);align-items:center;gap:9px;padding:4px 8px 4px 5px;border:2px solid rgba(20,18,16,.18);border-radius:10px;background:rgba(255,255,255,.55)}
+.pk-rk{display:grid;place-items:center;width:38px;height:28px;border:2.5px solid #141210;border-radius:8px;background:#e7e0d1;font:400 16px/1 var(--st);font-variant-numeric:tabular-nums}
+.pk-pl li.m1 .pk-rk{background:linear-gradient(150deg,#fff1b8,#f2c230 45%,#c8960f)}
+.pk-pl li.m2 .pk-rk{background:linear-gradient(150deg,#ffffff,#cfd4d9 45%,#9aa0a6)}
+.pk-pl li.m3 .pk-rk{background:linear-gradient(150deg,#ffd9b3,#d98c4a 45%,#a65e26)}
+.pk-pl li.m1{border-color:rgba(200,150,15,.6);background:rgba(242,194,48,.14)}
+.pk-g{display:block;width:28px;height:28px;border-radius:7px;overflow:hidden;box-shadow:0 0 0 2px #141210}
+.pk-g>*,.pk-g img,.pk-g svg{display:block;width:100%;height:100%;object-fit:cover}
+.pk-gn{display:flex;flex-direction:column;min-width:0}
+.pk-gn b{font:400 15px/1.1 var(--st);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-gn small{font:700 11.5px var(--st);color:#6a6158;font-variant-numeric:tabular-nums}
+.pk-none,.pk-more{margin:0;font:700 13px var(--st);color:#6a6158}
+.pk-more{margin-top:6px}
+.pk-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 20px 0;border:2px dashed #b3a894;border-radius:10px}
+.pk-st div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px;min-width:0}
+.pk-st div+div{border-left:2px dashed #b3a894}
+.pk-st dt{font:700 10.5px/1.2 var(--st);color:#5a5148;text-transform:uppercase;letter-spacing:.06em}
+.pk-st dd{margin:0;max-width:100%;font:400 17px/1.1 var(--st);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-act{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 18px 0}
+.pk-act .chip small{font-size:.75em;opacity:.8;text-transform:uppercase}
 .pk-act .chip{border-color:var(--pink);color:var(--pink)}
 .chip:disabled{opacity:.5;cursor:not-allowed}
 .pk-soon{margin:8px 0 0;font:700 12px var(--st);color:#6a6158}
