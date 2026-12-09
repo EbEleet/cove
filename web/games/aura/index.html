@@ -1193,8 +1193,7 @@ function gameOver(){
   scene='over'; overT=0;
   const g=G, bk=bestKey(g.mode,g.day), prev=getBest(bk), nb=g.aura>prev;
   if(nb) setBest(bk,Math.floor(g.aura));
-  /* C0VE: send the run to the hub for XP and the Aura board (zen is practice, so it doesn't count) */
-  if(!g.demo&&g.mode!=='zen'){ try{ if(parent!==window){ const a=Math.max(0,Math.floor(g.aura)); parent.postMessage({type:'cove:result',score:a,max:Math.max(1,a),mode:g.mode,wave:g.wave|0,victory:!!g.victory,chain:g.bestCombo|0},'/'); } }catch(e){} }
+  postRun(g,false);
   let rank=RANKS[0][1]; for(const r of RANKS) if(g.aura>=r[0]) rank=r[1];
   const techs=Object.keys(g.tech).map(id=>TECHS[id].name+' '+ROMAN[g.tech[id]]).concat(Object.keys(g.fus).map(id=>FUSIONS[id].name));
   RES={aura:g.aura,newBest:nb,best:Math.max(prev,Math.floor(g.aura)),rank,wave:g.wave,peak:TIERS[g.peakTier].name,chain:g.bestCombo,
@@ -2486,7 +2485,7 @@ function renderPause(){
   ctx.save(); ctx.translate(OX,OY); ctx.scale(SC,SC); ctx.textAlign='center'; ctx.textBaseline='middle';
   font(96,900,false); sp(30); ctx.fillStyle='#fff'; ctx.fillText('PAUSED',W/2+15,H*0.42);
   serif(30,500); sp(2); ctx.fillStyle='rgba(255,255,255,.75)'; ctx.fillText('breathe.',W/2,H*0.42+80);
-  font(16,700); sp(4); ctx.fillStyle='rgba(255,255,255,.5)'; ctx.fillText(isTouch?'tap to resume':'P or space to resume  ·  T for title  ·  M audio: '+AUD.label,W/2,H*0.42+130);
+  font(16,700); sp(4); ctx.fillStyle='rgba(255,255,255,.5)'; ctx.fillText(isTouch?'tap to resume':'P or space to resume  ·  T to end the run  ·  M audio: '+AUD.label,W/2,H*0.42+130);
   ctx.restore(); sp(0); ctx.textBaseline='alphabetic';
 }
 function render(){
@@ -2752,7 +2751,15 @@ function titleClick(wx,wy){
   if(wy>H-60){ const z=wx/W; if(z>=0.17&&z<0.33) cycleScarf(); else if(z>=0.33&&z<0.49) scene='trials'; else if(z>=0.49&&z<0.65) scene='burdens'; else if(z>=0.65&&z<0.81) cycleAudio(); else if(z>=0.81){ reduceFlash=!reduceFlash; store.set('rf',reduceFlash); } return; }
   startGame();
 }
-function toTitle(){ RNG=Math.random; const fromPlay=scene==='paused'; G=makeState(true); scene='title'; titleT=0; if(fromPlay) MUSIC.stop(); else MUSIC.start(); }
+/* C0VE: every run in every mode goes to the hub for XP and the Aura board. A run ended from the pause menu
+   counts too (that's the only way a Zen run ends), once it has lasted 15 seconds. */
+function postRun(g,quit){
+  if(!g||g.demo||(quit&&(g.rt<15||g.aura<1))) return;
+  const a=Math.max(0,Math.floor(g.aura));
+  if(quit){ const bk=bestKey(g.mode,g.day); if(a>getBest(bk)) setBest(bk,a); }
+  try{ if(parent!==window) parent.postMessage({type:'cove:result',score:a,max:Math.max(1,a),mode:g.mode,wave:g.wave|0,victory:!!g.victory,chain:g.bestCombo|0,quit:!!quit},'/'); }catch(e){}
+}
+function toTitle(){ RNG=Math.random; const fromPlay=scene==='paused'; if(fromPlay) postRun(G,true); G=makeState(true); scene='title'; titleT=0; if(fromPlay) MUSIC.stop(); else MUSIC.start(); }
 function pause(){ if(scene==='play'){ scene='paused'; MUSIC.duck(true); } }
 function resume(){ if(scene==='paused'){ scene='play'; MUSIC.duck(false); } }
 function regPress(k){
