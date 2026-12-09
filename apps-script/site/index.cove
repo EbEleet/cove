@@ -684,7 +684,7 @@ main{min-height:calc(100vh - 216px)}
 .chip:disabled{opacity:.5;cursor:not-allowed}
 .pk-soon{margin:8px 0 0;font:700 12px var(--st);color:#6a6158}
 
-/* ===== Profile: you | friends, notifications | icons ===== */
+/* ===== Profile: you | friends, notifications | icon kit ===== */
 .pf-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px 28px;align-items:start}
 @media(max-width:900px){.pf-grid{grid-template-columns:1fr}}
 .pf-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
@@ -762,7 +762,7 @@ main{min-height:calc(100vh - 216px)}
 .pg-btns{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:flex-end;gap:12px;padding-right:24px}
 .pg-btns i{width:34px;height:16px;border-radius:8px;background:#0e0f0c;box-shadow:inset 0 2px 0 rgba(255,255,255,.12)}
 .pg-brand{position:absolute;left:24px;bottom:18px;font:400 11px var(--st);letter-spacing:.2em;color:#80847a}
-/* icons: a spray booth on cardboard, oversprayed in your kit colors */
+/* icon kit: a spray booth on cardboard, oversprayed in your kit colors */
 .booth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;padding:18px;border-radius:10px;color:#141210;
  background:radial-gradient(circle at 26% 42%,color-mix(in srgb,var(--k2) 45%,transparent),transparent 42%),radial-gradient(circle at 34% 60%,color-mix(in srgb,var(--k1) 30%,transparent),transparent 30%),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 9px),#c4a272;
  box-shadow:inset 0 0 0 2px rgba(0,0,0,.18),0 6px 0 rgba(0,0,0,.4)}
@@ -1346,7 +1346,7 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
 
 <div class="tab" id="t-profile" data-tab="profile" hidden>
 <section class="band prof" aria-labelledby="profH"><div class="wrap">
-  <div class="sh"><h2 id="profH" tabindex="-1">Profile</h2><p>Your blackbook, your friends and your icons.</p></div>
+  <div class="sh"><h2 id="profH" tabindex="-1">Profile</h2><p>Your blackbook, your friends and your icon kit.</p></div>
   <div class="pf-grid">
     <section class="pf-me" aria-labelledby="meH">
       <div class="bb-doodle" id="bbDoodle" aria-hidden="true"></div>
@@ -1358,7 +1358,7 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
       <div class="me-r">
         <form class="me-form" id="pdForm" novalidate>
           <label class="me-f" for="pdTag">Nickname <small>everyone sees this</small></label>
-          <div class="me-in"><input id="pdTag" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Your tag"><button class="btn sm" type="submit">Save</button></div>
+          <div class="me-in"><input id="pdTag" maxlength="12" autocomplete="off" spellcheck="false" placeholder="ZOINK"><button class="btn sm" type="submit">Save</button></div>
           <label class="me-f" for="pdTitle">Title <small>level up to unlock more</small></label>
           <select id="pdTitle"></select>
           <p class="pd-msg" id="pdMsg" role="status"></p>
@@ -1380,7 +1380,7 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
       <p class="pf-sub">Quick messages like "gg" and "rematch?" come with friends.</p>
     </section>
     <section class="pf-kit" aria-labelledby="kitH">
-      <div class="pf-h"><h3 id="kitH">Your icons</h3></div>
+      <div class="pf-h"><h3 id="kitH">Icon kit</h3></div>
       <div class="booth" id="booth">
         <div class="kit-stage"><span class="kit-big" id="kitBig"></span><small id="kitSlotN"></small></div>
         <div class="kit-slots" id="kitSlots" role="group" aria-label="Your icon set: pick a slot to change"></div>
@@ -1432,7 +1432,7 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
     </div>
   </div>
   <div class="walk">
-    <p class="bd-note">Every XP you earn also puts a coin in your pocket, and spending coins never takes away XP or levels. What you buy shows up with your icons on the Profile page.</p>
+    <p class="bd-note">Every XP you earn also puts a coin in your pocket, and spending coins never takes away XP or levels. What you buy goes straight into your icon kit on the Profile page.</p>
     <div class="cellar" id="cellar">
       <span class="tr-smoke" aria-hidden="true"><i></i><i></i><i></i></span>
       <button class="trap" id="trap" type="button" aria-label="Cellar doors"><span class="tr-hole"></span><span class="tr-l"><i></i></span><span class="tr-r"><i></i></span></button>
@@ -2228,7 +2228,7 @@ function renderBook(){
       +'</span><em class="r-'+s.r+'">'+RAR[s.r]+(got?' · got it':'')+'</em></li>'}).join('');
 }
 
-/* ---------- Profile tab: you (a blackbook page), friends (wheatpaste wall), notifications (a pager), icons (a spray booth).
+/* ---------- Profile tab: you (a blackbook page), friends (wheatpaste wall), notifications (a pager), icon kit (a spray booth).
    It used to be a dialog, so pdlg.hidden still means "not on the Profile tab". ---------- */
 const pdlg={get hidden(){return TAB!=='profile'}};let kSlot=0,kitT=0;
 function openProfile(from,edit){nav('profile');if(edit)setTimeout(()=>$('#pdTag').focus(),60)}
@@ -2940,7 +2940,7 @@ const POSTS=[
  {d:'2026-12-04',tag:'Games',title:'Hold the Lagoon is here',text:'Build a reef of sea creatures and hold the giant clam from dawn to dark. Your progress and Lagoon Knowledge save to your account, and every run you finish earns XP.'},
  {d:'2026-12-04',tag:'Krillion',title:'The newest Krillion is here',text:'152 prompts now, from food and animals to movies, science, travel and a whole lot of sports. Your stats and streak carry over.'},
  {d:'2026-12-04',tag:'Music',title:'C0VE has a theme song',text:'Turn Sound on and it loops while you browse. It pauses during games, and you can switch it off in Profile settings.'},
- {d:'2026-12-04',tag:'Site',title:'New Online and Profile pages',text:'Leaderboards, players, pods and your own icons. Friends, pods and multiplayer are on the way.'},
+ {d:'2026-12-04',tag:'Site',title:'New Online and Profile pages',text:'Leaderboards, players, pods and your own icon kit. Friends, pods and multiplayer are on the way.'},
   {d:'2026-12-03',tag:'Online',title:'Leaderboards are live',text:'Daily, weekly and all-time Krillion boards, plus an XP board for every player.'},
  {d:'2026-12-02',tag:'Site',title:'C0VE is open',text:'Original browser games. Free to play, nothing to install.'}
 ];
@@ -3205,7 +3205,7 @@ function useItem(it,slot){
   else k.fr=k.fr===it.n?0:it.n;
   kitChanged();
 }
-function bought(it){give('buy');toast({i:'coin',p:1,a:'Bought: '+it.name,b:TIER[it.t][0]+' '+KIND[it.k]+' · find it with your icons on the Profile page'});saveP();renderProfile()}
+function bought(it){give('buy');toast({i:'coin',p:1,a:'Bought: '+it.name,b:TIER[it.t][0]+' '+KIND[it.k]+' · it\'s in your icon kit'});saveP();renderProfile()}
 function askSure(id){sure=id;clearTimeout(sureT);sureT=setTimeout(()=>{if(sure===id){sure='';renderShop()}},3500);AU.tick();renderShop()}
 function openCrate(){
   const o=crateOdds();if(!o.left.length||coins()<CRATE||crating)return;

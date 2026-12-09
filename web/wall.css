@@ -668,7 +668,7 @@ main{min-height:calc(100vh - 216px)}
 .chip:disabled{opacity:.5;cursor:not-allowed}
 .pk-soon{margin:8px 0 0;font:700 12px var(--st);color:#6a6158}
 
-/* ===== Profile: you | friends, notifications | icons ===== */
+/* ===== Profile: you | friends, notifications | icon kit ===== */
 .pf-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px 28px;align-items:start}
 @media(max-width:900px){.pf-grid{grid-template-columns:1fr}}
 .pf-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
@@ -746,7 +746,7 @@ main{min-height:calc(100vh - 216px)}
 .pg-btns{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:flex-end;gap:12px;padding-right:24px}
 .pg-btns i{width:34px;height:16px;border-radius:8px;background:#0e0f0c;box-shadow:inset 0 2px 0 rgba(255,255,255,.12)}
 .pg-brand{position:absolute;left:24px;bottom:18px;font:400 11px var(--st);letter-spacing:.2em;color:#80847a}
-/* icons: a spray booth on cardboard, oversprayed in your kit colors */
+/* icon kit: a spray booth on cardboard, oversprayed in your kit colors */
 .booth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;padding:18px;border-radius:10px;color:#141210;
  background:radial-gradient(circle at 26% 42%,color-mix(in srgb,var(--k2) 45%,transparent),transparent 42%),radial-gradient(circle at 34% 60%,color-mix(in srgb,var(--k1) 30%,transparent),transparent 30%),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 9px),#c4a272;
  box-shadow:inset 0 0 0 2px rgba(0,0,0,.18),0 6px 0 rgba(0,0,0,.4)}
