@@ -46,14 +46,14 @@ def build_index():
     # games load into the player as one page each (srcdoc), so they share this page's storage for saves
     s = once(s, "function openGame(code,from){",
              "function clearFrame(){frame.removeAttribute('srcdoc');frame.src='about:blank'}\n"
-             "function fillFrame(g){say('Loading '+g.title+'…');if(g.externalUrl){frame.removeAttribute('srcdoc');frame.src=g.externalUrl;return Promise.resolve()}return COVE_GAS.load(g).then(h=>{if(plGame===g&&!player.hidden){frame.removeAttribute('src');frame.srcdoc=h;plMsg.hidden=true}},()=>{if(plGame===g)say('This game couldn\\'t load. Check the Wi-Fi, then close it and open it again.')})}\n"
+             "function fillFrame(g){say('Loading '+g.title+'…',true);if(g.externalUrl){frame.removeAttribute('srcdoc');frame.src=g.externalUrl;bootStart(g);return Promise.resolve()}return COVE_GAS.load(g).then(h=>{if(plGame===g&&!player.hidden){frame.removeAttribute('src');frame.srcdoc=h;bootStart(g)}},e=>{if(plGame===g)say(/cove-nogame/.test(String(e&&e.message||e))?'This game needs the newest C0VE script. Ask the site owner to update it.':'This game couldn\\'t load. Check the Wi-Fi, then press Restart.',true)})}\n"
              "function openGame(code,from){")
     s = once(s, "frame.title=g.title;frame.src='about:blank';player.hidden=false;", "frame.title=g.title;clearFrame();player.hidden=false;")
-    s = once(s, "savesIn(g).catch(()=>{}).then(()=>{if(plGame===g&&!player.hidden)frame.src=g.src});",
+    s = once(s, "savesIn(g).catch(()=>{}).then(()=>{if(plGame===g&&!player.hidden){frame.src=g.src;bootStart(g)}});",
              "savesIn(g).catch(()=>{}).then(()=>{if(plGame===g&&!player.hidden)fillFrame(g)});")
-    s = once(s, "const sg=plGame;frame.src='about:blank';player.hidden=true;", "const sg=plGame;clearFrame();player.hidden=true;")
-    s = once(s, "if(plGame){frame.src='about:blank';setTimeout(()=>{frame.src=plGame.src},30)}",
-             "if(plGame){const g=plGame;clearFrame();setTimeout(()=>fillFrame(g),30)}")
+    s = once(s, "bootN++;const sg=plGame;frame.src='about:blank';player.hidden=true;", "bootN++;const sg=plGame;clearFrame();player.hidden=true;")
+    s = once(s, "if(plGame){bootN++;frame.src='about:blank';setTimeout(()=>{frame.src=plGame.src;bootStart(plGame)},30)}",
+             "if(plGame){bootN++;const g=plGame;clearFrame();setTimeout(()=>fillFrame(g),30)}")
     assert "frame.src=g.src" not in s and "frame.src=plGame.src" not in s
     # theme music comes from the script as text
     s = once(s, "const r=await fetch('music/cove-theme.ogg');if(!r.ok)throw 0;MUS.buf=await AU.c.decodeAudioData(await r.arrayBuffer())",

@@ -418,12 +418,33 @@ const SITE_TITLE=document.title;
 const player=$('#player'),frame=$('#plFrame'),plMsg=$('#plMsg'),fullBtn=$('#plFull');
 let plFrom=null,plGame=null,msgT=0;
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
-const say=t=>{plMsg.textContent=t;plMsg.hidden=false;clearTimeout(msgT);msgT=setTimeout(()=>plMsg.hidden=true,4200)};
+const say=(t,keep)=>{plMsg.textContent=t;plMsg.hidden=false;clearTimeout(msgT);if(!keep)msgT=setTimeout(()=>plMsg.hidden=true,4200)};
+/* games whose files come from another site: watch that they start, and say why if they don't */
+const BOOT={'CV-009':{ok:d=>d.querySelector('#ui button'),stuck:d=>{const a=d.getElementById('ptStartupFailure');return !!(a&&!a.hidden)},
+  probe:'https://ebeleet.github.io/POLYTRACKC0VE/site-version.json',host:'ebeleet.github.io',secs:45,gl:true}};
+let bootN=0;
+function bootStart(g){
+  const b=BOOT[g.code],n=++bootN;if(!b){plMsg.hidden=true;return}
+  say('Starting '+g.title+'… the first start can take a little while.',true);
+  const t0=Date.now(),live=()=>n===bootN&&plGame===g&&!player.hidden;
+  const tick=()=>{if(!live())return;let d=null;try{d=frame.contentDocument}catch(e){}
+    if(d&&b.ok(d)){plMsg.hidden=true;return}
+    if(d&&b.stuck(d)||Date.now()-t0>b.secs*1e3){bootWhy(g,b).then(t=>{if(live())say(t,true)});return}
+    setTimeout(tick,1000)};
+  setTimeout(tick,1000);
+}
+async function bootWhy(g,b){
+  if(b.gl){const c=document.createElement('canvas');let gl=null;try{gl=c.getContext('webgl2')||c.getContext('webgl')}catch(e){}
+    if(!gl)return g.title+' needs 3D graphics (WebGL), and this browser has it turned off.'}
+  try{const r=await fetch(b.probe,{cache:'no-store'}),j=await r.json();if(!j||typeof j!=='object')throw 0}
+  catch(e){return g.title+'\'s files come from '+b.host+', and they didn\'t load on this connection. Press Restart to try again.'}
+  return g.title+' is taking a long time to start. Press Restart to try again.';
+}
 function openGame(code,from){
   const g=GAMES.find(x=>x.code===code);if(!g||!g.src)return;
   plFrom=from||null;plGame=g;$('#plTitle').textContent=g.title;plMsg.hidden=true;document.title=g.title+' · C0VE';
   frame.title=g.title;frame.src='about:blank';player.hidden=false;root.style.overflow='hidden';
-  savesIn(g).catch(()=>{}).then(()=>{if(plGame===g&&!player.hidden)frame.src=g.src});
+  savesIn(g).catch(()=>{}).then(()=>{if(plGame===g&&!player.hidden){frame.src=g.src;bootStart(g)}});
   try{profOnOpen(g)}catch(e){}
   frame.addEventListener('load',()=>{try{frame.focus()}catch(e){}},{once:true});
 }
@@ -433,7 +454,7 @@ function closeGame(force){
   if(player.hidden)return;
   if(force!==true&&!gameOk())return;
   if(fsEl()){try{const r=(document.exitFullscreen||document.webkitExitFullscreen).call(document);if(r&&r.catch)r.catch(()=>{})}catch(e){}}
-  const sg=plGame;frame.src='about:blank';player.hidden=true;root.style.overflow='';savesClose(sg);document.title=SITE_TITLE;
+  bootN++;const sg=plGame;frame.src='about:blank';player.hidden=true;root.style.overflow='';savesClose(sg);document.title=SITE_TITLE;
   try{profOnClose()}catch(e){}
   if(plFrom&&plFrom.focus)plFrom.focus();plFrom=null;plGame=null;
 }
@@ -451,7 +472,7 @@ const fsLabel=()=>{fullBtn.textContent=fsEl()?'Exit fullscreen':'Fullscreen'};
 document.addEventListener('fullscreenchange',fsLabel);document.addEventListener('webkitfullscreenchange',fsLabel);
 fullBtn.addEventListener('click',toggleFull);
 $('#plClose').addEventListener('click',()=>{AU.tick();closeGame()});
-$('#plRe').addEventListener('click',()=>{AU.tick();if(!gameOk())return;if(plGame){frame.src='about:blank';setTimeout(()=>{frame.src=plGame.src},30)}});
+$('#plRe').addEventListener('click',()=>{AU.tick();if(!gameOk())return;if(plGame){bootN++;frame.src='about:blank';setTimeout(()=>{frame.src=plGame.src;bootStart(plGame)},30)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!player.hidden&&!fsEl())closeGame()});
 
 document.addEventListener('click',e=>{
