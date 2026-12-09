@@ -61,7 +61,7 @@ Games save the normal way, in the browser's storage. C0VE learns which storage k
 **Adding a game:** put it in `games/<name>/`, add it to `GAMES` at the top of the script in `index.html` (`src`, `shot`, and `saves` with its storage keys if you know them; C0VE also learns keys on its own), and add its files to `CORE` in `sw.js` if it should work offline. To give XP, the game sends `parent.postMessage({type:'cove:result', score, max}, '/')` when a run ends; `unit` in its `GAMES` entry names what the score counts (Hold the Lagoon uses `tides`). Storage keys that start with `cove`, `lagoon-` or `firebase` belong to the hub, so a game shouldn't use them.
 ## Profile tab
 
-Your nickname, title, stats and best 5 games; a friends wall (coming soon); notifications for stickers, level-ups and placements (kept on each Chromebook); and the icon kit: a set of 4 icons, one picked as your icon, with two colors for the whole kit. Settings, account and the sticker book sit below.
+Your nickname, title, stats and best 5 games; a friends wall (coming soon); notifications for stickers, level-ups and placements (kept on each Chromebook); and your icons: a set of 4 icons, one picked as your icon, with two colors for the whole kit. Settings, account and the sticker book sit below.
 
 Every player sees their placement (#14 of 212), their top % when they're in the top half, the player just ahead of them and just behind them, and a chart of where everyone's scores fall. The player card shows their all-time rank, and the player card window shows their stats with a top % next to each one. Finishing a dive pops up the new placement.
 
