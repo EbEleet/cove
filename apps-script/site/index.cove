@@ -620,12 +620,6 @@ main{min-height:calc(100vh - 216px)}
 .led:hover .led-trk{animation-play-state:paused}
 @keyframes led{to{transform:translateX(-50%)}}
 .car-no{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#1c1a17;color:var(--acc);font:400 17px/1 var(--st);box-shadow:inset 0 0 0 3px #f3f1ea}
-.car-row{display:flex;gap:12px;margin:16px 0 0;height:118px}
-.car-row .win{flex:1;align-self:flex-start;height:66px;border-radius:10px;background:linear-gradient(160deg,#5b6b77,#1d252c 55%,#33414c);box-shadow:inset 0 0 0 4px #8d9195,inset 0 0 0 6px #2a2e31}
-.car-row .door{flex:0 0 62px;border-radius:6px;background:linear-gradient(90deg,transparent calc(50% - 1px),#55595d calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(#2b3640 0 54px,transparent 54px),#a3a7aa;box-shadow:inset 0 0 0 3px #6c7074}
-.car-tag{position:absolute;left:22px;right:22px;top:112px;margin:0;font:400 clamp(36px,4.4vw,56px)/1 var(--mk);color:var(--acc);text-align:center;transform:rotate(-4deg);-webkit-text-stroke:2px #141210;paint-order:stroke fill;text-shadow:4px 4px 0 #141210,0 0 26px rgba(0,0,0,.35)}
-.car-act{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:10px;padding:14px 16px;background:var(--paper);color:var(--pink);clip-path:var(--tear-b);transform:rotate(.6deg)}
-.car-act p{flex:1 1 220px;margin:0;font-size:14.5px;line-height:1.4}
 /* pods: patches on a denim jacket, and a board chalked on the asphalt */
 .pods-g{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:stretch}
 .pods h4{margin:0 0 12px;font:400 15px/1 var(--st);text-transform:uppercase;letter-spacing:.06em}
@@ -1214,6 +1208,40 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
 .pres{margin-right:5px;color:#f2c230;letter-spacing:-1px;text-shadow:0 1px 0 #141210}
 .pres-box:empty{display:none}.pres-box{margin:8px 0}
 
+/* ===== the multiplayer subway car: every game is a door with its own route bullet ===== */
+.car-tag{margin:14px 0 6px;font:400 clamp(34px,4.2vw,52px)/1 var(--mk);color:var(--acc);text-align:center;transform:rotate(-3deg);-webkit-text-stroke:2px #141210;paint-order:stroke fill;text-shadow:4px 4px 0 #141210}
+.bul{display:inline-grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;background:var(--bc);color:#fff;font:700 21px/1 Helvetica,Arial,sans-serif;box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+.car-doors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:8px 0 0;padding:0 2px}
+.dr{position:relative;display:flex;flex-direction:column;align-items:stretch;height:200px;padding:26px 0 0;border:0;border-radius:8px 8px 0 0;background:#2a1f10;color:#fff;cursor:pointer;font:inherit;overflow:hidden;
+ box-shadow:inset 0 0 0 3px #6c7074,inset 0 0 0 5px #3c4044,0 4px 0 rgba(0,0,0,.35)}
+.dr::before{content:"";position:absolute;inset:26px 0 0;background:radial-gradient(70% 60% at 50% 35%,#ffe9a8,#c89a45 60%,#5a3d18)}
+.dr-st{position:absolute;left:4px;right:4px;top:3px;z-index:3;padding:4px 4px 3px;border-radius:4px;background:#0c0a08;color:#39ff14;font:400 11.5px/1.1 var(--st);letter-spacing:.06em;text-transform:uppercase;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 6px rgba(57,255,20,.8);box-shadow:inset 0 0 0 2px #2b2722}
+.dr-st.idle{color:#a29d86;text-shadow:none}
+.dr.busy .dr-st{color:#ffb020;text-shadow:0 0 6px rgba(255,176,32,.8)}
+.dr-l,.dr-r{position:absolute;top:26px;bottom:0;z-index:1;width:50%;background:linear-gradient(180deg,rgba(255,255,255,.35),transparent 30%),repeating-linear-gradient(90deg,#c3c6c9 0 9px,#dadcdf 9px 11px,#b3b6b9 11px 20px);box-shadow:inset 0 0 0 2px #74787c;transition:transform .35s cubic-bezier(.3,.8,.3,1)}
+.dr-l{left:0;border-right:2px solid #55595d}.dr-r{right:0;border-left:2px solid #55595d}
+.dr-gl{position:absolute;top:12px;height:58px;left:10px;right:10px;border-radius:7px;background:linear-gradient(160deg,#6b7c88,#1d252c 55%,#33414c);box-shadow:inset 0 0 0 3px #8d9195}
+.dr:hover .dr-l,.dr:focus-visible .dr-l{transform:translateX(-14px)}
+.dr:hover .dr-r,.dr:focus-visible .dr-r{transform:translateX(14px)}
+.dr:active .dr-l{transform:translateX(-40%)}.dr:active .dr-r{transform:translateX(40%)}
+.dr:focus-visible{outline:4px solid var(--acc);outline-offset:3px}
+.dr-dec{position:absolute;left:50%;top:52px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;width:calc(100% - 16px);transform:translateX(-50%);pointer-events:none}
+.dr-dec .bul{width:42px;height:42px;font-size:26px;box-shadow:0 0 0 3px #fff,0 3px 0 3px rgba(0,0,0,.3)}
+.dr-dec b{display:block;max-width:100%;margin-top:42px;padding:4px 6px 3px;border-radius:3px;background:#141210;color:#fff;font:700 12.5px/1.15 Helvetica,Arial,sans-serif;text-align:center;overflow-wrap:anywhere}
+.dr.open{box-shadow:inset 0 0 0 3px #39ff14,inset 0 0 0 5px #3c4044,0 4px 0 rgba(0,0,0,.35)}
+.car-map{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 6px;margin:0;padding:10px 14px;list-style:none;background:#141210;border-radius:0 0 6px 6px;position:relative}
+.car-map::before{content:"";position:absolute;left:30px;right:30px;top:50%;height:4px;margin-top:-2px;background:linear-gradient(90deg,#ff6319,#ee352e,#0039a6,#00933c);opacity:.65}
+.car-map li{position:relative;display:flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border-radius:999px;background:#141210;color:#f0ead4;font:700 12px var(--st)}
+.car-map .bul{width:24px;height:24px;font-size:14px}
+.car-map li.live::after{content:"";width:8px;height:8px;border-radius:50%;background:#39ff14;box-shadow:0 0 8px #39ff14;animation:mpBlink 1.2s ease-in-out infinite alternate}
+@keyframes mpBlink{to{opacity:.25}}
+.car-ad{margin:12px 6px 6px;padding:10px 14px;border-radius:6px;background:#fbfaf6;color:#2c2620;font-size:14px;line-height:1.4;box-shadow:inset 0 0 0 3px #8d9195}
+.car-wheels{display:flex;justify-content:space-between;margin:6px 26px -32px;pointer-events:none}
+.car-wheels i{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,#55595d 0 22%,#1c1a17 24% 60%,#3c4044 62%);box-shadow:0 0 0 3px #141210}
+.led-b{display:inline-grid;place-items:center;width:1.3em;height:1.3em;border-radius:50%;background:var(--acc);color:#0c0a08;text-shadow:none;letter-spacing:0;font-size:.85em}
+@media(max-width:620px){.car-doors{grid-template-columns:repeat(2,minmax(0,1fr))}.car-map{justify-content:center}.car-map::before{display:none}}
+@media(prefers-reduced-motion:reduce){.dr-l,.dr-r{transition:none}.car-map li.live::after{animation:none}}
+
 </style>
 <script>
 /* C0VE on Apps Script: the page talks to the script (Code.gs) through google.script.run.
@@ -1460,12 +1488,11 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
       <section class="mp" id="mp" aria-labelledby="mpH">
         <div class="car">
           <div class="car-top"><div class="led car-led" role="marquee" aria-label="Live board"><div class="led-trk" id="ledTrk"></div></div><span class="car-no" aria-hidden="true">C0</span></div>
-          <div class="car-row" aria-hidden="true"><i class="win"></i><i class="door"></i><i class="win"></i><i class="win"></i><i class="door"></i><i class="win"></i></div>
           <h3 class="car-tag" id="mpH">Play multiplayer!</h3>
-          <div class="car-act">
-            <p><b>Live now.</b> Make a room, share the code, and play with friends under your C0VE username.</p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" data-play="CV-007">Puffer Party<span class="mp-n" data-mpn="pp" hidden></span></button><button class="btn sm" type="button" data-play="CV-008">BombParty<span class="mp-n" data-mpn="bp" hidden></span></button><button class="btn sm" type="button" data-play="CV-011">Chess<span class="mp-n" data-mpn="ch" hidden></span></button><button class="btn sm" type="button" data-play="CV-013">WorldGuessr<span class="mp-n" data-mpn="wg" hidden></span></button></div>
-          </div>
+          <div class="car-doors" id="carDoors"></div>
+          <ol class="car-map" id="carMap" aria-label="Multiplayer line"></ol>
+          <p class="car-ad"><b>Live now.</b> Pick a door to make a room, share the code, and play with friends under your C0VE username.</p>
+          <div class="car-wheels" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         </div>
       </section>
       <section class="pods" id="pods" aria-labelledby="podsH">
@@ -3138,15 +3165,30 @@ function go(t){
 }
 /* the multiplayer buttons show how many rooms are open right now */
 let mpT=0;
+/* each multiplayer game is a door on the car, with its own route bullet like a subway line */
+const MPG=[['pp','CV-007','P','#ff6319'],['bp','CV-008','B','#ee352e'],['ch','CV-011','C','#0039a6'],['wg','CV-013','W','#00933c']];
+const MPS={};
+const bullet=(l,c)=>'<span class="bul" style="--bc:'+c+'" aria-hidden="true">'+l+'</span>';
+function mpStat(g){const m=MPS[g];return !m?'':m.open?m.open+(m.open===1?' room open':' rooms open'):m.on?m.on+(m.on===1?' match on':' matches on'):''}
+function renderCar(){
+  const d=$('#carDoors');if(!d)return;
+  d.innerHTML=MPG.map(([g,code,l,c])=>{const G=GAMES.find(x=>x.code===code),st=mpStat(g),m=MPS[g]||{};
+    return '<button type="button" class="dr'+(m.open?' open':m.on?' busy':'')+'" data-play="'+code+'" style="--bc:'+c+'" aria-label="'+esc(G?G.title:'')+(st?', '+st:', no rooms yet')+'">'
+      +'<span class="dr-st'+(st?'':' idle')+'" data-mpn="'+g+'">'+(st||'Start a room')+'</span>'
+      +'<span class="dr-l"><i class="dr-gl"></i></span><span class="dr-r"><i class="dr-gl"></i></span>'
+      +'<span class="dr-dec">'+bullet(l,c)+'<b>'+esc(G?G.title:'')+'</b></span></button>'}).join('');
+  $('#carMap').innerHTML=MPG.map(([g,code,l,c])=>{const G=GAMES.find(x=>x.code===code),m=MPS[g]||{};return '<li class="'+(m.open||m.on?'live':'')+'" style="--bc:'+c+'">'+bullet(l,c)+'<span>'+esc(G?G.title:'')+'</span></li>'}).join('');
+}
+let tkR=0;
 function mpLive(){
+  renderCar();
   clearTimeout(mpT);if(TAB!=='online'||!window.COVE_PARTY)return;
   if(document.hidden){mpT=setTimeout(mpLive,5000);return}
   ['pp','bp','ch','wg'].forEach(g=>{
     Promise.resolve(COVE_PARTY({g,op:'list'})).then(r=>{
-      const el=document.querySelector('[data-mpn="'+g+'"]');if(!el||!r||r.err)return;
+      if(!r||r.err)return;
       const rooms=r.rooms||[],open=rooms.filter(x=>x.phase==='lobby'&&x.n<x.max).length,on=rooms.filter(x=>x.phase!=='lobby').length;
-      el.textContent=open?open+' open':on?on+' playing':'';el.hidden=!(open||on);
-      el.title=(open?open+(open===1?' room':' rooms')+' waiting for players':'')+(open&&on?', ':'')+(on?on+(on===1?' match':' matches')+' going on':'');
+      const was=JSON.stringify(MPS[g]||{});MPS[g]={open,on};if(was!==JSON.stringify(MPS[g])){renderCar();clearTimeout(tkR);tkR=setTimeout(ticker,300)}
     }).catch(()=>{});
   });
   mpT=setTimeout(mpLive,30000);
@@ -3171,8 +3213,9 @@ function tickCD(){const t=cdText();$$('#ledTrk .cd').forEach(e=>e.textContent=t)
 let dayDivers=null;
 function ticker(){
   const el=$('#ledTrk');if(!el)return;
-  const items=['Multiplayer: Puffer Party + BombParty','Daily Dive #'+dayNo(),'New prompts in <b class="cd">'+cdText()+'</b>',
-    fameOn()?(dayDivers?num(dayDivers)+' '+(dayDivers===1?'diver':'divers')+' on today\'s board':'Leaderboards live'):ACCT.on===false?'Leaderboards offline':'Connecting'];
+  const live=MPG.map(([g,code,l])=>{const st=mpStat(g),G=GAMES.find(x=>x.code===code);return st&&G?'<b class="led-b">'+l+'</b>'+esc(G.title)+': '+st:''}).filter(Boolean);
+  const items=(live.length?live:['Multiplayer: pick a door to start a room']).concat(['Daily Dive #'+dayNo(),'New prompts in <b class="cd">'+cdText()+'</b>',
+    fameOn()?(dayDivers?num(dayDivers)+' '+(dayDivers===1?'diver':'divers')+' on today\'s board':'Leaderboards live'):ACCT.on===false?'Leaderboards offline':'Connecting']);
   const run='<span>'+items.join('</span><span>')+'</span>';
   el.innerHTML='<div>'+run+'</div><div aria-hidden="true">'+run+'</div>';
   el.style.setProperty('--dur',Math.max(16,el.scrollWidth/2/60).toFixed(1)+'s');
