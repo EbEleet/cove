@@ -108,8 +108,8 @@
 
   /* friends and pods */
   api.social = {
-    get: function () { return q('social'); },
-    ping: function () { return q('ping'); },
+    get: function (game, room) { return q('social', game || '', room || ''); },
+    ping: function (game, room) { return q('ping', game || '', room || ''); },
     online: function (uids) { return q('onlineNow', (uids || []).map(String)); },
     add: function (who) { return q('friendAdd', String(who || '')); },
     accept: function (uid) { return q('friendAccept', String(uid || '')); },
@@ -118,11 +118,35 @@
     podCreate: function (name, open) { return q('podCreate', String(name || ''), !!open); },
     podJoin: function (id) { return q('podJoin', String(id || '')); },
     podLeave: function () { return q('podLeave'); },
-    podSet: function (o) { return q('podSet', plain(o)); }
+    podSet: function (o) { return q('podSet', plain(o)); },
+    podWar: function () { return q('podWar'); }
+  };
+  /* inbox, live feed, crowns, likes and admin tools */
+  api.msg = {
+    send: function (to, kind, data) { return q('msgSend', String(to || ''), kind, plain(data)); },
+    list: function () { return q('msgList'); },
+    ack: function (ids) { return q('msgAck', plain(ids)); }
+  };
+  api.feed = function () { return q('feed'); };
+  api.crowns = function () { return q('crowns'); };
+  api.games = {
+    stats: function () { return q('gameStats'); },
+    like: function (g, on) { return q('gameLike', String(g), !!on); },
+    played: function (g) { return q('gamePlayed', String(g)); }
+  };
+  api.tools = {
+    find: function (name) { return q('adminFind', String(name || '')); },
+    mute: function (uid, on) { return q('adminMute', String(uid), !!on); },
+    unban: function (uid) { return q('adminUnban', String(uid)); }
   };
 
   /* party games (BombParty, Puffer Party) reach their rooms through here; rooms use the player's C0VE username */
-  var party = function (o) { return q('party', plain(o)); };
+  var party = function (o) {
+    return q('party', plain(o)).then(function (r) {
+      try { if (o && (o.op === 'create' || o.op === 'join') && r && !r.err) party.room = { g: o.g, id: String((r.room && r.room.code) || o.code || '') }; if (o && o.op === 'leave') party.room = null; } catch (e) {}
+      return r;
+    });
+  };
   party.me = function () { return api.user ? { name: api.user.uname } : null; };
   window.COVE_PARTY = party;
 

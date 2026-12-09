@@ -218,10 +218,14 @@ function wj_(name, v) {
   f = folder_('dataFolder', DATA_FOLDER, true).createFile(name, s, MimeType.PLAIN_TEXT);
   CacheService.getScriptCache().put('id:' + name, f.getId(), 21600);
 }
+/* one writer at a time; a locked step that calls another locked step just carries on */
+var LOCKED_ = false;
 function locked_(fn) {
+  if (LOCKED_) return fn();
   var l = LockService.getScriptLock();
   if (!l.tryLock(20000)) throw new Error('cove-busy');
-  try { return fn(); } finally { l.releaseLock(); }
+  LOCKED_ = true;
+  try { return fn(); } finally { LOCKED_ = false; l.releaseLock(); }
 }
 
 /* ---------------- who is playing ---------------- */
@@ -286,6 +290,7 @@ function signUp(name, pw, device) {
     return id;
   });
   log_(uid, 'new account', device);
+  feedAdd_({ k: 'join', uid: uid, tag: name });
   return { uid: uid, uname: name, tok: tok_(uid), admin: isAdmin_(uid), profile: rj_('p-' + uid, null) };
 }
 function signIn(name, pw, device) {
@@ -372,7 +377,7 @@ function card_(c, uid) {
   c = c || {};
   var clean = function (s) { return String(s || '').replace(/[\u0000-\u001f<>]/g, '').slice(0, 12); };
   /* av packs the icon, both kit colors, glow and card frame (see avCode in the hub) */
-  var out = { tag: clean(c.tag), av: Math.max(0, Math.min(4194303, (c.av | 0))), title: clean(c.title) };
+  var out = { tag: clean(c.tag), av: Math.max(0, Math.min(4194303, (c.av | 0))), title: clean(c.title), x: String(c.x || '').toLowerCase().replace(/[^a-z0-9.:]/g, '').slice(0, 48) };
   /* official-looking nicknames are kept for admins; anyone else shows up under their username */
   if (uid && reservedTag_(out.tag) && !isAdmin_(uid)) { var un = uname_(uid) || ''; out.tag = un && !reservedTag_(un) ? un : 'Player'; }
   return out;
@@ -385,7 +390,7 @@ function reservedTag_(t) {
   return words.some(function (w) { return /^(mods?|devs?|system|support)$/.test(w); });
 }
 function adminSet_() { var a = admins_(), o = {}; a.forEach(function (u) { o[u] = 1; }); return o; }
-function row_(uid, x) { return { uid: uid, tag: x.tag || '', av: x.av | 0, title: x.title || '', v: x.v | 0, runs: x.runs | 0, at: x.at || 0, dno: x.dno == null ? null : x.dno }; }
+function row_(uid, x) { return { uid: uid, tag: x.tag || '', av: x.av | 0, x: x.x || '', title: x.title || '', v: x.v | 0, runs: x.runs | 0, at: x.at || 0, dno: x.dno == null ? null : x.dno }; }
 function rows_(b) { var out = []; for (var k in b) out.push(row_(k, b[k])); return out; }
 
 /* the top of a board, with each player's username and pod for the Leaderboards card */
@@ -436,13 +441,16 @@ function bSubmit(game, run, c, seed, parts) {
   if (bans_().indexOf(uid) >= 0) throw new Error('cove-banned');
   c = card_(c, uid); run = run || {};
   parts = Array.isArray(parts) ? parts : ['all', 'week', 'day'];
-  var cap = BOARD_CAP[game] || 7000;
-  var v = Math.max(0, Math.min(cap, Math.round(+run.v || 0))), out = { failed: [] }, now = Date.now();
+  var cap = BOARD_CAP[game] || 7000, raw = Math.round(+run.v || 0);
+  if (!(raw >= 0) || raw > cap * 1.5 || (SANE[game] && raw > SANE[game])) { feedAdd_({ k: 'flag', uid: uid, tag: c.tag, g: game, v: raw }); throw new Error('cove-score'); }
+  var v = Math.max(0, Math.min(cap, raw)), out = { failed: [] }, now = Date.now();
+  var top0 = topOf_(game);
   var bump = function (col, val) {
     var b = bfresh_(game, col), o = b[uid];
     if (o && now - (o.at || 0) < 15000) throw new Error('cove-toofast');
+    if (WINS[game] && o && val > (o.v | 0) + 1) val = (o.v | 0) + 1;
     var nv = Math.max(o ? o.v | 0 : 0, val), runs = (o ? o.runs | 0 : 0) + 1;
-    b[uid] = { tag: c.tag, av: c.av, title: c.title, v: nv, runs: runs, at: now };
+    b[uid] = { tag: c.tag, av: c.av, title: c.title, x: c.x, v: nv, runs: runs, at: now };
     bwrite_(game, col, b);
     return o ? { col: col, v: nv, runs: runs, pb: val > (o.v | 0) } : { col: col, v: nv, runs: 1, first: true };
   };
@@ -453,12 +461,17 @@ function bSubmit(game, run, c, seed, parts) {
     if (!/^\d{1,7}$/.test(String(run.dno))) throw new Error('cove-day');
     var col = 'd' + run.dno, b = bfresh_(game, col);
     if (b[uid]) return { col: col, v: b[uid].v | 0, first: false };
-    b[uid] = { tag: c.tag, av: c.av, title: c.title, v: v, runs: 1, at: now, dno: +run.dno };
+    b[uid] = { tag: c.tag, av: c.av, title: c.title, x: c.x, v: v, runs: 1, at: now, dno: +run.dno };
     bwrite_(game, col, b);
     return { col: col, v: v, first: true };
   });
+  try { var top1 = topOf_(game); if (top1 && top1.uid === uid && (!top0 || top0.uid !== uid)) feedAdd_({ k: 'top', uid: uid, tag: c.tag, g: game, v: top1.v }); } catch (e) {}
   return out;
 }
+/* the most a real score can be in each game; anything above is thrown out and flagged for admins */
+var SANE = { 'CV-001': 12000, 'CV-005': 6000, 'CV-006': 999, 'CV-011': 3500, 'CV-013': 25000, 'CV-010': 9999999 };
+var WINS = { 'CV-007': 1, 'CV-008': 1, 'CV-012': 1 };
+function topOf_(game) { var t = rows_(bread_(game, 'all')).sort(function (a, b) { return b.v - a.v || a.at - b.at; })[0]; return t || null; }
 /* the Levels board: XP climbs at most 2,000 per update, 30+ seconds apart */
 function bSyncXP(xp, c) {
   var uid = member_();
@@ -466,10 +479,16 @@ function bSyncXP(xp, c) {
   c = card_(c, uid); xp = Math.max(0, Math.min(10000000, Math.round(+xp || 0)));
   return locked_(function () {
     var b = bfresh_('xp', 'all'), o = b[uid], now = Date.now();
-    if (!o) { b[uid] = { tag: c.tag, av: c.av, title: c.title, v: Math.min(xp, 50000), runs: 1, at: now }; bwrite_('xp', 'all', b); return true; }
-    var same = o.tag === c.tag && (o.av | 0) === c.av && (o.title || '') === c.title;
-    if (xp > (o.v | 0) && now - (o.at || 0) > 30000) { b[uid] = { tag: c.tag, av: c.av, title: c.title, v: Math.min(xp, (o.v | 0) + 2000), runs: o.runs | 0, at: now }; bwrite_('xp', 'all', b); return true; }
-    if (!same) { b[uid] = { tag: c.tag, av: c.av, title: c.title, v: o.v | 0, runs: o.runs | 0, at: o.at }; bwrite_('xp', 'all', b); return true; }
+    if (!o) { b[uid] = { tag: c.tag, av: c.av, title: c.title, x: c.x, v: Math.min(xp, 50000), runs: 1, at: now }; bwrite_('xp', 'all', b); return true; }
+    var same = o.tag === c.tag && (o.av | 0) === c.av && (o.title || '') === c.title && (o.x || '') === c.x;
+    if (xp > (o.v | 0) && now - (o.at || 0) > 30000) {
+      var nv = Math.min(xp, (o.v | 0) + 2000);
+      b[uid] = { tag: c.tag, av: c.av, title: c.title, x: c.x, v: nv, runs: o.runs | 0, at: now }; bwrite_('xp', 'all', b);
+      try { var wk = 'xpw-' + wkNo_(), w = rj_(wk, {}); w[uid] = (w[uid] | 0) + (nv - (o.v | 0)); wj_(wk, w); } catch (e) {}
+      var l0 = lvOf_(o.v | 0), l1 = lvOf_(nv); if (Math.floor(l1 / 5) > Math.floor(l0 / 5)) feedAdd_({ k: 'lv', uid: uid, tag: c.tag, v: Math.floor(l1 / 5) * 5 });
+      return true;
+    }
+    if (!same) { b[uid] = { tag: c.tag, av: c.av, title: c.title, x: c.x, v: o.v | 0, runs: o.runs | 0, at: o.at }; bwrite_('xp', 'all', b); return true; }
     return false;
   });
 }
@@ -479,8 +498,8 @@ function bRefresh(game, col, c) {
   return locked_(function () {
     var b = bfresh_(game, col), o = b[uid];
     if (!o) return false;
-    if (o.tag === c.tag && (o.av | 0) === c.av && (o.title || '') === c.title) return false;
-    b[uid] = { tag: c.tag, av: c.av, title: c.title, v: o.v | 0, runs: o.runs | 0, at: o.at, dno: o.dno };
+    if (o.tag === c.tag && (o.av | 0) === c.av && (o.title || '') === c.title && (o.x || '') === c.x) return false;
+    b[uid] = { tag: c.tag, av: c.av, title: c.title, x: c.x, v: o.v | 0, runs: o.runs | 0, at: o.at, dno: o.dno };
     bwrite_(game, col, b); return true;
   });
 }
@@ -512,17 +531,20 @@ function soc_() {
 }
 function socSave_(v) { wj_('social', v); cput_('d:social', JSON.stringify(v), 60); }
 function socEdit_(fn) { return locked_(function () { cdel_('d:social'); var v = soc_(); var out = fn(v); socSave_(v); return out; }); }
-function ping_(uid) { try { CacheService.getScriptCache().put('on:' + uid, String(Date.now()), 300); } catch (e) {} }
+function ping_(uid, game, room) {
+  var g = /^CV-\d{3}$/.test(String(game || '')) ? String(game) : '', r = /^[A-Za-z0-9-]{1,24}$/.test(String(room || '')) ? String(room) : '';
+  try { CacheService.getScriptCache().put('on:' + uid, String(Date.now()) + (g ? '|' + g + (r ? '|' + r : '') : ''), 300); } catch (e) {}
+}
 function online_(uids) {
   if (!uids.length) return {};
   var got = CacheService.getScriptCache().getAll(uids.map(function (u) { return 'on:' + u; })), out = {}, now = Date.now();
-  uids.forEach(function (u) { var t = +got['on:' + u] || 0; if (now - t < 180000) out[u] = t; });
+  uids.forEach(function (u) { var v = String(got['on:' + u] || ''), t = +v.split('|')[0] || 0; if (now - t < 180000) out[u] = v.split('|').slice(1).join('|') || '1'; });
   return out;
 }
 /* what other players see of someone: their XP board entry and username */
 function who_(uid, xpb) {
   var x = xpb[uid] || {}, n = uname_(uid), adm = REQ.adm || (REQ.adm = adminSet_());
-  return n ? { uid: uid, uname: n, tag: x.tag || n, av: x.av | 0, title: x.title || '', xp: x.v | 0, adm: adm[uid] ? 1 : 0 } : null;
+  return n ? { uid: uid, uname: n, tag: x.tag || n, av: x.av | 0, x: x.x || '', title: x.title || '', xp: x.v | 0, adm: adm[uid] ? 1 : 0 } : null;
 }
 function podOut_(p, xpb, full) {
   var o = { id: p.id, name: p.name, lead: p.lead, open: !!p.open, n: p.m.length, max: POD_MAX, score: 0 };
@@ -534,27 +556,27 @@ function arr_(o, k) { if (!Array.isArray(o[k])) o[k] = []; return o[k]; }
 function socClean_(s) { return String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim(); }
 
 /* everything the Online and Profile tabs show about you: friends (with online dots), requests, your pod */
-function social() {
+function social(game, room) {
   var uid = member_(), v = soc_(), xpb = bread_('xp', 'all');
-  ping_(uid);
+  ping_(uid, game, room);
   var fr = arr_(v.f, uid).slice(), inc = arr_(v.rq, uid).slice(), out = [];
   for (var k in v.rq) if (k !== uid && v.rq[k].indexOf(uid) >= 0) out.push(k);
   var on = online_(fr);
   var pod = v.pm[uid] && v.pods[v.pm[uid]] ? podOut_(v.pods[v.pm[uid]], xpb, true) : null;
   return {
     me: uid,
-    friends: fr.map(function (u) { var w = who_(u, xpb); if (w) w.on = !!on[u]; return w; }).filter(Boolean),
+    friends: fr.map(function (u) { var w = who_(u, xpb); if (w) { w.on = !!on[u]; w.at = on[u] && on[u] !== '1' ? on[u] : ''; } return w; }).filter(Boolean),
     incoming: inc.map(function (u) { return who_(u, xpb); }).filter(Boolean),
     outgoing: out.map(function (u) { return who_(u, xpb); }).filter(Boolean),
     pod: pod
   };
 }
-function ping() { ping_(member_()); return true; }
+function ping(game, room) { ping_(member_(), game, room); return true; }
 /* which of these players are online right now (their C0VE pinged in the last 3 minutes), for the dots on the players list */
 function onlineNow(uids) {
   if (!Array.isArray(uids)) return [];
   var list = uids.filter(function (u) { return typeof u === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(u); }).slice(0, 100);
-  return Object.keys(online_(list));
+  return online_(list);
 }
 /* ask by username or player id; if they already asked you, you're friends right away */
 function friendAdd(to) {
@@ -1144,12 +1166,118 @@ function raceSubmit(track, ms) {
   });
 }
 
+/* ---------------- inbox: quick messages, challenges, gifts, coins from admins ----------------
+   One Drive file per player, m-<uid>: [{ id, t, from, tag, k, d }], newest last, 50 at most. */
+var QUICK = ['gg', 'rematch?', 'nice one', 'let\'s play', 'good luck', 'on my way'];
+function msgSend(to, kind, data) {
+  var uid = member_(), me = (bread_('xp', 'all')[uid] || {}).tag || uname_(uid);
+  if (mutes_().indexOf(uid) >= 0) throw new Error('cove-muted');
+  if (!uname_(String(to || ''))) throw new Error('cove-nouser');
+  var admin = isAdmin_(uid), d = null;
+  if (kind === 'coins') { if (!admin) throw new Error('cove-notadmin'); d = { n: Math.max(1, Math.min(5000, Math.round(+data || 0))) }; }
+  else {
+    var fr = arr_(soc_().f, uid);
+    if (fr.indexOf(to) < 0 && !admin) throw new Error('cove-notfriend');
+    if (kind === 'q') { if (QUICK.indexOf(String(data)) < 0) throw new Error('cove-msg'); d = { s: String(data) }; }
+    else if (kind === 'ch') { if (!/^CV-\d{3}$/.test(String(data && data.g)) || !(+data.v >= 0)) throw new Error('cove-msg'); d = { g: String(data.g), v: Math.round(+data.v) }; }
+    else if (kind === 'gift') { if (!/^[icgfnbat]\d{1,2}$/.test(String(data))) throw new Error('cove-msg'); d = { i: String(data) }; }
+    else throw new Error('cove-msg');
+  }
+  var c = CacheService.getScriptCache(), rk = 'ms:' + uid, n = +c.get(rk) || 0;
+  if (n >= 30 && !admin) throw new Error('cove-toofast');
+  c.put(rk, String(n + 1), 600);
+  return locked_(function () {
+    var box = rj_('m-' + to, []); if (!Array.isArray(box)) box = [];
+    box.push({ id: Utilities.getUuid().slice(0, 12), t: Date.now(), from: uid, tag: String(me || '').slice(0, 12), k: kind, d: d });
+    wj_('m-' + to, box.slice(-50));
+    return true;
+  });
+}
+function msgList() { var b = rj_('m-' + member_(), []); return Array.isArray(b) ? b : []; }
+function msgAck(ids) {
+  var uid = member_(); if (!Array.isArray(ids) || !ids.length) return true;
+  return locked_(function () { var b = rj_('m-' + uid, []); if (!Array.isArray(b)) b = []; wj_('m-' + uid, b.filter(function (m) { return ids.indexOf(m.id) < 0; })); return true; });
+}
+function mutes_() { try { var a = JSON.parse(props_().getProperty('mutes') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+
+/* ---------------- the live feed: new #1s, level milestones, new players, flagged scores (admins only) ---------------- */
+function feedAdd_(e) {
+  try { locked_(function () { var f = rj_('feed', []); if (!Array.isArray(f)) f = []; e.t = Date.now(); f.push(e); wj_('feed', f.slice(-60)); cdel_('d:feed'); }); } catch (x) {}
+}
+function feed() {
+  var uid = member_(), admin = isAdmin_(uid), c = cget_('d:feed'), f = null;
+  if (c != null) { try { f = JSON.parse(c); } catch (e) {} }
+  if (!f) { f = rj_('feed', []); if (!Array.isArray(f)) f = []; cput_('d:feed', JSON.stringify(f), 60); }
+  return f.filter(function (e) { return e.k !== 'flag' || admin; }).slice(-40).reverse();
+}
+
+/* ---------------- weekly crowns: whoever is #1 on a board when the week turns keeps a crown ---------------- */
+var CROWN_GAMES = ['CV-001', 'CV-005', 'CV-006', 'CV-007', 'CV-008', 'CV-010', 'CV-011', 'CV-012', 'CV-013'];
+function wkNo_() { return Math.floor((Date.now() / 864e5 + 3) / 7); }
+function lvOf_(xp) { var L = 1, base = 0; while (xp >= base + 40 + 20 * (L - 1)) { base += 40 + 20 * (L - 1); L++; } return L; }
+function crownsTurn_() {
+  var p = props_(), w = wkNo_(), last = +p.getProperty('crownWeek') || 0;
+  if (last >= w) return;
+  locked_(function () {
+    if ((+props_().getProperty('crownWeek') || 0) >= w) return;
+    var cr = rj_('crowns', {}); if (!cr || typeof cr !== 'object') cr = {};
+    if (last) CROWN_GAMES.forEach(function (g) { var t = topOf_(g); if (t) { cr[t.uid] = (cr[t.uid] || []).concat([g + ':' + (w - 1)]).slice(-40); feedAdd_({ k: 'crown', uid: t.uid, tag: t.tag, g: g }); } });
+    /* pod wars: the pod that gained the most XP last week wins */
+    if (last) { try { var xw = rj_('xpw-' + (w - 1), {}), v = soc_(), best = null, bs = 0; for (var id in v.pods) { var sc = 0; v.pods[id].m.forEach(function (u) { sc += xw[u] | 0; }); if (sc > bs) { bs = sc; best = id; } }
+      if (best) { var pw = rj_('podwins', {}); pw[best] = (pw[best] | 0) + 1; wj_('podwins', pw); feedAdd_({ k: 'podwin', tag: v.pods[best].name, v: bs }); } } catch (e) {} }
+    wj_('crowns', cr); props_().setProperty('crownWeek', String(w));
+  });
+}
+function crowns() { crownsTurn_(); var cr = rj_('crowns', {}), out = {}; for (var u in cr) out[u] = (cr[u] || []).length; return out; }
+function podWar() {
+  crownsTurn_();
+  var xw = rj_('xpw-' + wkNo_(), {}), v = soc_(), pw = rj_('podwins', {}), out = [];
+  for (var id in v.pods) { var sc = 0; v.pods[id].m.forEach(function (u) { sc += xw[u] | 0; }); out.push({ id: id, name: v.pods[id].name, n: v.pods[id].m.length, wk: sc, wins: pw[id] | 0 }); }
+  out.sort(function (a, b) { return b.wk - a.wk || b.wins - a.wins; });
+  return { week: wkNo_(), ends: (wkNo_() + 1) * 7 * 864e5 - 3 * 864e5, pods: out.slice(0, 20) };
+}
+
+/* ---------------- likes and plays: hearts on the wall and what's trending this week ---------------- */
+function gameStats() {
+  var uid = member_(), lk = rj_('likes', {}), pl = rj_('plays-' + wkNo_(), {}), likes = {}, mine = [];
+  for (var g in lk) { likes[g] = (lk[g] || []).length; if ((lk[g] || []).indexOf(uid) >= 0) mine.push(g); }
+  return { likes: likes, mine: mine, plays: pl };
+}
+function gameLike(g, on) {
+  var uid = member_(); if (!/^CV-\d{3}$/.test(String(g))) throw new Error('cove-code');
+  return locked_(function () { var lk = rj_('likes', {}); var a = lk[g] || []; var i = a.indexOf(uid); if (on && i < 0) a.push(uid); if (!on && i >= 0) a.splice(i, 1); lk[g] = a; wj_('likes', lk); return a.length; });
+}
+function gamePlayed(g) {
+  var uid = member_(); if (!/^CV-\d{3}$/.test(String(g))) return false;
+  var c = CacheService.getScriptCache(), k = 'pl:' + uid + ':' + g; if (c.get(k)) return false; c.put(k, '1', 3600);
+  return locked_(function () { var n = 'plays-' + wkNo_(), pl = rj_(n, {}); pl[g] = (pl[g] | 0) + 1; wj_(n, pl); return true; });
+}
+
+/* ---------------- admin tools ---------------- */
+function adminFind(name) {
+  if (!isAdmin_(member_())) throw new Error('cove-notadmin');
+  var n = String(name || '').toLowerCase().replace(/^@/, ''), uid = /^[a-z0-9_]{3,16}$/.test(n) ? props_().getProperty('n:' + n) : null;
+  if (!uid) throw new Error('cove-nouser');
+  var boards = {}; CROWN_GAMES.concat(['xp']).forEach(function (g) { var b = bread_(g, 'all'); if (b[uid]) boards[g] = b[uid].v | 0; });
+  return { uid: uid, uname: n, muted: mutes_().indexOf(uid) >= 0, banned: bans_().indexOf(uid) >= 0, admin: isAdmin_(uid), boards: boards };
+}
+function adminMute(who, on) {
+  if (!isAdmin_(member_())) throw new Error('cove-notadmin');
+  return locked_(function () { var m = mutes_(), i = m.indexOf(who); if (on && i < 0) m.push(who); if (!on && i >= 0) m.splice(i, 1); props_().setProperty('mutes', JSON.stringify(m)); return !!on; });
+}
+function adminUnban(who) {
+  if (!isAdmin_(member_())) throw new Error('cove-notadmin');
+  return locked_(function () { var b = bans_(), i = b.indexOf(who); if (i >= 0) { b.splice(i, 1); props_().setProperty('bans', JSON.stringify(b)); } return true; });
+}
+
 var API = {
   boot: boot, signUp: signUp, signIn: signIn, loadProfile: loadProfile, saveProfile: saveProfile, logins: logins,
   loadSave: loadSave, saveSave: saveSave, loadNews: loadNews, saveNews: saveNews, isAdmin: isAdmin, adminList: adminList, adminSet: adminSet,
   bTop: bTop, bAbove: bAbove, bTotals: bTotals, bMine: bMine, bAround: bAround, bSpread: bSpread,
   bSubmit: bSubmit, bSyncXP: bSyncXP, bRefresh: bRefresh, bRemove: bRemove, party: party, raceBoard: raceBoard, raceSubmit: raceSubmit,
-  social: social, ping: ping, onlineNow: onlineNow, friendAdd: friendAdd, friendAccept: friendAccept, friendDrop: friendDrop,
+  social: social, ping: ping, onlineNow: onlineNow, friendAdd: friendAdd,
+  msgSend: msgSend, msgList: msgList, msgAck: msgAck, feed: feed, crowns: crowns, podWar: podWar, gameStats: gameStats, gameLike: gameLike, gamePlayed: gamePlayed,
+  adminFind: adminFind, adminMute: adminMute, adminUnban: adminUnban, friendAccept: friendAccept, friendDrop: friendDrop,
   podList: podList, podCreate: podCreate, podJoin: podJoin, podLeave: podLeave, podSet: podSet
 };
 function batch(list, tok) {

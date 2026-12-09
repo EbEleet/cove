@@ -1308,6 +1308,44 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
 .rv-l li{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto auto 64px;align-items:center;gap:10px;padding:6px 10px;border:2px solid var(--line);border-radius:8px}
 .rv-l li.w{border-color:#2fbf5b}.rv-l li.l{border-color:#c0392b}
 .rv-l b{font:400 15px var(--st)}.rv-v{font:400 16px var(--st);font-variant-numeric:tabular-nums}.rv-vs{font:700 11px var(--st);color:var(--mute)}.rv-l small{font:700 11px var(--st);color:var(--mute)}
+/* ===== live feed, pod war, crowns, likes, challenges, messages, gifts, admin tools ===== */
+.feed{margin-top:26px}
+.feed-l{display:grid;gap:6px;margin:10px 0 0;padding:12px 14px;list-style:none;border-radius:8px;background:#0c0a08;box-shadow:inset 0 0 0 3px #2b2722}
+.feed-l li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:9px;color:#d9d6cc;font-size:14px;line-height:1.3}
+.feed-l li b{color:#fff}
+.fd-i{display:grid;place-items:center;width:22px;height:22px;color:var(--acc)}.fd-i svg{width:18px;height:18px}
+.fd-top .fd-i,.fd-crown .fd-i{color:#f2c230}.fd-flag{color:#ff8a7a!important}.fd-flag .fd-i{color:#ff5a4a}
+.feed-l time{font:700 11px var(--st);color:#8a857a}
+.feed-none{color:#a29d86!important;display:block!important}
+.pod-war{margin-top:12px}.pod-war:empty{display:none}
+.pod-war h4{margin:0 0 4px}
+.pw-n{margin:0 0 6px;font-size:13px;opacity:.8}
+.pw-l{margin:0;padding:0 0 0 22px}
+.pw-l li{margin:0 0 4px}.pw-l li b{margin-right:8px}.pw-l small{display:inline-flex;align-items:center;gap:2px;margin-left:8px;color:#f2c230}.pw-l small svg{width:14px;height:14px}
+.crn{display:inline-flex;align-items:center;gap:1px;margin-left:6px;color:#c8960f;font:700 11px var(--st);vertical-align:middle}.crn svg{width:14px;height:14px}
+.like-b{position:absolute;top:84px;right:8px;z-index:3;display:inline-flex;align-items:center;gap:3px;min-width:34px;height:30px;padding:0 8px;border:2px solid #141210;border-radius:999px;background:rgba(251,250,246,.9);color:#141210;cursor:pointer;font:700 12px var(--st)}
+.like-b svg{width:15px;height:15px;fill:none;stroke:#c0392b;stroke-width:2.2}
+.like-b[aria-pressed=true] svg{fill:#e24a3b}
+.row .like-b{position:static}
+.trend{display:inline-block;margin-left:6px;padding:2px 6px 1px;border-radius:4px;background:#c0392b;color:#fff;font:400 10px/1.2 var(--st);text-transform:uppercase;vertical-align:middle}
+.td-h{margin:12px 0 6px;font:400 14px var(--st);text-transform:uppercase}
+.td-ch{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.td-ch li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px;font:700 12px/1.3 var(--st);color:#2c2620}
+.td-ch .chip{min-height:30px;padding:0 10px;border-color:#141210;color:#141210}
+.td-ch .lnk{font-size:18px;color:#6a6158}
+.pk-send{margin:12px 20px 0;text-align:left}
+.pk-send summary{cursor:pointer;font:700 13px var(--st);color:#5a5148}
+.pk-q,.pk-chs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pk-send .chip{border-color:var(--pink);color:var(--pink)}
+.pk-st{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.si-gift{margin-top:2px;font:700 12px var(--st)}
+.gift-f{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:4px}
+.gift-f select{max-width:120px;min-height:30px;border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);font:700 12px var(--st)}
+.tool{margin-top:10px;padding:10px 12px;border:2px dashed var(--line);border-radius:8px}
+.tool p{margin:0 0 6px}
+.tool-b{margin:0 0 8px;padding:0;list-style:none}.tool-b li{display:flex;gap:10px;align-items:center;margin:0 0 4px}
+.tool-a{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tool-c{display:inline-flex;gap:6px;align-items:center}.tool-c input{width:80px;min-height:32px;border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 6px}
 
 </style>
 <script>
@@ -1421,8 +1459,8 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
 
   /* friends and pods */
   api.social = {
-    get: function () { return q('social'); },
-    ping: function () { return q('ping'); },
+    get: function (game, room) { return q('social', game || '', room || ''); },
+    ping: function (game, room) { return q('ping', game || '', room || ''); },
     online: function (uids) { return q('onlineNow', (uids || []).map(String)); },
     add: function (who) { return q('friendAdd', String(who || '')); },
     accept: function (uid) { return q('friendAccept', String(uid || '')); },
@@ -1431,11 +1469,35 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
     podCreate: function (name, open) { return q('podCreate', String(name || ''), !!open); },
     podJoin: function (id) { return q('podJoin', String(id || '')); },
     podLeave: function () { return q('podLeave'); },
-    podSet: function (o) { return q('podSet', plain(o)); }
+    podSet: function (o) { return q('podSet', plain(o)); },
+    podWar: function () { return q('podWar'); }
+  };
+  /* inbox, live feed, crowns, likes and admin tools */
+  api.msg = {
+    send: function (to, kind, data) { return q('msgSend', String(to || ''), kind, plain(data)); },
+    list: function () { return q('msgList'); },
+    ack: function (ids) { return q('msgAck', plain(ids)); }
+  };
+  api.feed = function () { return q('feed'); };
+  api.crowns = function () { return q('crowns'); };
+  api.games = {
+    stats: function () { return q('gameStats'); },
+    like: function (g, on) { return q('gameLike', String(g), !!on); },
+    played: function (g) { return q('gamePlayed', String(g)); }
+  };
+  api.tools = {
+    find: function (name) { return q('adminFind', String(name || '')); },
+    mute: function (uid, on) { return q('adminMute', String(uid), !!on); },
+    unban: function (uid) { return q('adminUnban', String(uid)); }
   };
 
   /* party games (BombParty, Puffer Party) reach their rooms through here; rooms use the player's C0VE username */
-  var party = function (o) { return q('party', plain(o)); };
+  var party = function (o) {
+    return q('party', plain(o)).then(function (r) {
+      try { if (o && (o.op === 'create' || o.op === 'join') && r && !r.err) party.room = { g: o.g, id: String((r.room && r.room.code) || o.code || '') }; if (o && o.op === 'leave') party.room = null; } catch (e) {}
+      return r;
+    });
+  };
   party.me = function () { return api.user ? { name: api.user.uname } : null; };
   window.COVE_PARTY = party;
 
@@ -1562,6 +1624,10 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
           <div class="car-wheels" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         </div>
       </section>
+      <section class="feed" id="feedBox" aria-labelledby="feedH">
+        <h3 class="on-h" id="feedH">Live</h3>
+        <ol class="feed-l" id="feedList"><li class="feed-none">Sign in to see what's happening on C0VE.</li></ol>
+      </section>
       <section class="pods" id="pods" aria-labelledby="podsH">
         <h3 class="on-h" id="podsH">Pods</h3>
         <div class="pods-g">
@@ -1578,6 +1644,7 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
             <h4>Pods leaderboard</h4>
             <ol class="chalk-list" id="podBoard" aria-label="Pods leaderboard, empty"><li><span>1</span><i></i></li><li><span>2</span><i></i></li><li><span>3</span><i></i></li><li><span>4</span><i></i></li><li><span>5</span><i></i></li></ol>
             <p id="podNote">Sign in to start or join a pod.</p>
+            <div class="pod-war" id="podWar"></div>
           </div>
         </div>
       </section>
@@ -2033,7 +2100,7 @@ function renderIndex(){
   list.className=view;
   if(!out.length){list.className='';list.innerHTML='<li class="empty">Nothing matches that search. <button class="chip" type="button" id="clr">Clear search</button></li>';return}
   list.innerHTML=out.map((g,i)=>{const k=GAMES.indexOf(g);return view==='grid'
-    ?'<li class="wp" id="g-'+esc(g.code)+'" style="--r:'+ROT[k%ROT.length]+'deg;--tear:'+tear(g.code,6,10)+'"><div class="paper"><div class="ph b'+(k%3)+'"><span>'+esc(g.code)+'</span><span>C0VE</span></div>'+(g.src||g.url?favB(g):'')+'<div class="cv"'+(g.src?' data-play="'+esc(g.code)+'" title="Play '+esc(g.title)+'"':'')+'>'+cover(g,false,false)+'</div><div class="pb"><b class="pt">'+esc(g.title)+newTag(g)+gotdTag(g)+'</b><small>'+gmeta(g)+'</small><div class="pf">'+play(g,true)+'</div></div></div>'+(g.code==='CV-001'&&g.src&&krillDaily()&&!krillDaily().done?'<span class="dsk" aria-hidden="true">Daily ready</span>':'')+'<i class="tp '+(i%2?'c':'l')+'"></i>'+(i%2?'':'<i class="tp r"></i>')+'</li>'
+    ?'<li class="wp" id="g-'+esc(g.code)+'" style="--r:'+ROT[k%ROT.length]+'deg;--tear:'+tear(g.code,6,10)+'"><div class="paper"><div class="ph b'+(k%3)+'"><span>'+esc(g.code)+'</span><span>C0VE</span></div>'+(g.src||g.url?favB(g)+likeB(g):'')+'<div class="cv"'+(g.src?' data-play="'+esc(g.code)+'" title="Play '+esc(g.title)+'"':'')+'>'+cover(g,false,false)+'</div><div class="pb"><b class="pt">'+esc(g.title)+newTag(g)+gotdTag(g)+(trending().includes(g.code)?'<span class="trend">Trending</span>':'')+'</b><small>'+gmeta(g)+'</small><div class="pf">'+play(g,true)+'</div></div></div>'+(g.code==='CV-001'&&g.src&&krillDaily()&&!krillDaily().done?'<span class="dsk" aria-hidden="true">Daily ready</span>':'')+'<i class="tp '+(i%2?'c':'l')+'"></i>'+(i%2?'':'<i class="tp r"></i>')+'</li>'
     :'<li class="row" id="g-'+esc(g.code)+'"><span class="thumb">'+cover(g,true)+'</span><span class="code">'+esc(g.code)+'</span><span class="tt"><b>'+esc(g.title)+newTag(g)+gotdTag(g)+'</b><small>'+gmeta(g)+(g.code==='CV-001'&&g.src&&krillDaily()&&!krillDaily().done?' / Daily ready':'')+'</small></span><span class="act">'+(g.src||g.url?favB(g):'')+play(g,true)+'</span></li>'}).join('');
 }
 q.addEventListener('input',renderIndex);
@@ -2148,8 +2215,8 @@ const N_ICONS=35;
 function normKit(k,av){k=k&&typeof k==='object'?k:{};let set=Array.isArray(k.set)?k.set.map(n=>n|0).filter((n,i,a)=>n>=0&&n<N_ICONS&&a.indexOf(n)===i).slice(0,4):[];
   if(!set.length)set=[Math.min(N_ICONS-1,Math.max(0,av|0))];for(const d of [0,3,5,7,1,2,4,6,8])if(set.length<4&&!set.includes(d))set.push(d);
   const m=Math.min(3,Math.max(0,k.main|0));const sm=(n,mx)=>Math.min(mx||7,Math.max(0,n|0));return{set,main:m,c1:KC.includes(k.c1)?k.c1:'#f0ead4',c2:KC.includes(k.c2)?k.c2:'#e2832f',gl:sm(k.gl),fr:sm(k.fr),ns:sm(k.ns,6),bg:sm(k.bg,8),an:sm(k.an,3),tr:sm(k.tr,6)}}
-const P0=()=>({v:1,tag:'',av:0,title:'',xp:0,plays:{},runs:0,days:[],best:{},last:'',stickers:{},mins:{d:'',n:0},sbest:0,kit:normKit(null,0),wins:{},ms:{},xd:{d:'',g:{},f:{}},pt:{},own:{},spent:0,cb:0,qs:{},lsd:'',pins:[],pres:0,pxp:0,sea:{m:'',xp:0,got:0},fav:[]});
-const norm=o=>{const p=Object.assign(P0(),o&&typeof o==='object'?o:{});['plays','best','stickers','wins','ms','pt','own'].forEach(k=>{if(!p[k]||typeof p[k]!=='object'||Array.isArray(p[k]))p[k]={}});p.spent=Math.max(0,Math.floor(+p.spent||0));p.cb=Math.max(0,Math.floor(+p.cb||0));p.pres=Math.max(0,p.pres|0);p.pxp=Math.min(p.xp,Math.max(0,Math.floor(+p.pxp||0)));if(!p.qs||typeof p.qs!=='object')p.qs={};if(!Array.isArray(p.pins))p.pins=[];p.pins=p.pins.filter(x=>typeof x==='string').slice(0,3);if(!Array.isArray(p.fav))p.fav=[];p.fav=p.fav.filter(x=>typeof x==='string').slice(0,20);if(!p.sea||typeof p.sea!=='object')p.sea={m:'',xp:0,got:0};if(!p.rival||typeof p.rival!=='object'||typeof p.rival.uid!=='string')p.rival=null;if(!p.xd||typeof p.xd!=='object'||!p.xd.g||!p.xd.f)p.xd={d:'',g:{},f:{}};if(!Array.isArray(p.days))p.days=[];if(!p.mins||typeof p.mins!=='object')p.mins={d:'',n:0};p.xp=Math.max(0,Math.floor(+p.xp||0));p.tag=String(p.tag||'').slice(0,12);p.kit=normKit(p.kit,p.av);p.av=p.kit.set[p.kit.main];p.v=1;delete p.updated;delete p.uname;return p};
+const P0=()=>({v:1,tag:'',av:0,title:'',xp:0,plays:{},runs:0,days:[],best:{},last:'',stickers:{},mins:{d:'',n:0},sbest:0,kit:normKit(null,0),wins:{},ms:{},xd:{d:'',g:{},f:{}},pt:{},own:{},spent:0,cb:0,qs:{},lsd:'',pins:[],pres:0,pxp:0,sea:{m:'',xp:0,got:0},fav:[],chal:[],gotm:[],rival:null});
+const norm=o=>{const p=Object.assign(P0(),o&&typeof o==='object'?o:{});['plays','best','stickers','wins','ms','pt','own'].forEach(k=>{if(!p[k]||typeof p[k]!=='object'||Array.isArray(p[k]))p[k]={}});p.spent=Math.max(0,Math.floor(+p.spent||0));p.cb=Math.max(0,Math.floor(+p.cb||0));if(!Array.isArray(p.chal))p.chal=[];if(!Array.isArray(p.gotm))p.gotm=[];p.pres=Math.max(0,p.pres|0);p.pxp=Math.min(p.xp,Math.max(0,Math.floor(+p.pxp||0)));if(!p.qs||typeof p.qs!=='object')p.qs={};if(!Array.isArray(p.pins))p.pins=[];p.pins=p.pins.filter(x=>typeof x==='string').slice(0,3);if(!Array.isArray(p.fav))p.fav=[];p.fav=p.fav.filter(x=>typeof x==='string').slice(0,20);if(!p.sea||typeof p.sea!=='object')p.sea={m:'',xp:0,got:0};if(!p.rival||typeof p.rival!=='object'||typeof p.rival.uid!=='string')p.rival=null;if(!p.xd||typeof p.xd!=='object'||!p.xd.g||!p.xd.f)p.xd={d:'',g:{},f:{}};if(!Array.isArray(p.days))p.days=[];if(!p.mins||typeof p.mins!=='object')p.mins={d:'',n:0};p.xp=Math.max(0,Math.floor(+p.xp||0));p.tag=String(p.tag||'').slice(0,12);p.kit=normKit(p.kit,p.av);p.av=p.kit.set[p.kit.main];p.v=1;delete p.updated;delete p.uname;return p};
 const readLocal=k=>{try{const o=JSON.parse(store.get(k)||'null');if(o&&o.v===1)return norm(o)}catch(e){}return null};
 /* ACCT.on: null while checking, true when COVE Accounts work, false when they're off or unreachable */
 const ACCT={on:null,user:null};
@@ -2385,13 +2452,13 @@ function profOnOpen(g){
   const first=!PR.plays[g.code];PR.plays[g.code]=(PR.plays[g.code]||0)+1;PR.last=g.code;
   const t=today();if(!PR.days.includes(t)){PR.days.push(t);PR.days=PR.days.slice(-120)}
   try{streakPay();qEvent('open',1,g.code)}catch(e){}
-  hold=true;sesMin=0;clearInterval(minT);
+  hold=true;sesMin=0;clearInterval(minT);setTimeout(pingNow,2500);try{if(ACCT.user&&COVE_ACCT.games)COVE_ACCT.games.played(g.code).catch(()=>{})}catch(e){}
   minT=setInterval(()=>{if(document.hidden||player.hidden)return;if(PR.mins.d!==today())PR.mins={d:today(),n:0};PR.mins.n++;sesMin++;addXP(1);qEvent('min',1);saveP(true);renderProfile()},60000);
   if(first)toast({a:'New game: '+g.title,b:'+10 XP'}),addXP(10);
   checkStickers();saveP();renderProfile();buildQuick();
 }
 function profOnClose(){
-  clearInterval(minT);if(sesMin)toast({a:'+'+sesMin+' XP',b:'for '+sesMin+' min played'});saveP();
+  clearInterval(minT);setTimeout(pingNow,500);if(sesMin)toast({a:'+'+sesMin+' XP',b:'for '+sesMin+' min played'});saveP();
   sesMin=0;hold=false;flushT();buildQuick();renderIndex();
 }
 function profOnLink(code){const g=GAMES.find(x=>x.code===code);if(!g)return;profOnOpen(g);hold=false;clearInterval(minT);flushT()}
@@ -2729,8 +2796,28 @@ function renderAdm(list,msg){
   el.innerHTML='<h3 id="pdAdT">Admins</h3><p>Admins can edit the news, take players off the boards, and use names like admin or C0VE. Only admins see this.</p>'
     +'<ul class="adm-list">'+list.map(a=>'<li><b>@'+esc(a.uname)+'</b>'+(a.me?'<small>you</small>':'')+(list.length>1?'<button class="lnk" type="button" data-admrm="'+esc(a.uname)+'">Remove</button>':'')+'</li>').join('')+'</ul>'
     +'<form class="fr-add" data-admform><input class="search" name="u" maxlength="17" placeholder="Username to make admin" aria-label="Username to make admin" autocomplete="off" spellcheck="false"><button class="chip sm" type="submit">Make admin</button></form>'
-    +'<p class="fr-msg" role="status">'+esc(msg||'')+'</p>';
+    +'<p class="fr-msg" role="status">'+esc(msg||'')+'</p>'
+    +'<h4>Player tools</h4><form class="fr-add" data-toolform><input class="search" name="u" maxlength="17" placeholder="Username" aria-label="Username to look up" autocomplete="off" spellcheck="false"><button class="chip sm" type="submit">Look up</button></form><div id="toolOut"></div>';
 }
+function toolHTML(x){
+  return '<div class="tool"><p><b>@'+esc(x.uname)+'</b>'+(x.admin?' &middot; admin':'')+(x.muted?' &middot; muted':'')+(x.banned?' &middot; off the boards':'')+'</p>'
+    +(Object.keys(x.boards).length?'<ul class="tool-b">'+Object.entries(x.boards).map(([g,v])=>'<li><span>'+esc(g==='xp'?'XP':gTitle(g))+': '+num(v)+'</span>'+(g==='xp'?'':'<button class="lnk" type="button" data-trm="'+esc(g)+'" data-uid="'+esc(x.uid)+'">Remove + block from boards</button>')+'</li>').join('')+'</ul>':'<p>Not on any board.</p>')
+    +'<div class="tool-a"><button class="chip sm" type="button" data-tmute="'+(x.muted?0:1)+'" data-uid="'+esc(x.uid)+'">'+(x.muted?'Unmute':'Mute messages')+'</button>'+(x.banned?'<button class="chip sm" type="button" data-tunban="'+esc(x.uid)+'">Let back on the boards</button>':'')
+    +'<span class="tool-c"><input type="number" min="1" max="5000" value="100" aria-label="Coins to give" data-tcoin><button class="chip sm" type="button" data-tgive="'+esc(x.uid)+'">Give coins</button></span></div><p class="fr-msg" role="status"></p></div>';
+}
+let toolWho='';
+async function toolLoad(u){const out=$('#toolOut');if(!out)return;toolWho=u;out.innerHTML='<p>Looking…</p>';try{out.innerHTML=toolHTML(await COVE_ACCT.tools.find(u))}catch(e){out.innerHTML='<p>'+esc(admErr(e))+'</p>'}}
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-toolform]');if(!f)return;e.preventDefault();const u=f.elements.u.value.trim().replace(/^@/,'').toLowerCase();if(u)toolLoad(u)});
+document.addEventListener('click',async e=>{
+  const rm=e.target.closest('[data-trm]'),mu=e.target.closest('[data-tmute]'),ub=e.target.closest('[data-tunban]'),gv=e.target.closest('[data-tgive]');if(!rm&&!mu&&!ub&&!gv)return;
+  const msg=$('#toolOut .fr-msg');try{
+    if(rm){if(rm.dataset.sure!=='1'){rm.dataset.sure='1';rm.textContent='Tap again to remove';return}await COVE_ACCT.board.remove(rm.dataset.trm,['all'],rm.dataset.uid);bust(rm.dataset.trm)}
+    else if(mu)await COVE_ACCT.tools.mute(mu.dataset.uid,mu.dataset.tmute==='1');
+    else if(ub)await COVE_ACCT.tools.unban(ub.dataset.tunban);
+    else{const n=Math.round(+$('#toolOut [data-tcoin]').value||0);if(!(n>0))return;await COVE_ACCT.msg.send(gv.dataset.tgive,'coins',n);if(msg)msg.textContent='Sent '+num(n)+' coins.';AU.ping();return}
+    AU.ping();toolLoad(toolWho);
+  }catch(err){if(msg)msg.textContent=admErr(err)}
+});
 const admErr=e=>{const m=String(e&&e.message||e);return /nouser/.test(m)?'No player has that username.':/lastadmin/.test(m)?'C0VE needs at least one admin.':/notadmin/.test(m)?'Only admins can do that.':'Couldn\'t save that. Try again.'};
 document.addEventListener('submit',e=>{const f=e.target.closest('[data-admform]');if(!f)return;e.preventDefault();
   const u=f.elements.u.value.trim().replace(/^@/,'').toLowerCase();if(!u)return;const b=f.querySelector('button');b.disabled=true;
@@ -3251,7 +3338,7 @@ function go(t){
   TABS.forEach(k=>{const el=$('#t-'+k);if(!el)return;el.hidden=k!==t;if(k===t&&was!==t){el.classList.remove('in');void el.offsetWidth;el.classList.add('in')}});
   $$('.tabs a').forEach(a=>{if(a.dataset.go===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   clearInterval(tkT);
-  if(t==='online'){renderNewsBoard();ticker();tkT=setInterval(tickCD,1000);mpLive()}
+  if(t==='online'){renderNewsBoard();ticker();tkT=setInterval(tickCD,1000);mpLive();loadFeed();loadPodWar()}
   if(t==='profile')initProfile();
   if(t==='shop')shopIn();
   if(t==='about')aboutIn();
@@ -3384,8 +3471,13 @@ function wantMyBest(){
 /* online dots: green if their C0VE checked in during the last 3 minutes (you're always online to yourself) */
 let ONLINE=null;
 const onOf=uid=>mine(uid)||!!(ONLINE&&ONLINE.has(uid));
+/* what you're playing (and the room you're in), sent with your check-ins so friends can see it */
+function nowPlaying(){const g=plGame&&!player.hidden?plGame.code:'',r=window.COVE_PARTY&&COVE_PARTY.room,mp={'CV-007':'pp','CV-008':'bp','CV-011':'ch','CV-013':'wg'};return[g,g&&r&&r.id&&mp[g]===r.g?r.id:'']}
+function pingNow(){if(ACCT.user&&window.COVE_ACCT&&COVE_ACCT.social)COVE_ACCT.social.ping(...nowPlaying()).catch(()=>{})}
+let ONLINE_AT=new Map();
+const atOf=uid=>{const v=ONLINE_AT.get(uid)||(PEOPLE.get(uid)||{}).at||'';const[g,r]=v.split('|');return GAMES.some(x=>x.code===g)?{g,r:r||''}:null};
 async function loadOnline(uids){
-  try{const a=await COVE_ACCT.social.online(uids);ONLINE=new Set(Array.isArray(a)?a:[])}catch(e){ONLINE=null}
+  try{const a=await COVE_ACCT.social.online(uids);if(Array.isArray(a)){ONLINE=new Set(a);ONLINE_AT=new Map()}else{ONLINE=new Set(Object.keys(a||{}));ONLINE_AT=new Map(Object.entries(a||{}))}}catch(e){ONLINE=null}
   $$('#apList .ap-all [data-peek]').forEach(b=>{const d=b.querySelector('.on-dot');if(ONLINE&&!d)b.querySelector('b').insertAdjacentHTML('afterbegin',dot(onOf(b.dataset.peek)));else if(d){d.classList.toggle('on',onOf(b.dataset.peek));d.title=onOf(b.dataset.peek)?'Online now':'Offline'}});
 }
 async function loadPlayers(){socLoad();
@@ -3394,12 +3486,12 @@ async function loadPlayers(){socLoad();
   if(!fameOn()){el.innerHTML='<p class="ap-none">'+(window.COVE_ACCT&&COVE_ACCT.reason==='offline'?'Can\'t reach the players list right now.':'Players show up once COVE Accounts are set up.')+'</p>';return}
   const my=++plBusy;
   try{
-    const A=COVE_ACCT.board,[xs,bp]=await Promise.all([memo('top25|xp|all|',60e3,()=>A.top('xp','all',25)),bestPlaces()]);
+    const A=COVE_ACCT.board,[xs,bp]=await Promise.all([memo('top25|xp|all|',60e3,()=>A.top('xp','all',25)),bestPlaces(),loadCrowns()]);
     if(my!==plBusy)return;
     const list=ranked(xs).map(x=>{const p=setPlaces(Object.assign(PEOPLE.get(x.uid)||{},{uid:x.uid,tag:x.tag,av:x.av,x:x.x||'',title:x.title,xp:x.v,adm:x.adm,pod:x.pod||'',uname:x.un||(PEOPLE.get(x.uid)||{}).uname}),bp.get(x.uid));PEOPLE.set(x.uid,p);return p});
     el.innerHTML='<div id="apFr">'+friendsHTML()+'</div>'
       +'<h4 class="ap-h">Everyone <small>'+list.length+'</small></h4>'
-      +(list.length?'<ol class="ap-list ap-all">'+list.map(p=>'<li'+(mine(p.uid)?' class="me"':'')+'><button type="button" class="ap-r" data-peek="'+esc(p.uid)+'"><span class="ap-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><b>'+(ONLINE?dot(onOf(p.uid)):'')+'<span class="ns-'+lookOf(p).ns+'">'+esc(p.tag)+'</span>'+(mine(p.uid)?'<small> you</small>':'')+unB(p)+'</b>'+admB(p,1)+placeB(p)+'</button></li>').join('')+'</ol>':'<p class="ap-none">Nobody here yet.</p>');
+      +(list.length?'<ol class="ap-list ap-all">'+list.map(p=>'<li'+(mine(p.uid)?' class="me"':'')+'><button type="button" class="ap-r" data-peek="'+esc(p.uid)+'"><span class="ap-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><b>'+(ONLINE?dot(onOf(p.uid)):'')+'<span class="ns-'+lookOf(p).ns+'">'+esc(p.tag)+'</span>'+crownB(p.uid)+(mine(p.uid)?'<small> you</small>':'')+unB(p)+'</b>'+admB(p,1)+placeB(p)+'</button></li>').join('')+'</ol>':'<p class="ap-none">Nobody here yet.</p>');
     if(list.length)loadOnline(list.map(p=>p.uid));
   }catch(e){if(my!==plBusy)return;el.innerHTML='<p class="ap-none">Couldn\'t load players.</p><button class="chip" type="button" data-pretry>Try again</button>'}
 }
@@ -3426,14 +3518,14 @@ function peekHTML(p){
     +'<span class="pk-av'+(lk.an?' an-'+lk.an:'')+'" aria-hidden="true">'+avOf(p.uid,p.av)+'</span>'
     +'<h3 id="pkT" class="ns-'+lk.ns+'">'+esc(p.tag)+'</h3>'
     +'<p class="pk-who">'+(p.uname?'<span>@'+esc(p.uname)+'</span>':'')+admB(p)+(mine(p.uid)?'<span class="pk-you">You</span>':'')+'</p>'
-    +(on==null?'':'<p class="pk-on'+(on?' on':'')+'">'+dot(on)+(on?'Online now':'Offline')+'</p>')
+    +(on==null?'':'<p class="pk-on'+(on?' on':'')+'">'+dot(on)+(on?'Online now'+(atOf(p.uid)?' &middot; in '+esc(gTitle(atOf(p.uid).g)):''):'Offline')+'</p>')
     +(lk.pins&&lk.pins.length?'<p class="pk-pins">'+lk.pins.map((c,i)=>badgeIco(c,lk.pt[i]||1,1)).join('')+'</p>':'')
     +(lv?'<div class="pk-lv"><b>'+(lk.pres?'<span class="pres">'+'&#9733;'.repeat(Math.min(5,lk.pres))+'</span>':'')+'LV '+lv.L+'</b><span>'+esc(p.title||'Player')+'</span>'+(lv.x?'':'<small>'+lv.have+'/'+lv.need+' XP</small><i class="pk-bar" role="progressbar" aria-label="XP toward level '+(lv.L+1)+'" aria-valuemin="0" aria-valuemax="'+lv.need+'" aria-valuenow="'+lv.have+'"><i style="width:'+Math.max(3,lv.have/lv.need*100).toFixed(1)+'%"></i></i>')+'</div>':'')
     +'<section class="pk-pl" aria-label="Placements"><h4>Placements</h4>'
       +(pl===undefined?'<p class="pk-none">Checking the boards…</p>':pl.length?'<ol>'+pl.slice(0,3).map(place).join('')+'</ol>'+(pl.length>3?'<p class="pk-more">+'+(pl.length-3)+' more '+(pl.length-3===1?'board':'boards')+'</p>':''):'<p class="pk-none">Not on a game board yet. Finish a run to get on one.</p>')
     +'</section>'
-    +'<dl class="pk-st">'+cell('XP',p.xp!=null?num(p.xp):'---')+cell('Boards',pl?pl.length:'---')+cell('Pod',p.pod?esc(p.pod):'---')+'</dl>'
-    +'<div class="pk-act">'+(mine(p.uid)?'<button class="chip" type="button" data-pedit>Edit your card</button>':friendBtn(p)+(ACCT.user?'<button class="chip" type="button" data-rival="'+(PR.rival&&PR.rival.uid===p.uid?'':esc(p.uid))+'">'+(PR.rival&&PR.rival.uid===p.uid?'Your rival &#10003;':'Make rival')+'</button>':'')+'<button class="chip" type="button" disabled title="Challenges are coming soon">Challenge <small>soon</small></button>')+'</div><p class="fr-msg" role="status"></p>';
+    +'<dl class="pk-st">'+cell('XP',p.xp!=null?num(p.xp):'---')+cell('Boards',pl?pl.length:'---')+cell('Crowns',CROWNS[p.uid]||0)+cell('Pod',p.pod?esc(p.pod):'---')+'</dl>'
+    +cardSend(p)+'<div class="pk-act">'+(mine(p.uid)?'<button class="chip" type="button" data-pedit>Edit your card</button>':friendBtn(p)+(ACCT.user?'<button class="chip" type="button" data-rival="'+(PR.rival&&PR.rival.uid===p.uid?'':esc(p.uid))+'">'+(PR.rival&&PR.rival.uid===p.uid?'Your rival &#10003;':'Make rival')+'</button>':'')+'')+'</div><p class="fr-msg" role="status"></p>';
 }
 async function peek(uid,from){
   let p=PEOPLE.get(uid);if(!p)return;pkFrom=from||null;
@@ -3461,7 +3553,7 @@ async function socLoad(force){
   if(!force&&SOC&&Date.now()-socT<20000)return;
   socBusy=true;
   try{
-    const [s,p]=await Promise.all([COVE_ACCT.social.get(),COVE_ACCT.social.pods()]);SOC=s;PODS=p;socT=Date.now();
+    const [s,p]=await Promise.all([COVE_ACCT.social.get(...nowPlaying()),COVE_ACCT.social.pods()]);SOC=s;PODS=p;socT=Date.now();
     (s.friends.concat(s.incoming,s.outgoing)).forEach(f=>{const p0=PEOPLE.get(f.uid)||{};PEOPLE.set(f.uid,Object.assign(p0,{uid:f.uid,tag:f.tag,av:f.av,title:f.title,xp:f.xp,uname:f.uname}))});
     const ids=s.incoming.map(x=>x.uid).join(',');
     if(socSeenIn!==null)s.incoming.filter(x=>!socSeenIn.includes(x.uid)).forEach(x=>{const t={a:'Friend request',b:x.tag+' (@'+x.uname+') wants to be friends',i:'star'};toast(t)});
@@ -3552,7 +3644,7 @@ function friendBtn(p){
 }
 /* check in so friends see you online; refresh while the Online or Profile tab is open */
 setInterval(()=>{if(!document.hidden&&TAB==='online'&&fameOn()){const u=$$('#apList .ap-all [data-peek]').map(b=>b.dataset.peek);if(u.length)loadOnline(u)}},60000);
-setInterval(()=>{if(document.hidden||!socOn())return;if(TAB==='online'||TAB==='profile')socLoad(true);else COVE_ACCT.social.ping().catch(()=>{})},90000);
+setInterval(()=>{if(document.hidden||!socOn())return;if(TAB==='online'||TAB==='profile')socLoad(true);else COVE_ACCT.social.ping(...nowPlaying()).catch(()=>{})},90000);
 addEventListener('cove:auth',()=>{SOC=null;PODS=null;socSeenIn=null;setTimeout(()=>socLoad(true),1500);socPaint()});
 
 /* a finished run also goes on that game's board (best value only goes up); Code.gs caps each board the same way */
@@ -3567,6 +3659,7 @@ function gameBoard(g,m,c){
   else if(g.code==='CV-010')v=c.score;
   else if(g.code==='CV-013'&&m.mode==='classic'&&m.map==='ALL')v=c.score;
   if(v==null||v<=0)return;
+  try{chalCheck(g.code,v)}catch(e){}
   COVE_ACCT.board.submit(g.code,ACCT.user.uid,{v:Math.min(BCAP[g.code]||7000,v),week:weekNo()},cardNow(),0,['all']).then(()=>bust(g.code)).catch(()=>{});
 }
 
@@ -3645,7 +3738,7 @@ function renderToday(){
     const el=$('#today');if(!el)return;const g=GAMES.find(x=>x.code===gotdCode());
     el.innerHTML='<h3 id="todayH">Today</h3>'
       +(g?'<div class="td-g"><span class="td-th">'+cover(g,true)+'</span><span><small>Game of the day</small><b>'+esc(g.title)+'</b><em>Runs pay double XP</em></span>'+(g.src?'<button class="btn sm" type="button" data-play="'+esc(g.code)+'">Play</button>':'')+'</div>':'')
-      +'<ol class="ql">'+dailyQ().map(qRow).join('')+'</ol>'
+      +'<ol class="ql">'+dailyQ().map(qRow).join('')+'</ol>'+chalRows()
       +'<a class="td-more" href="#profile" data-go="profile" data-sec="quests">Weekly quests and season</a>';
     if(TAB==='profile')renderQuests();
   }catch(e){}
@@ -3680,6 +3773,93 @@ document.addEventListener('click',e=>{
   const f=e.target.closest('[data-fav]');if(f){const c=f.dataset.fav,i=PR.fav.indexOf(c);if(i>=0)PR.fav.splice(i,1);else PR.fav.push(c);AU.tick();saveP();renderIndex();buildQuick();return}
   const rv=e.target.closest('[data-rival]');if(rv){const uid=rv.dataset.rival,p=PEOPLE.get(uid);PR.rival=uid&&p?{uid,tag:p.tag}:null;AU.tick();saveP();if(!$('#peek').hidden&&p)$('#pkBody').innerHTML=peekHTML(p);if(TAB==='profile')renderRival(true);return}
 });
+/* ---------- inbox: quick messages, challenges, gifts and coins from admins (checked every minute while signed in) ---------- */
+const QUICK=['gg','rematch?','nice one','let\'s play','good luck','on my way'];
+let inboxT=0;
+async function inboxPoll(){
+  clearTimeout(inboxT);inboxT=setTimeout(inboxPoll,60000);
+  if(!ACCT.user||!window.COVE_ACCT||!COVE_ACCT.msg||document.hidden)return;
+  let list=[];try{list=await COVE_ACCT.msg.list()}catch(e){return}
+  if(!Array.isArray(list)||!list.length)return;const done=[];
+  list.forEach(m=>{
+    done.push(m.id);if(PR.gotm.includes(m.id))return;PR.gotm.push(m.id);PR.gotm=PR.gotm.slice(-80);
+    const who=esc(m.tag||'Someone'),d=m.d||{};
+    if(m.k==='q')toast({i:'tag',p:1,a:(m.tag||'Someone')+': '+d.s,b:'Quick message'});
+    else if(m.k==='ch'&&GAMES.some(g=>g.code===d.g)){PR.chal=PR.chal.filter(c=>!(c.from===m.from&&c.g===d.g)).concat([{id:m.id,from:m.from,tag:m.tag||'Someone',g:d.g,v:d.v,at:m.t}]).slice(-10);toast({i:'up',p:1,a:(m.tag||'Someone')+' challenged you',b:'Beat '+num(d.v)+' in '+gTitle(d.g)+' for 50 coins'})}
+    else if(m.k==='gift'){const it=item(d.i);if(it){PR.own[it.id]=today();toast({i:'coin',p:1,a:(m.tag||'Someone')+' sent you a gift',b:it.name+' ('+TIER[it.t][0]+' '+KIND[it.k]+')'})}}
+    else if(m.k==='coins'){PR.cb+=Math.max(0,d.n|0);toast({i:'coin',p:1,a:'+'+num(d.n|0)+' coins',b:'From C0VE admins'})}
+  });
+  saveP();renderProfile();COVE_ACCT.msg.ack(done).catch(()=>{});
+}
+addEventListener('cove:auth',()=>setTimeout(inboxPoll,4000));
+/* a challenge is beaten when your board value in that game reaches theirs */
+function chalCheck(code,v){
+  const hit=PR.chal.filter(c=>c.g===code&&v>=c.v);if(!hit.length)return;
+  PR.chal=PR.chal.filter(c=>!hit.includes(c));hit.forEach(c=>{PR.cb+=50;toast({i:'up',p:1,a:'Challenge beaten: +50 coins',b:'You beat '+c.tag+'\'s '+num(c.v)+' in '+gTitle(c.g)})});saveP();renderToday();
+}
+function chalRows(){return PR.chal.length?'<h4 class="td-h">Challenges</h4><ul class="td-ch">'+PR.chal.map(c=>'<li><span><b>'+esc(c.tag)+':</b> beat '+num(c.v)+' in '+esc(gTitle(c.g))+'</span><button class="chip sm" type="button" data-play="'+esc(c.g)+'">Play</button><button class="lnk" type="button" data-chx="'+esc(c.id)+'" aria-label="Turn down">&times;</button></li>').join('')+'</ul>':''}
+/* sending from a player's card: quick messages and challenges go to friends */
+function cardSend(p){
+  if(!ACCT.user||mine(p.uid)||!isFriend(p.uid))return '';
+  const mine2=(PEOPLE.get(ACCT.user.uid)||{}).places||[];
+  return '<details class="pk-send"><summary>Message or challenge</summary><div class="pk-q">'+QUICK.map(q=>'<button class="chip sm" type="button" data-qm="'+esc(q)+'" data-to="'+esc(p.uid)+'">'+esc(q)+'</button>').join('')+'</div>'
+    +(mine2.length?'<div class="pk-chs">'+mine2.slice(0,4).map(x=>'<button class="chip sm" type="button" data-chal="'+esc(x.c)+'" data-v="'+x.v+'" data-to="'+esc(p.uid)+'">Challenge: beat my '+num(x.v)+' in '+esc(gTitle(x.c))+'</button>').join('')+'</div>':'<p class="pk-none">Get on a game board to send challenges.</p>')+'</details>';
+}
+document.addEventListener('click',async e=>{
+  const q=e.target.closest('[data-qm]'),ch=e.target.closest('[data-chal]'),cx=e.target.closest('[data-chx]');
+  if(cx){PR.chal=PR.chal.filter(c=>c.id!==cx.dataset.chx);saveP();renderToday();return}
+  if(!q&&!ch)return;const b=q||ch,msg=$('#pkBody .fr-msg');b.disabled=true;
+  try{await COVE_ACCT.msg.send(b.dataset.to,q?'q':'ch',q?b.dataset.qm:{g:b.dataset.chal,v:+b.dataset.v});AU.ping();if(msg)msg.textContent=q?'Sent.':'Challenge sent.'}
+  catch(err){const m=String(err&&err.message||err);if(msg)msg.textContent=/muted/.test(m)?'You can\'t send messages right now.':/toofast/.test(m)?'Slow down a little.':/notfriend/.test(m)?'You can only message friends.':'Couldn\'t send that.';b.disabled=false}
+});
+
+/* ---------- Online: the live feed ---------- */
+let feedT=0;
+async function loadFeed(){
+  clearTimeout(feedT);if(TAB!=='online')return;feedT=setTimeout(loadFeed,60000);
+  const el=$('#feedList');if(!el)return;if(!ACCT.user||!COVE_ACCT.feed){el.innerHTML='<li class="feed-none">Sign in to see what\'s happening on C0VE.</li>';return}
+  let f=[];try{f=await memo('feed',30e3,()=>COVE_ACCT.feed())}catch(e){return}
+  const line=x=>{const w='<b>'+esc(x.tag||'Someone')+'</b>',g=esc(gTitle(x.g)||'');
+    return x.k==='top'?[w+' took #1 in '+g,'up']:x.k==='lv'?[w+' hit LV '+x.v,'star']:x.k==='join'?[w+' joined C0VE','tag']:x.k==='crown'?[w+' kept #1 in '+g+' for the week','crown']:x.k==='podwin'?['Pod '+w+' won the pod war','grid']:x.k==='flag'?['Flagged: '+w+' sent '+num(x.v)+' in '+g+' (thrown out)','gem']:null};
+  const items=f.map(x=>[x,line(x)]).filter(y=>y[1]);
+  el.innerHTML=items.length?items.slice(0,14).map(([x,[t,i]])=>'<li class="fd-'+x.k+'"><span class="fd-i" aria-hidden="true">'+ico(i)+'</span><span>'+t+'</span><time>'+ago(x.t)+'</time></li>').join(''):'<li class="feed-none">Nothing yet. Take a #1 and you\'ll show up here.</li>';
+}
+/* ---------- Online: this week's pod war ---------- */
+async function loadPodWar(){
+  const el=$('#podWar');if(!el||!ACCT.user||!COVE_ACCT.social.podWar)return;
+  let w=null;try{w=await memo('podwar',60e3,()=>COVE_ACCT.social.podWar())}catch(e){return}
+  if(!w||!w.pods||!w.pods.length){el.innerHTML='';return}
+  const left=Math.max(0,Math.ceil((w.ends-Date.now())/864e5));
+  el.innerHTML='<h4>Pod war</h4><p class="pw-n">Most XP this week wins. '+(left<=1?'Ends today.':left+' days left.')+'</p><ol class="pw-l">'+w.pods.slice(0,5).map(x=>'<li><b>'+esc(x.name)+'</b><span>'+num(x.wk)+' XP</span>'+(x.wins?'<small title="Pod wars won">'+ico('crown')+x.wins+'</small>':'')+'</li>').join('')+'</ol>';
+}
+/* ---------- crowns: weeks spent as #1 when the week turned ---------- */
+var CROWNS={};
+async function loadCrowns(){try{CROWNS=await memo('crowns',120e3,()=>COVE_ACCT.crowns())||{}}catch(e){CROWNS={}}}
+const crownB=uid=>CROWNS[uid]?'<span class="crn" title="'+CROWNS[uid]+' weekly '+(CROWNS[uid]===1?'crown':'crowns')+'">'+ico('crown')+CROWNS[uid]+'</span>':'';
+/* ---------- likes and what's trending this week ---------- */
+var GST=null;
+async function loadGStats(){if(!ACCT.user||!COVE_ACCT.games)return;try{GST=await memo('gst',120e3,()=>COVE_ACCT.games.stats());renderIndex()}catch(e){}}
+function trending(){if(!GST||!GST.plays)return[];return Object.entries(GST.plays).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0])}
+function likeB(g){if(!GST)return '';const on=(GST.mine||[]).includes(g.code),n=(GST.likes||{})[g.code]||0;return '<button type="button" class="like-b" data-like="'+esc(g.code)+'" aria-pressed="'+on+'" aria-label="'+(on?'Unlike ':'Like ')+esc(g.title)+', '+n+(n===1?' like':' likes')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>'+(n?'<span>'+n+'</span>':'')+'</button>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-like]');if(!b||!GST)return;const g=b.dataset.like,on=!(GST.mine||[]).includes(g);
+  GST.mine=on?(GST.mine||[]).concat([g]):(GST.mine||[]).filter(x=>x!==g);GST.likes[g]=Math.max(0,(GST.likes[g]||0)+(on?1:-1));AU.tick();renderIndex();COVE_ACCT.games.like(g,on).catch(()=>{});MEMO.delete('gst')});
+addEventListener('cove:auth',()=>setTimeout(()=>{loadGStats();loadCrowns()},3000));
+/* ---------- gifting from the shop: buy an item for a friend ---------- */
+let giftFor='';
+function giftHTML(it){
+  if(!ACCT.user||!SOC||!SOC.friends||!SOC.friends.length||it.w)return '';
+  if(giftFor!==it.id)return '<button class="lnk si-gift" type="button" data-gift="'+it.id+'">Gift to a friend</button>';
+  const pr=priceOf(it),can=coins()>=pr;
+  return '<span class="gift-f"><select data-giftto aria-label="Friend to gift '+esc(it.name)+' to">'+SOC.friends.map(f=>'<option value="'+esc(f.uid)+'">'+esc(f.tag)+'</option>').join('')+'</select><button class="chip sm" type="button" data-giftsend="'+it.id+'"'+(can?'':' disabled')+'>Send for '+num(pr)+'</button></span>';
+}
+document.addEventListener('click',async e=>{
+  const g=e.target.closest('[data-gift]');if(g){giftFor=g.dataset.gift;AU.tick();renderShop();refocus('[data-giftto]');return}
+  const s=e.target.closest('[data-giftsend]');if(!s)return;const it=item(s.dataset.giftsend),sel=s.parentNode.querySelector('[data-giftto]');if(!it||!sel)return;
+  const pr=priceOf(it);if(coins()<pr)return;s.disabled=true;
+  try{await COVE_ACCT.msg.send(sel.value,'gift',it.id);PR.spent+=pr;giftFor='';saveP();AU.chime();toast({i:'coin',p:1,a:'Gift sent: '+it.name,b:'-'+num(pr)+' coins'});renderShop()}
+  catch(err){s.disabled=false;toast({a:'Couldn\'t send the gift',b:/notfriend/.test(String(err&&err.message))?'You can only gift friends':'Try again in a bit'})}
+});
+
 let presSure=0;
 document.addEventListener('click',e=>{
   const p=e.target.closest('[data-pin]');if(p){const c=p.dataset.pin,i=PR.pins.indexOf(c);if(i>=0)PR.pins.splice(i,1);else{if(PR.pins.length>=3)PR.pins.shift();PR.pins.push(c)}AU.tick();saveP();renderProfile();renderQuests();clearTimeout(kitT);kitT=setTimeout(fameCard,1500);return}
@@ -3761,7 +3941,7 @@ function renderShop(){
   const sh=$('#shelf');
   if(aisle==='crate'){sh.className='shelf crate-v';sh.innerHTML=crateHTML();return}
   sh.className='shelf';
-  sh.innerHTML=CATALOG.filter(x=>x.k===aisle&&(!x.w||owns(x.id))).map(it=>'<li class="si t-'+it.t+(owns(it.id)?' own':'')+'" id="si-'+it.id+'"><span class="si-art">'+prevHTML(it)+'</span><b class="si-n">'+esc(it.name)+'</b><small class="si-t">'+TIER[it.t][0]+'</small><span class="si-act">'+actHTML(it)+'</span></li>').join('');
+  sh.innerHTML=CATALOG.filter(x=>x.k===aisle&&(!x.w||owns(x.id))).map(it=>'<li class="si t-'+it.t+(owns(it.id)?' own':'')+'" id="si-'+it.id+'"><span class="si-art">'+prevHTML(it)+'</span><b class="si-n">'+esc(it.name)+'</b><small class="si-t">'+TIER[it.t][0]+'</small><span class="si-act">'+actHTML(it)+giftHTML(it)+'</span></li>').join('');
 }
 const refocus=sel=>{const el=$(sel);if(el)el.focus()};
 const SLOT={glow:'gl',frame:'fr',name:'ns',bg:'bg',anim:'an',trail:'tr'};
