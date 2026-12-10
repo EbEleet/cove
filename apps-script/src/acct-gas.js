@@ -118,17 +118,15 @@
     podCreate: function (name, open) { return q('podCreate', String(name || ''), !!open); },
     podJoin: function (id) { return q('podJoin', String(id || '')); },
     podLeave: function () { return q('podLeave'); },
-    podSet: function (o) { return q('podSet', plain(o)); },
-    podWar: function () { return q('podWar'); }
+    podSet: function (o) { return q('podSet', plain(o)); }
   };
-  /* inbox, live feed, crowns, likes and admin tools */
+  /* inbox, live feed, likes and admin tools */
   api.msg = {
     send: function (to, kind, data) { return q('msgSend', String(to || ''), kind, plain(data)); },
     list: function () { return q('msgList'); },
     ack: function (ids) { return q('msgAck', plain(ids)); }
   };
   api.feed = function () { return q('feed'); };
-  api.crowns = function () { return q('crowns'); };
   api.games = {
     stats: function () { return q('gameStats'); },
     like: function (g, on) { return q('gameLike', String(g), !!on); },

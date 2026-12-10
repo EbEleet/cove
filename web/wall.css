@@ -1301,12 +1301,6 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
 .fd-top .fd-i,.fd-crown .fd-i{color:#f2c230}.fd-flag{color:#ff8a7a!important}.fd-flag .fd-i{color:#ff5a4a}
 .feed-l time{font:700 11px var(--st);color:#8a857a}
 .feed-none{color:#a29d86!important;display:block!important}
-.pod-war{margin-top:12px}.pod-war:empty{display:none}
-.pod-war h4{margin:0 0 4px}
-.pw-n{margin:0 0 6px;font-size:13px;opacity:.8}
-.pw-l{margin:0;padding:0 0 0 22px}
-.pw-l li{margin:0 0 4px}.pw-l li b{margin-right:8px}.pw-l small{display:inline-flex;align-items:center;gap:2px;margin-left:8px;color:#f2c230}.pw-l small svg{width:14px;height:14px}
-.crn{display:inline-flex;align-items:center;gap:1px;margin-left:6px;color:#c8960f;font:700 11px var(--st);vertical-align:middle}.crn svg{width:14px;height:14px}
 .like-b{position:absolute;top:84px;right:8px;z-index:3;display:inline-flex;align-items:center;gap:3px;min-width:34px;height:30px;padding:0 8px;border:2px solid #141210;border-radius:999px;background:rgba(251,250,246,.9);color:#141210;cursor:pointer;font:700 12px var(--st)}
 .like-b svg{width:15px;height:15px;fill:none;stroke:#c0392b;stroke-width:2.2}
 .like-b[aria-pressed=true] svg{fill:#e24a3b}
@@ -1321,7 +1315,6 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
 .pk-send summary{cursor:pointer;font:700 13px var(--st);color:#5a5148}
 .pk-q,.pk-chs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .pk-send .chip{border-color:var(--pink);color:var(--pink)}
-.pk-st{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 .si-gift{margin-top:2px;font:700 12px var(--st)}
 .gift-f{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:4px}
 .gift-f select{max-width:120px;min-height:30px;border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);font:700 12px var(--st)}

@@ -125,7 +125,6 @@
             <h4>Pods leaderboard</h4>
             <ol class="chalk-list" id="podBoard" aria-label="Pods leaderboard, empty"><li><span>1</span><i></i></li><li><span>2</span><i></i></li><li><span>3</span><i></i></li><li><span>4</span><i></i></li><li><span>5</span><i></i></li></ol>
             <p id="podNote">Sign in to start or join a pod.</p>
-            <div class="pod-war" id="podWar"></div>
           </div>
         </div>
       </section>
@@ -1721,7 +1720,7 @@ function go(t){
   TABS.forEach(k=>{const el=$('#t-'+k);if(!el)return;el.hidden=k!==t;if(k===t&&was!==t){el.classList.remove('in');void el.offsetWidth;el.classList.add('in')}});
   $$('.tabs a').forEach(a=>{if(a.dataset.go===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   clearInterval(tkT);
-  if(t==='online'){renderNewsBoard();ticker();tkT=setInterval(tickCD,1000);mpLive();loadFeed();loadPodWar()}
+  if(t==='online'){renderNewsBoard();ticker();tkT=setInterval(tickCD,1000);mpLive();loadFeed()}
   if(t==='profile')initProfile();
   if(t==='shop')shopIn();
   if(t==='about')aboutIn();
@@ -1885,12 +1884,12 @@ async function loadPlayers(){socLoad();
   if(!fameOn()){el.innerHTML='<p class="ap-none">'+(window.COVE_ACCT&&COVE_ACCT.reason==='offline'?'Can\'t reach the players list right now.':'Players show up once COVE Accounts are set up.')+'</p>';return}
   const my=++plBusy;
   try{
-    const A=COVE_ACCT.board,[xs,bp]=await Promise.all([memo('top25|xp|all|',60e3,()=>A.top('xp','all',25)),bestPlaces(),loadCrowns()]);
+    const A=COVE_ACCT.board,[xs,bp]=await Promise.all([memo('top25|xp|all|',60e3,()=>A.top('xp','all',25)),bestPlaces()]);
     if(my!==plBusy)return;
     const list=ranked(xs).map(x=>{const p=setPlaces(Object.assign(PEOPLE.get(x.uid)||{},{uid:x.uid,tag:x.tag,av:x.av,x:x.x||'',title:x.title,xp:x.v,adm:x.adm,pod:x.pod||'',uname:x.un||(PEOPLE.get(x.uid)||{}).uname}),bp.get(x.uid));PEOPLE.set(x.uid,p);return p});
     el.innerHTML='<div id="apFr">'+friendsHTML()+'</div>'
       +'<h4 class="ap-h">Everyone <small>'+list.length+'</small></h4>'
-      +(list.length?'<ol class="ap-list ap-all">'+list.map(p=>'<li'+(mine(p.uid)?' class="me"':'')+'><button type="button" class="ap-r" data-peek="'+esc(p.uid)+'"><span class="ap-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><b>'+(ONLINE?dot(onOf(p.uid)):'')+'<span class="ns-'+lookOf(p).ns+'">'+esc(p.tag)+'</span>'+crownB(p.uid)+(mine(p.uid)?'<small> you</small>':'')+unB(p)+'</b>'+admB(p,1)+placeB(p)+'</button></li>').join('')+'</ol>':'<p class="ap-none">Nobody here yet.</p>');
+      +(list.length?'<ol class="ap-list ap-all">'+list.map(p=>'<li'+(mine(p.uid)?' class="me"':'')+'><button type="button" class="ap-r" data-peek="'+esc(p.uid)+'"><span class="ap-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><b>'+(ONLINE?dot(onOf(p.uid)):'')+'<span class="ns-'+lookOf(p).ns+'">'+esc(p.tag)+'</span>'+(mine(p.uid)?'<small> you</small>':'')+unB(p)+'</b>'+admB(p,1)+placeB(p)+'</button></li>').join('')+'</ol>':'<p class="ap-none">Nobody here yet.</p>');
     if(list.length)loadOnline(list.map(p=>p.uid));
   }catch(e){if(my!==plBusy)return;el.innerHTML='<p class="ap-none">Couldn\'t load players.</p><button class="chip" type="button" data-pretry>Try again</button>'}
 }
@@ -1923,7 +1922,7 @@ function peekHTML(p){
     +'<section class="pk-pl" aria-label="Placements"><h4>Placements</h4>'
       +(pl===undefined?'<p class="pk-none">Checking the boards…</p>':pl.length?'<ol>'+pl.slice(0,3).map(place).join('')+'</ol>'+(pl.length>3?'<p class="pk-more">+'+(pl.length-3)+' more '+(pl.length-3===1?'board':'boards')+'</p>':''):'<p class="pk-none">Not on a game board yet. Finish a run to get on one.</p>')
     +'</section>'
-    +'<dl class="pk-st">'+cell('XP',p.xp!=null?num(p.xp):'---')+cell('Boards',pl?pl.length:'---')+cell('Crowns',CROWNS[p.uid]||0)+cell('Pod',p.pod?esc(p.pod):'---')+'</dl>'
+    +'<dl class="pk-st">'+cell('XP',p.xp!=null?num(p.xp):'---')+cell('Boards',pl?pl.length:'---')+cell('Pod',p.pod?esc(p.pod):'---')+'</dl>'
     +joinBtn(p)+cardSend(p)+'<div class="pk-act">'+(mine(p.uid)?'<button class="chip" type="button" data-pedit>Edit your card</button>':friendBtn(p)+(ACCT.user?'<button class="chip" type="button" data-rival="'+(PR.rival&&PR.rival.uid===p.uid?'':esc(p.uid))+'">'+(PR.rival&&PR.rival.uid===p.uid?'Your rival &#10003;':'Make rival')+'</button>':'')+'')+'</div><p class="fr-msg" role="status"></p>';
 }
 async function peek(uid,from){
@@ -2221,22 +2220,10 @@ async function loadFeed(){
   const el=$('#feedList');if(!el)return;if(!ACCT.user||!COVE_ACCT.feed){el.innerHTML='<li class="feed-none">Sign in to see what\'s happening on C0VE.</li>';return}
   let f=[];try{f=await memo('feed',30e3,()=>COVE_ACCT.feed())}catch(e){return}
   const line=x=>{const w='<b>'+esc(x.tag||'Someone')+'</b>',g=esc(gTitle(x.g)||'');
-    return x.k==='top'?[w+' took #1 in '+g,'up']:x.k==='lv'?[w+' hit LV '+x.v,'star']:x.k==='join'?[w+' joined C0VE','tag']:x.k==='crown'?[w+' kept #1 in '+g+' for the week','crown']:x.k==='podwin'?['Pod '+w+' won the pod war','grid']:x.k==='flag'?['Flagged: '+w+' sent '+num(x.v)+' in '+g+' (thrown out)','gem']:null};
+    return x.k==='top'?[w+' took #1 in '+g,'up']:x.k==='lv'?[w+' hit LV '+x.v,'star']:x.k==='join'?[w+' joined C0VE','tag']:x.k==='flag'?['Flagged: '+w+' sent '+num(x.v)+' in '+g+' (thrown out)','gem']:null};
   const items=f.map(x=>[x,line(x)]).filter(y=>y[1]);
   el.innerHTML=items.length?items.slice(0,14).map(([x,[t,i]])=>'<li class="fd-'+x.k+'"><span class="fd-i" aria-hidden="true">'+ico(i)+'</span><span>'+t+'</span><time>'+ago(x.t)+'</time></li>').join(''):'<li class="feed-none">Nothing yet. Take a #1 and you\'ll show up here.</li>';
 }
-/* ---------- Online: this week's pod war ---------- */
-async function loadPodWar(){
-  const el=$('#podWar');if(!el||!ACCT.user||!COVE_ACCT.social.podWar)return;
-  let w=null;try{w=await memo('podwar',60e3,()=>COVE_ACCT.social.podWar())}catch(e){return}
-  if(!w||!w.pods||!w.pods.length){el.innerHTML='';return}
-  const left=Math.max(0,Math.ceil((w.ends-Date.now())/864e5));
-  el.innerHTML='<h4>Pod war</h4><p class="pw-n">Most XP this week wins. '+(left<=1?'Ends today.':left+' days left.')+'</p><ol class="pw-l">'+w.pods.slice(0,5).map(x=>'<li><b>'+esc(x.name)+'</b><span>'+num(x.wk)+' XP</span>'+(x.wins?'<small title="Pod wars won">'+ico('crown')+x.wins+'</small>':'')+'</li>').join('')+'</ol>';
-}
-/* ---------- crowns: weeks spent as #1 when the week turned ---------- */
-var CROWNS={};
-async function loadCrowns(){try{CROWNS=await memo('crowns',120e3,()=>COVE_ACCT.crowns())||{}}catch(e){CROWNS={}}}
-const crownB=uid=>CROWNS[uid]?'<span class="crn" title="'+CROWNS[uid]+' weekly '+(CROWNS[uid]===1?'crown':'crowns')+'">'+ico('crown')+CROWNS[uid]+'</span>':'';
 /* ---------- likes and what's trending this week ---------- */
 var GST=null;
 async function loadGStats(){if(!ACCT.user||!COVE_ACCT.games)return;try{GST=await memo('gst',120e3,()=>COVE_ACCT.games.stats());renderIndex()}catch(e){}}
@@ -2244,7 +2231,7 @@ function trending(){if(!GST||!GST.plays)return[];return Object.entries(GST.plays
 function likeB(g){if(!GST)return '';const on=(GST.mine||[]).includes(g.code),n=(GST.likes||{})[g.code]||0;return '<button type="button" class="like-b" data-like="'+esc(g.code)+'" aria-pressed="'+on+'" aria-label="'+(on?'Unlike ':'Like ')+esc(g.title)+', '+n+(n===1?' like':' likes')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>'+(n?'<span>'+n+'</span>':'')+'</button>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-like]');if(!b||!GST)return;const g=b.dataset.like,on=!(GST.mine||[]).includes(g);
   GST.mine=on?(GST.mine||[]).concat([g]):(GST.mine||[]).filter(x=>x!==g);GST.likes[g]=Math.max(0,(GST.likes[g]||0)+(on?1:-1));AU.tick();renderIndex();COVE_ACCT.games.like(g,on).catch(()=>{});MEMO.delete('gst')});
-addEventListener('cove:auth',()=>setTimeout(()=>{loadGStats();loadCrowns()},3000));
+addEventListener('cove:auth',()=>setTimeout(loadGStats,3000));
 /* ---------- gifting from the shop: buy an item for a friend ---------- */
 let giftFor='';
 function giftHTML(it){

@@ -484,7 +484,6 @@ function bSyncXP(xp, c) {
     if (xp > (o.v | 0) && now - (o.at || 0) > 30000) {
       var nv = Math.min(xp, (o.v | 0) + 2000);
       b[uid] = { tag: c.tag, av: c.av, title: c.title, x: c.x, v: nv, runs: o.runs | 0, at: now }; bwrite_('xp', 'all', b);
-      try { var wk = 'xpw-' + wkNo_(), w = rj_(wk, {}); w[uid] = (w[uid] | 0) + (nv - (o.v | 0)); wj_(wk, w); } catch (e) {}
       var l0 = lvOf_(o.v | 0), l1 = lvOf_(nv); if (Math.floor(l1 / 5) > Math.floor(l0 / 5)) feedAdd_({ k: 'lv', uid: uid, tag: c.tag, v: Math.floor(l1 / 5) * 5 });
       return true;
     }
@@ -1211,31 +1210,10 @@ function feed() {
   return f.filter(function (e) { return e.k !== 'flag' || admin; }).slice(-40).reverse();
 }
 
-/* ---------------- weekly crowns: whoever is #1 on a board when the week turns keeps a crown ---------------- */
-var CROWN_GAMES = ['CV-001', 'CV-005', 'CV-006', 'CV-007', 'CV-008', 'CV-010', 'CV-011', 'CV-012', 'CV-013'];
+/* week number (Thursday-based, same as the hub) and the level for an XP total */
 function wkNo_() { return Math.floor((Date.now() / 864e5 + 3) / 7); }
 function lvOf_(xp) { var L = 1, base = 0; while (xp >= base + 40 + 20 * (L - 1)) { base += 40 + 20 * (L - 1); L++; } return L; }
-function crownsTurn_() {
-  var p = props_(), w = wkNo_(), last = +p.getProperty('crownWeek') || 0;
-  if (last >= w) return;
-  locked_(function () {
-    if ((+props_().getProperty('crownWeek') || 0) >= w) return;
-    var cr = rj_('crowns', {}); if (!cr || typeof cr !== 'object') cr = {};
-    if (last) CROWN_GAMES.forEach(function (g) { var t = topOf_(g); if (t) { cr[t.uid] = (cr[t.uid] || []).concat([g + ':' + (w - 1)]).slice(-40); feedAdd_({ k: 'crown', uid: t.uid, tag: t.tag, g: g }); } });
-    /* pod wars: the pod that gained the most XP last week wins */
-    if (last) { try { var xw = rj_('xpw-' + (w - 1), {}), v = soc_(), best = null, bs = 0; for (var id in v.pods) { var sc = 0; v.pods[id].m.forEach(function (u) { sc += xw[u] | 0; }); if (sc > bs) { bs = sc; best = id; } }
-      if (best) { var pw = rj_('podwins', {}); pw[best] = (pw[best] | 0) + 1; wj_('podwins', pw); feedAdd_({ k: 'podwin', tag: v.pods[best].name, v: bs }); } } catch (e) {} }
-    wj_('crowns', cr); props_().setProperty('crownWeek', String(w));
-  });
-}
-function crowns() { crownsTurn_(); var cr = rj_('crowns', {}), out = {}; for (var u in cr) out[u] = (cr[u] || []).length; return out; }
-function podWar() {
-  crownsTurn_();
-  var xw = rj_('xpw-' + wkNo_(), {}), v = soc_(), pw = rj_('podwins', {}), out = [];
-  for (var id in v.pods) { var sc = 0; v.pods[id].m.forEach(function (u) { sc += xw[u] | 0; }); out.push({ id: id, name: v.pods[id].name, n: v.pods[id].m.length, wk: sc, wins: pw[id] | 0 }); }
-  out.sort(function (a, b) { return b.wk - a.wk || b.wins - a.wins; });
-  return { week: wkNo_(), ends: (wkNo_() + 1) * 7 * 864e5 - 3 * 864e5, pods: out.slice(0, 20) };
-}
+var BOARD_GAMES = ['CV-001', 'CV-005', 'CV-006', 'CV-007', 'CV-008', 'CV-010', 'CV-011', 'CV-012', 'CV-013'];
 
 /* ---------------- likes and plays: hearts on the wall and what's trending this week ---------------- */
 function gameStats() {
@@ -1258,7 +1236,7 @@ function adminFind(name) {
   if (!isAdmin_(member_())) throw new Error('cove-notadmin');
   var n = String(name || '').toLowerCase().replace(/^@/, ''), uid = /^[a-z0-9_]{3,16}$/.test(n) ? props_().getProperty('n:' + n) : null;
   if (!uid) throw new Error('cove-nouser');
-  var boards = {}; CROWN_GAMES.concat(['xp']).forEach(function (g) { var b = bread_(g, 'all'); if (b[uid]) boards[g] = b[uid].v | 0; });
+  var boards = {}; BOARD_GAMES.concat(['xp']).forEach(function (g) { var b = bread_(g, 'all'); if (b[uid]) boards[g] = b[uid].v | 0; });
   return { uid: uid, uname: n, muted: mutes_().indexOf(uid) >= 0, banned: bans_().indexOf(uid) >= 0, admin: isAdmin_(uid), boards: boards };
 }
 function adminMute(who, on) {
@@ -1276,7 +1254,7 @@ var API = {
   bTop: bTop, bAbove: bAbove, bTotals: bTotals, bMine: bMine, bAround: bAround, bSpread: bSpread,
   bSubmit: bSubmit, bSyncXP: bSyncXP, bRefresh: bRefresh, bRemove: bRemove, party: party, raceBoard: raceBoard, raceSubmit: raceSubmit,
   social: social, ping: ping, onlineNow: onlineNow, friendAdd: friendAdd,
-  msgSend: msgSend, msgList: msgList, msgAck: msgAck, feed: feed, crowns: crowns, podWar: podWar, gameStats: gameStats, gameLike: gameLike, gamePlayed: gamePlayed,
+  msgSend: msgSend, msgList: msgList, msgAck: msgAck, feed: feed, gameStats: gameStats, gameLike: gameLike, gamePlayed: gamePlayed,
   adminFind: adminFind, adminMute: adminMute, adminUnban: adminUnban, friendAccept: friendAccept, friendDrop: friendDrop,
   podList: podList, podCreate: podCreate, podJoin: podJoin, podLeave: podLeave, podSet: podSet
 };
