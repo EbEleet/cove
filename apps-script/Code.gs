@@ -403,11 +403,29 @@ function reservedTag_(t) {
 function adminSet_() { var a = admins_(), o = {}; a.forEach(function (u) { o[u] = 1; }); return o; }
 function row_(uid, x) { return { uid: uid, tag: x.tag || '', av: x.av | 0, x: x.x || '', title: x.title || '', v: x.v | 0, runs: x.runs | 0, at: x.at || 0, dno: x.dno == null ? null : x.dno }; }
 function rows_(b) { var out = []; for (var k in b) out.push(row_(k, b[k])); return out; }
+/* boards where each player keeps their best few runs instead of just one (WorldGuessr: 5 each).
+   The entry's v is still their best (so ranks, placements and cards work as before); the others sit in alt */
+var MULTI = { 'CV-013': 5 };
+function runsOf_(x) {
+  var l = [{ v: x.v | 0, t: x.bt || x.at || 0 }];
+  (x.alt || []).forEach(function (a) { l.push({ v: a.v | 0, t: a.t || 0 }); });
+  return l;
+}
+/* every run on a board as its own row (one per player, or up to MULTI[game] each) */
+function allRuns_(game, b) {
+  if (!MULTI[game]) return rows_(b);
+  var out = [];
+  for (var k in b) runsOf_(b[k]).forEach(function (r, i) { var x = row_(k, b[k]); x.v = r.v; x.at = r.t; if (i) x.alt = 1; out.push(x); });
+  return out;
+}
+/* score floors set by admins: { game: { uid: score } }. That player's runs on that board only count above it */
+function floors_() { if (REQ.fl) return REQ.fl; var f = {}; try { f = JSON.parse(props_().getProperty('floors') || '{}') || {}; } catch (e) {} return (REQ.fl = f); }
+function floor_(game, uid) { var f = floors_(); return f[game] && f[game][uid] ? f[game][uid] | 0 : 0; }
 
 /* the top of a board, with each player's username and pod for the Leaderboards card */
 function bTop(game, col, n) {
   n = Math.max(1, Math.min(100, n | 0));
-  var top = rows_(bread_(game, col)).sort(function (a, b) { return b.v - a.v || a.at - b.at; }).slice(0, n);
+  var top = allRuns_(game, bread_(game, col)).sort(function (a, b) { return b.v - a.v || a.at - b.at; }).slice(0, n);
   var pa = REQ.pa || (REQ.pa = props_().getProperties()), s = null;
   try { s = REQ.soc || (REQ.soc = soc_()); } catch (e) {}
   var adm = REQ.adm || (REQ.adm = adminSet_());
@@ -422,6 +440,7 @@ function bTop(game, col, n) {
 function bAbove(game, col, field, value) {
   if (field !== 'v' && field !== 'runs') throw new Error('cove-field');
   var b = bread_(game, col), n = 0; value = +value;
+  if (MULTI[game] && field === 'v') { for (var j in b) runsOf_(b[j]).forEach(function (r) { if (r.v > value) n++; }); return n; }
   for (var k in b) if ((b[k][field] | 0) > value) n++;
   return n;
 }
@@ -444,7 +463,8 @@ function bSpread(game, col, edges) {
   return edges.map(function (a, i) { var b = edges[i + 1]; return all.filter(function (r) { return r.v >= a && (b == null || r.v < b); }).length; });
 }
 
-/* one finished run. The best value only goes up, runs go up by one, and runs must be 15+ seconds apart */
+/* one finished run. The best value only goes up, runs go up by one, and runs must be 15+ seconds apart.
+   On MULTI boards the run joins the player's best few. A run at or under the player's score floor isn't posted */
 /* most boards top out at 7,000 (Krillion's deepest dive); Aura counts aura, which runs into the hundreds of thousands */
 var BOARD_CAP = { 'CV-010': 9999999, 'CV-013': 25000 };
 function bSubmit(game, run, c, seed, parts) {
@@ -456,9 +476,18 @@ function bSubmit(game, run, c, seed, parts) {
   if (!(raw >= 0) || raw > cap * 1.5 || (SANE[game] && raw > SANE[game])) { feedAdd_({ k: 'flag', uid: uid, tag: c.tag, g: game, v: raw }); throw new Error('cove-score'); }
   var v = Math.max(0, Math.min(cap, raw)), out = { failed: [] }, now = Date.now();
   var top0 = topOf_(game);
+  var fl = floor_(game, uid);
   var bump = function (col, val) {
     var b = bfresh_(game, col), o = b[uid];
     if (o && now - (o.at || 0) < 15000) throw new Error('cove-toofast');
+    if (fl && v <= fl) return { col: col, v: o ? o.v | 0 : 0, runs: o ? o.runs | 0 : 0, low: fl };
+    if (MULTI[game]) {
+      var list = (o ? runsOf_(o) : []).concat([{ v: val, t: now }]).sort(function (a, b) { return b.v - a.v || a.t - b.t; }).slice(0, MULTI[game]);
+      var mr = (o ? o.runs | 0 : 0) + 1;
+      b[uid] = { tag: c.tag, av: c.av, title: c.title, x: c.x, v: list[0].v, bt: list[0].t, alt: list.slice(1), runs: mr, at: now };
+      bwrite_(game, col, b);
+      return o ? { col: col, v: list[0].v, runs: mr, pb: val > (o.v | 0) } : { col: col, v: val, runs: 1, first: true };
+    }
     if (WINS[game] && o && val > (o.v | 0) + 1) val = (o.v | 0) + 1;
     var nv = Math.max(o ? o.v | 0 : 0, val), runs = (o ? o.runs | 0 : 0) + 1;
     b[uid] = { tag: c.tag, av: c.av, title: c.title, x: c.x, v: nv, runs: runs, at: now };
@@ -466,12 +495,14 @@ function bSubmit(game, run, c, seed, parts) {
     return o ? { col: col, v: nv, runs: runs, pb: val > (o.v | 0) } : { col: col, v: nv, runs: 1, first: true };
   };
   var part = function (k, f) { if (parts.indexOf(k) < 0) return; try { out[k] = locked_(f); } catch (e) { out.failed.push(k); out.error = String(e && e.message || e); } };
-  part('all', function () { return bump('all', Math.max(v, Math.min(cap, Math.round(+seed || 0)))); });
+  /* the seed (the player's best on this device) fills in a best that never got sent; MULTI boards take the run as it is */
+  part('all', function () { return bump('all', MULTI[game] ? v : Math.max(v, Math.min(cap, Math.round(+seed || 0)))); });
   part('week', function () { if (!/^\d{1,7}$/.test(String(run.week))) throw new Error('cove-week'); return bump('w' + run.week, v); });
   if (run.dno != null) part('day', function () {
     if (!/^\d{1,7}$/.test(String(run.dno))) throw new Error('cove-day');
     var col = 'd' + run.dno, b = bfresh_(game, col);
     if (b[uid]) return { col: col, v: b[uid].v | 0, first: false };
+    if (fl && v <= fl) return { col: col, v: 0, first: false, low: fl };
     b[uid] = { tag: c.tag, av: c.av, title: c.title, x: c.x, v: v, runs: 1, at: now, dno: +run.dno };
     bwrite_(game, col, b);
     return { col: col, v: v, first: true };
@@ -509,8 +540,9 @@ function bRefresh(game, col, c) {
     var b = bfresh_(game, col), o = b[uid];
     if (!o) return false;
     if (o.tag === c.tag && (o.av | 0) === c.av && (o.title || '') === c.title && (o.x || '') === c.x) return false;
-    b[uid] = { tag: c.tag, av: c.av, title: c.title, x: c.x, v: o.v | 0, runs: o.runs | 0, at: o.at, dno: o.dno };
-    bwrite_(game, col, b); return true;
+    var n = { tag: c.tag, av: c.av, title: c.title, x: c.x, v: o.v | 0, runs: o.runs | 0, at: o.at, dno: o.dno };
+    if (o.alt) { n.alt = o.alt; n.bt = o.bt; }
+    b[uid] = n; bwrite_(game, col, b); return true;
   });
 }
 /* admins only: take a player off the boards and keep them off */
@@ -1248,7 +1280,23 @@ function adminFind(name) {
   var n = String(name || '').toLowerCase().replace(/^@/, ''), uid = /^[a-z0-9_]{3,16}$/.test(n) ? props_().getProperty('n:' + n) : null;
   if (!uid) throw new Error('cove-nouser');
   var boards = {}; BOARD_GAMES.concat(['xp']).forEach(function (g) { var b = bread_(g, 'all'); if (b[uid]) boards[g] = b[uid].v | 0; });
-  return { uid: uid, uname: n, muted: mutes_().indexOf(uid) >= 0, banned: bans_().indexOf(uid) >= 0, admin: isAdmin_(uid), boards: boards };
+  var fl = {}, f = floors_(); for (var g in f) if (f[g][uid]) fl[g] = f[g][uid];
+  return { uid: uid, uname: n, muted: mutes_().indexOf(uid) >= 0, banned: bans_().indexOf(uid) >= 0, admin: isAdmin_(uid), boards: boards, floors: fl };
+}
+/* a player's runs on one board only get posted when they're over min (0 takes the floor off). Runs already up stay up */
+function adminFloor(who, game, min) {
+  if (!isAdmin_(member_())) throw new Error('cove-notadmin');
+  if (BOARD_GAMES.indexOf(String(game)) < 0) throw new Error('cove-board');
+  who = String(who || ''); if (!props_().getProperty('u:' + who)) throw new Error('cove-nouser');
+  min = Math.max(0, Math.min(10000000, Math.round(+min || 0)));
+  return locked_(function () {
+    var f = {}; try { f = JSON.parse(props_().getProperty('floors') || '{}') || {}; } catch (e) {}
+    f[game] = f[game] || {};
+    if (min) f[game][who] = min; else delete f[game][who];
+    if (!Object.keys(f[game]).length) delete f[game];
+    props_().setProperty('floors', JSON.stringify(f)); REQ.fl = f;
+    return min;
+  });
 }
 function adminMute(who, on) {
   if (!isAdmin_(member_())) throw new Error('cove-notadmin');
@@ -1266,7 +1314,7 @@ var API = {
   bSubmit: bSubmit, bSyncXP: bSyncXP, bRefresh: bRefresh, bRemove: bRemove, party: party, raceBoard: raceBoard, raceSubmit: raceSubmit,
   social: social, ping: ping, onlineNow: onlineNow, friendAdd: friendAdd,
   msgSend: msgSend, msgList: msgList, msgAck: msgAck, feed: feed, gameStats: gameStats, gameLike: gameLike, gamePlayed: gamePlayed,
-  adminFind: adminFind, adminMute: adminMute, adminUnban: adminUnban, friendAccept: friendAccept, friendDrop: friendDrop,
+  adminFind: adminFind, adminMute: adminMute, adminUnban: adminUnban, adminFloor: adminFloor, friendAccept: friendAccept, friendDrop: friendDrop,
   podList: podList, podCreate: podCreate, podJoin: podJoin, podLeave: podLeave, podSet: podSet
 };
 function batch(list, tok) {

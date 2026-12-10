@@ -135,7 +135,8 @@
   api.tools = {
     find: function (name) { return q('adminFind', String(name || '')); },
     mute: function (uid, on) { return q('adminMute', String(uid), !!on); },
-    unban: function (uid) { return q('adminUnban', String(uid)); }
+    unban: function (uid) { return q('adminUnban', String(uid)); },
+    floor: function (uid, game, min) { return q('adminFloor', String(uid), String(game), Math.round(+min || 0)); }
   };
 
   /* party games (BombParty, Puffer Party) reach their rooms through here; rooms use the player's C0VE username */
