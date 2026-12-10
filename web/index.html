@@ -310,11 +310,6 @@
     </div>
   </section>
 
-  <section class="ab-time" aria-labelledby="abTimeH">
-    <h3 id="abTimeH" class="ab-h">How we got here</h3>
-    <ol class="ab-line" id="abLine"></ol>
-  </section>
-
   <section class="ab-vals" aria-labelledby="abValH">
     <h3 id="abValH" class="ab-h">What we stand for</h3>
     <ul class="ab-signs">
@@ -441,7 +436,7 @@ const GAMES=[
  {code:'CV-011',saves:['chess.profile','chess.sfx','chess.prefs'],unit:'points',title:'Chess',genre:'Board game, online',status:'released',motif:'ridge',added:'2026-12-07',date:'Dec 2026',src:'games/chess/index.html',shot:'games/chess/shot.jpg',text:'Rated online games against other C0VE players, four computer levels, or two players on one Chromebook.'},
  {code:'CV-013',saves:['wg_move_mode','wg_hide_road_names'],unit:'pts',title:'WorldGuessr',genre:'Geo guessing, online',status:'released',motif:'ridge',added:'2026-12-08',date:'Dec 2026',src:'games/worldguessr/index.html',shot:'games/worldguessr/shot.jpg',text:'Drop into Street View somewhere on Earth and pin where you are. Five rounds solo, or duel a friend: the closer guess deals the damage.'},
  {code:'CV-010',saves:['aurafarm_best','aurafarm_best_endless','aurafarm_trials','aurafarm_burdens','aurafarm_epithets','aurafarm_epi','aurafarm_scarf','aurafarm_rf','aurafarm_mode','aurafarm_audio'],unit:'aura',title:'Aura',genre:'Bullet dodger',status:'released',motif:'deep',added:'2026-12-07',date:'Dec 2026',src:'games/aura/index.html',shot:'games/aura/shot.jpg',text:'Graze bullets to gather aura and flick through them at the last second. Stay calm: panic breaks your focus.'},
- {code:'CV-009',title:'PolyTrack Ranked',genre:'Time trial racing',status:'released',motif:'ridge',added:'2026-12-06',src:'games/polytrack/index.html',text:'Race official and community tracks, then submit your best times to C0VE Ranked Racing.'}
+ {code:'CV-009',title:'PolyTrack Ranked',genre:'Time trial racing',status:'released',motif:'ridge',top:true,added:'2026-12-06',shot:'games/polytrack/shot.jpg',src:'games/polytrack/index.html',text:'Race official and community tracks, then submit your best times to C0VE Ranked Racing.'}
 ];
 const SITE='https://claude.ai/artifact/Jnkj9CaLgzj5u9QN7wZQ2L';
 /* tabs: set by go() at the bottom; declared up here so early code can read them */
@@ -497,8 +492,8 @@ const playedIt=c=>{try{return !!PR.plays[c]}catch(e){return false}};
 const newTag=g=>isNew(g)&&!playedIt(g.code)?'<span class="new">New</span>':'';
 const gmeta=g=>esc(g.genre)+(g.date?' / '+esc(g.date):'');
 
-/* games: posters or list, playable ones first */
-const ORDER=GAMES.map((g,i)=>[g,i]).sort((a,b)=>((b[0].src||b[0].url)?1:0)-((a[0].src||a[0].url)?1:0)||a[1]-b[1]).map(x=>x[0]);
+/* games: posters or list, top:true first (PolyTrack), then the playable ones */
+const ORDER=GAMES.map((g,i)=>[g,i]).sort((a,b)=>(b[0].top?1:0)-(a[0].top?1:0)||((b[0].src||b[0].url)?1:0)-((a[0].src||a[0].url)?1:0)||a[1]-b[1]).map(x=>x[0]);
 let view=store.get('lagoon-view3')||(innerWidth<600?'rows':'grid');
 const q=$('#q'), list=$('#list');
 const ROT=[-1.8,1.2,-.7,1.9,-1.3,.8];
@@ -2518,18 +2513,7 @@ document.addEventListener('click',e=>{
 });
 let bdQT=0;document.addEventListener('input',e=>{if(e.target.id!=='bdFind')return;bdQ=e.target.value;clearTimeout(bdQT);bdQT=setTimeout(bdLoad,180)});
 
-/* ---------- About: The Lagoon Organization's page. Numbers and the timeline come from the site itself ---------- */
-const AB_LINE=[
-  ['2023','The Lagoon Organization is founded','Honorary chair Bob J. Strauss sets out to do something about school stress.'],
-  ['2023','A partner signs on','Corporate partner Doug Austin joins to build a free stress reliever for every student.'],
-  ['2026-12-02','C0VE opens','Original browser games, free to play, nothing to install.'],
-  ['2026-12-03','Leaderboards go live','Daily, weekly and all-time boards, plus XP for every player.'],
-  ['2026-12-04','C0VE goes online','Accounts, profiles and pods, plus Hold the Lagoon, Levels, Puffer Party and BombParty.'],
-  ['2026-12-06','PolyTrack Ranked arrives','Ranked racing with its own C0VE board.'],
-  ['2026-12-07','Aura, Chess and Arena','Three more games, with online Chess rooms.'],
-  ['2026-12-08','WorldGuessr','Guess where in the world you are, solo or in a 1v1 duel.'],
-  ['2026-12-09','The shop opens','Coins from XP, 32 icons, colors, glows, frames and mystery crates.']
-];
+/* ---------- About: The Lagoon Organization's page. The numbers come from the site itself ---------- */
 const AB_CRED=[
   ['WorldGuessr','based on WorldGuessr by codergautam (PolyForm Noncommercial license)'],
   ['PolyTrack Ranked','PolyTrack by Kodub, with the PolyTrack Ranked mod by StaticQuasar931'],
@@ -2540,7 +2524,6 @@ function aboutIn(){
   const opened=new Date('2026-12-02T00:00:00'),days=Math.max(1,Math.floor((Date.now()-opened)/864e5)+1);
   const nums=[[released().length,'games on the wall'],[abTot!=null?num(abTot):'---','players with an account'],['$0','what it costs, ever'],[days,days===1?'day since C0VE opened':'days since C0VE opened']];
   $('#abNums').innerHTML=nums.map(([v,l])=>'<div><dd>'+v+'</dd><dt>'+l+'</dt></div>').join('');
-  $('#abLine').innerHTML=AB_LINE.map(([d,t,x],i)=>'<li style="--r:'+[-2,1.5,-1,2,-1.5,1,-2.5,1.5,-1][i%9]+'deg"><time>'+(d.length===4?d:fmtDay(d)+', 2026')+'</time><b>'+t+'</b><span>'+x+'</span></li>').join('');
   $('#abCreds').innerHTML=AB_CRED.map(([g,c])=>'<li><b>'+g+'</b> '+esc(c)+'</li>').join('');
   $('#abP1').innerHTML='<span class="kit" style="--k1:#f0ead4;--k2:#4b8df0">'+cubeSvg(1)+'</span>';
   $('#abP2').innerHTML='<span class="kit" style="--k1:#7cc46b;--k2:#2b2622">'+cubeSvg(9)+'</span>';
