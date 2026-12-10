@@ -1623,8 +1623,50 @@ function endIntro(el,fast){
   setTimeout(bootGate,fast?250:150);
 }
 function skipIntro(){endIntro($('#intro'),true)}
+/* three openings take turns: caution tape, a subway pulling in, and posters pasted up then torn down */
 function playIntro(again){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){const o=$('#intro');if(o)o.remove();return}
+  const n=(+store.get('cove-intro')||0)+1;store.set('cove-intro',String(n));
+  (n%3===1?playTrain:n%3===2?playPaste:playTape)(again);
+}
+function introStart(el){
+  const o=$('#intro');if(o)o.remove();
+  el.id='intro';el.setAttribute('aria-hidden','true');document.body.prepend(el);INTRO.on=true;
+  el.addEventListener('click',skipIntro);addEventListener('keydown',skipIntro,true);
+  return (ms,f)=>INTRO.timers.push(setTimeout(f,ms));
+}
+/* the subway: a train rolls into the station, the sign lights up, the chime plays and the doors open onto C0VE */
+function playTrain(again){
+  const el=document.createElement('div');el.className='itr';
+  const leaf=side=>'<div class="tr-leaf '+side+'"><div class="tr-win"></div><div class="tr-strip"></div></div>';
+  el.innerHTML='<div class="stage"><div class="tr-tun"></div><div class="tr-car">'+leaf('l')+leaf('r')
+    +'<div class="tr-sign"><span class="bul" style="--bc:#ff6319">C</span><b>C0VE</b><span class="tr-dest">'+(again?'Welcome back':'Now arriving')+'</span></div>'
+    +'<div class="tr-piece">'+piece('C0VE',innerWidth>=720,'it')+'</div></div></div>';
+  const at=introStart(el);
+  AU.noise(1.1,.14,160);AU.t(55,1.1,'sawtooth',.03,38);
+  at(700,()=>{AU.t(2300,.5,'sine',.025,1700);AU.noise(.35,.08,4200)});
+  at(1080,()=>{el.classList.add('stop');AU.t(80,.16,'square',.06);AU.noise(.12,.2,600)});
+  at(1250,()=>{el.classList.add('sign');AU.t(659,.32,'sine',.09);AU.t(523,.5,'sine',.09,0,.36)});
+  at(1500,()=>{el.classList.add('tag');AU.noise(.45,.14,5200)});
+  at(2050,()=>{el.classList.add('open');paintPiece(true);AU.noise(.5,.12,900);AU.t(140,.25,'triangle',.04,90)});
+  at(2750,()=>endIntro(el,false));
+}
+/* wheatpaste: flyers slap onto a brick wall, the C0VE poster goes up last, then the whole wall gets torn down */
+function playPaste(again){
+  const el=document.createElement('div');el.className='ipa';
+  const FL=[['Free to play','#f2c230',-8,'12%','14%'],['Games inside','#e85d9a',6,'64%','10%'],['No install','#3fc4b8',-4,'8%','62%'],['Play together','#8a6cf0',9,'70%','60%']];
+  const wall=k=>'<div class="pa-wall pa-'+k+'">'+FL.map((f,i)=>'<div class="pa-fl" style="--c:'+f[1]+';--r:'+f[2]+'deg;left:'+f[3]+';top:'+f[4]+';--d:'+(i*.18).toFixed(2)+'s"><b>'+f[0]+'</b><i></i></div>').join('')
+    +'<div class="pa-big"><div class="pa-pc">'+piece('C0VE',innerWidth>=720,'ip'+k)+'</div><div class="pa-stp">'+(again?'Welcome back':'Now open')+'</div></div></div>';
+  el.innerHTML='<div class="stage">'+wall('a')+wall('b')+'<div class="pa-brush"></div></div>';
+  const at=introStart(el);
+  const slap=()=>{AU.noise(.09,.32,600);AU.t(85,.09,'square',.05)},shake=()=>{el.classList.remove('shk');void el.offsetWidth;el.classList.add('shk')};
+  [120,300,480,660].forEach(t=>at(t,slap));
+  at(950,()=>{el.classList.add('big');AU.noise(.14,.4,420);AU.t(70,.16,'square',.07);shake()});
+  at(1300,()=>{el.classList.add('brush');AU.noise(.5,.1,2400)});
+  at(1900,()=>{el.classList.add('rip');paintPiece(true);AU.noise(.45,.3,3200);setTimeout(()=>AU.noise(.3,.2,2200),120)});
+  at(2650,()=>endIntro(el,false));
+}
+function playTape(again){
   let el=$('#intro');if(el)el.remove();
   el=document.createElement('div');el.id='intro';el.setAttribute('aria-hidden','true');
   const b=again?.32:0,one=innerWidth>=720;

@@ -1388,6 +1388,53 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
 .fm-all{display:block;width:max-content;margin:12px auto 0}
 @media(max-width:900px){.bd-grid{grid-template-columns:1fr}.bd-pick{position:static;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.sb-h{grid-template-columns:44px minmax(0,1fr)}.sb-cols{grid-column:1/-1}}
 @media(max-width:520px){.podium{gap:6px}.pd-av{width:52px;height:52px}.pd.p1 .pd-av{width:64px;height:64px}.pd b{font-size:17px}}
+/* ===== opening 2: the subway pulls in, the chime plays, the doors open ===== */
+#intro.itr .stage{background:#070707}
+#intro .tr-tun{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 22vw,rgba(255,220,150,.75) 22vw 23vw,transparent 23vw 46vw),linear-gradient(180deg,#151413 0 30%,#0b0b0a 30% 70%,#151413 70%);background-size:46vw 100%,100% 100%;animation:trTun .18s linear infinite;filter:blur(2px)}
+#intro.stop .tr-tun{animation:none;opacity:.3}
+@keyframes trTun{to{background-position:-46vw 0,0 0}}
+#intro .tr-car{position:absolute;inset:0;animation:trIn 1.08s cubic-bezier(.12,.55,.25,1) both}
+@keyframes trIn{from{transform:translateX(108%)}to{transform:none}}
+#intro.stop .tr-car{animation:trIn 1.08s cubic-bezier(.12,.55,.25,1) both,trJolt .3s ease-out}
+@keyframes trJolt{0%{translate:0}35%{translate:-14px 0}70%{translate:5px 0}100%{translate:0}}
+#intro .tr-leaf{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(180deg,rgba(255,255,255,.35),transparent 16%,transparent 84%,rgba(0,0,0,.3)),repeating-linear-gradient(90deg,#b9bcbf 0 12px,#d6d9dc 12px 15px,#a7aaad 15px 27px);transition:transform .7s cubic-bezier(.6,0,.3,1)}
+#intro .tr-leaf.l{left:0;box-shadow:inset -10px 0 0 #2a2e31,inset -14px 0 0 #6c7074}
+#intro .tr-leaf.r{right:0;box-shadow:inset 10px 0 0 #2a2e31,inset 14px 0 0 #6c7074}
+#intro .tr-win{position:absolute;top:22%;height:30%;left:16%;right:16%;border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.18),transparent 40%),linear-gradient(180deg,#3a4651,#12181d);box-shadow:inset 0 0 0 8px #8d9195,inset 0 0 0 11px #2a2e31}
+#intro .tr-strip{position:absolute;left:0;right:0;top:70%;height:4.5%;background:linear-gradient(180deg,#ff6319 0 50%,#c24a12 50%)}
+#intro .tr-sign{position:absolute;left:50%;top:6%;z-index:2;display:flex;align-items:center;gap:.6em;padding:.45em .9em;border-radius:10px;background:#0c0a08;box-shadow:inset 0 0 0 4px #2b2722,0 6px 0 rgba(0,0,0,.4);transform:translateX(-50%);font:400 clamp(20px,3.2vw,40px)/1 var(--st);letter-spacing:.12em;text-transform:uppercase;color:#4a3410;white-space:nowrap;transition:opacity .3s}
+#intro .tr-sign .bul{width:1.3em;height:1.3em;font-size:.8em;opacity:.35}
+#intro .tr-dest{font-size:.6em;letter-spacing:.2em}
+#intro.sign .tr-sign{color:#ffb020;text-shadow:0 0 8px #ffb020,0 0 22px rgba(255,176,32,.6);animation:trFlick .35s steps(3)}
+#intro.sign .tr-sign .bul{opacity:1}
+@keyframes trFlick{0%{opacity:.3}50%{opacity:1}70%{opacity:.5}100%{opacity:1}}
+#intro .tr-piece{position:absolute;left:50%;top:56%;z-index:2;width:min(88vw,900px);opacity:0;transform:translate(-50%,-50%)}
+#intro .tr-piece .piece{width:100%;max-width:none;margin:0}
+#intro.tag .tr-piece{animation:trTag .4s cubic-bezier(.2,1.35,.4,1) forwards}
+@keyframes trTag{from{opacity:0;transform:translate(-50%,-50%) scale(1.5) rotate(-5deg)}to{opacity:1;transform:translate(-50%,-50%) rotate(-3deg)}}
+#intro.open .tr-leaf.l{transform:translateX(-101%)}
+#intro.open .tr-leaf.r{transform:translateX(101%)}
+#intro.open .tr-sign,#intro.open .tr-piece{opacity:0!important;transition:opacity .25s}
+#intro.open .stage{background:transparent}#intro.open .tr-tun{display:none}
+/* ===== opening 3: flyers wheatpasted onto a brick wall, the C0VE poster last, then the wall is torn down ===== */
+#intro .pa-wall{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.45)),repeating-linear-gradient(0deg,transparent 0 34px,#9c8f7c 34px 38px),repeating-linear-gradient(90deg,#8c3a26 0 74px,#9c8f7c 74px 78px),#8c3a26;transition:transform .75s cubic-bezier(.5,0,.75,.2),opacity .75s ease-in}
+#intro .pa-a{clip-path:polygon(0 0,100% 0,100% 6%,84% 20%,89% 29%,71% 41%,77% 50%,57% 60%,63% 68%,41% 78%,47% 86%,25% 94%,31% 100%,0 100%)}
+#intro .pa-b{clip-path:polygon(100% 6%,84% 20%,89% 29%,71% 41%,77% 50%,57% 60%,63% 68%,41% 78%,47% 86%,25% 94%,31% 100%,100% 100%)}
+#intro .pa-fl{position:absolute;display:grid;place-items:center;width:min(26vw,330px);height:min(30vh,260px);padding:14px;background:var(--c);box-shadow:0 8px 0 rgba(0,0,0,.35);transform:rotate(var(--r));animation:paSlap .28s cubic-bezier(.2,1.5,.4,1) var(--d) both}
+#intro .pa-fl b{font:400 clamp(22px,3.4vw,44px)/1 var(--st);text-transform:uppercase;text-align:center;color:#141210}
+#intro .pa-fl i{position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.25) 50%,transparent 60%)}
+@keyframes paSlap{from{opacity:0;transform:rotate(calc(var(--r)*2)) scale(1.7)}to{opacity:1;transform:rotate(var(--r))}}
+#intro .pa-big{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;width:min(86vw,920px);padding:3vh 3vw 4vh;background:radial-gradient(120% 90% at 10% 0,#fffdf6,#efe7d8 60%,#e3d8c3);box-shadow:0 12px 0 rgba(0,0,0,.4);opacity:0;transform:translate(-50%,-50%) rotate(-2deg)}
+#intro .pa-pc{width:100%}#intro .pa-pc .piece{width:100%;max-width:none;margin:0}
+#intro .pa-stp{margin-top:-1vh;padding:.1em .45em .14em;border:5px solid var(--acc);border-radius:10px;color:var(--acc);font:400 clamp(22px,4vw,46px)/1 var(--st);text-transform:uppercase;transform:rotate(-6deg)}
+#intro.big .pa-big{animation:paBig .32s cubic-bezier(.2,1.45,.4,1) forwards}
+@keyframes paBig{from{opacity:0;transform:translate(-50%,-50%) scale(1.6) rotate(-8deg)}to{opacity:1;transform:translate(-50%,-50%) rotate(-2deg)}}
+#intro .pa-brush{position:absolute;left:-40vw;top:0;bottom:0;width:30vw;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),rgba(255,255,255,.1),transparent);transform:skewX(-14deg);pointer-events:none}
+#intro.brush .pa-brush{animation:paBrush .55s ease-in-out forwards}
+@keyframes paBrush{to{left:120vw}}
+#intro.rip .pa-a{transform:translate(-55vw,-25vh) rotate(-16deg);opacity:0}
+#intro.rip .pa-b{transform:translate(55vw,35vh) rotate(13deg);opacity:0}
+#intro.rip .pa-brush{display:none}
 
 </style>
 <script>
@@ -3280,8 +3327,50 @@ function endIntro(el,fast){
   setTimeout(bootGate,fast?250:150);
 }
 function skipIntro(){endIntro($('#intro'),true)}
+/* three openings take turns: caution tape, a subway pulling in, and posters pasted up then torn down */
 function playIntro(again){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){const o=$('#intro');if(o)o.remove();return}
+  const n=(+store.get('cove-intro')||0)+1;store.set('cove-intro',String(n));
+  (n%3===1?playTrain:n%3===2?playPaste:playTape)(again);
+}
+function introStart(el){
+  const o=$('#intro');if(o)o.remove();
+  el.id='intro';el.setAttribute('aria-hidden','true');document.body.prepend(el);INTRO.on=true;
+  el.addEventListener('click',skipIntro);addEventListener('keydown',skipIntro,true);
+  return (ms,f)=>INTRO.timers.push(setTimeout(f,ms));
+}
+/* the subway: a train rolls into the station, the sign lights up, the chime plays and the doors open onto C0VE */
+function playTrain(again){
+  const el=document.createElement('div');el.className='itr';
+  const leaf=side=>'<div class="tr-leaf '+side+'"><div class="tr-win"></div><div class="tr-strip"></div></div>';
+  el.innerHTML='<div class="stage"><div class="tr-tun"></div><div class="tr-car">'+leaf('l')+leaf('r')
+    +'<div class="tr-sign"><span class="bul" style="--bc:#ff6319">C</span><b>C0VE</b><span class="tr-dest">'+(again?'Welcome back':'Now arriving')+'</span></div>'
+    +'<div class="tr-piece">'+piece('C0VE',innerWidth>=720,'it')+'</div></div></div>';
+  const at=introStart(el);
+  AU.noise(1.1,.14,160);AU.t(55,1.1,'sawtooth',.03,38);
+  at(700,()=>{AU.t(2300,.5,'sine',.025,1700);AU.noise(.35,.08,4200)});
+  at(1080,()=>{el.classList.add('stop');AU.t(80,.16,'square',.06);AU.noise(.12,.2,600)});
+  at(1250,()=>{el.classList.add('sign');AU.t(659,.32,'sine',.09);AU.t(523,.5,'sine',.09,0,.36)});
+  at(1500,()=>{el.classList.add('tag');AU.noise(.45,.14,5200)});
+  at(2050,()=>{el.classList.add('open');paintPiece(true);AU.noise(.5,.12,900);AU.t(140,.25,'triangle',.04,90)});
+  at(2750,()=>endIntro(el,false));
+}
+/* wheatpaste: flyers slap onto a brick wall, the C0VE poster goes up last, then the whole wall gets torn down */
+function playPaste(again){
+  const el=document.createElement('div');el.className='ipa';
+  const FL=[['Free to play','#f2c230',-8,'12%','14%'],['Games inside','#e85d9a',6,'64%','10%'],['No install','#3fc4b8',-4,'8%','62%'],['Play together','#8a6cf0',9,'70%','60%']];
+  const wall=k=>'<div class="pa-wall pa-'+k+'">'+FL.map((f,i)=>'<div class="pa-fl" style="--c:'+f[1]+';--r:'+f[2]+'deg;left:'+f[3]+';top:'+f[4]+';--d:'+(i*.18).toFixed(2)+'s"><b>'+f[0]+'</b><i></i></div>').join('')
+    +'<div class="pa-big"><div class="pa-pc">'+piece('C0VE',innerWidth>=720,'ip'+k)+'</div><div class="pa-stp">'+(again?'Welcome back':'Now open')+'</div></div></div>';
+  el.innerHTML='<div class="stage">'+wall('a')+wall('b')+'<div class="pa-brush"></div></div>';
+  const at=introStart(el);
+  const slap=()=>{AU.noise(.09,.32,600);AU.t(85,.09,'square',.05)},shake=()=>{el.classList.remove('shk');void el.offsetWidth;el.classList.add('shk')};
+  [120,300,480,660].forEach(t=>at(t,slap));
+  at(950,()=>{el.classList.add('big');AU.noise(.14,.4,420);AU.t(70,.16,'square',.07);shake()});
+  at(1300,()=>{el.classList.add('brush');AU.noise(.5,.1,2400)});
+  at(1900,()=>{el.classList.add('rip');paintPiece(true);AU.noise(.45,.3,3200);setTimeout(()=>AU.noise(.3,.2,2200),120)});
+  at(2650,()=>endIntro(el,false));
+}
+function playTape(again){
   let el=$('#intro');if(el)el.remove();
   el=document.createElement('div');el.id='intro';el.setAttribute('aria-hidden','true');
   const b=again?.32:0,one=innerWidth>=720;
