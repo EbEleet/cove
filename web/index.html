@@ -209,6 +209,7 @@
         <div class="set-g"><span class="set-l" id="vwL">Show games as</span><div class="ctl" role="group" aria-labelledby="vwL"><button class="chip" type="button" data-v="grid">Posters</button><button class="chip" type="button" data-v="rows">List</button></div></div>
         <div class="set-g"><span class="set-l">Sound</span><button class="chip" type="button" data-snd>Sound off</button></div>
         <div class="set-g"><span class="set-l">Music</span><button class="chip" type="button" id="musBtn" aria-pressed="true">Music on</button><small class="set-note">The C0VE theme loops while Sound is on.</small></div>
+        <div class="set-g"><span class="set-l">Animations</span><button class="chip" type="button" id="fxBtn" aria-pressed="true">Tab animations on</button><small class="set-note">Spray paint or subway doors when you change tabs.</small></div>
       </section>
       <section class="pd-acct" id="pdAcct" aria-labelledby="pdAcT"></section>
       <section class="pd-adm" id="pdAdm" aria-labelledby="pdAdT" hidden></section>
@@ -1623,55 +1624,9 @@ function endIntro(el,fast){
   setTimeout(bootGate,fast?250:150);
 }
 function skipIntro(){endIntro($('#intro'),true)}
-/* three openings take turns: caution tape, a subway pulling in, and a spray can tagging C0VE on a wall */
 function playIntro(again){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){const o=$('#intro');if(o)o.remove();return}
-  const n=(+store.get('cove-intro')||0)+1;store.set('cove-intro',String(n));
-  (n%3===1?playTrain:n%3===2?playSpray:playTape)(again);
-}
-function introStart(el){
-  const o=$('#intro');if(o)o.remove();
-  el.id='intro';el.setAttribute('aria-hidden','true');document.body.prepend(el);INTRO.on=true;
-  el.addEventListener('click',skipIntro);addEventListener('keydown',skipIntro,true);
-  return (ms,f)=>INTRO.timers.push(setTimeout(f,ms));
-}
-/* the subway: a train rolls into the station, the sign lights up, the chime plays and the doors open onto C0VE */
-function playTrain(again){
-  const el=document.createElement('div');el.className='itr';
-  const leaf=side=>'<div class="tr-leaf '+side+'"><div class="tr-win"></div><div class="tr-strip"></div></div>';
-  el.innerHTML='<div class="stage"><div class="tr-tun"></div><div class="tr-car">'+leaf('l')+leaf('r')
-    +'<div class="tr-sign"><span class="bul" style="--bc:#ff6319">C</span><b>C0VE</b><span class="tr-dest">'+(again?'Welcome back':'Now arriving')+'</span></div>'
-    +'<div class="tr-piece">'+piece('C0VE',innerWidth>=720,'it')+'</div></div></div>';
-  const at=introStart(el);
-  AU.noise(1.1,.14,160);AU.t(55,1.1,'sawtooth',.03,38);
-  at(700,()=>{AU.t(2300,.5,'sine',.025,1700);AU.noise(.35,.08,4200)});
-  at(1080,()=>{el.classList.add('stop');AU.t(80,.16,'square',.06);AU.noise(.12,.2,600)});
-  at(1250,()=>{el.classList.add('sign');AU.t(659,.32,'sine',.09);AU.t(523,.5,'sine',.09,0,.36)});
-  at(1500,()=>{el.classList.add('tag');AU.noise(.45,.14,5200)});
-  at(2050,()=>{el.classList.add('open');paintPiece(true);AU.noise(.5,.12,900);AU.t(140,.25,'triangle',.04,90)});
-  at(2750,()=>endIntro(el,false));
-}
-/* spray: a can drops in, gets shaken, and tags C0VE across a concrete wall in one pass; drips run, a crown goes on top,
-   then the piece flies up into its spot on the page while the wall falls away */
-function playSpray(again){
-  const el=document.createElement('div');el.className='isp';
-  el.innerHTML='<div class="stage"><div class="sp-wall"><span class="sp-old o1">TOYS</span><span class="sp-old o2">2026</span><span class="sp-old o3">NO TAG</span><span class="sp-stencil">POST NO BILLS</span><span class="sp-pipe"><i></i><i></i><i></i></span><span class="sp-walk"></span></div><div class="sp-lamp"></div>'
-    +'<div class="sp-pc"><div class="sp-ink">'+piece('C0VE',innerWidth>=720,'is')+'</div>'
-    +'<svg class="sp-crown" viewBox="0 0 120 60" aria-hidden="true"><path d="M10 50 L18 12 L40 34 L60 6 L80 34 L102 12 L110 50 Z" /></svg>'
-    +'<span class="sp-stp">'+(again?'Welcome back':'Now open')+'</span></div>'
-    +'<div class="sp-can"><svg viewBox="0 0 60 120" aria-hidden="true"><rect x="22" y="2" width="16" height="10" rx="3" fill="#d9d6cf" stroke="#111" stroke-width="3"/><path d="M14 26c0-9 7-14 16-14s16 5 16 14z" fill="var(--acc)" stroke="#111" stroke-width="3.5"/><rect x="10" y="26" width="40" height="88" rx="7" fill="#e9e5da" stroke="#111" stroke-width="3.5"/><rect x="10" y="50" width="40" height="34" fill="var(--acc)" stroke="#111" stroke-width="3.5"/><rect x="15" y="31" width="5" height="76" rx="2.5" fill="#fff" opacity=".6"/></svg><span class="sp-mist"></span></div></div>';
-  const at=introStart(el);
-  [120,200,280,360,440].forEach(t=>at(t,()=>{AU.t(1900,.025,'square',.04);AU.noise(.03,.2,3500)}));
-  at(560,()=>{el.classList.add('tag');AU.noise(1.05,.13,6200)});
-  at(1620,()=>{el.classList.add('wet');AU.t(900,.1,'sine',.03,380);setTimeout(()=>AU.t(820,.1,'sine',.03,360),160)});
-  at(1820,()=>{el.classList.add('crown');AU.noise(.35,.12,6400)});
-  at(2200,()=>{el.classList.add('stamp');AU.t(90,.14,'square',.06);AU.noise(.08,.25,700)});
-  at(2600,()=>{
-    paintPiece(true);const pc=el.querySelector('.sp-ink'),dst=$('#piece');
-    if(pc&&dst&&TAB==='games'){const a=pc.getBoundingClientRect(),b=dst.getBoundingClientRect();if(a.width&&b.width){const sc=b.width/a.width;pc.style.transform='translate('+((b.left+b.width/2)-(a.left+a.width/2))+'px,'+((b.top+b.height/2)-(a.top+a.height/2))+'px) scale('+sc+')'}}
-    el.classList.add('go');AU.noise(.4,.12,1400);
-  });
-  at(3250,()=>endIntro(el,false));
+  playTape(again);
 }
 function playTape(again){
   let el=$('#intro');if(el)el.remove();
@@ -1831,6 +1786,46 @@ function mpLive(){
   });
   mpT=setTimeout(mpLive,30000);
 }
+/* ---------- tab switches: going to Online rides the subway (the doors shut, the sign lights up, the doors open on the tab);
+   every other tab gets sprayed over and tagged with its name. Click or Esc skips. Off in Profile settings and with reduced motion.
+   Only tab links and Back/Forward play it; code that calls nav() still switches at once. ---------- */
+let tabFx=store.get('cove-tabfx')!=='0';
+const TAB_NAME={games:'Games',online:'Online',boards:'Boards',profile:'Profile',shop:'Shop',about:'About'};
+const CAN_SVG='<svg viewBox="0 0 60 120" aria-hidden="true"><rect x="22" y="2" width="16" height="10" rx="3" fill="#d9d6cf" stroke="#111" stroke-width="3"/><path d="M14 26c0-9 7-14 16-14s16 5 16 14z" fill="var(--acc)" stroke="#111" stroke-width="3.5"/><rect x="10" y="26" width="40" height="88" rx="7" fill="#e9e5da" stroke="#111" stroke-width="3.5"/><rect x="10" y="50" width="40" height="34" fill="var(--acc)" stroke="#111" stroke-width="3.5"/><rect x="15" y="31" width="5" height="76" rx="2.5" fill="#fff" opacity=".6"/></svg>';
+const SWAP={el:null,timers:[],run:null,to:''};
+function swapEnd(){
+  SWAP.timers.forEach(clearTimeout);SWAP.timers=[];removeEventListener('keydown',swapKey,true);
+  const r=SWAP.run;SWAP.run=null;SWAP.to='';if(r)r();
+  if(SWAP.el){SWAP.el.remove();SWAP.el=null}
+}
+function swapKey(e){if(e.key==='Escape'){e.preventDefault();swapEnd()}}
+function fxOK(t){return tabFx&&t!==TAB&&!calm()&&!INTRO.on&&player.hidden&&!document.hidden}
+function swapFx(t,run){
+  swapEnd();
+  const train=t==='online',name=TAB_NAME[t]||'',el=document.createElement('div');
+  el.id='swap';el.className=train?'sw-tr':'sw-sp';el.setAttribute('aria-hidden','true');
+  if(train){const leaf=s=>'<div class="sw-leaf '+s+'"><div class="sw-win"><i></i></div><div class="sw-strip"></div></div>';
+    el.innerHTML=leaf('l')+leaf('r')+'<div class="sw-sign"><span class="bul" style="--bc:#ff6319">C</span><span class="sw-nx">Next stop</span><b>'+esc(name)+'</b></div>'}
+  else{let b='';for(let i=0;i<4;i++)b+='<i class="sw-b" style="--i:'+i+'"></i>';
+    el.innerHTML=b+'<div class="sw-tag">'+piece(name,true,'sw')+'</div><div class="sw-can">'+CAN_SVG+'<span class="sw-mist"></span></div>'}
+  document.body.appendChild(el);SWAP.el=el;SWAP.run=run;SWAP.to=t;
+  el.addEventListener('click',swapEnd);addEventListener('keydown',swapKey,true);
+  const at=(ms,f)=>SWAP.timers.push(setTimeout(f,ms)),cross=()=>{const r=SWAP.run;SWAP.run=null;if(r)r()};
+  if(train){
+    AU.noise(.25,.1,500);AU.t(70,.25,'sawtooth',.02,45);
+    at(230,()=>{el.classList.add('shut');AU.t(80,.12,'square',.06);AU.noise(.08,.2,600)});
+    at(250,cross);
+    at(320,()=>{AU.t(659,.16,'sine',.08);AU.t(523,.28,'sine',.08,0,.18)});
+    at(500,()=>{el.classList.add('open');AU.noise(.28,.1,900)});
+    at(820,swapEnd);
+  }else{
+    AU.noise(.36,.13,6000);
+    at(370,cross);
+    at(380,()=>{el.classList.add('tag');AU.noise(.16,.12,6400)});
+    at(600,()=>{el.classList.add('go');AU.noise(.25,.08,1200)});
+    at(930,swapEnd);
+  }
+}
 function nav(t,sec){
   const changed=go(t),h='#'+TAB;
   if(location.hash!==h){try{history.pushState(null,'',h)}catch(e){}}
@@ -1840,10 +1835,13 @@ function nav(t,sec){
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-go]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;
   e.preventDefault();AU.tick();
-  nav(a.dataset.go,a.dataset.sec);
+  const t=a.dataset.go,sec=a.dataset.sec,k=TABS.includes(t)?t:'games';
+  if(SWAP.to===k)return;
+  if(fxOK(k))swapFx(k,()=>nav(t,sec));else nav(t,sec);
 });
-addEventListener('popstate',()=>go(hashTab()));
-addEventListener('hashchange',()=>go(hashTab()));
+function histGo(){const t=hashTab();if(SWAP.to===t)return;if(fxOK(t))swapFx(t,()=>go(t));else go(t)}
+addEventListener('popstate',histGo);
+addEventListener('hashchange',histGo);
 
 /* ---------- Online: the LED destination sign on the subway car ---------- */
 const cdText=()=>{const n=new Date(),s=Math.max(0,Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n)/1000));return [s/3600|0,(s/60|0)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':')};
@@ -2570,6 +2568,8 @@ function musLabel(){
 }
 $$('[data-snd]').forEach(b=>b.addEventListener('click',()=>setTimeout(syncMusic,0)));
 $('#musBtn').addEventListener('click',()=>{musicOn=!musicOn;store.set('cove-music',musicOn?'1':'0');AU.tick();syncMusic()});
+function syncFx(){const b=$('#fxBtn');if(b){b.setAttribute('aria-pressed',tabFx);b.textContent=tabFx?'Tab animations on':'Tab animations off'}}
+$('#fxBtn').addEventListener('click',()=>{tabFx=!tabFx;store.set('cove-tabfx',tabFx?'1':'0');AU.tick();syncFx()});syncFx();
 new MutationObserver(syncMusic).observe(player,{attributes:true,attributeFilter:['hidden']});
 document.addEventListener('visibilitychange',syncMusic);
 /* browsers only allow sound after a tap or key press */

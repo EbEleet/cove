@@ -19,3 +19,4 @@
 - Card `x` (string) carries name style, background, move, prestige, level and pinned badges (`xEnc`/`xDec` in the hub); `card_` keeps it.
 - Saved for a future update on the `future/weekly-events` branch: weekly crowns and the pod war (Code.gs `crownsTurn_`, `crowns`, `podWar`, weekly XP in `bSyncXP`; hub `loadCrowns`, `loadPodWar`). Tournaments and spectating aren't built.
 - Leaderboards tab (`#boards`): every board in `CHAMPS` plus XP (`bdList`), top 100 with a podium, all time / this week / today for Krillion (`bdCols`), and your own rank pinned at the bottom when you're outside the top 100. PolyTrack's per-track boards stay in Ranked Racing on the Online tab.
+- The opening is always the caution tape (`playTape`). Tab links and Back/Forward play a tab switch (`swapFx`): subway doors for Online, a spray-over tagged with the tab name for the rest. Code that calls `nav()` still switches at once. Players can turn it off in Profile settings (`cove-tabfx`).
