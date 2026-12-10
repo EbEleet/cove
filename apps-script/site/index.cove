@@ -1337,6 +1337,57 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
 .car-ad{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
 .car-ad p{flex:1 1 260px;margin:0}
 .pk-join{display:block;margin:12px auto 0}
+/* ===== Leaderboards: a park court behind a chain-link fence, with a big scoreboard ===== */
+#t-boards::before{background:repeating-linear-gradient(45deg,transparent 0 14px,rgba(200,205,210,.16) 14px 16px),repeating-linear-gradient(-45deg,transparent 0 14px,rgba(200,205,210,.16) 14px 16px),linear-gradient(180deg,#2f3a2c,#1f2620 60%,#2b2b2b)}
+.bds{max-width:1180px;padding-bottom:40px}
+.bd-head{margin-bottom:20px}
+.bd-head h2{margin:0}
+.bd-head p{margin:6px 0 0;color:var(--mute)}
+.bd-grid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:22px;align-items:start}
+.bd-pick{position:sticky;top:84px;display:grid;gap:6px;padding:10px;border-radius:12px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 2px rgba(255,255,255,.08)}
+.bp{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:10px;width:100%;padding:7px 8px;border:2px solid transparent;border-radius:9px;background:transparent;color:var(--ink);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.bp:hover{background:rgba(255,255,255,.06)}
+.bp.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.bp-th{display:block;width:40px;height:40px;border-radius:7px;overflow:hidden;box-shadow:0 0 0 2px #141210}
+.bp-th>*,.bp-th img,.bp-th svg{display:block;width:100%;height:100%;object-fit:cover}
+.bd-xp{display:grid!important;place-items:center;background:var(--acc);color:var(--onacc);font:400 16px var(--st)}
+.bp-t b{display:block;font:400 15px/1.1 var(--st)}.bp-t small{display:block;font:700 11.5px var(--st);color:var(--mute)}
+.bp-race{margin-top:6px;border-top:2px dashed rgba(255,255,255,.12);border-radius:0;padding-top:12px}
+.sb{position:relative;min-height:420px;padding:18px 20px 22px;border-radius:14px;background:#0c0d0b;color:#f0ead4;box-shadow:inset 0 0 0 4px #2b2722,inset 0 0 0 7px #11120f,0 10px 0 rgba(0,0,0,.45)}
+.sb.busy{opacity:.6}
+.sb-h{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:14px;padding-bottom:14px;border-bottom:2px dashed #2b2722}
+.sb-th{display:block;width:52px;height:52px;border-radius:9px;overflow:hidden;box-shadow:0 0 0 3px #f0ead4}
+.sb-th>*,.sb-th img,.sb-th svg{display:block;width:100%;height:100%;object-fit:cover}
+.sb-h h3{margin:0;font:400 28px/1 var(--st);text-transform:uppercase;color:var(--acc);text-shadow:0 0 10px color-mix(in srgb,var(--acc) 50%,transparent)}
+.sb-h p{margin:4px 0 0;font:700 12.5px var(--st);color:#a29d86}
+.sb-cols{display:flex;gap:6px;flex-wrap:wrap}
+.sb-n{margin:10px 0 0;font:700 12px var(--st);color:#8a857a;text-transform:uppercase;letter-spacing:.06em}
+.sb-none{margin:24px 0;color:#a29d86}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:12px;margin:22px auto 8px;padding:0;max-width:620px;list-style:none}
+.pd{display:flex;flex-direction:column;align-items:stretch}
+.pd button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:0;background:none;color:#f0ead4;cursor:pointer;font:inherit}
+.pd-av{display:block;width:68px;height:68px}.pd.p1 .pd-av{width:88px;height:88px}
+.pd b{max-width:100%;font:400 22px/1.05 var(--mk);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd-v{font:400 16px var(--st);color:var(--acc)}.pd-v small{font-size:.7em;color:#a29d86}
+.pd-step{display:grid;place-items:center;height:70px;border-radius:8px 8px 0 0;font:400 34px/1 var(--st);color:#141210;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25)}
+.pd.p1 .pd-step{height:110px;background:linear-gradient(160deg,#fff1b8,#f2c230 45%,#c8960f)}
+.pd.p2 .pd-step{height:84px;background:linear-gradient(160deg,#fff,#cfd4d9 45%,#9aa0a6)}
+.pd.p3 .pd-step{height:62px;background:linear-gradient(160deg,#ffd9b3,#d98c4a 45%,#a65e26)}
+.pd.me b{text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:3px}
+.sb-find{display:block;margin:16px 0 8px}.sb-find .search{width:100%;max-width:320px}
+.sb-l{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.sb-r,.sb-me{display:grid;grid-template-columns:44px 32px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:6px 10px;border:0;border-radius:8px;background:rgba(255,255,255,.04);color:#f0ead4;font:inherit;text-align:left;cursor:pointer}
+.sb-r:hover{background:rgba(255,255,255,.09)}
+.sb-l li.me .sb-r{background:color-mix(in srgb,var(--acc) 26%,transparent)}
+.sb-rk{font:400 18px var(--st);color:#8a857a;font-variant-numeric:tabular-nums;text-align:right}
+.sb-av{display:block;width:32px;height:32px}
+.sb-r b,.sb-me b{font:400 19px/1.1 var(--mk);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-r b small{font:700 11px var(--st);opacity:.7}
+.sb-v{font:400 17px var(--st);color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}.sb-v small{font-size:.72em;color:#a29d86}
+.sb-me{position:sticky;bottom:10px;margin:12px 0 0;background:#1d1a14;box-shadow:0 0 0 2px var(--acc);cursor:default}
+.fm-all{display:block;width:max-content;margin:12px auto 0}
+@media(max-width:900px){.bd-grid{grid-template-columns:1fr}.bd-pick{position:static;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.sb-h{grid-template-columns:44px minmax(0,1fr)}.sb-cols{grid-column:1/-1}}
+@media(max-width:520px){.podium{gap:6px}.pd-av{width:52px;height:52px}.pd.p1 .pd-av{width:64px;height:64px}.pd b{font-size:17px}}
 
 </style>
 <script>
@@ -1535,6 +1586,7 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
   <nav class="tabs" aria-label="Sections">
     <a href="#games" data-go="games" aria-current="page">Games</a>
     <a href="#online" data-go="online">Online<i class="lv" aria-hidden="true"></i></a>
+    <a href="#boards" data-go="boards">Boards</a>
     <a href="#profile" data-go="profile" id="tabProfile"><span class="tb-av" aria-hidden="true"></span>Profile</a>
     <a href="#shop" data-go="shop">Shop</a>
     <a href="#about" data-go="about">About</a>
@@ -1582,6 +1634,7 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
         <h3 class="on-h" id="fameH">Leaderboards</h3>
         <p class="fm-sub" id="fmSub" aria-live="polite"></p>
         <div class="fm-body" id="fmBody"></div>
+        <a class="btn sm fm-all" href="#boards" data-go="boards">All leaderboards</a>
       </section>
       <section class="cove-racing" id="coveRacing" aria-labelledby="coveRacingTitle">
         <h3 class="on-h" id="coveRacingTitle">Ranked Racing</h3>
@@ -1741,6 +1794,16 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
 </div></section>
 </div>
 
+<div class="tab" id="t-boards" data-tab="boards" hidden>
+<section class="band boards" aria-labelledby="bdH"><div class="wrap bds">
+  <header class="bd-head"><h2 id="bdH" tabindex="-1">Leaderboards</h2><p>Every board on C0VE, top 100 on each. Tap a name to see their card.</p></header>
+  <div class="bd-grid">
+    <nav class="bd-pick" id="bdPick" aria-label="Pick a board"></nav>
+    <section class="sb" id="bdMain" aria-live="polite"></section>
+  </div>
+</div></section>
+</div>
+
 <div class="tab" id="t-shop" data-tab="shop" hidden>
 <section class="band shop" aria-labelledby="shopH"><div class="wrap">
   <div class="bodega">
@@ -1854,7 +1917,7 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
 
 <footer class="foot"><div class="wrap foot-row">
   <span>Original browser games. &copy; 2026 C0VE.</span>
-  <nav aria-label="Footer" class="ctl"><a href="#online" data-go="online" data-sec="fame">Leaderboards</a><a href="#about" data-go="about">About</a><a href="https://docs.google.com/forms/d/e/1FAIpQLSesjRFRXIeT_OiD2o-4jWBUwnBZnZNVCfDREVR6npoWDbvhSg/viewform?usp=dialog" target="_blank" rel="noopener">Suggest a game</a><button class="lk" type="button" id="copyLink">Copy link</button></nav>
+  <nav aria-label="Footer" class="ctl"><a href="#boards" data-go="boards">Leaderboards</a><a href="#about" data-go="about">About</a><a href="https://docs.google.com/forms/d/e/1FAIpQLSesjRFRXIeT_OiD2o-4jWBUwnBZnZNVCfDREVR6npoWDbvhSg/viewform?usp=dialog" target="_blank" rel="noopener">Suggest a game</a><button class="lk" type="button" id="copyLink">Copy link</button></nav>
 </div></footer>
 
 <div id="pops" aria-live="polite"></div>
@@ -2016,7 +2079,7 @@ const GAMES=[
 ];
 const SITE='https://claude.ai/artifact/Jnkj9CaLgzj5u9QN7wZQ2L';
 /* tabs: set by go() at the bottom; declared up here so early code can read them */
-const TABS=['games','online','profile','shop','about'];
+const TABS=['games','online','boards','profile','shop','about'];
 let TAB='games',stSeen=false,LIVE_NEWS=null;
 
 wearSaved();wireSound();
@@ -3088,7 +3151,7 @@ fBody.addEventListener('click',async e=>{
 });
 if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){fSeen=true;io.disconnect();loadFame()}},{rootMargin:'120px 0px'});io.observe($('#fame'))}
 else{fSeen=true;loadFame()}
-function fameRefresh(){bust();if(fSeen)loadFame();if(plSeen)loadPlayers();if(TAB==='online')ticker()}
+function fameRefresh(){bust();if(fSeen)loadFame();if(plSeen)loadPlayers();if(TAB==='online')ticker();if(TAB==='boards')bdLoad()}
 
 /* finished runs go up on the wall; failed sends wait and try again (rules allow one run every 20 seconds) */
 const pendKey=uid=>'cove-fame-pending-'+uid,LIVE=new Set();
@@ -3313,7 +3376,7 @@ ndForm.addEventListener('submit',async e=>{
 });
 /* ---------- tabs: Games, Online, Profile, Shop, About. The address bar keeps the tab (#online etc.) so Back works.
    Only Games keeps the side rails; every other tab lays its own blocks out on the page. ---------- */
-const hashTab=()=>{const h=location.hash.slice(1);return TABS.includes(h)?h:h==='fame'?'online':'games'};
+const hashTab=()=>{const h=location.hash.slice(1);return TABS.includes(h)?h:h==='fame'?'boards':'games'};
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 let tkT=0;
 function go(t){
@@ -3326,6 +3389,7 @@ function go(t){
   if(t==='profile')initProfile();
   if(t==='shop')shopIn();
   if(t==='about')aboutIn();
+  if(t==='boards')boardsIn();
   if(t==='online'||t==='profile')try{socLoad(true)}catch(e){}
   return was!==t;
 }
@@ -4009,6 +4073,49 @@ function shopIn(){
   renderShop();
   const w=$('.bd-win');if(w&&!calm()){w.classList.remove('up');void w.offsetWidth;w.classList.add('up');AU.noise(.35,.12,500)}
 }
+
+/* ---------- Leaderboards: every board, a podium for the top 3 and the rest of the top 100 on a park scoreboard ---------- */
+let bdCode='xp',bdCol='all',bdQ='',bdBusy=0;
+const bdList=()=>[['xp','Most XP','XP','','Play anything']].concat(CHAMPS.filter(c=>c[0]!=='xp'&&c[0]!=='CV-009'&&GAMES.some(g=>g.code===c[0])));
+const bdCols=c=>c===KRILL?[['all','All time'],['w'+weekNo(),'This week'],['d'+dayNo(),'Today']]:[['all','All time']];
+function bdThumb(c){const g=GAMES.find(x=>x.code===c);return g?cover(g,true):'<span class="bd-xp">XP</span>'}
+function bdPick(){
+  const el=$('#bdPick');if(!el)return;
+  el.innerHTML=bdList().map(c=>'<button type="button" class="bp'+(c[0]===bdCode?' on':'')+'" data-bd="'+esc(c[0])+'" aria-pressed="'+(c[0]===bdCode)+'"><span class="bp-th">'+bdThumb(c[0])+'</span><span class="bp-t"><b>'+esc(c[0]==='xp'?'Everyone':gTitle(c[0]))+'</b><small>'+esc(c[1])+'</small></span></button>').join('')
+    +'<a class="bp bp-race" href="#online" data-go="online" data-sec="coveRacing"><span class="bp-th">'+bdThumb('CV-009')+'</span><span class="bp-t"><b>PolyTrack Ranked</b><small>Track boards on the Online tab</small></span></a>';
+}
+function boardsIn(){bdPick();bdLoad()}
+async function bdLoad(){
+  const el=$('#bdMain');if(!el)return;const c=bdList().find(x=>x[0]===bdCode)||bdList()[0],cols=bdCols(c[0]);if(!cols.some(x=>x[0]===bdCol))bdCol='all';
+  const unit=c[0]==='xp'?'XP':c[2]||'',head='<header class="sb-h"><span class="sb-th">'+bdThumb(c[0])+'</span><div><h3>'+esc(c[0]==='xp'?'Most XP':gTitle(c[0]))+'</h3><p>'+esc(c[1])+' &middot; '+esc(c[4]||'')+'</p></div>'
+    +(cols.length>1?'<div class="sb-cols" role="group" aria-label="Time">'+cols.map(([k,n])=>'<button type="button" class="chip sm" data-bdcol="'+k+'" aria-pressed="'+(k===bdCol)+'">'+n+'</button>').join('')+'</div>':'')+'</header>';
+  if(!fameOn()){el.innerHTML=head+'<p class="sb-none">'+(ACCT.on===null?'Loading…':'Leaderboards show up once you\'re online with a C0VE account.')+'</p>';return}
+  const my=++bdBusy;if(!el.querySelector('.sb-h'))el.innerHTML=head+'<p class="sb-none">Loading the board…</p>';else el.classList.add('busy');
+  try{
+    const A=COVE_ACCT.board,[top,tot]=await Promise.all([memo('top100|'+c[0]+'|'+bdCol+'|',60e3,()=>A.top(c[0],bdCol,100)),memo('tot|'+c[0]+'|'+bdCol+'|',60e3,()=>A.totals(c[0],bdCol)).catch(()=>null)]);
+    if(my!==bdBusy)return;
+    const rows=ranked(top||[]);rows.forEach(x=>{if(!x.uid)return;const p=PEOPLE.get(x.uid)||{};PEOPLE.set(x.uid,Object.assign(p,{uid:x.uid,tag:x.tag,av:x.av,x:x.x||p.x||'',title:x.title,adm:x.adm,uname:x.un||p.uname,pod:x.pod||p.pod}))});
+    let me=null;const uid=ACCT.user&&ACCT.user.uid;
+    if(uid&&!rows.some(x=>x.uid===uid)){try{const m=await memo('me|'+c[0]+'|'+bdCol+'|'+uid,30e3,()=>A.mine(c[0],bdCol,uid));if(m&&m.v>0)me={v:m.v,rk:(await memo('ab|'+c[0]+'|'+bdCol+'|'+m.v,30e3,()=>A.above(c[0],bdCol,'v',m.v)))+1}}catch(e){}}
+    if(my!==bdBusy)return;
+    const val=v=>num(v)+(unit?' <small>'+esc(unit)+'</small>':''),nm=x=>'<span class="ns-'+lookOf(x).ns+'">'+esc(x.tag||'Player')+'</span>';
+    const pod=rows.slice(0,3),rest=rows.slice(3),q=bdQ.trim().toLowerCase(),hit=x=>!q||String(x.tag||'').toLowerCase().includes(q)||String(x.un||'').toLowerCase().includes(q);
+    const podium=pod.length?'<ol class="podium">'+[1,0,2].filter(i=>pod[i]).map(i=>{const x=pod[i];return '<li class="pd p'+(i+1)+(mine(x.uid)?' me':'')+'"><button type="button" data-peek="'+esc(x.uid)+'"><span class="pd-av">'+avOf(x.uid,x.av)+'</span><b>'+nm(x)+admB(x,1)+'</b><span class="pd-v">'+val(x.v)+'</span></button><span class="pd-step">'+x.rk+'</span></li>'}).join('')+'</ol>':'';
+    const list=rest.filter(hit).map(x=>'<li'+(mine(x.uid)?' class="me"':'')+'><button type="button" class="sb-r" data-peek="'+esc(x.uid)+'"><span class="sb-rk">'+x.rk+'</span><span class="sb-av">'+avOf(x.uid,x.av)+'</span><b>'+nm(x)+admB(x,1)+(mine(x.uid)?'<small> you</small>':'')+'</b><span class="sb-v">'+val(x.v)+'</span></button></li>').join('');
+    el.classList.remove('busy');
+    el.innerHTML=head+'<p class="sb-n">'+(tot&&tot.players?num(tot.players)+(tot.players===1?' player':' players')+' on this board':'')+'</p>'
+      +(rows.length?podium+(rest.length?'<label class="sb-find"><span class="vh">Find a player</span><input class="search" type="search" id="bdFind" placeholder="Find a player" value="'+esc(bdQ)+'" autocomplete="off"></label><ol class="sb-l">'+(list||'<li class="sb-none">No one by that name in the top 100.</li>')+'</ol>':'')
+        :'<p class="sb-none">Nobody on this board yet. '+esc(c[4]||'')+' to take #1.</p>')
+      +(me?'<p class="sb-me"><span class="sb-rk">'+me.rk+'</span><span class="sb-av">'+kitIco(PR.av)+'</span><b>You</b><span class="sb-v">'+val(me.v)+'</span></p>':'');
+    const f=$('#bdFind');if(f&&bdQ){f.focus();f.setSelectionRange(bdQ.length,bdQ.length)}
+  }catch(e){if(my!==bdBusy)return;el.classList.remove('busy');el.innerHTML=head+'<p class="sb-none">Couldn\'t load this board. <button class="chip sm" type="button" data-bdretry>Try again</button></p>'}
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-bd]');if(b){bdCode=b.dataset.bd;bdCol='all';bdQ='';AU.tick();bdPick();bdLoad();if(innerWidth<900)$('#bdMain').scrollIntoView({behavior:calm()?'auto':'smooth',block:'start'});return}
+  const c=e.target.closest('[data-bdcol]');if(c){bdCol=c.dataset.bdcol;AU.tick();bdLoad();return}
+  if(e.target.closest('[data-bdretry]')){bust(bdCode);bdLoad()}
+});
+let bdQT=0;document.addEventListener('input',e=>{if(e.target.id!=='bdFind')return;bdQ=e.target.value;clearTimeout(bdQT);bdQT=setTimeout(bdLoad,180)});
 
 /* ---------- About: The Lagoon Organization's page. Numbers and the timeline come from the site itself ---------- */
 const AB_LINE=[
