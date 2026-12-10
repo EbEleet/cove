@@ -1416,25 +1416,45 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
 #intro.open .tr-leaf.r{transform:translateX(101%)}
 #intro.open .tr-sign,#intro.open .tr-piece{opacity:0!important;transition:opacity .25s}
 #intro.open .stage{background:transparent}#intro.open .tr-tun{display:none}
-/* ===== opening 3: flyers wheatpasted onto a brick wall, the C0VE poster last, then the wall is torn down ===== */
-#intro .pa-wall{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.45)),repeating-linear-gradient(0deg,transparent 0 34px,#9c8f7c 34px 38px),repeating-linear-gradient(90deg,#8c3a26 0 74px,#9c8f7c 74px 78px),#8c3a26;transition:transform .75s cubic-bezier(.5,0,.75,.2),opacity .75s ease-in}
-#intro .pa-a{clip-path:polygon(0 0,100% 0,100% 6%,84% 20%,89% 29%,71% 41%,77% 50%,57% 60%,63% 68%,41% 78%,47% 86%,25% 94%,31% 100%,0 100%)}
-#intro .pa-b{clip-path:polygon(100% 6%,84% 20%,89% 29%,71% 41%,77% 50%,57% 60%,63% 68%,41% 78%,47% 86%,25% 94%,31% 100%,100% 100%)}
-#intro .pa-fl{position:absolute;display:grid;place-items:center;width:min(26vw,330px);height:min(30vh,260px);padding:14px;background:var(--c);box-shadow:0 8px 0 rgba(0,0,0,.35);transform:rotate(var(--r));animation:paSlap .28s cubic-bezier(.2,1.5,.4,1) var(--d) both}
-#intro .pa-fl b{font:400 clamp(22px,3.4vw,44px)/1 var(--st);text-transform:uppercase;text-align:center;color:#141210}
-#intro .pa-fl i{position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.25) 50%,transparent 60%)}
-@keyframes paSlap{from{opacity:0;transform:rotate(calc(var(--r)*2)) scale(1.7)}to{opacity:1;transform:rotate(var(--r))}}
-#intro .pa-big{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;width:min(86vw,920px);padding:3vh 3vw 4vh;background:radial-gradient(120% 90% at 10% 0,#fffdf6,#efe7d8 60%,#e3d8c3);box-shadow:0 12px 0 rgba(0,0,0,.4);opacity:0;transform:translate(-50%,-50%) rotate(-2deg)}
-#intro .pa-pc{width:100%}#intro .pa-pc .piece{width:100%;max-width:none;margin:0}
-#intro .pa-stp{margin-top:-1vh;padding:.1em .45em .14em;border:5px solid var(--acc);border-radius:10px;color:var(--acc);font:400 clamp(22px,4vw,46px)/1 var(--st);text-transform:uppercase;transform:rotate(-6deg)}
-#intro.big .pa-big{animation:paBig .32s cubic-bezier(.2,1.45,.4,1) forwards}
-@keyframes paBig{from{opacity:0;transform:translate(-50%,-50%) scale(1.6) rotate(-8deg)}to{opacity:1;transform:translate(-50%,-50%) rotate(-2deg)}}
-#intro .pa-brush{position:absolute;left:-40vw;top:0;bottom:0;width:30vw;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),rgba(255,255,255,.1),transparent);transform:skewX(-14deg);pointer-events:none}
-#intro.brush .pa-brush{animation:paBrush .55s ease-in-out forwards}
-@keyframes paBrush{to{left:120vw}}
-#intro.rip .pa-a{transform:translate(-55vw,-25vh) rotate(-16deg);opacity:0}
-#intro.rip .pa-b{transform:translate(55vw,35vh) rotate(13deg);opacity:0}
-#intro.rip .pa-brush{display:none}
+/* ===== opening 3: a spray can tags C0VE on a concrete wall, then the piece flies up into the page ===== */
+#intro.isp .stage{overflow:hidden}
+#intro .sp-wall{position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,rgba(0,0,0,.18) 0 2px,transparent 3px) 0 0/23px 23px,radial-gradient(circle at 70% 60%,rgba(255,255,255,.07) 0 1.5px,transparent 2.5px) 0 0/17px 17px,linear-gradient(90deg,transparent 0 calc(33.3% - 2px),rgba(0,0,0,.35) calc(33.3% - 2px) 33.3%,transparent 33.3% calc(66.6% - 2px),rgba(0,0,0,.35) calc(66.6% - 2px) 66.6%,transparent 66.6%),linear-gradient(180deg,#77756d,#5c5a53 55%,#3e3d38);transition:opacity .55s ease .1s}
+#intro .sp-old{position:absolute;font:400 clamp(40px,7vw,96px)/1 var(--mk);color:rgba(20,18,16,.16);transform:rotate(-8deg);white-space:nowrap}
+#intro .sp-old.o1{left:4%;top:8%}#intro .sp-old.o2{right:6%;top:14%;transform:rotate(6deg);color:rgba(140,40,40,.18)}#intro .sp-old.o3{left:58%;bottom:22%;color:rgba(40,60,120,.16)}
+#intro .sp-stencil{position:absolute;left:6%;bottom:19%;font:700 clamp(14px,1.6vw,22px)/1 var(--st);letter-spacing:.18em;color:rgba(18,17,15,.42);padding:.35em .6em;border:3px dashed rgba(18,17,15,.32)}
+#intro .sp-pipe{position:absolute;right:7%;top:0;bottom:13%;width:clamp(16px,1.8vw,26px);background:linear-gradient(90deg,#2e2d2a,#6d6a62 40%,#3a3935);box-shadow:4px 0 8px rgba(0,0,0,.35)}
+#intro .sp-pipe i{position:absolute;left:-5px;right:-5px;height:12px;background:#3d3c38;border-radius:2px;top:18%}
+#intro .sp-pipe i:nth-child(2){top:46%}
+#intro .sp-pipe i:nth-child(3){top:auto;bottom:6%;left:-4px;right:-4px;height:clamp(22px,3vh,32px);background:var(--acc);border-radius:3px;transform:rotate(4deg);box-shadow:inset 0 0 0 3px #111}
+#intro .sp-walk{position:absolute;left:0;right:0;bottom:0;height:13%;background:linear-gradient(90deg,transparent 0 calc(25% - 2px),rgba(0,0,0,.3) calc(25% - 2px) 25%,transparent 25% calc(50% - 2px),rgba(0,0,0,.3) calc(50% - 2px) 50%,transparent 50% calc(75% - 2px),rgba(0,0,0,.3) calc(75% - 2px) 75%,transparent 75%),linear-gradient(180deg,#9a978e 0 7px,#55534d 7px 11px,#7b786f 11px,#6a675f)}
+#intro .sp-lamp{position:absolute;left:50%;top:-20vh;width:120vw;height:120vh;margin-left:-60vw;background:radial-gradient(closest-side at 50% 30%,rgba(255,214,130,.28),transparent);pointer-events:none;transition:opacity .4s}
+#intro .sp-pc{position:absolute;left:50%;top:50%;width:min(90vw,980px);transform:translate(-50%,-50%)}
+#intro .sp-ink{position:relative;z-index:1;clip-path:inset(-10% 100% -10% 0);transition:transform .6s cubic-bezier(.6,0,.25,1)}
+#intro .sp-ink .piece{width:100%;max-width:none;margin:0}
+#intro.tag .sp-ink{animation:spInk 1.05s linear forwards}
+@keyframes spInk{to{clip-path:inset(-10% -2% -10% 0)}}
+#intro.isp .sp-ink .drip{animation-play-state:paused;animation-delay:calc(var(--d) * .25)}
+#intro.wet .sp-ink .drip{animation-play-state:running}
+#intro .sp-crown{position:absolute;left:47%;top:9%;width:clamp(100px,16vw,210px);transform:translateX(-50%) rotate(-8deg);fill:none;stroke:var(--acc);stroke-width:7;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
+#intro.crown .sp-crown{animation:spCrown .38s ease-out forwards}
+@keyframes spCrown{to{stroke-dashoffset:0}}
+#intro .sp-stp{position:absolute;right:7%;top:58%;z-index:2;padding:.1em .45em .14em;border:5px solid var(--acc);border-radius:10px;color:var(--acc);background:rgba(20,18,16,.75);font:400 clamp(22px,3.8vw,46px)/1 var(--st);text-transform:uppercase;opacity:0;transform:rotate(-7deg) scale(2.4)}
+#intro.stamp .sp-stp{animation:spStp .3s cubic-bezier(.3,1.7,.5,1) forwards}
+@keyframes spStp{to{opacity:1;transform:rotate(-7deg) scale(1)}}
+#intro .sp-can{position:absolute;left:4%;top:50%;z-index:3;width:clamp(56px,7vw,90px);transform:translate(-50%,-160vh) rotate(-20deg);animation:spDrop .32s cubic-bezier(.3,1.3,.5,1) .05s forwards}
+#intro .sp-can svg{display:block;width:100%;filter:drop-shadow(0 8px 0 rgba(0,0,0,.35))}
+@keyframes spDrop{to{transform:translate(-50%,-30%) rotate(-20deg)}}
+#intro .sp-can{animation:spDrop .32s cubic-bezier(.3,1.3,.5,1) .05s forwards,spShake .09s linear .12s 5 alternate}
+@keyframes spShake{from{rotate:-14deg;translate:0 -8px}to{rotate:14deg;translate:0 8px}}
+#intro.tag .sp-can{animation:spRun 1.05s linear forwards}
+@keyframes spRun{0%{left:4%;transform:translate(-50%,-30%) rotate(-28deg)}15%{transform:translate(-50%,-62%) rotate(-28deg)}30%{transform:translate(-50%,-6%) rotate(-28deg)}45%{transform:translate(-50%,-55%) rotate(-28deg)}60%{transform:translate(-50%,-10%) rotate(-28deg)}75%{transform:translate(-50%,-50%) rotate(-28deg)}90%{transform:translate(-50%,-20%) rotate(-28deg)}100%{left:96%;transform:translate(-50%,-34%) rotate(-28deg)}}
+#intro .sp-mist{position:absolute;left:-60%;top:-20%;width:120%;height:70%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 70%,transparent),transparent);opacity:0}
+#intro.tag .sp-mist{animation:spMist .12s steps(2) 9 alternate}
+@keyframes spMist{from{opacity:.35;transform:scale(.8)}to{opacity:.8;transform:scale(1.15)}}
+#intro.wet .sp-can{transition:transform .4s,opacity .4s;opacity:0}
+#intro.go .sp-wall,#intro.go .sp-lamp{opacity:0}
+#intro.go .sp-crown,#intro.go .sp-stp{opacity:0;transition:opacity .25s}
+#intro.go .stage{background:transparent}
 
 </style>
 <script>
@@ -3327,11 +3347,11 @@ function endIntro(el,fast){
   setTimeout(bootGate,fast?250:150);
 }
 function skipIntro(){endIntro($('#intro'),true)}
-/* three openings take turns: caution tape, a subway pulling in, and posters pasted up then torn down */
+/* three openings take turns: caution tape, a subway pulling in, and a spray can tagging C0VE on a wall */
 function playIntro(again){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){const o=$('#intro');if(o)o.remove();return}
   const n=(+store.get('cove-intro')||0)+1;store.set('cove-intro',String(n));
-  (n%3===1?playTrain:n%3===2?playPaste:playTape)(again);
+  (n%3===1?playTrain:n%3===2?playSpray:playTape)(again);
 }
 function introStart(el){
   const o=$('#intro');if(o)o.remove();
@@ -3355,20 +3375,27 @@ function playTrain(again){
   at(2050,()=>{el.classList.add('open');paintPiece(true);AU.noise(.5,.12,900);AU.t(140,.25,'triangle',.04,90)});
   at(2750,()=>endIntro(el,false));
 }
-/* wheatpaste: flyers slap onto a brick wall, the C0VE poster goes up last, then the whole wall gets torn down */
-function playPaste(again){
-  const el=document.createElement('div');el.className='ipa';
-  const FL=[['Free to play','#f2c230',-8,'12%','14%'],['Games inside','#e85d9a',6,'64%','10%'],['No install','#3fc4b8',-4,'8%','62%'],['Play together','#8a6cf0',9,'70%','60%']];
-  const wall=k=>'<div class="pa-wall pa-'+k+'">'+FL.map((f,i)=>'<div class="pa-fl" style="--c:'+f[1]+';--r:'+f[2]+'deg;left:'+f[3]+';top:'+f[4]+';--d:'+(i*.18).toFixed(2)+'s"><b>'+f[0]+'</b><i></i></div>').join('')
-    +'<div class="pa-big"><div class="pa-pc">'+piece('C0VE',innerWidth>=720,'ip'+k)+'</div><div class="pa-stp">'+(again?'Welcome back':'Now open')+'</div></div></div>';
-  el.innerHTML='<div class="stage">'+wall('a')+wall('b')+'<div class="pa-brush"></div></div>';
+/* spray: a can drops in, gets shaken, and tags C0VE across a concrete wall in one pass; drips run, a crown goes on top,
+   then the piece flies up into its spot on the page while the wall falls away */
+function playSpray(again){
+  const el=document.createElement('div');el.className='isp';
+  el.innerHTML='<div class="stage"><div class="sp-wall"><span class="sp-old o1">TOYS</span><span class="sp-old o2">2026</span><span class="sp-old o3">NO TAG</span><span class="sp-stencil">POST NO BILLS</span><span class="sp-pipe"><i></i><i></i><i></i></span><span class="sp-walk"></span></div><div class="sp-lamp"></div>'
+    +'<div class="sp-pc"><div class="sp-ink">'+piece('C0VE',innerWidth>=720,'is')+'</div>'
+    +'<svg class="sp-crown" viewBox="0 0 120 60" aria-hidden="true"><path d="M10 50 L18 12 L40 34 L60 6 L80 34 L102 12 L110 50 Z" /></svg>'
+    +'<span class="sp-stp">'+(again?'Welcome back':'Now open')+'</span></div>'
+    +'<div class="sp-can"><svg viewBox="0 0 60 120" aria-hidden="true"><rect x="22" y="2" width="16" height="10" rx="3" fill="#d9d6cf" stroke="#111" stroke-width="3"/><path d="M14 26c0-9 7-14 16-14s16 5 16 14z" fill="var(--acc)" stroke="#111" stroke-width="3.5"/><rect x="10" y="26" width="40" height="88" rx="7" fill="#e9e5da" stroke="#111" stroke-width="3.5"/><rect x="10" y="50" width="40" height="34" fill="var(--acc)" stroke="#111" stroke-width="3.5"/><rect x="15" y="31" width="5" height="76" rx="2.5" fill="#fff" opacity=".6"/></svg><span class="sp-mist"></span></div></div>';
   const at=introStart(el);
-  const slap=()=>{AU.noise(.09,.32,600);AU.t(85,.09,'square',.05)},shake=()=>{el.classList.remove('shk');void el.offsetWidth;el.classList.add('shk')};
-  [120,300,480,660].forEach(t=>at(t,slap));
-  at(950,()=>{el.classList.add('big');AU.noise(.14,.4,420);AU.t(70,.16,'square',.07);shake()});
-  at(1300,()=>{el.classList.add('brush');AU.noise(.5,.1,2400)});
-  at(1900,()=>{el.classList.add('rip');paintPiece(true);AU.noise(.45,.3,3200);setTimeout(()=>AU.noise(.3,.2,2200),120)});
-  at(2650,()=>endIntro(el,false));
+  [120,200,280,360,440].forEach(t=>at(t,()=>{AU.t(1900,.025,'square',.04);AU.noise(.03,.2,3500)}));
+  at(560,()=>{el.classList.add('tag');AU.noise(1.05,.13,6200)});
+  at(1620,()=>{el.classList.add('wet');AU.t(900,.1,'sine',.03,380);setTimeout(()=>AU.t(820,.1,'sine',.03,360),160)});
+  at(1820,()=>{el.classList.add('crown');AU.noise(.35,.12,6400)});
+  at(2200,()=>{el.classList.add('stamp');AU.t(90,.14,'square',.06);AU.noise(.08,.25,700)});
+  at(2600,()=>{
+    paintPiece(true);const pc=el.querySelector('.sp-ink'),dst=$('#piece');
+    if(pc&&dst&&TAB==='games'){const a=pc.getBoundingClientRect(),b=dst.getBoundingClientRect();if(a.width&&b.width){const sc=b.width/a.width;pc.style.transform='translate('+((b.left+b.width/2)-(a.left+a.width/2))+'px,'+((b.top+b.height/2)-(a.top+a.height/2))+'px) scale('+sc+')'}}
+    el.classList.add('go');AU.noise(.4,.12,1400);
+  });
+  at(3250,()=>endIntro(el,false));
 }
 function playTape(again){
   let el=$('#intro');if(el)el.remove();
