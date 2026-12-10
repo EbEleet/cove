@@ -1330,3 +1330,6 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
 .tool-b{margin:0 0 8px;padding:0;list-style:none}.tool-b li{display:flex;gap:10px;align-items:center;margin:0 0 4px}
 .tool-a{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .tool-c{display:inline-flex;gap:6px;align-items:center}.tool-c input{width:80px;min-height:32px;border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 6px}
+.car-ad{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
+.car-ad p{flex:1 1 260px;margin:0}
+.pk-join{display:block;margin:12px auto 0}

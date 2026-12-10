@@ -1346,6 +1346,9 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
 .tool-b{margin:0 0 8px;padding:0;list-style:none}.tool-b li{display:flex;gap:10px;align-items:center;margin:0 0 4px}
 .tool-a{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .tool-c{display:inline-flex;gap:6px;align-items:center}.tool-c input{width:80px;min-height:32px;border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 6px}
+.car-ad{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
+.car-ad p{flex:1 1 260px;margin:0}
+.pk-join{display:block;margin:12px auto 0}
 
 </style>
 <script>
@@ -1620,7 +1623,7 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
           <h3 class="car-tag" id="mpH">Play multiplayer!</h3>
           <div class="car-doors" id="carDoors"></div>
           <ol class="car-map" id="carMap" aria-label="Multiplayer line"></ol>
-          <p class="car-ad"><b>Live now.</b> Pick a door to make a room, share the code, and play with friends under your C0VE username.</p>
+          <div class="car-ad"><p><b>Live now.</b> Pick a door to make a room, share the code, and play with friends under your C0VE username.</p><button class="btn sm" type="button" id="qmBtn">Quick match</button></div>
           <div class="car-wheels" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         </div>
       </section>
@@ -3361,6 +3364,22 @@ function renderCar(){
       +'<span class="dr-dec">'+bullet(l,c)+'<b>'+esc(G?G.title:'')+'</b></span></button>'}).join('');
   $('#carMap').innerHTML=MPG.map(([g,code,l,c])=>{const G=GAMES.find(x=>x.code===code),m=MPS[g]||{};return '<li class="'+(m.open||m.on?'live':'')+'" style="--bc:'+c+'">'+bullet(l,c)+'<span>'+esc(G?G.title:'')+'</span></li>'}).join('');
 }
+/* join a room inside a game: open the game, then press that room's Join button once the game lists it */
+const MPCODE={pp:'CV-007',bp:'CV-008',ch:'CV-011',wg:'CV-013'};
+function joinRoom(g,code){
+  const gc=MPCODE[g];if(!gc||!code)return;openGame(gc);let n=0;
+  const t=setInterval(()=>{n++;let d=null;try{d=frame.contentDocument}catch(e){}
+    const b=d&&(d.querySelector('[data-act][data-code="'+code+'"]')||d.querySelector('[data-wg-join="'+code+'"]'));
+    if(b&&!b.disabled){clearInterval(t);b.click();return}
+    if(n>40||!plGame||plGame.code!==gc||player.hidden){clearInterval(t);if(plGame&&plGame.code===gc&&!player.hidden)say('Room code: '+code+'. Open the online menu and join with that code.',true)}},500);
+}
+/* quick match: jump into the first open room in any multiplayer game */
+$('#qmBtn').addEventListener('click',async e=>{
+  const b=e.currentTarget;if(!window.COVE_PARTY){toast({a:'Sign in to play online'});return}b.disabled=true;b.textContent='Finding a room…';
+  try{const lists=await Promise.all(['ch','wg','bp','pp'].map(g=>Promise.resolve(COVE_PARTY({g,op:'list'})).then(r=>(r&&r.rooms||[]).filter(x=>x.phase==='lobby'&&x.n<x.max).map(x=>({g,code:x.code}))).catch(()=>[])));
+    const all=lists.flat();if(all.length){const pick=all[0];AU.tick();joinRoom(pick.g,pick.code)}else toast({a:'No open rooms right now',b:'Open a door to start one, and others can quick-match into it'});
+  }finally{b.disabled=false;b.textContent='Quick match'}
+});
 let tkR=0;
 function mpLive(){
   renderCar();
@@ -3525,7 +3544,7 @@ function peekHTML(p){
       +(pl===undefined?'<p class="pk-none">Checking the boards…</p>':pl.length?'<ol>'+pl.slice(0,3).map(place).join('')+'</ol>'+(pl.length>3?'<p class="pk-more">+'+(pl.length-3)+' more '+(pl.length-3===1?'board':'boards')+'</p>':''):'<p class="pk-none">Not on a game board yet. Finish a run to get on one.</p>')
     +'</section>'
     +'<dl class="pk-st">'+cell('XP',p.xp!=null?num(p.xp):'---')+cell('Boards',pl?pl.length:'---')+cell('Crowns',CROWNS[p.uid]||0)+cell('Pod',p.pod?esc(p.pod):'---')+'</dl>'
-    +cardSend(p)+'<div class="pk-act">'+(mine(p.uid)?'<button class="chip" type="button" data-pedit>Edit your card</button>':friendBtn(p)+(ACCT.user?'<button class="chip" type="button" data-rival="'+(PR.rival&&PR.rival.uid===p.uid?'':esc(p.uid))+'">'+(PR.rival&&PR.rival.uid===p.uid?'Your rival &#10003;':'Make rival')+'</button>':'')+'')+'</div><p class="fr-msg" role="status"></p>';
+    +joinBtn(p)+cardSend(p)+'<div class="pk-act">'+(mine(p.uid)?'<button class="chip" type="button" data-pedit>Edit your card</button>':friendBtn(p)+(ACCT.user?'<button class="chip" type="button" data-rival="'+(PR.rival&&PR.rival.uid===p.uid?'':esc(p.uid))+'">'+(PR.rival&&PR.rival.uid===p.uid?'Your rival &#10003;':'Make rival')+'</button>':'')+'')+'</div><p class="fr-msg" role="status"></p>';
 }
 async function peek(uid,from){
   let p=PEOPLE.get(uid);if(!p)return;pkFrom=from||null;
@@ -3798,6 +3817,8 @@ function chalCheck(code,v){
   PR.chal=PR.chal.filter(c=>!hit.includes(c));hit.forEach(c=>{PR.cb+=50;toast({i:'up',p:1,a:'Challenge beaten: +50 coins',b:'You beat '+c.tag+'\'s '+num(c.v)+' in '+gTitle(c.g)})});saveP();renderToday();
 }
 function chalRows(){return PR.chal.length?'<h4 class="td-h">Challenges</h4><ul class="td-ch">'+PR.chal.map(c=>'<li><span><b>'+esc(c.tag)+':</b> beat '+num(c.v)+' in '+esc(gTitle(c.g))+'</span><button class="chip sm" type="button" data-play="'+esc(c.g)+'">Play</button><button class="lnk" type="button" data-chx="'+esc(c.id)+'" aria-label="Turn down">&times;</button></li>').join('')+'</ul>':''}
+function joinBtn(p){const at=atOf(p.uid),gk=at&&Object.keys(MPCODE).find(k=>MPCODE[k]===at.g);if(!at||!at.r||!gk||mine(p.uid)||!statusOf(p))return '';return '<button class="btn sm pk-join" type="button" data-joinr="'+gk+'|'+esc(at.r)+'">Join their '+esc(gTitle(at.g))+' room</button>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-joinr]');if(!b)return;const[g,code]=b.dataset.joinr.split('|');unpeek();AU.tick();joinRoom(g,code)});
 /* sending from a player's card: quick messages and challenges go to friends */
 function cardSend(p){
   if(!ACCT.user||mine(p.uid)||!isFriend(p.uid))return '';
