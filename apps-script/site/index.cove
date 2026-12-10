@@ -851,6 +851,10 @@ main{min-height:calc(100vh - 216px)}
 .bd-win.up .bd-shut{animation:shutUp 1s cubic-bezier(.55,0,.35,1) both}
 @keyframes shutUp{0%,30%{transform:none}100%{transform:translateY(-102%)}}
 .sh-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 18px;margin-bottom:22px}
+.bd-paper{position:relative;flex:0 1 auto;max-width:240px;margin:4px 8px 4px auto;padding:10px 14px 9px;background:var(--paper);color:#1d1b17;font:400 clamp(15px,1.6vw,19px)/1.15 var(--mk);text-align:center;transform:rotate(2.5deg);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.bd-paper::before,.bd-paper::after{content:"";position:absolute;top:-8px;width:40px;height:16px;background:rgba(236,229,203,.6);box-shadow:0 1px 0 rgba(0,0,0,.15)}
+.bd-paper::before{left:-12px;transform:rotate(-32deg)}
+.bd-paper::after{right:-12px;transform:rotate(32deg)}
 .wallet{display:flex;align-items:center;gap:8px;margin:0;padding:6px 16px 6px 8px;border-radius:999px;background:#141210;color:#f0ead4;box-shadow:0 4px 0 rgba(0,0,0,.4)}
 .wallet .coin{width:30px;height:30px}
 .wallet b{font:400 26px/1 var(--st)}.wallet span{font:400 13px var(--st);text-transform:uppercase;color:#bdb8a5}
@@ -1858,7 +1862,7 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
     <div class="awn" aria-hidden="true"></div>
     <div class="bd-win">
       <div class="bd-shut" aria-hidden="true"><b>Open</b><i></i></div>
-      <div class="sh-top"><p class="wallet" id="wallet"></p><div class="aisles" id="aisles" role="tablist" aria-label="Shop aisles"></div></div>
+      <div class="sh-top"><p class="wallet" id="wallet"></p><p class="bd-paper">Does this storefront have ethernet?</p><div class="aisles" id="aisles" role="tablist" aria-label="Shop aisles"></div></div>
       <div class="deal" id="deal"></div>
       <ul class="shelf" id="shelf" role="tabpanel"></ul>
     </div>
