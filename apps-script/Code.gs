@@ -27,7 +27,8 @@ var FILES = {
   'chess': 'web/games/chess/index.html',
   'arena': 'web/games/arena/index.html',
   'worldguessr': 'web/games/worldguessr/index.html',
-  'music': 'web/music/cove-theme.ogg'
+  'music': 'web/music/cove-theme.ogg',
+  'tape': 'web/tape.txt'                                 /* the inside jokes on the opening's caution tape */
 };
 var GAME_FILES = ['krillion', 'hold-the-lagoon', 'levels', 'puffer-party', 'bombparty', 'polytrack', 'aura', 'chess', 'arena', 'worldguessr'];
 var SITE_CACHE_SECS = 600;   /* pushes show up within about 10 minutes (run clearSiteCache to see them now) */
@@ -51,7 +52,17 @@ function doGet(e) {
       'If this keeps happening, run setupCheck in the script editor to see what\'s wrong.</p>').setTitle('C0VE');
   }
   html = html.split('__COVE_URL__').join(ScriptApp.getService().getUrl());
+  html = html.split('__COVE_TAPE__').join(tapeJson_());
   return HtmlService.createHtmlOutput(html).setTitle('C0VE').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+/* the caution tape's inside jokes from web/tape.txt: one per line, lines starting with # are notes */
+function tapeJson_() {
+  var s = '';
+  try { s = asset_('tape', false) || ''; } catch (e) {}
+  var out = [];
+  String(s).split(/\r?\n/).forEach(function (l) { l = l.trim(); if (l && l.charAt(0) !== '#' && out.length < 100) out.push(l.slice(0, 60)); });
+  return JSON.stringify(out).replace(/</g, '\\u003c');
 }
 
 /* a game's page, or the theme music (as base64 text) */

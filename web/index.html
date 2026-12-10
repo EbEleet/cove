@@ -22,6 +22,8 @@
 <body class="shell">
 <div id="intro" aria-hidden="true"><div class="stage"><div class="gate"></div></div></div>
 <script>try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.getElementById('intro').remove()}catch(e){}</script>
+<!-- the inside jokes for the opening's caution tape: the script fills this in from web/tape.txt -->
+<script type="application/json" id="tapeJ">__COVE_TAPE__</script>
 <header class="top"><div class="wrap">
   <a class="sign" href="#games" data-go="games"><b>C0VE</b><small>Est. 2026</small></a>
   <nav class="tabs" aria-label="Sections">
@@ -1615,6 +1617,15 @@ const TAPES=[
  {y:'53%',a:11,fx:'-130vw',w:['C0VE','Caution','Now open']},
  {y:'85%',a:4,fx:'130vw',w:['Free to play','Caution','Do not cross'],rev:1}];
 const INTRO={on:false,timers:[],hiddenAt:0};
+/* the tape is all inside jokes once web/tape.txt has some (the script puts them in the page): 12 picked at random each visit.
+   With none yet, or an older script that doesn't send them, it keeps the caution words above. */
+function tapeJokes(){try{const a=JSON.parse(($('#tapeJ')||{}).textContent||'');return Array.isArray(a)?a.map(s=>String(s).trim().slice(0,60)).filter(Boolean):[]}catch(e){return []}}
+function tapeWords(){
+  const J=tapeJokes();if(!J.length)return TAPES;
+  for(let i=J.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[J[i],J[j]]=[J[j],J[i]]}
+  let k=0;const nx=()=>J[k++%J.length];
+  return TAPES.map(t=>Object.assign({},t,{w:[nx(),nx(),nx()]}));
+}
 function tapeHtml(t,i,b){let set='';t.w.forEach(w=>set+='<span>'+esc(w)+'</span><i></i>');const trk='<div class="trk">'+set.repeat(9)+'</div>';
   return '<div class="ct'+(t.rev?' rev':'')+'" style="--y:'+t.y+';--a:'+t.a+'deg;--fx:'+t.fx+';--d:'+(b+i*.085).toFixed(3)+'s;--sd:'+(i*.05).toFixed(2)+'s"><div class="h l">'+trk+'</div><div class="h r">'+trk+'</div></div>'}
 function endIntro(el,fast){
@@ -1632,7 +1643,7 @@ function playTape(again){
   let el=$('#intro');if(el)el.remove();
   el=document.createElement('div');el.id='intro';el.setAttribute('aria-hidden','true');
   const b=again?.32:0,one=innerWidth>=720;
-  el.innerHTML='<div class="stage"><div class="gate"><div class="mist"></div><div class="ip">'+piece('C0VE',one,'iz')+'</div><div class="stp">'+(again?'Welcome back':'Now open')+'</div></div><div class="tapes">'+TAPES.map((t,i)=>tapeHtml(t,i,b)).join('')+'</div></div>';
+  el.innerHTML='<div class="stage"><div class="gate"><div class="mist"></div><div class="ip">'+piece('C0VE',one,'iz')+'</div><div class="stp">'+(again?'Welcome back':'Now open')+'</div></div><div class="tapes">'+tapeWords().map((t,i)=>tapeHtml(t,i,b)).join('')+'</div></div>';
   if(again)el.classList.add('drop');
   document.body.prepend(el);INTRO.on=true;
   el.addEventListener('click',skipIntro);addEventListener('keydown',skipIntro,true);

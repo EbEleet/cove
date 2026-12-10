@@ -1,0 +1,7 @@
+# Inside jokes for the caution tape in C0VE's opening.
+# One joke per line. Short ones fit best (about 1 to 5 words).
+# The tape shows 12 at a time, picked at random every visit.
+# Lines that start with # are notes and don't show up.
+# This repo is public, so no real names.
+# While there are no jokes below, the tape keeps the normal caution words.
+
