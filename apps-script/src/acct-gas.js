@@ -181,5 +181,7 @@
       return u.buffer;
     });
   }
-  window.COVE_GAS = { url: '__COVE_URL__', load: load, music: music };
+  /* PolyTrack asks for its files in packs (it keeps them in this browser after the first time) */
+  function ptPack(name, h) { return call('getPtPack', String(name), String(h || '')); }
+  window.COVE_GAS = { url: '__COVE_URL__', load: load, music: music, ptPack: ptPack };
 })();

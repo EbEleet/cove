@@ -1615,7 +1615,9 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
       return u.buffer;
     });
   }
-  window.COVE_GAS = { url: '__COVE_URL__', load: load, music: music };
+  /* PolyTrack asks for its files in packs (it keeps them in this browser after the first time) */
+  function ptPack(name, h) { return call('getPtPack', String(name), String(h || '')); }
+  window.COVE_GAS = { url: '__COVE_URL__', load: load, music: music, ptPack: ptPack };
 })();
 
 </script>
@@ -2211,7 +2213,7 @@ const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 const say=(t,keep)=>{plMsg.textContent=t;plMsg.hidden=false;clearTimeout(msgT);if(!keep)msgT=setTimeout(()=>plMsg.hidden=true,4200)};
 /* games whose files come from another site: watch that they start, and say why if they don't */
 const BOOT={'CV-009':{ok:d=>d.querySelector('#ui button'),stuck:d=>{const a=d.getElementById('ptStartupFailure');return !!(a&&!a.hidden)},
-  probe:'https://ebeleet.github.io/POLYTRACKC0VE/site-version.json',host:'ebeleet.github.io',secs:45,gl:true}};
+  secs:120,gl:true}};
 let bootN=0;
 function bootStart(g){
   const b=BOOT[g.code],n=++bootN;if(!b){plMsg.hidden=true;return}
@@ -2226,9 +2228,9 @@ function bootStart(g){
 async function bootWhy(g,b){
   if(b.gl){const c=document.createElement('canvas');let gl=null;try{gl=c.getContext('webgl2')||c.getContext('webgl')}catch(e){}
     if(!gl)return g.title+' needs 3D graphics (WebGL), and this browser has it turned off.'}
-  try{const r=await fetch(b.probe,{cache:'no-store'}),j=await r.json();if(!j||typeof j!=='object')throw 0}
+  if(b.probe)try{const r=await fetch(b.probe,{cache:'no-store'}),j=await r.json();if(!j||typeof j!=='object')throw 0}
   catch(e){return g.title+'\'s files come from '+b.host+', and they didn\'t load on this connection. Press Restart to try again.'}
-  return g.title+' is taking a long time to start. Press Restart to try again.';
+  return g.title+' couldn\'t finish starting. Check the Wi-Fi, then press Restart.';
 }
 function clearFrame(){frame.removeAttribute('srcdoc');frame.src='about:blank'}
 function fillFrame(g){say('Loading '+g.title+'…',true);if(g.externalUrl){frame.removeAttribute('srcdoc');frame.src=g.externalUrl;bootStart(g);return Promise.resolve()}return COVE_GAS.load(g).then(h=>{if(plGame===g&&!player.hidden){frame.removeAttribute('src');frame.srcdoc=h;bootStart(g)}},e=>{if(plGame===g)say(/cove-nogame/.test(String(e&&e.message||e))?'This game needs the newest C0VE script. Ask the site owner to update it.':'This game couldn\'t load. Check the Wi-Fi, then press Restart.',true)})}

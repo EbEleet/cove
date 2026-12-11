@@ -13,8 +13,9 @@
 
 var GITHUB = { repo: 'EbEleet/cove', branch: 'main' };
 var KRILLION = { repo: 'nathan-vincent-dev/krillion-answers', branch: 'main', folder: 'Krillion Daily Dive (4)/' };
-/* PolyTrack: this script serves its page; the game's own files load from the repo's GitHub Pages site */
-var POLYTRACK = { repo: 'EbEleet/POLYTRACKC0VE', branch: 'main', site: 'https://ebeleet.github.io/POLYTRACKC0VE/' };
+/* PolyTrack: this script serves all of it. tools/build_polytrack.py packs the game (from EbEleet/POLYTRACKC0VE) into
+   apps-script/site/polytrack/: page.cove is the page, and the game asks for the rest in packs with getPtPack */
+var PT_DIR = 'apps-script/site/polytrack/';
 /* where each piece of the site lives in the repo */
 var FILES = {
   'index': 'apps-script/site/index.cove',
@@ -28,7 +29,8 @@ var FILES = {
   'arena': 'web/games/arena/index.html',
   'worldguessr': 'web/games/worldguessr/index.html',
   'music': 'web/music/cove-theme.ogg',
-  'tape': 'web/tape.txt'                                 /* the inside jokes on the opening's caution tape */
+  'tape': 'web/tape.txt',                                /* the inside jokes on the opening's caution tape */
+  'polytrack': PT_DIR + 'page.cove'
 };
 var GAME_FILES = ['krillion', 'hold-the-lagoon', 'levels', 'puffer-party', 'bombparty', 'polytrack', 'aura', 'chess', 'arena', 'worldguessr'];
 var SITE_CACHE_SECS = 600;   /* pushes show up within about 10 minutes (run clearSiteCache to see them now) */
@@ -73,6 +75,20 @@ function getGame(name) {
   return s;
 }
 function getMusic() { return asset_('music', false) || ''; }
+/* one pack of PolyTrack's files. h is the pack's MD5 from page.cove: the copy kept in Drive is used while it matches,
+   otherwise the pack comes from GitHub (and is kept). Packs are a few MB, so they skip CacheService */
+function getPtPack(name, h) {
+  name = String(name || ''); h = String(h || '');
+  if (!/^[a-z0-9-]{1,40}$/.test(name)) throw new Error('cove-nofile');
+  var key = 'pt-' + name, p = props_();
+  if (h && p.getProperty('h:' + key) === h) { var kept = lastGood_(key); if (kept) return kept; }
+  var s = null;
+  try { s = fetchText_(raw_(GITHUB.repo, GITHUB.branch, PT_DIR + name + '.cove')); } catch (e) { Logger.log(String(e && e.message || e)); }
+  if (s) { keep_(key, s); return s; }
+  s = lastGood_(key) || fromDriveFolder_(key);
+  if (!s) throw new Error('cove-nofile');
+  return s;
+}
 
 /* ---------------- site files: GitHub first, then the last working copy, then a "C0VE site" Drive folder ---------------- */
 function props_() { return PropertiesService.getScriptProperties(); }
@@ -94,29 +110,8 @@ function fromGitHub_(name) {
   }
   return fetchText_(url);
 }
-/* PolyTrack's page, with two lines added at the top: where its files live, and a helper that lets its
-   background workers load from there too (a page served from here can't start a worker from another site) */
-var POLYTRACK_SHIM = "(function(){var B=document.baseURI,W=window.Worker;if(!W)return;" +
-  "function wrap(u){var a=new URL(u,B).href,p='(function(){var B='+JSON.stringify(a)+',L=self.location.href,D=L.slice(0,L.lastIndexOf(\"/\")+1);" +
-  "function fix(u){if(typeof u!==\"string\")return u;if(u.indexOf(D)===0&&u.slice(D.length).indexOf(\".\")>=0)u=u.slice(D.length);return /^(blob:|data:)/.test(u)?u:new URL(u,B).href}" +
-  "var f=self.fetch;self.fetch=function(i,o){return f.call(self,fix(i),o)};var s=self.importScripts;self.importScripts=function(){return s.apply(self,[].map.call(arguments,fix))};})();" +
-  "importScripts('+JSON.stringify(a)+');';return URL.createObjectURL(new Blob([p],{type:'text/javascript'}))}" +
-  "function CW(u,o){try{var a=new URL(u,B);if(a.origin!==location.origin&&!/^(blob|data):$/.test(a.protocol)&&!(o&&o.type==='module'))return new W(wrap(u),o)}catch(e){}return new W(u,o)}" +
-  "CW.prototype=W.prototype;window.Worker=CW;" +
-  /* pictures from the site load with CORS, so the game can still draw them into 3D textures */
-  "var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumerable:d.enumerable,get:d.get," +
-  "set:function(v){try{if(this.crossOrigin==null&&!/^(data|blob):/.test(v)&&new URL(v,B).origin!==location.origin)this.crossOrigin='anonymous'}catch(e){}d.set.call(this,v)}})})();";
-function polytrackFromRepo_() {
-  var html = fetchText_(raw_(POLYTRACK.repo, POLYTRACK.branch, 'index.html'));
-  if (!/<head[^>]*>/i.test(html)) throw new Error('cove-polytrack page');
-  var top = '<base href="' + POLYTRACK.site + '"><script>' + POLYTRACK_SHIM + '</script>';
-  /* crossorigin lets those scripts load more of their own modules from the site */
-  html = html.replace(/<script(?![^>]*crossorigin)(?=[^>]*\ssrc=)/gi, '<script crossorigin="anonymous"')
-    .replace(/<link(?![^>]*crossorigin)(?=[^>]*rel="preload")/gi, '<link crossorigin="anonymous"');
-  return html.replace(/<head[^>]*>/i, function (m) { return m + top; });
-}
 /* games put together from their own repos */
-var BUILDERS = { krillion: function () { return krillionFromRepo_(); }, polytrack: function () { return polytrackFromRepo_(); } };
+var BUILDERS = { krillion: function () { return krillionFromRepo_(); } };
 /* Krillion straight from its repo: index.html plus every script and stylesheet it uses, all put into one page */
 function krillionFromRepo_() {
   var base = function (p) { return raw_(KRILLION.repo, KRILLION.branch, KRILLION.folder + p); };
@@ -1332,7 +1327,7 @@ function batch(list, tok) {
 /* ---------------- run these from the editor ---------------- */
 /* Checks that C0VE can reach its files, and asks for permission the first time. */
 function setupCheck() {
-  Object.keys(FILES).concat(['polytrack']).forEach(function (n) {
+  Object.keys(FILES).forEach(function (n) {
     var how = 'GitHub', s = null;
     try { s = BUILDERS[n] ? BUILDERS[n]() : fromGitHub_(n); if (BUILDERS[n]) how = 'its own repo'; }
     catch (e) { try { s = BUILDERS[n] && FILES[n] ? fromGitHub_(n) : null; } catch (x) {} if (!s) { s = lastGood_(n); how = 'saved copy in Drive'; } }
@@ -1343,4 +1338,4 @@ function setupCheck() {
   Logger.log('Player data goes in the "' + DATA_FOLDER + '" folder in your Drive. The first account made on C0VE is the admin.');
 }
 /* After a push to GitHub: clears the 10-minute copies so the new files show up right away. */
-function clearSiteCache() { Object.keys(FILES).concat(['polytrack']).forEach(function (n) { cdel_('a:' + n); }); Logger.log('Done. The next visit loads the newest files from GitHub.'); }
+function clearSiteCache() { Object.keys(FILES).forEach(function (n) { cdel_('a:' + n); }); Logger.log('Done. The next visit loads the newest files from GitHub.'); }

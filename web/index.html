@@ -532,7 +532,7 @@ const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 const say=(t,keep)=>{plMsg.textContent=t;plMsg.hidden=false;clearTimeout(msgT);if(!keep)msgT=setTimeout(()=>plMsg.hidden=true,4200)};
 /* games whose files come from another site: watch that they start, and say why if they don't */
 const BOOT={'CV-009':{ok:d=>d.querySelector('#ui button'),stuck:d=>{const a=d.getElementById('ptStartupFailure');return !!(a&&!a.hidden)},
-  probe:'https://ebeleet.github.io/POLYTRACKC0VE/site-version.json',host:'ebeleet.github.io',secs:45,gl:true}};
+  secs:120,gl:true}};
 let bootN=0;
 function bootStart(g){
   const b=BOOT[g.code],n=++bootN;if(!b){plMsg.hidden=true;return}
@@ -547,9 +547,9 @@ function bootStart(g){
 async function bootWhy(g,b){
   if(b.gl){const c=document.createElement('canvas');let gl=null;try{gl=c.getContext('webgl2')||c.getContext('webgl')}catch(e){}
     if(!gl)return g.title+' needs 3D graphics (WebGL), and this browser has it turned off.'}
-  try{const r=await fetch(b.probe,{cache:'no-store'}),j=await r.json();if(!j||typeof j!=='object')throw 0}
+  if(b.probe)try{const r=await fetch(b.probe,{cache:'no-store'}),j=await r.json();if(!j||typeof j!=='object')throw 0}
   catch(e){return g.title+'\'s files come from '+b.host+', and they didn\'t load on this connection. Press Restart to try again.'}
-  return g.title+' is taking a long time to start. Press Restart to try again.';
+  return g.title+' couldn\'t finish starting. Check the Wi-Fi, then press Restart.';
 }
 function openGame(code,from){
   const g=GAMES.find(x=>x.code===code);if(!g||!g.src)return;
