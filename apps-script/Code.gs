@@ -68,6 +68,20 @@ function tapeJson_() {
 }
 
 /* a game's page, or the theme music (as base64 text) */
+/* the multiplayer games are also kept inside this Apps Script project, in the HTML file "multiplayer"
+   (tools/build_mp.py makes it). It's the last backup: used only when GitHub and the copy in Drive both fail */
+var MP_LOCAL = ['bombparty', 'chess', 'worldguessr', 'puffer-party'];
+function localGame_(name) {
+  if (MP_LOCAL.indexOf(name) < 0) return null;
+  try {
+    var all = HtmlService.createHtmlOutputFromFile('multiplayer').getContent(), tag = '<!--@@C0VE-GAME ';
+    var a = all.indexOf(tag + name + '@@-->'); if (a < 0) return null;
+    a = all.indexOf('\n', a) + 1;
+    var b = all.indexOf(tag, a);
+    var s = all.slice(a, b < 0 ? all.length : b).replace(/\n$/, '');
+    return s.length > 200 ? s : null;
+  } catch (e) { return null; }
+}
 function getGame(name) {
   if (GAME_FILES.indexOf(name) < 0) throw new Error('cove-nogame');
   var s = asset_(name, false);
@@ -136,7 +150,7 @@ function asset_(name, fresh) {
   if (FILES[name]) tries.push(function () { return fromGitHub_(name); });
   for (var i = 0; i < tries.length && !s; i++) { try { s = tries[i](); } catch (e) { Logger.log(String(e && e.message || e)); } }
   if (s) keep_(name, s);
-  else s = lastGood_(name) || fromDriveFolder_(name);
+  else s = lastGood_(name) || fromDriveFolder_(name) || localGame_(name);
   if (s) cput_(key, s, SITE_CACHE_SECS);
   return s;
 }
@@ -1374,6 +1388,7 @@ function setupCheck() {
     if (s) keep_(n, s);
     Logger.log((s ? 'OK      ' : 'MISSING ') + n + (s ? '  (' + Math.round(s.length / 1024) + ' KB, from ' + how + ')' : '  (could not reach GitHub, and there is no saved copy yet)'));
   });
+  MP_LOCAL.forEach(function (n) { var s = localGame_(n); Logger.log((s ? 'BACKUP  ' : 'NO BACKUP ') + n + (s ? '  (' + Math.round(s.length / 1024) + ' KB in the "multiplayer" file)' : '  (add the "multiplayer" HTML file to keep it working when GitHub is down)')); });
   folder_('dataFolder', DATA_FOLDER, true);
   Logger.log('Player data goes in the "' + DATA_FOLDER + '" folder in your Drive. The first account made on C0VE is the admin.');
 }
