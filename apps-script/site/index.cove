@@ -2310,7 +2310,8 @@ async function bootWhy(g,b){
   catch(e){return g.title+'\'s files come from '+b.host+', and they didn\'t load on this connection. Press Restart to try again.'}
   return g.title+' couldn\'t finish starting. Check the Wi-Fi, then press Restart.';
 }
-function clearFrame(){frame.removeAttribute('srcdoc');frame.src='about:blank'}
+/* PolyTrack's own exit guard asks "Leave site?" whenever its page goes away; C0VE closing or restarting it is on purpose */
+function clearFrame(){try{const w=frame.contentWindow,x=w&&w.__polytrackExitGuard;if(x)x.allowReload()}catch(e){}frame.removeAttribute('srcdoc');frame.src='about:blank'}
 function fillFrame(g){say('Loading '+g.title+'…',true);if(g.externalUrl){frame.removeAttribute('srcdoc');frame.src=g.externalUrl;bootStart(g);return Promise.resolve()}return COVE_GAS.load(g).then(h=>{if(plGame===g&&!player.hidden){frame.removeAttribute('src');frame.srcdoc=h;bootStart(g)}},e=>{if(plGame===g)say(/cove-nogame/.test(String(e&&e.message||e))?'This game needs the newest C0VE script. Ask the site owner to update it.':'This game couldn\'t load. Check the Wi-Fi, then press Restart.',true)})}
 function openGame(code,from){
   const g=GAMES.find(x=>x.code===code);if(!g||!g.src)return;
