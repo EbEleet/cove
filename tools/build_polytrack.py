@@ -254,6 +254,10 @@ def main():
             '<aside id="ptStartupFailure" hidden></aside>'
             '<script>window.__PT_CFG=' + J(cfg) + ';</script><script>' + loader.replace('</script', '<\\/script') + '</script></body></html>')
     open(os.path.join(OUT, 'page.cove'), 'w', encoding='utf-8').write(page)
+    # the same page as a backup file for the Apps Script project (HTML file "polytrack"); the packs' backup is in Drive
+    note = ('<!-- C0VE PolyTrack backup page. Made by tools/build_polytrack.py. Code.gs only reads this when the page '
+            'can\'t load from GitHub or from the saved copy in Drive. The game files themselves are saved in Drive by savePolyTrack. -->')
+    open(os.path.join(ROOT, 'apps-script', 'polytrack.html'), 'w', encoding='utf-8').write(page.replace('<head>', '<head>' + note, 1))
 
     tot_core = sum(m['s'] for m in meta if m['c'])
     tot_lazy = sum(m['s'] for m in meta if not m['c'])

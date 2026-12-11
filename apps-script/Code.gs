@@ -72,6 +72,8 @@ function tapeJson_() {
    (tools/build_mp.py makes it). It's the last backup: used only when GitHub and the copy in Drive both fail */
 var MP_LOCAL = ['bombparty', 'chess', 'worldguessr', 'puffer-party'];
 function localGame_(name) {
+  /* PolyTrack's page has its own backup file, "polytrack" (its game files are kept in Drive by savePolyTrack) */
+  if (name === 'polytrack') { try { var pt = HtmlService.createHtmlOutputFromFile('polytrack').getContent(); return pt.length > 1000 ? pt : null; } catch (e) { return null; } }
   if (MP_LOCAL.indexOf(name) < 0) return null;
   try {
     var all = HtmlService.createHtmlOutputFromFile('multiplayer').getContent(), tag = '<!--@@C0VE-GAME ';
@@ -81,6 +83,22 @@ function localGame_(name) {
     var s = all.slice(a, b < 0 ? all.length : b).replace(/\n$/, '');
     return s.length > 200 ? s : null;
   } catch (e) { return null; }
+}
+/* Run this from the editor (setupCheck runs it too): saves every PolyTrack pack in Drive right now, so PolyTrack keeps
+   working if GitHub goes down. Packs that are already saved and up to date are skipped */
+function savePolyTrack() {
+  var page = asset_('polytrack', true) || '', m = page.match(/window\.__PT_CFG=(\{[\s\S]*?\});<\/script>/), packs = [];
+  try { packs = m ? JSON.parse(m[1]).packs || [] : []; } catch (e) {}
+  if (!packs.length) { Logger.log('PolyTrack: could not read its page, so no packs were saved.'); return 0; }
+  var p = props_(), saved = 0, kb = 0;
+  packs.forEach(function (k) {
+    var had = p.getProperty('h:pt-' + k.n) === k.h;
+    try { var s = getPtPack(k.n, k.h); kb += s.length / 1024; saved++; if (!had) Logger.log('saved  ' + k.n + '  (' + Math.round(s.length / 1024) + ' KB)'); }
+    catch (e) { Logger.log('MISSING ' + k.n + '  (' + (e && e.message || e) + ')'); }
+  });
+  var ok = packs.every(function (k) { return p.getProperty('h:pt-' + k.n) === k.h; });
+  Logger.log('PolyTrack: ' + saved + ' of ' + packs.length + ' packs in Drive (' + Math.round(kb / 1024) + ' MB)' + (ok ? ', all up to date.' : '. Some are older copies, run this again when GitHub is reachable.'));
+  return saved;
 }
 function getGame(name) {
   if (GAME_FILES.indexOf(name) < 0) throw new Error('cove-nogame');
@@ -1388,6 +1406,8 @@ function setupCheck() {
     if (s) keep_(n, s);
     Logger.log((s ? 'OK      ' : 'MISSING ') + n + (s ? '  (' + Math.round(s.length / 1024) + ' KB, from ' + how + ')' : '  (could not reach GitHub, and there is no saved copy yet)'));
   });
+  savePolyTrack();
+  Logger.log((localGame_('polytrack') ? 'BACKUP  polytrack page  (in the "polytrack" file)' : 'NO BACKUP polytrack page  (add the "polytrack" HTML file to keep it working when GitHub is down)'));
   MP_LOCAL.forEach(function (n) { var s = localGame_(n); Logger.log((s ? 'BACKUP  ' : 'NO BACKUP ') + n + (s ? '  (' + Math.round(s.length / 1024) + ' KB in the "multiplayer" file)' : '  (add the "multiplayer" HTML file to keep it working when GitHub is down)')); });
   folder_('dataFolder', DATA_FOLDER, true);
   Logger.log('Player data goes in the "' + DATA_FOLDER + '" folder in your Drive. The first account made on C0VE is the admin.');
