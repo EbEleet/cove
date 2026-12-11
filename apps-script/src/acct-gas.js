@@ -185,5 +185,7 @@
   }
   /* PolyTrack asks for its files in packs (it keeps them in this browser after the first time) */
   function ptPack(name, h) { return call('getPtPack', String(name), String(h || '')); }
-  window.COVE_GAS = { url: '__COVE_URL__', load: load, music: music, ptPack: ptPack };
+  /* PolyTrack multiplayer: invite codes and the relay go through the script (ptNet in Code.gs) */
+  function ptNet(o) { return q('ptNet', plain(o)); }
+  window.COVE_GAS = { url: '__COVE_URL__', load: load, music: music, ptPack: ptPack, ptNet: ptNet };
 })();

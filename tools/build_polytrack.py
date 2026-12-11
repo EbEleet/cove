@@ -166,6 +166,11 @@ def main():
         else:
             data[p] = [MIME[e], base64.b64encode(raw).decode(), 1]
 
+    # multiplayer: the mod sends PolyTrack's invite socket to Firebase; on C0VE it goes to the script instead (tools/polytrack/c0ve-net.js)
+    pp = data.get('polytrack_062_patch.js')
+    assert pp and 'return new FirebaseSignalingSocket(target);' in pp[1], 'the mod changed how it makes the invite socket'
+    pp[1] = pp[1].replace('return new FirebaseSignalingSocket(target);', 'return new (window.__coveSignalSocket||FirebaseSignalingSocket)(target);')
+
     # C0VE's own copy of the in-game C0VE board (the popup after a race) replaces the repo's
     mine = os.path.join(ROOT, 'tools', 'polytrack', 'c0ve-overlay.js')
     if os.path.isfile(mine):
@@ -243,6 +248,7 @@ def main():
     cfg = {'base': BASE, 'packs': meta, 'lazy': lazy, 'html': html}
     J = lambda v: json.dumps(v, separators=(',', ':'), ensure_ascii=True).replace('<', '\\u003c')
     loader = open(LOADER, encoding='utf-8').read()
+    net = open(os.path.join(ROOT, 'tools', 'polytrack', 'c0ve-net.js'), encoding='utf-8').read()
     page = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>PolyTrack</title><style>'
@@ -252,7 +258,8 @@ def main():
             '#ptBar{height:100%;width:0;background:#9ad0ff;transition:width .3s}'
             '</style></head><body><div id="ptL"><p id="ptNote">Loading PolyTrack…</p><div id="ptT"><div id="ptBar"></div></div></div>'
             '<aside id="ptStartupFailure" hidden></aside>'
-            '<script>window.__PT_CFG=' + J(cfg) + ';</script><script>' + loader.replace('</script', '<\\/script') + '</script></body></html>')
+            '<script>window.__PT_CFG=' + J(cfg) + ';</script><script>' + net.replace('</script', '<\\/script') + '</script>'
+            '<script>' + loader.replace('</script', '<\\/script') + '</script></body></html>')
     open(os.path.join(OUT, 'page.cove'), 'w', encoding='utf-8').write(page)
     # the same page as a backup file for the Apps Script project (HTML file "polytrack"); the packs' backup is in Drive
     note = ('<!-- C0VE PolyTrack backup page. Made by tools/build_polytrack.py. Code.gs only reads this when the page '

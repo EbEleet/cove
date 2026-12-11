@@ -1274,6 +1274,122 @@ function adminRaceClear(who) {
   });
 }
 
+/* ---------------- PolyTrack multiplayer: invite codes and the C0VE relay ----------------
+   PolyTrack's own multiplayer server is replaced by this. Every page has mailboxes (an id made up in the browser);
+   each mailbox is a cache entry only its own page writes: pto:<id> = { n: last number, q: [[n, to, message]], a: { from: last seen }, t }.
+   A page reads the mailboxes of the pages it talks to and keeps what was sent to it. Nobody waits on a lock except
+   to join an invite. Invites: pti:<code> = { h: host mailbox, n: name, x: expires }; a host's joiners: pth:<host> = [[session, joiner, at]].
+   Players connect to each other directly when they can; otherwise the game's own data goes through these mailboxes too. */
+var PT_CODE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', PT_INVITE_MS = 30 * 60 * 1000, PT_BOX_SECS = 600;
+function ptId_(s) { s = String(s || ''); if (!/^[A-Za-z0-9-]{8,48}$/.test(s)) throw new Error('pt-id'); return s; }
+function ptNick_(s) { return String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24); }
+function ptJson_(v) { try { return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+function ptNet(req) {
+  req = req && typeof req === 'object' ? req : {};
+  var out = {};
+  if (req.host) out.host = ptHost_(req.host);
+  if (req.unhost) out.unhost = ptUnhost_(req.unhost);
+  if (req.join) out.join = ptJoin_(req.join);
+  if (Array.isArray(req.eps)) out.eps = ptPoll_(req.eps.slice(0, 12));
+  return out;
+}
+/* a host asks for an invite code (the same one again while it lasts) */
+function ptHost_(o) {
+  var sid = ptId_(o && o.sid), c = pc_(), now = Date.now(), nick = ptNick_(o.nick), code = c.get('ptk:' + sid), inv = code ? ptJson_(c.get('pti:' + code)) : null;
+  if (!inv || inv.h !== sid) {
+    for (var t = 0; t < 12; t++) {
+      code = ''; for (var i = 0; i < 6; i++) code += PT_CODE.charAt(Math.floor(Math.random() * PT_CODE.length));
+      if (!c.get('pti:' + code)) break;
+    }
+  }
+  var put = {};
+  put['pti:' + code] = JSON.stringify({ h: sid, n: nick, x: now + PT_INVITE_MS });
+  put['ptk:' + sid] = code;
+  c.putAll(put, PT_INVITE_MS / 1000);
+  return { code: code, key: String(o.key || '') || Utilities.getUuid(), ms: PT_INVITE_MS, nick: nick || null };
+}
+function ptUnhost_(o) {
+  var sid = ptId_(o && o.sid), c = pc_(), code = c.get('ptk:' + sid), inv = code ? ptJson_(c.get('pti:' + code)) : null;
+  if (inv && inv.h === sid) c.remove('pti:' + code);
+  c.remove('ptk:' + sid);
+  return { ok: 1 };
+}
+/* a player joins with a code: the host's page finds them on its next check and reads their offer */
+function ptJoin_(o) {
+  var sid = ptId_(o && o.sid), c = pc_(), now = Date.now();
+  var code = String(o.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12), inv = code ? ptJson_(c.get('pti:' + code)) : null;
+  if (!inv || !(inv.x > now)) return { err: 'ExpiredInvite' };
+  var m = o.m && typeof o.m === 'object' ? o.m : null;
+  if (!m || typeof m.offer !== 'string' || JSON.stringify(m).length > 40000) return { err: 'MalformedClientData' };
+  var session = Utilities.getUuid();
+  var msg = { type: 'joinInvite', session: session, offer: m.offer, version: String(m.version || '0.6.3').slice(0, 24),
+    mods: Array.isArray(m.mods) ? m.mods.filter(function (x) { return typeof x === 'string'; }).slice(0, 20) : [],
+    isModsVanillaCompatible: m.isModsVanillaCompatible !== false, nickname: ptNick_(m.nickname) || 'Guest',
+    countryCode: typeof m.countryCode === 'string' ? m.countryCode.slice(0, 8) : null, carStyle: String(m.carStyle || '').slice(0, 2000),
+    iceServers: Array.isArray(m.iceServers) ? m.iceServers.slice(0, 8) : [] };
+  plock_(function () {
+    var l = ptJson_(c.get('pth:' + inv.h)) || [];
+    l = l.filter(function (x) { return now - x[2] < 300000; }).slice(-15);
+    l.push([session, sid, now]);
+    c.put('pth:' + inv.h, JSON.stringify(l), PT_INVITE_MS / 1000);
+  });
+  var box = ptJson_(c.get('pto:' + sid)) || { n: 0, q: [], a: {} };
+  box.n++; box.q.push([box.n, inv.h, msg]); box.t = now;
+  c.put('pto:' + sid, JSON.stringify(box), PT_BOX_SECS);
+  return { host: inv.h, session: session };
+}
+/* every page's regular check: send what it has, pick up what's new for it, and say what it has read */
+function ptPoll_(eps) {
+  var c = pc_(), now = Date.now(), keys = {}, puts = {};
+  eps = eps.map(function (e) {
+    e = e && typeof e === 'object' ? e : {};
+    var x = { sid: ptId_(e.sid), h: !!e.h, peers: [], seen: e.seen && typeof e.seen === 'object' ? e.seen : {}, send: Array.isArray(e.send) ? e.send.slice(0, 300) : [] };
+    (Array.isArray(e.peers) ? e.peers.slice(0, 24) : []).forEach(function (p) { try { p = ptId_(p); if (x.peers.indexOf(p) < 0 && p !== x.sid) x.peers.push(p); } catch (err) {} });
+    keys['pto:' + x.sid] = 1; if (x.h) keys['pth:' + x.sid] = 1;
+    x.peers.forEach(function (p) { keys['pto:' + p] = 1; });
+    return x;
+  });
+  var got = c.getAll(Object.keys(keys)), more = {};
+  eps.forEach(function (x) {
+    if (!x.h) return;
+    x.j = (ptJson_(got['pth:' + x.sid]) || []).filter(function (r) { return now - r[2] < 300000; });
+    x.j.forEach(function (r) { if (x.peers.indexOf(r[1]) < 0) x.peers.push(r[1]); if (!(('pto:' + r[1]) in got)) more['pto:' + r[1]] = 1; });
+  });
+  if (Object.keys(more).length) { var g2 = c.getAll(Object.keys(more)); for (var k in g2) got[k] = g2[k]; }
+  var out = eps.map(function (x) {
+    var mine = ptJson_(got['pto:' + x.sid]) || { n: 0, q: [], a: {} }, res = { got: [], gone: [], took: 0 }, size = 0;
+    if (!Array.isArray(mine.q)) mine.q = [];
+    x.peers.forEach(function (p) {
+      var po = ptJson_(got['pto:' + p]);
+      if (!po) return;
+      var seen = +x.seen[p] || 0;
+      (po.q || []).forEach(function (it) { if (it[1] === x.sid && it[0] > seen && size < 150000) { res.got.push([p, it[0], it[2]]); size += JSON.stringify(it[2]).length; } });
+      var ack = +((po.a || {})[x.sid]) || 0;
+      if (ack) mine.q = mine.q.filter(function (it) { return it[1] !== p || it[0] > ack; });
+      if (now - (+po.t || 0) > 20000) res.gone.push(p);
+    });
+    /* what this page has read from each one, so they can let go of it; and nothing kept for pages it no longer talks to */
+    mine.a = {};
+    x.peers.forEach(function (p) { if (+x.seen[p] > 0) mine.a[p] = Math.floor(+x.seen[p]); });
+    mine.q = mine.q.filter(function (it) { return x.peers.indexOf(it[1]) >= 0 || x.send.some(function (s) { return Array.isArray(s) && s[0] === it[1]; }); }).slice(-1500);
+    var base = JSON.stringify(mine).length;
+    for (var i = 0; i < x.send.length; i++) {
+      var s = x.send[i];
+      if (!Array.isArray(s) || typeof s[0] !== 'string' || !/^[A-Za-z0-9-]{8,48}$/.test(s[0])) { res.took++; continue; }
+      var item = [mine.n + 1, s[0], s[1] === undefined ? null : s[1]], len = JSON.stringify(item).length + 1;
+      if (len > 40000) { res.took++; continue; }
+      if (base + len > 90000) break;
+      mine.n++; mine.q.push(item); base += len; res.took++;
+    }
+    mine.t = now;
+    puts['pto:' + x.sid] = JSON.stringify(mine);
+    if (x.h) res.j = x.j.map(function (r) { return [r[0], r[1]]; });
+    return res;
+  });
+  if (Object.keys(puts).length) c.putAll(puts, PT_BOX_SECS);
+  return out;
+}
+
 /* ---------------- inbox: quick messages, challenges, gifts, coins from admins ----------------
    One Drive file per player, m-<uid>: [{ id, t, from, tag, k, d }], newest last, 50 at most. */
 var QUICK = ['gg', 'rematch?', 'nice one', 'let\'s play', 'good luck', 'on my way'];
@@ -1378,7 +1494,7 @@ var API = {
   boot: boot, signUp: signUp, signIn: signIn, loadProfile: loadProfile, saveProfile: saveProfile, logins: logins,
   loadSave: loadSave, saveSave: saveSave, loadNews: loadNews, saveNews: saveNews, isAdmin: isAdmin, adminList: adminList, adminSet: adminSet,
   bTop: bTop, bAbove: bAbove, bTotals: bTotals, bMine: bMine, bAround: bAround, bSpread: bSpread,
-  bSubmit: bSubmit, bSyncXP: bSyncXP, bRefresh: bRefresh, bRemove: bRemove, party: party, raceBoard: raceBoard, raceSubmit: raceSubmit, raceHub: raceHub, adminRaceClear: adminRaceClear,
+  bSubmit: bSubmit, bSyncXP: bSyncXP, bRefresh: bRefresh, bRemove: bRemove, party: party, raceBoard: raceBoard, raceSubmit: raceSubmit, raceHub: raceHub, adminRaceClear: adminRaceClear, ptNet: ptNet,
   social: social, ping: ping, onlineNow: onlineNow, friendAdd: friendAdd,
   msgSend: msgSend, msgList: msgList, msgAck: msgAck, feed: feed, gameStats: gameStats, gameLike: gameLike, gamePlayed: gamePlayed,
   adminFind: adminFind, adminMute: adminMute, adminUnban: adminUnban, adminFloor: adminFloor, friendAccept: friendAccept, friendDrop: friendDrop,
