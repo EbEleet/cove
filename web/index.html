@@ -432,7 +432,7 @@ const GAMES=[
  {code:'CV-004',title:'Something Lives in the Woods',genre:'Night survey',status:'dev',motif:'woods',url:'',text:'Walk the woods after dark, log the species you find, and watch the land come back.'},
  {code:'CV-012',saves:['c0ve_stats_v1','arena.setup'],unit:'rounds',title:'Arena',genre:'Top-down brawler',status:'released',motif:'arena',added:'2026-12-07',date:'Dec 2026',src:'games/arena/index.html',shot:'games/arena/shot.jpg',text:'Pick one of four fighters and win two rounds against bots, or fight a friend on the same keyboard.'},
  {code:'CV-011',saves:['chess.profile','chess.sfx','chess.prefs'],unit:'points',title:'Chess',genre:'Board game, online',status:'released',motif:'ridge',added:'2026-12-07',date:'Dec 2026',src:'games/chess/index.html',shot:'games/chess/shot.jpg',text:'Rated online games against other C0VE players, four computer levels, or two players on one Chromebook.'},
- {code:'CV-013',saves:['wg_move_mode','wg_hide_road_names'],unit:'pts',title:'WorldGuessr',genre:'Geo guessing, online',status:'released',motif:'ridge',added:'2026-12-08',date:'Dec 2026',src:'games/worldguessr/index.html',shot:'games/worldguessr/shot.jpg',text:'Drop into Street View somewhere on Earth and pin where you are. Five rounds solo, or duel a friend: the closer guess deals the damage.'},
+ {code:'CV-013',saves:['wg_move_mode','wg_hide_road_names','wg_len','wg_timer','wg_stats'],unit:'pts',title:'WorldGuessr',genre:'Geo guessing, online',status:'released',motif:'ridge',added:'2026-12-08',date:'Dec 2026',src:'games/worldguessr/index.html',shot:'games/worldguessr/shot.jpg',text:'Drop into Street View somewhere on Earth and pin where you are. Five rounds solo, or up to 8 players online in Battle or Points mode, with GeoBots to fill the room.'},
  {code:'CV-010',saves:['aurafarm_best','aurafarm_best_endless','aurafarm_trials','aurafarm_burdens','aurafarm_epithets','aurafarm_epi','aurafarm_scarf','aurafarm_rf','aurafarm_mode','aurafarm_audio'],unit:'aura',title:'Aura',genre:'Bullet dodger',status:'released',motif:'deep',added:'2026-12-07',date:'Dec 2026',src:'games/aura/index.html',shot:'games/aura/shot.jpg',text:'Graze bullets to gather aura and flick through them at the last second. Stay calm: panic breaks your focus.'},
  {code:'CV-009',title:'PolyTrack Ranked',genre:'Time trial racing',status:'released',motif:'ridge',top:true,added:'2026-12-11',shot:'games/polytrack/shot.jpg',src:'games/polytrack/index.html',text:'Race official and community tracks, then submit your best times to C0VE Ranked Racing.'}
 ];
@@ -923,7 +923,7 @@ const XPR={
   /* WorldGuessr: a 5-round game by score; duels by result */
   'CV-013':(m,c)=>{const it=[],ms=[];
     if(m.mode==='classic'){it.push(['5-round game',Math.round(Math.min(c.score,25000)/25000*70)]);if(c.pb)it.push(['New best',20]);if(c.score>=20000&&m.map==='ALL')ms.push(['wg-20k','First 20,000+ World game',60])}
-    else if(m.mode==='duel'){it.push([c.score>=1?'Duel won':'Duel played',c.score>=1?50:15]);if(c.score>=1)ms.push(['wg-duel','First online duel win',50])}
+    else if(m.mode==='duel'){const second=c.score<1&&(m.players|0)>=3&&(m.place|0)===2;it.push([c.score>=1?'Online win':second?'Second place online':'Online game played',c.score>=1?50:second?25:15]);if(c.score>=1)ms.push(['wg-duel','First online win',50])}
     else it.push([c.score>=1?'Beat GeoBot':'Duel vs GeoBot',c.score>=1?15:5]);
     return{items:it,miles:ms}},
   /* Aura: XP by how much aura the run gathered (zen runs aren't sent) */
@@ -963,7 +963,7 @@ const XPG=[
   ['BombParty',[['Online match (players outlasted)','up to +70'],['Win','+30'],['1, 5, 25, 100 online wins','+40 to +250',['bp-w1','bp-w5','bp-w25','bp-w100']]]],
   ['Chess',[['Online win, draw, or loss','+60, +30, +15'],['Beat the computer (Beginner to Expert)','+15 to +60'],['Draw the computer','+8 to +30'],['Lose to the computer, or play on one Chromebook','+5'],['First online win','+50',['ch-on']],['First win vs the Expert computer','+100',['ch-exp']]]],
   ['Arena',[['Each round won (Easy ×0.6, Normal ×1, Hard ×1.5)','+15'],['Win the match (×difficulty)','+40'],['First win vs Hard bots','+100',['ar-hard']]]],
-  ['WorldGuessr',[['5-round game (your score out of 25,000)','up to +70'],['Beat your best','+20'],['Online duel: win or play','+50, +15'],['Duel vs GeoBot: win or play','+15, +5'],['First 20,000+ World game','+60',['wg-20k']],['First online duel win','+50',['wg-duel']]]],
+  ['WorldGuessr',[['5-round game (your score out of 25,000)','up to +70'],['Beat your best','+20'],['Online game: win, 2nd place (3+ players) or play','+50, +25, +15'],['Practice vs GeoBots: win or play','+15, +5'],['First 20,000+ World game','+60',['wg-20k']],['First online win','+50',['wg-duel']]]],
   ['Aura',[['A run (aura gathered, 3,000 to 500,000)','+5 to +70'],['Beat Boss Rush','+40'],['Daily Storm','+15'],['Beat your best','+20'],['First 60,000 and 250,000 aura runs','+60, +150',['au-60k','au-250k']],['First Boss Rush clear','+100',['au-rush']],['Zen runs are practice','no XP']]],
   ['PolyTrack Ranked',[['Finish a race (first 20 a day)','+5'],['Race a track for the first time','+10'],['Beat your best on a track','+20'],['Take #1 on a track','+50'],['First #1 on a track','+50',['pt-top']],['5, 15, 30, 60 tracks raced','+30 to +200',['pt-5','pt-15','pt-30','pt-60']]]]
 ];

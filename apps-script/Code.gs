@@ -919,8 +919,8 @@ var PPE = (function () {
    Puffer Party: this script keeps the answers; the rules above (PPE) work out the rest, the same way in
    every browser. Only lobby changes wait for the script lock, so a busy moment never stalls a match. */
 var PARTY_TTL = 21600, PARTY_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-var PARTY_MAX = { bp: 8, pp: 10, ch: 2, wg: 2 };
-var PARTY_BOTS = { bp: ['NovaQ', 'Lexi', 'Quill', 'Mango', 'Riff', 'Zed', 'Pip', 'Juno'], pp: ['Kelp', 'Barnacle', 'Sandy', 'Coral', 'Drift', 'Pebble', 'Squid', 'Murk', 'Ripple'], ch: [], wg: [] };
+var PARTY_MAX = { bp: 8, pp: 10, ch: 2, wg: 8 };
+var PARTY_BOTS = { bp: ['NovaQ', 'Lexi', 'Quill', 'Mango', 'Riff', 'Zed', 'Pip', 'Juno'], pp: ['Kelp', 'Barnacle', 'Sandy', 'Coral', 'Drift', 'Pebble', 'Squid', 'Murk', 'Ripple'], ch: [], wg: ['GeoBot', 'Atlas', 'Mercator', 'Magellan', 'Sherpa', 'Scout', 'Drifter', 'Tundra'] };
 /* games where the host's browser runs the match */
 function prelay_(g) { return g === 'bp' || g === 'ch' || g === 'wg'; }
 
@@ -952,7 +952,7 @@ function pcfg_(g, c) {
   if (g === 'pp') return PPE.cfg(c);
   c = c && typeof c === 'object' ? c : {};
   if (g === 'ch') return { tc: [60, 180, 300, 600].indexOf(+c.tc) >= 0 ? +c.tc : 300, pub: c.pub !== false };
-  if (g === 'wg') return { map: ['ALL', 'STATE:NY', 'REGION:LI', 'THEME_PARKS:NA', 'COUNTRY:KR'].indexOf(c.map) >= 0 ? c.map : 'ALL', rules: ['MOVE', 'NO_MOVE', 'NMPZ'].indexOf(c.rules) >= 0 ? c.rules : 'MOVE', pub: c.pub !== false };
+  if (g === 'wg') return { map: ['ALL', 'STATE:NY', 'REGION:LI', 'THEME_PARKS:NA', 'COUNTRY:KR'].indexOf(c.map) >= 0 ? c.map : 'ALL', rules: ['MOVE', 'NO_MOVE', 'NMPZ'].indexOf(c.rules) >= 0 ? c.rules : 'MOVE', mode: c.mode === 'classic' ? 'classic' : 'battle', pub: c.pub !== false };
   return {
     dict: c.dict === 'sc' ? 'sc' : 'bp',
     mode: ['Classic', 'Blitz', 'Alphabet'].indexOf(c.mode) >= 0 ? c.mode : 'Classic',
