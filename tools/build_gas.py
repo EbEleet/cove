@@ -36,6 +36,7 @@ def build_index():
     s = re.sub(r"<script>/\* offline support \(see sw\.js\) \*/.*?</script>\n?", '', s, count=1, flags=re.S)
     assert 'serviceWorker' not in s
     s = once(s, '<script src="wall.js"></script>', '<script>\n' + esc_script(rd(WEB + '/wall.js')) + '\n</script>')
+    s = once(s, '<script src="pt-tracks.js"></script>', '<script>\n' + esc_script(rd(WEB + '/pt-tracks.js')) + '\n</script>')
     # covers inline (the script serves one page, so no image files)
     for g in sorted(set(re.findall(r"shot:'games/([\w-]+)/shot\.jpg'", s))):
         b64 = base64.b64encode(rd(WEB + '/games/' + g + '/shot.jpg', 'rb')).decode()

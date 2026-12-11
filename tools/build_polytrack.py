@@ -104,6 +104,42 @@ def collect(src):
     return files
 
 
+def write_tracks(src):
+    """web/pt-tracks.js: every known track by the first 48 characters of its id (what C0VE's boards use):
+    [name, kind (o official, c community, e extra), little map picture, author, order]"""
+    import io
+    try:
+        from PIL import Image
+    except ImportError:
+        Image = None
+
+    def pic(rel):
+        f = os.path.join(src, (rel or '').lstrip('./'))
+        if not rel or not os.path.isfile(f) or not Image:
+            return ''
+        im = Image.open(f).convert('RGBA')
+        if max(im.size) > 64:
+            im.thumbnail((64, 64), Image.NEAREST)
+        b = io.BytesIO()
+        im.save(b, 'PNG', optimize=True)
+        return 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode()
+    out = {}
+    cat = json.load(open(os.path.join(src, 'tracks', 'catalog.json'), encoding='utf-8'))['tracks']
+    meta = {m.get('thumbnail'): m for m in json.load(open(os.path.join(src, 'tracks', 'search-metadata.json'), encoding='utf-8'))}
+    for i, t in enumerate(cat):
+        m = meta.get(t.get('thumbnail')) or {}
+        out[t['id'][:48]] = [t['name'], 'o' if t['type'] == 'official' else 'c', pic(t.get('thumbnail')), m.get('author') or ('Kodub' if t['type'] == 'official' else ''), i]
+    extra = json.load(open(os.path.join(src, 'extra-tracks', 'catalog.json'), encoding='utf-8'))
+    for i, t in enumerate(extra):
+        k = str(t.get('trackId') or '')[:48]
+        if len(k) == 48 and k not in out:
+            out[k] = [t.get('name') or 'Extra track', 'e', pic(t.get('thumbnailUrl')), (t.get('author') or '')[:60], 1000 + i]
+    js = ('/* PolyTrack\'s tracks for C0VE\'s racing boards. Made by tools/build_polytrack.py, do not edit */\n'
+          'window.PT_TRACKS=' + json.dumps(out, separators=(',', ':'), ensure_ascii=False) + ';\n')
+    open(os.path.join(ROOT, 'web', 'pt-tracks.js'), 'w', encoding='utf-8').write(js)
+    print('web/pt-tracks.js: %d tracks, %d KB' % (len(out), len(js.encode()) // 1024))
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
@@ -129,6 +165,13 @@ def main():
             data[p] = [MIME[e], t, 0]
         else:
             data[p] = [MIME[e], base64.b64encode(raw).decode(), 1]
+
+    # C0VE's own copy of the in-game C0VE board (the popup after a race) replaces the repo's
+    mine = os.path.join(ROOT, 'tools', 'polytrack', 'c0ve-overlay.js')
+    if os.path.isfile(mine):
+        data['c0ve-overlay.js'] = [MIME['.js'], open(mine, encoding='utf-8').read(), 0]
+
+    write_tracks(src)
 
     # PolyTrack's page, ready for the loader to write
     html = open(os.path.join(src, 'index.html'), encoding='utf-8').read()

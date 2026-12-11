@@ -103,7 +103,9 @@
   /* Ranked racing uses the same C0VE sign-in token as profiles and multiplayer. */
   api.racing = {
     board: function(track) { return q('raceBoard', String(track || '')); },
-    submit: function(track, ms) { return q('raceSubmit', String(track || ''), Math.round(+ms)); }
+    submit: function(track, ms) { return q('raceSubmit', String(track || ''), Math.round(+ms)); },
+    hub: function() { return q('raceHub'); },
+    clear: function(uid) { return q('adminRaceClear', String(uid || '')); }
   };
 
   /* friends and pods */

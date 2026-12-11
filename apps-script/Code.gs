@@ -1141,52 +1141,72 @@ function raceMs_(v) {
   if (!isFinite(n) || n < 1000 || n > 3600000) throw new Error('cove-race-time');
   return n;
 }
+/* race records (Drive file race-records): { tracks: { trackId: { uid: { ms, at } } }, recent: [ ... ] }, cached for two minutes */
 function raceData_() {
-  var d = rj_('race-records', null);
+  var c = cget_('d:race'), d = null;
+  if (c != null) { try { d = JSON.parse(c); } catch (e) {} }
+  if (!d) { d = rj_('race-records', null); }
   if (!d || typeof d !== 'object' || Array.isArray(d)) d = { tracks: {} };
   if (!d.tracks || typeof d.tracks !== 'object') d.tracks = {};
+  if (!Array.isArray(d.recent)) d.recent = [];
+  if (c == null) cput_('d:race', JSON.stringify(d), 120);
   return d;
 }
+function raceSave_(d) { wj_('race-records', d); cput_('d:race', JSON.stringify(d), 120); cdel_('d:racehub'); }
+/* names and icons for racers: their card on the XP board, or their username */
+function raceWho_() {
+  if (REQ.rw) return REQ.rw;
+  var pa = props_().getProperties(), xp = bread_('xp', 'all'), adm = admins_(), out = {};
+  for (var k in pa) if (k.indexOf('u:') === 0) {
+    var uid = k.slice(2), c = xp[uid] || {};
+    out[uid] = { name: c.tag || pa[k], un: pa[k], av: c.av | 0, x: c.x || '', adm: adm.indexOf(uid) >= 0 ? 1 : 0 };
+  }
+  return (REQ.rw = out);
+}
 function raceRows_(d, track) {
-  var t = d.tracks[track] || {}, out = [];
+  var t = d.tracks[track] || {}, who = raceWho_(), out = [];
   Object.keys(t).forEach(function(uid) {
-    var x = t[uid];
-    if (!x || !(+x.ms > 0)) return;
-    out.push({ uid: uid, name: uname_(uid) || 'Racer', ms: +x.ms, at: +x.at || 0 });
+    var x = t[uid], w = who[uid];
+    if (!x || !(+x.ms > 0) || !w) return;
+    out.push({ uid: uid, name: w.name, un: w.un, av: w.av, ms: +x.ms, at: +x.at || 0 });
   });
   out.sort(function(a,b) { return a.ms-b.ms || a.at-b.at || a.name.localeCompare(b.name); });
   out.forEach(function(x,i) { x.place = i+1; });
   return out;
 }
-function raceOverall_(d) {
-  var tracks = Object.keys(d.tracks || {}), by = {};
-  tracks.forEach(function(track) {
-    raceRows_(d, track).forEach(function(row) {
-      var x = by[row.uid] || (by[row.uid] = { uid: row.uid, name: row.name, places: [], wins: 0, tracks: 0 });
-      x.places.push(row.place); x.tracks++;
-      if (row.place === 1) x.wins++;
-    });
-  });
-  var out = Object.keys(by).map(function(uid) {
-    var x = by[uid];
-    x.avgPlace = x.places.reduce(function(a,b){return a+b;},0) / x.places.length;
-    delete x.places;
-    return x;
-  });
-  out.sort(function(a,b) {
-    return a.avgPlace-b.avgPlace || b.wins-a.wins || b.tracks-a.tracks || a.name.localeCompare(b.name);
-  });
-  out.forEach(function(x,i){x.rank=i+1;});
-  return out.slice(0,100);
-}
+/* one track's board (the in-game C0VE board uses this): top 50, your row, how many racers, the record */
 function raceBoard(track) {
   var uid = null;
   try { uid = member_(); } catch(e) {}
   track = raceTrack_(track);
   var d = raceData_(), rows = raceRows_(d, track);
-  return { track: track, rows: rows.slice(0,50),
-    mine: uid ? (rows.filter(function(x){return x.uid===uid;})[0] || null) : null,
-    overall: raceOverall_(d) };
+  return { track: track, rows: rows.slice(0,50), total: rows.length, wr: rows[0] ? rows[0].ms : 0,
+    mine: uid ? (rows.filter(function(x){return x.uid===uid;})[0] || null) : null };
+}
+/* everything for the PolyTrack boards in one go: every track's times (fastest 200), who's who, the latest records.
+   The hub works out racing points, places and standings from this */
+function raceHub() {
+  member_();
+  var c = cget_('d:racehub');
+  if (c != null) { try { return JSON.parse(c); } catch (e) {} }
+  var d = raceData_(), who = raceWho_(), bans = bans_(), t = {}, people = {};
+  Object.keys(d.tracks).forEach(function(track) {
+    var rows = [];
+    Object.keys(d.tracks[track]).forEach(function(uid) {
+      var x = d.tracks[track][uid];
+      if (!x || !(+x.ms > 0) || !who[uid] || bans.indexOf(uid) >= 0) return;
+      rows.push([uid, +x.ms, +x.at || 0]); people[uid] = 1;
+    });
+    rows.sort(function(a,b){ return a[1]-b[1] || a[2]-b[2]; });
+    if (rows.length) t[track] = rows.slice(0, 200);
+  });
+  var recent = d.recent.filter(function(r){ return who[r.u] && bans.indexOf(r.u) < 0; }).slice(-30).reverse();
+  recent.forEach(function(r){ people[r.u] = 1; });
+  var p = {};
+  Object.keys(people).forEach(function(uid){ var w = who[uid]; p[uid] = [w.name, w.un, w.av, w.x, w.adm]; });
+  var out = { t: t, p: p, r: recent, at: Date.now() };
+  cput_('d:racehub', JSON.stringify(out), 60);
+  return out;
 }
 function raceSubmit(track, ms) {
   var uid = member_(), name = uname_(uid);
@@ -1197,9 +1217,28 @@ function raceSubmit(track, ms) {
     var d = raceData_(), t = d.tracks[track] || {}, old = t[uid] || null;
     if (old && ms >= (+old.ms || Infinity))
       return { ok: true, improved: false, ms: +old.ms, previous: +old.ms };
-    t[uid] = { ms: ms, at: Date.now() }; d.tracks[track] = t; wj_('race-records', d);
+    var before = raceRows_(d, track), wr0 = before[0] || null;
+    t[uid] = { ms: ms, at: Date.now() }; d.tracks[track] = t;
     var rows = raceRows_(d, track), mine = rows.filter(function(x){return x.uid===uid;})[0] || null;
-    return { ok: true, improved: true, ms: ms, place: mine ? mine.place : null };
+    var wr = !!(mine && mine.place === 1), took = wr && (!wr0 || wr0.uid !== uid);
+    d.recent.push({ u: uid, t: track, ms: ms, p: old ? +old.ms : 0, pl: mine ? mine.place : 0, wr: wr ? 1 : 0, o: took && wr0 ? wr0.ms : 0, at: Date.now() });
+    if (d.recent.length > 60) d.recent = d.recent.slice(-60);
+    raceSave_(d);
+    if (took) { var w = raceWho_()[uid] || {}; feedAdd_({ k: 'race', uid: uid, tag: w.name || name, tr: track, v: ms }); }
+    return { ok: true, improved: true, ms: ms, previous: old ? +old.ms : 0, place: mine ? mine.place : null, racers: rows.length, wr: wr, took: took, oldWr: wr0 ? wr0.ms : 0 };
+  });
+}
+/* admins only: take every PolyTrack time a player has off the boards */
+function adminRaceClear(who) {
+  if (!isAdmin_(member_())) throw new Error('cove-notadmin');
+  who = String(who || '');
+  return locked_(function () {
+    var d = rj_('race-records', null), n = 0;
+    if (!d || !d.tracks) return 0;
+    Object.keys(d.tracks).forEach(function (k) { if (d.tracks[k][who]) { delete d.tracks[k][who]; n++; } if (!Object.keys(d.tracks[k]).length) delete d.tracks[k]; });
+    if (Array.isArray(d.recent)) d.recent = d.recent.filter(function (r) { return r.u !== who; });
+    raceSave_(d);
+    return n;
   });
 }
 
@@ -1276,7 +1315,8 @@ function adminFind(name) {
   if (!uid) throw new Error('cove-nouser');
   var boards = {}; BOARD_GAMES.concat(['xp']).forEach(function (g) { var b = bread_(g, 'all'); if (b[uid]) boards[g] = b[uid].v | 0; });
   var fl = {}, f = floors_(); for (var g in f) if (f[g][uid]) fl[g] = f[g][uid];
-  return { uid: uid, uname: n, muted: mutes_().indexOf(uid) >= 0, banned: bans_().indexOf(uid) >= 0, admin: isAdmin_(uid), boards: boards, floors: fl };
+  var rc = 0; try { var rd = raceData_(); for (var tk in rd.tracks) if (rd.tracks[tk][uid]) rc++; } catch (e) {}
+  return { uid: uid, uname: n, muted: mutes_().indexOf(uid) >= 0, banned: bans_().indexOf(uid) >= 0, admin: isAdmin_(uid), boards: boards, floors: fl, races: rc };
 }
 /* a player's runs on one board only get posted when they're over min (0 takes the floor off). Runs already up stay up */
 function adminFloor(who, game, min) {
@@ -1306,7 +1346,7 @@ var API = {
   boot: boot, signUp: signUp, signIn: signIn, loadProfile: loadProfile, saveProfile: saveProfile, logins: logins,
   loadSave: loadSave, saveSave: saveSave, loadNews: loadNews, saveNews: saveNews, isAdmin: isAdmin, adminList: adminList, adminSet: adminSet,
   bTop: bTop, bAbove: bAbove, bTotals: bTotals, bMine: bMine, bAround: bAround, bSpread: bSpread,
-  bSubmit: bSubmit, bSyncXP: bSyncXP, bRefresh: bRefresh, bRemove: bRemove, party: party, raceBoard: raceBoard, raceSubmit: raceSubmit,
+  bSubmit: bSubmit, bSyncXP: bSyncXP, bRefresh: bRefresh, bRemove: bRemove, party: party, raceBoard: raceBoard, raceSubmit: raceSubmit, raceHub: raceHub, adminRaceClear: adminRaceClear,
   social: social, ping: ping, onlineNow: onlineNow, friendAdd: friendAdd,
   msgSend: msgSend, msgList: msgList, msgAck: msgAck, feed: feed, gameStats: gameStats, gameLike: gameLike, gamePlayed: gamePlayed,
   adminFind: adminFind, adminMute: adminMute, adminUnban: adminUnban, adminFloor: adminFloor, friendAccept: friendAccept, friendDrop: friendDrop,
