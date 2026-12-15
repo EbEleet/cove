@@ -498,6 +498,9 @@ em.r-c,em.r-r,em.r-u{display:inline-block;justify-self:start;padding:2px 6px 1px
 .tb-av{display:grid;place-items:center;width:22px;height:22px;margin-left:-5px;border-radius:50%;background:var(--onblk);color:var(--blk)}
 .tabs a[aria-current=page] .tb-av{background:var(--onacc);color:var(--acc)}
 .tb-av svg{width:14px;height:14px}
+.tab-n{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;margin:-2px -6px 0 -2px;border-radius:10px;background:#e2231a;color:#fff;font:700 11px/1 var(--st);box-shadow:0 0 0 2px var(--blk);animation:tabN .4s cubic-bezier(.34,1.45,.64,1)}
+@keyframes tabN{from{transform:scale(0)}}
+@media(prefers-reduced-motion:reduce){.tab-n{animation:none}}
 .tools{display:flex;align-items:center;gap:8px;margin-left:auto}
 .tools .search{width:210px;background:var(--bg)}
 .ib{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:2px solid var(--ink);border-radius:50%;background:transparent;color:var(--ink);cursor:pointer;transition:transform .15s}
@@ -1709,7 +1712,7 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
   <a class="sign" href="#games" data-go="games"><b>C0VE</b><small>Est. 2026</small></a>
   <nav class="tabs" aria-label="Sections">
     <a href="#games" data-go="games" aria-current="page">Games</a>
-    <a href="#online" data-go="online">Online<i class="lv" aria-hidden="true"></i></a>
+    <a href="#online" data-go="online" id="tabOnline">Online<b class="tab-n" id="frBadge" hidden></b></a>
     <a href="#boards" data-go="boards">Boards</a>
     <a href="#profile" data-go="profile" id="tabProfile"><span class="tb-av" aria-hidden="true"></span>Profile</a>
     <a href="#shop" data-go="shop">Shop</a>
@@ -3804,7 +3807,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')unpeek()});
 
 /* ---------------- friends and pods ----------------
    SOC holds what the script said last: friends (with online dots), requests both ways, your pod, every pod. */
-let SOC=null,PODS=null,socBusy=false,socSeenIn=null,socT=0;
+let SOC=null,PODS=null,socBusy=false,socT=0;
 const socOn=()=>fameOn()&&ACCT.user&&window.COVE_ACCT&&COVE_ACCT.social;
 const socMsg=e=>{const c=String(e&&e.message||e);
   return /nouser/.test(c)?'No player with that username.':/self/.test(c)?'That\'s you!':/full/.test(c)?'That list is full.':/podtaken/.test(c)?'A pod already has that name.':/podname/.test(c)?'Pod names are 3 to 20 characters.'
@@ -3814,15 +3817,30 @@ async function socLoad(force){
   if(!force&&SOC&&Date.now()-socT<20000)return;
   socBusy=true;
   try{
-    const [s,p]=await Promise.all([COVE_ACCT.social.get(...nowPlaying()),COVE_ACCT.social.pods()]);SOC=s;PODS=p;socT=Date.now();
+    /* pods only matter on the Online and Profile tabs; the friends list (with requests) is checked everywhere */
+    const wantPods=!PODS||TAB==='online'||TAB==='profile';
+    const [s,p]=await Promise.all([COVE_ACCT.social.get(...nowPlaying()),wantPods?COVE_ACCT.social.pods():Promise.resolve(PODS)]);SOC=s;PODS=p;socT=Date.now();
     (s.friends.concat(s.incoming,s.outgoing)).forEach(f=>{const p0=PEOPLE.get(f.uid)||{};PEOPLE.set(f.uid,Object.assign(p0,{uid:f.uid,tag:f.tag,av:f.av,title:f.title,xp:f.xp,uname:f.uname}))});
-    const ids=s.incoming.map(x=>x.uid).join(',');
-    if(socSeenIn!==null)s.incoming.filter(x=>!socSeenIn.includes(x.uid)).forEach(x=>{const t={a:'Friend request',b:x.tag+' (@'+x.uname+') wants to be friends',i:'star'};toast(t)});
-    socSeenIn=ids;
+    frNew(s.incoming);
   }catch(e){}
   socBusy=false;socPaint();
 }
-function socPaint(){renderFriendsBox();renderFriends();renderPods();if(TAB==='profile')renderMe()}
+/* each friend request pops up once (also ones sent while you were away); handled ones are let go so a new request pops up again */
+function frNew(inc){
+  const have=new Set(inc.map(x=>'fr:'+x.uid)),fresh=inc.filter(x=>!PR.gotm.includes('fr:'+x.uid));
+  const keep=PR.gotm.filter(id=>!String(id).startsWith('fr:')||have.has(id));
+  if(!fresh.length&&keep.length===PR.gotm.length)return;
+  PR.gotm=keep.concat(fresh.map(x=>'fr:'+x.uid)).slice(-80);saveP();
+  if(fresh.length===1)toast({a:'Friend request',b:fresh[0].tag+' (@'+fresh[0].uname+') wants to be friends. Accept on the Online tab.',i:'star',p:1});
+  else if(fresh.length>1)toast({a:fresh.length+' friend requests',b:'From '+fresh.slice(0,3).map(x=>x.tag).join(', ')+(fresh.length>3?' and more':'')+'. Accept them on the Online tab.',i:'star',p:1});
+}
+/* the red count on the Online tab: friend requests waiting for you */
+function frBadge(){
+  const b=$('#frBadge'),n=SOC&&ACCT.user?SOC.incoming.length:0;if(!b)return;
+  b.hidden=!n;b.textContent=n>9?'9+':String(n);
+  $('#tabOnline').setAttribute('aria-label',n?'Online, '+n+' friend request'+(n>1?'s':''):'Online');
+}
+function socPaint(){renderFriendsBox();renderFriends();renderPods();frBadge();if(TAB==='profile')renderMe()}
 const dot=on=>'<i class="on-dot'+(on?' on':'')+'" title="'+(on?'Online now':'Offline')+'"></i>';
 /* Online tab, Players box: friends first */
 function friendsHTML(){
@@ -3905,8 +3923,8 @@ function friendBtn(p){
 }
 /* check in so friends see you online; refresh while the Online or Profile tab is open */
 setInterval(()=>{if(!document.hidden&&TAB==='online'&&fameOn()){const u=$$('#apList .ap-all [data-peek]').map(b=>b.dataset.peek);if(u.length)loadOnline(u)}},60000);
-setInterval(()=>{if(document.hidden||!socOn())return;if(TAB==='online'||TAB==='profile')socLoad(true);else COVE_ACCT.social.ping(...nowPlaying()).catch(()=>{})},90000);
-addEventListener('cove:auth',()=>{SOC=null;PODS=null;socSeenIn=null;setTimeout(()=>socLoad(true),1500);socPaint()});
+setInterval(()=>{if(document.hidden||!socOn())return;socLoad(true)},60000);
+addEventListener('cove:auth',()=>{SOC=null;PODS=null;setTimeout(()=>socLoad(true),1500);socPaint()});
 
 /* a finished run also goes on that game's board (best value only goes up); Code.gs caps each board the same way */
 const BCAP={'CV-010':9999999,'CV-013':25000};
