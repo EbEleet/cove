@@ -325,6 +325,7 @@ function signUp(name, pw, device) {
     o['u:' + id] = name; o['n:' + name] = id; o['pw:' + id] = pwHash_(id, pw);
     if (!admins_().length) o.admins = JSON.stringify([id]);
     p.setProperties(o);
+    try { CacheService.getScriptCache().remove('allu'); } catch (e) {}
     return id;
   });
   log_(uid, 'new account', device);
@@ -646,6 +647,28 @@ function onlineNow(uids) {
   if (!Array.isArray(uids)) return [];
   var list = uids.filter(function (u) { return typeof u === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(u); }).slice(0, 100);
   return online_(list);
+}
+/* every account (player id -> username), kept in the cache for 5 minutes; a new account clears it */
+function allNames_() {
+  var c = CacheService.getScriptCache(), v = c.get('allu');
+  if (v) { try { var o = JSON.parse(v); if (o && typeof o === 'object') return o; } catch (e) {} }
+  var pa = props_().getProperties(), out = {};
+  for (var k in pa) if (k.indexOf('u:') === 0) out[k.slice(2)] = pa[k];
+  try { c.put('allu', JSON.stringify(out), 300); } catch (e) {}
+  return out;
+}
+/* everyone online right now (their C0VE checked in during the last 3 minutes), most XP first, for the Online tab's players list */
+var ONLINE_LIST_MAX = 300;
+function onlineList() {
+  var names = allNames_(), uids = Object.keys(names), on = {}, xpb = bread_('xp', 'all'), bans = bans_(), adm = REQ.adm || (REQ.adm = adminSet_()), out = [];
+  for (var i = 0; i < uids.length; i += 400) { var part = online_(uids.slice(i, i + 400)); for (var u in part) on[u] = part[u]; }
+  for (var id in on) {
+    if (bans.indexOf(id) >= 0) continue;
+    var x = xpb[id] || {}, n = names[id];
+    out.push({ uid: id, uname: n, tag: x.tag || n, av: x.av | 0, x: x.x || '', title: x.title || '', xp: x.v | 0, adm: adm[id] ? 1 : 0, at: on[id] !== '1' ? on[id] : '' });
+  }
+  out.sort(function (a, b) { return b.xp - a.xp || (a.tag < b.tag ? -1 : a.tag > b.tag ? 1 : 0); });
+  return { n: out.length, list: out.slice(0, ONLINE_LIST_MAX) };
 }
 /* ask by username or player id; if they already asked you, you're friends right away */
 function friendAdd(to) {
@@ -1495,7 +1518,7 @@ var API = {
   loadSave: loadSave, saveSave: saveSave, loadNews: loadNews, saveNews: saveNews, isAdmin: isAdmin, adminList: adminList, adminSet: adminSet,
   bTop: bTop, bAbove: bAbove, bTotals: bTotals, bMine: bMine, bAround: bAround, bSpread: bSpread,
   bSubmit: bSubmit, bSyncXP: bSyncXP, bRefresh: bRefresh, bRemove: bRemove, party: party, raceBoard: raceBoard, raceSubmit: raceSubmit, raceHub: raceHub, adminRaceClear: adminRaceClear, ptNet: ptNet,
-  social: social, ping: ping, onlineNow: onlineNow, friendAdd: friendAdd,
+  social: social, ping: ping, onlineNow: onlineNow, onlineList: onlineList, friendAdd: friendAdd,
   msgSend: msgSend, msgList: msgList, msgAck: msgAck, feed: feed, gameStats: gameStats, gameLike: gameLike, gamePlayed: gamePlayed,
   adminFind: adminFind, adminMute: adminMute, adminUnban: adminUnban, adminFloor: adminFloor, friendAccept: friendAccept, friendDrop: friendDrop,
   podList: podList, podCreate: podCreate, podJoin: podJoin, podLeave: podLeave, podSet: podSet

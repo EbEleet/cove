@@ -1078,6 +1078,8 @@ body:not([data-tab=games]) .foot{margin-top:0}
 .on-dot{display:inline-block;width:9px;height:9px;margin:0 6px 1px 0;border-radius:50%;background:#b9b2a6;box-shadow:0 0 0 2px rgba(0,0,0,.12);vertical-align:middle}
 .on-dot.on{background:#2fbf5b;box-shadow:0 0 0 2px rgba(47,191,91,.25)}
 .ap-lv{font:700 11px var(--st);color:#6a6158;white-space:nowrap}
+.ap-more{margin:6px 0 2px}
+.ap-r b small.ap-at{display:block;margin-top:1px;opacity:.6;overflow:hidden;text-overflow:ellipsis}
 .ap-req li.req{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 8px;align-items:center;padding:4px 2px}
 .ap-req li.req b{font:400 18px/1.1 var(--mk)}
 .ap-req li.req b small{display:block;font:700 11px var(--st);opacity:.7}
@@ -1624,6 +1626,7 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
     get: function (game, room) { return q('social', game || '', room || ''); },
     ping: function (game, room) { return q('ping', game || '', room || ''); },
     online: function (uids) { return q('onlineNow', (uids || []).map(String)); },
+    everyone: function () { return q('onlineList'); },
     add: function (who) { return q('friendAdd', String(who || '')); },
     accept: function (uid) { return q('friendAccept', String(uid || '')); },
     drop: function (uid) { return q('friendDrop', String(uid || '')); },
@@ -3733,16 +3736,46 @@ function wantMyBest(){
 }
 /* online dots: green if their C0VE checked in during the last 3 minutes (you're always online to yourself) */
 let ONLINE=null;
-const onOf=uid=>mine(uid)||!!(ONLINE&&ONLINE.has(uid));
+const onOf=uid=>mine(uid)||!!(ONLINE&&ONLINE.has(uid))||!!(ONL&&ONL.at.has(uid));
 /* what you're playing (and the room you're in), sent with your check-ins so friends can see it */
 function nowPlaying(){const g=plGame&&!player.hidden?plGame.code:'',r=window.COVE_PARTY&&COVE_PARTY.room,mp={'CV-007':'pp','CV-008':'bp','CV-011':'ch','CV-013':'wg'};return[g,g&&r&&r.id&&mp[g]===r.g?r.id:'']}
 function pingNow(){if(ACCT.user&&window.COVE_ACCT&&COVE_ACCT.social)COVE_ACCT.social.ping(...nowPlaying()).catch(()=>{})}
 let ONLINE_AT=new Map();
-const atOf=uid=>{const v=ONLINE_AT.get(uid)||(PEOPLE.get(uid)||{}).at||'';const[g,r]=v.split('|');return GAMES.some(x=>x.code===g)?{g,r:r||''}:null};
+const atOf=uid=>{const v=ONLINE_AT.get(uid)||(ONL&&ONL.at.get(uid))||(PEOPLE.get(uid)||{}).at||'';const[g,r]=v.split('|');return GAMES.some(x=>x.code===g)?{g,r:r||''}:null};
 async function loadOnline(uids){
   try{const a=await COVE_ACCT.social.online(uids);if(Array.isArray(a)){ONLINE=new Set(a);ONLINE_AT=new Map()}else{ONLINE=new Set(Object.keys(a||{}));ONLINE_AT=new Map(Object.entries(a||{}))}}catch(e){ONLINE=null}
   $$('#apList .ap-all [data-peek]').forEach(b=>{const d=b.querySelector('.on-dot');if(ONLINE&&!d)b.querySelector('b').insertAdjacentHTML('afterbegin',dot(onOf(b.dataset.peek)));else if(d){d.classList.toggle('on',onOf(b.dataset.peek));d.title=onOf(b.dataset.peek)?'Online now':'Offline'}});
 }
+/* Online tab, Players box: everyone online right now (anyone whose C0VE checked in during the last 3 minutes), most XP first */
+let ONL=null,onlAt=0,onlAll=false;
+const ONL_SHOW=20;
+function onlineHTML(){
+  if(!ONL)return '<h4 class="ap-h">Online now</h4><p class="ap-none">Checking who\'s on…</p>';
+  const L=ONL.list,show=onlAll?L:L.slice(0,ONL_SHOW);
+  if(!L.length)return '<h4 class="ap-h">Online now <small>0</small></h4><p class="ap-none">Nobody\'s on right now.</p>';
+  return '<h4 class="ap-h">Online now <small>'+num(ONL.n)+'</small></h4><ol class="ap-list ap-on">'+show.map(p=>{const at=atOf(p.uid);
+      return '<li'+(mine(p.uid)?' class="me"':'')+'><button type="button" class="ap-r" data-peek="'+esc(p.uid)+'"><span class="ap-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><b>'+dot(true)+'<span class="ns-'+lookOf(p).ns+'">'+esc(p.tag)+'</span>'+(mine(p.uid)?'<small> you</small>':'')+unB(p)+(at?'<small class="ap-at">Playing '+esc(gTitle(at.g))+'</small>':'')+'</b>'+admB(p,1)+'<span class="ap-lv">LV '+lvl(p.xp).L+'</span></button></li>'}).join('')+'</ol>'
+    +(L.length>show.length?'<button class="chip sm ap-more" type="button" data-onall>Show all '+num(L.length)+'</button>':'')
+    +(ONL.n>L.length?'<p class="ap-out">Plus '+num(ONL.n-L.length)+' more online.</p>':'');
+}
+function paintOnline(){
+  const el=$('#apOn');if(el)el.innerHTML=onlineHTML();
+  $$('#apList .ap-all [data-peek]').forEach(b=>{const d=b.querySelector('.on-dot'),on=onOf(b.dataset.peek);if(!d)b.querySelector('b').insertAdjacentHTML('afterbegin',dot(on));else{d.classList.toggle('on',on);d.title=on?'Online now':'Offline'}});
+}
+async function loadOnl(){
+  if(!fameOn()||!window.COVE_ACCT||!COVE_ACCT.social||!COVE_ACCT.social.everyone)return;
+  onlAt=Date.now();
+  try{
+    const r=await memo('onl',20e3,()=>COVE_ACCT.social.everyone());if(!r||!Array.isArray(r.list))return;
+    r.list.forEach(x=>{const p0=PEOPLE.get(x.uid)||{};PEOPLE.set(x.uid,Object.assign(p0,{uid:x.uid,tag:x.tag,av:x.av,x:x.x||'',title:x.title,xp:x.xp,adm:x.adm,uname:x.uname}))});
+    ONL={n:r.n|0,list:r.list,at:new Map(r.list.map(x=>[x.uid,x.at||'']))};
+    /* the whole list came back: it's also the word on everyone else's dots */
+    if(ONL.n<=r.list.length){ONLINE=new Set(ONL.at.keys());ONLINE_AT=new Map([...ONL.at].filter(e=>e[1]))}
+  }catch(e){if(!ONL){const el=$('#apOn');if(el)el.innerHTML='<h4 class="ap-h">Online now</h4><p class="ap-none">Can\'t check who\'s on right now.</p>'}return}
+  paintOnline();
+}
+/* kept fresh while you're on the Online tab */
+setInterval(()=>{if(TAB==='online'&&plSeen&&!document.hidden&&Date.now()-onlAt>60e3)loadOnl()},15000);
 async function loadPlayers(){socLoad();
   const el=$('#apList');if(!el)return;plSeen=true;
   if(ACCT.on===null){el.innerHTML='<p class="ap-none">Loading players…</p>';return}
@@ -3752,13 +3785,14 @@ async function loadPlayers(){socLoad();
     const A=COVE_ACCT.board,[xs,bp]=await Promise.all([memo('top25|xp|all|',60e3,()=>A.top('xp','all',25)),bestPlaces()]);
     if(my!==plBusy)return;
     const list=ranked(xs).map(x=>{const p=setPlaces(Object.assign(PEOPLE.get(x.uid)||{},{uid:x.uid,tag:x.tag,av:x.av,x:x.x||'',title:x.title,xp:x.v,adm:x.adm,pod:x.pod||'',uname:x.un||(PEOPLE.get(x.uid)||{}).uname}),bp.get(x.uid));PEOPLE.set(x.uid,p);return p});
-    el.innerHTML='<div id="apFr">'+friendsHTML()+'</div>'
-      +'<h4 class="ap-h">Everyone <small>'+list.length+'</small></h4>'
+    el.innerHTML='<div id="apFr">'+friendsHTML()+'</div><div id="apOn">'+onlineHTML()+'</div>'
+      +'<h4 class="ap-h">Most XP <small>Top '+list.length+'</small></h4>'
       +(list.length?'<ol class="ap-list ap-all">'+list.map(p=>'<li'+(mine(p.uid)?' class="me"':'')+'><button type="button" class="ap-r" data-peek="'+esc(p.uid)+'"><span class="ap-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><b>'+(ONLINE?dot(onOf(p.uid)):'')+'<span class="ns-'+lookOf(p).ns+'">'+esc(p.tag)+'</span>'+(mine(p.uid)?'<small> you</small>':'')+unB(p)+'</b>'+admB(p,1)+placeB(p)+'</button></li>').join('')+'</ol>':'<p class="ap-none">Nobody here yet.</p>');
     if(list.length)loadOnline(list.map(p=>p.uid));
+    loadOnl();
   }catch(e){if(my!==plBusy)return;el.innerHTML='<p class="ap-none">Couldn\'t load players.</p><button class="chip" type="button" data-pretry>Try again</button>'}
 }
-$('#apList').addEventListener('click',e=>{if(e.target.closest('[data-pretry]')){bust('xp');loadPlayers()}});
+$('#apList').addEventListener('click',e=>{if(e.target.closest('[data-pretry]')){bust('xp');loadPlayers()}if(e.target.closest('[data-onall]')){onlAll=true;paintOnline()}});
 if(window.IntersectionObserver){const io3=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io3.disconnect();loadPlayers()}},{rootMargin:'120px 0px'});io3.observe($('#players'))}else loadPlayers();
 
 /* tap a player: their card pops up like a die-cut sticker */

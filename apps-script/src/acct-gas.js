@@ -113,6 +113,7 @@
     get: function (game, room) { return q('social', game || '', room || ''); },
     ping: function (game, room) { return q('ping', game || '', room || ''); },
     online: function (uids) { return q('onlineNow', (uids || []).map(String)); },
+    everyone: function () { return q('onlineList'); },
     add: function (who) { return q('friendAdd', String(who || '')); },
     accept: function (uid) { return q('friendAccept', String(uid || '')); },
     drop: function (uid) { return q('friendDrop', String(uid || '')); },
