@@ -2397,7 +2397,7 @@ function citySync(){
   try{const w=fr.contentWindow;if(w&&w.cityPause)w.cityPause(!show)}catch(e){}
 }
 function cityLoad(fr){
-  if(window.COVE_GAS)return COVE_GAS.load({src:'games/city/index.html'}).catch(()=>COVE_GAS.ptPack('c0ve-city','')).then(h=>{fr.removeAttribute('src');fr.srcdoc=h},()=>{toast({a:'C0VE City couldn\'t load',b:'Classic view is on'});store.set(CITY_K,'0');cityLoaded=false;citySync()});
+  if(window.COVE_GAS)return COVE_GAS.load({src:'games/city/index.html'}).catch(e1=>COVE_GAS.ptPack('c0ve-city','').catch(e2=>{throw new Error([e1,e2].map(e=>String(e&&e.message||e).slice(0,70)).join(' / '))})).then(h=>{fr.removeAttribute('src');fr.srcdoc=h},e=>{toast({a:'C0VE City couldn\'t load',b:'Tell an admin: '+esc(String(e&&e.message||e))});store.set(CITY_K,'0');cityLoaded=false;citySync()});
   fr.src='city/index.html';return Promise.resolve();
 }
 addEventListener('resize',()=>{if(cityOn)citySync()});
