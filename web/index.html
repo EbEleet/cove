@@ -70,8 +70,10 @@
 </div></div></section>
 <section class="band" id="index" aria-labelledby="gamesH"><div class="wrap">
   <h2 class="vh" id="gamesH" tabindex="-1">Games</h2>
+  <p class="city-try" id="cityTry" hidden><button type="button" class="chip" data-city="on">Open C0VE City</button><span>Pre-release. Walk around Cove Square and pick a game.</span></p>
   <ul id="list" class="grid"></ul>
 </div></section>
+<section id="cityBox" hidden aria-label="C0VE City"><iframe id="cityFrame" title="C0VE City"></iframe></section>
 </div>
 
 <div class="tab" id="t-online" data-tab="online" hidden>
@@ -597,6 +599,53 @@ document.addEventListener('click',e=>{
     t.classList.remove('jumped');void t.offsetWidth;t.classList.add('jumped');
   }
 });
+
+/* ---------- C0VE City: the Games tab as a city you walk around (admins only while it's being built) ----------
+   The city is its own page (web/city/index.html, built by tools/build_city.py) in an iframe over the Games tab.
+   It talks to the hub through window.COVE_CITY below. 'cove-city-on' remembers the switch on this device. */
+const CITY_K='cove-city-on';
+let cityOn=false,cityLoaded=false;
+function citySync(){
+  const box=$('#cityBox'),fr=$('#cityFrame'),tryB=$('#cityTry');if(!box)return;
+  const want=store.get(CITY_K)==='1';
+  if(want&&!cityLoaded){cityLoaded=true;cityLoad(fr)}
+  cityOn=want;
+  box.hidden=!cityOn;if(tryB)tryB.hidden=cityOn;
+  const show=cityOn&&TAB==='games';
+  document.body.classList.toggle('city-games',show);
+  if(show){const top=$('.top'),r=top?top.getBoundingClientRect():null;document.body.style.setProperty('--cityTop',(r?Math.max(0,r.bottom):72)+'px')}
+  try{const w=fr.contentWindow;if(w&&w.cityPause)w.cityPause(!show)}catch(e){}
+}
+function cityLoad(fr){
+  if(window.COVE_GAS)return COVE_GAS.load({src:'games/city/index.html'}).then(h=>{fr.removeAttribute('src');fr.srcdoc=h},()=>{toast({a:'C0VE City couldn\'t load',b:'Classic view is on'});store.set(CITY_K,'0');cityLoaded=false;citySync()});
+  fr.src='city/index.html';return Promise.resolve();
+}
+addEventListener('resize',()=>{if(cityOn)citySync()});
+setTimeout(()=>{try{citySync()}catch(e){}},0);
+addEventListener('cove:auth',()=>setTimeout(()=>{try{citySync()}catch(e){}},0));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-city]');if(!b)return;AU.tick();store.set(CITY_K,b.dataset.city==='on'?'1':'0');citySync()});
+const cityFeedLine=x=>{const w=x.tag||'Someone',g=gTitle(x.g)||'';return x.k==='race'?w+' took the record on '+rcTrack(x.tr).name+' in PolyTrack':x.k==='top'?w+' took #1 in '+g:x.k==='lv'?w+' hit LV '+x.v:x.k==='join'?w+' joined C0VE':null};
+window.COVE_CITY={
+  games(){const pool=GAMES.filter(g=>g.src&&g.status==='released');return pool.filter(g=>g.top).concat(pool.filter(g=>!g.top)).map(g=>({code:g.code,title:g.title,genre:g.genre,text:g.text,motif:g.motif,unit:g.unit||'',shot:g.shot?new URL(g.shot,location.href).href:null}))},
+  me(){const L=lvl(PR.xp),k=PR.kit;return{tag:PR.tag||(ACCT.user&&ACCT.user.uname)||'',lv:L.L,have:L.have,need:L.need,xp:PR.xp,coins:coins(),icon:PR.av,c1:k.c1,c2:k.c2,signedIn:!!ACCT.user}},
+  icon(n,c1,c2){return cubeSvg(n).replace('<svg class="cube"','<svg xmlns="http://www.w3.org/2000/svg" class="cube"').split('var(--k1)').join(c1||'#f0ead4').split('var(--k2)').join(c2||'#e2832f')},
+  open(code){openGame(code)},
+  nav(t){if(SWAP.to!==t&&fxOK(t))swapFx(t,()=>nav(t));else nav(t)},
+  shop(k){if(AISLES.some(a=>a[0]===k))aisle=k;this.nav('shop');try{renderShop()}catch(e){}},
+  gotd(){return gotdCode()},
+  best(code){const b=PR.best[code];if(!b)return null;const g=GAMES.find(x=>x.code===code),v=code===KRILL?b.depth:b.score;return v?{v:num(v),unit:code===KRILL?'m':(g&&g.unit)||''}:null},
+  fame(){if(!window.COVE_ACCT||!COVE_ACCT.board||!ACCT.user)return Promise.resolve([]);return champsData().then(d=>d.map((x,i)=>{const t=x.top&&x.top[0];if(!t)return null;const a=avDec(t.av||0);return{what:x.what,tag:t.tag||t.un||'',v:t.v!=null?num(t.v):null,unit:CHAMPS[i][2]||'',icon:a.i,c1:a.c1,c2:a.c2}})).catch(()=>[])},
+  feed(){if(!ACCT.user||!window.COVE_ACCT||!COVE_ACCT.feed)return Promise.resolve([]);return memo('feed',30e3,()=>COVE_ACCT.feed()).then(f=>(f||[]).map(x=>{const t=cityFeedLine(x);return t?{id:x.k+'|'+x.t+'|'+(x.uid||x.tag||''),text:t,short:t}:null}).filter(Boolean)).catch(()=>[])},
+  flag(k,v){k=String(k).slice(0,40);if(v===undefined)return PR.gotm.includes(k);const has=PR.gotm.includes(k);if(v&&!has)PR.gotm.push(k);if(!v&&has)PR.gotm=PR.gotm.filter(x=>x!==k);saveP();return !!v},
+  xp(n){addXP(Math.min(20,Math.max(0,n|0)));saveP()},
+  coins(n){PR.cb=(PR.cb||0)+Math.min(100,Math.max(0,n|0));saveP()},
+  signin(){showGate()},
+  classic(){store.set(CITY_K,'0');citySync();toast({a:'Classic view',b:'Open C0VE City again from the top of the Games tab'})},
+  sound(){return AU.on},
+  soundOn(){if(!AU.on){const b=document.querySelector('[data-snd]');if(b)b.click()}},
+  music(){return !!MUS.src},
+  playing(){return !player.hidden||TAB!=='games'||!cityOn}
+};
 
 /* ---------- player profile: tag, icon, levels, stickers, school-day streak, personal bests ----------
    Saved in this browser only (localStorage). Games report finished runs to the hub with
@@ -1184,7 +1233,7 @@ async function setAccount(user){
   const changed=afterSwap();
   if(changed||!cloud)saveP();
   signingUp=false;fameAuth();
-  COVE_ACCT.isAdmin(user.uid).then(a=>{if(ACCT.user===user){$('#newsEdit').hidden=!a;ACCT.admin=!!a;if(a&&fSeen)loadFame();renderAdm();if(!a&&PR.tag&&reservedTag(PR.tag)){PR.tag=user.uname.slice(0,12);saveP();renderProfile()}}});
+  COVE_ACCT.isAdmin(user.uid).then(a=>{if(ACCT.user===user){$('#newsEdit').hidden=!a;ACCT.admin=!!a;try{citySync()}catch(e){}if(a&&fSeen)loadFame();renderAdm();if(!a&&PR.tag&&reservedTag(PR.tag)){PR.tag=user.uname.slice(0,12);saveP();renderProfile()}}});
 }
 const fmtWhen=d=>d?d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'just now';
 function renderAcct(){
@@ -1759,6 +1808,7 @@ function go(t){
   if(t==='about')aboutIn();
   if(t==='boards')boardsIn();
   if(t==='online'||t==='profile')try{socLoad(true)}catch(e){}
+  try{citySync()}catch(e){}
   return was!==t;
 }
 /* the multiplayer buttons show how many rooms are open right now */

@@ -28,11 +28,12 @@ var FILES = {
   'chess': 'web/games/chess/index.html',
   'arena': 'web/games/arena/index.html',
   'worldguessr': 'web/games/worldguessr/index.html',
+  'city': 'web/city/index.html',                         /* C0VE City (tools/build_city.py): the Games tab as a city */
   'music': 'web/music/cove-theme.ogg',
   'tape': 'web/tape.txt',                                /* the inside jokes on the opening's caution tape */
   'polytrack': PT_DIR + 'page.cove'
 };
-var GAME_FILES = ['krillion', 'hold-the-lagoon', 'levels', 'puffer-party', 'bombparty', 'polytrack', 'aura', 'chess', 'arena', 'worldguessr'];
+var GAME_FILES = ['krillion', 'hold-the-lagoon', 'levels', 'puffer-party', 'bombparty', 'polytrack', 'aura', 'chess', 'arena', 'worldguessr', 'city'];
 var SITE_CACHE_SECS = 600;   /* pushes show up within about 10 minutes (run clearSiteCache to see them now) */
 var BOARD_CACHE_SECS = 60;
 var DATA_FOLDER = 'C0VE data', SITE_FOLDER = 'C0VE site';
