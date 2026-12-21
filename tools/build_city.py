@@ -44,6 +44,8 @@ html = page()
 out = os.path.join(CITY, 'index.html')
 open(out, 'w', encoding='utf-8').write(html)
 print('wrote', out, len(html) // 1024, 'KB')
+# a second copy where getPtPack can find it: Code.gs versions from before the city can only hand out files from this folder
+open(os.path.join(ROOT, 'apps-script', 'site', 'polytrack', 'c0ve-city.cove'), 'w', encoding='utf-8').write(html)
 
 if '--preview' in sys.argv:
     d = sys.argv[sys.argv.index('--preview') + 1]

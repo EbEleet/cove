@@ -233,7 +233,7 @@ def main():
 
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):
-        if f.endswith('.cove'):
+        if f.endswith('.cove') and f != 'c0ve-city.cove':   # C0VE City's copy lives here too (build_city.py)
             os.remove(os.path.join(OUT, f))
     meta, lazy = [], {}
     for n, c, is_core in packs:
