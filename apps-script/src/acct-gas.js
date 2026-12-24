@@ -121,7 +121,8 @@
     podCreate: function (name, open) { return q('podCreate', String(name || ''), !!open); },
     podJoin: function (id) { return q('podJoin', String(id || '')); },
     podLeave: function () { return q('podLeave'); },
-    podSet: function (o) { return q('podSet', plain(o)); }
+    podSet: function (o) { return q('podSet', plain(o)); },
+    down: function (g) { return q('downSet', String(g || '')); }
   };
   /* inbox, live feed, likes and admin tools */
   api.msg = {
@@ -153,6 +154,8 @@
     cancel: function (id) { return q('compCancel', String(id)); },
     result: function (id, code, r) { return q('compResult', String(id), String(code), r); },
     list: function () { return q('compList'); },
+    home: function () { return q('compHome'); },
+    call: function (id, who) { return q('compCall', String(id), String(who || '')); },
     hall: function () { return q('compHall'); },
     get: function (id) { return q('compGet', String(id)); },
     awards: function (uid) { return q('awardsOf', String(uid || '')); },

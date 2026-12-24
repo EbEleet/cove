@@ -59,12 +59,72 @@ const RXST=[
 ['Real','<text x="32" y="40" text-anchor="middle" class="stx" style="font-size:25px">REAL</text>','#16877f']];
 const rxs=(n,cls)=>{const s=RXST[n];if(!s)return'';return '<svg class="rxs'+(cls?' '+cls:'')+'" viewBox="0 0 64 64" aria-hidden="true"><path d="M9 7Q32 1 55 7 62 30 57 55 33 63 8 57 1 32 9 7z" fill="#fff"/><path d="M12.500 10.500Q32 5.500 51.500 10.500 57.500 31 53.500 52 33 58.500 11.500 53.500 5.500 32 12.500 10.500z" fill="'+s[2]+'"/>'+s[1]+'</svg>'};
 
+/* ================= places =================
+   The sky behind Social and Compete follows your clock. Every chat has a spot of its own (the roof for everyone, a stoop for two, the
+   basement for a pod, a platform for a tourney) and the people in it stand around there as their cubes. */
+const skyNow=()=>{const d=new Date(),h=d.getHours()+d.getMinutes()/60,w=[10,11,0,1].includes(d.getMonth()),a=w?7:6,z=w?16.8:19.6;return h<a-1||h>z+1.4?'nt':h<a+.9?'dn':h>z-1.5?'gd':'dy'};
+function skyline(seed,W,H,lo,hi,lit){
+  let x=-10,i=0,p='M-10 '+H,l='';const r=()=>(hashStr(seed+':'+i++)%997)/997,f=n=>Math.round(n);
+  while(x<W+10){const bw=f(28+r()*54),y=f(H-lo-r()*(hi-lo)),t=r();p+='V'+y;if(t<.2)p+='h6v-7h3v-12l8-7 8 7v12h3v7';else if(t<.36)p+='h'+f(bw/2)+'v-17h2v17';else if(t<.55)p+='h5v-7h'+f(bw/3)+'v7';p+='H'+(x+bw);
+    for(let c=x+6;c<x+bw-7;c+=9)for(let q=y+9;q<H-6;q+=13)if(r()<lit)l+='M'+c+' '+q+'h4v6h-4z';x+=bw}
+  return[p+'V'+H+'z',l];
+}
+let SKYH='';
+function skyPut(){
+  if(!SKYH){const a=skyline('far',1600,230,60,170,.16),b=skyline('near',1600,230,24,104,.24);SKYH='<i class="orb"></i><svg viewBox="0 0 1600 230" preserveAspectRatio="xMidYMax slice"><path class="sk-f" d="'+a[0]+'"/><path class="sk-l" d="'+a[1]+'" opacity=".5"/><path class="sk-n" d="'+b[0]+'"/><path class="sk-l" d="'+b[1]+'"/></svg>'}
+  $$('.sky').forEach(e=>{if(!e.firstChild)e.innerHTML=SKYH;const c='sky k-'+skyNow();if(e.className!==c)e.className=c});
+}
+const bulbs=(x0,x1,y,n)=>{const w=(x1-x0)/n;let s='',b='';for(let i=0;i<n;i++){const x=x0+i*w;s+='M'+x+' '+y+'q'+w/2+' 22 '+w+' 0';for(let k=1;k<4;k++){const q=k/4;b+='<circle cx="'+(x+q*w).toFixed(0)+'" cy="'+(y+44*q*(1-q)+4).toFixed(0)+'" r="3.4"/>'}}return'<path d="'+s+'" fill="none" stroke="#17120e" stroke-width="1.6"/><g class="blb">'+b+'</g>'};
+const SCN=(()=>{const v=(k,a)=>'<svg class="scn-v" viewBox="0 0 1200 130" preserveAspectRatio="x'+(k==='roof'?'Max':'Mid')+'YMax slice" aria-hidden="true">'+a+'</svg>',br='M0 104H1200M0 113H1200M0 122H1200'+Array.from({length:40},(_,i)=>'M'+(i*30+8)+' 95v9M'+(i*30+23)+' 104v9M'+(i*30+8)+' 113v9M'+(i*30+23)+' 122v9').join('');return{
+  roof:v('roof','<g fill="#221d18"><path d="M1112 24l32-20 32 20v5h-64z"/><path d="M1116 31h56v34h-56z"/><path d="M1121 65l-6 25h5l6-25zM1161 65l6 25h5l-6-25zM1140 65h5v25h-5z"/><path d="M958 44h74v46h-74z"/><path d="M952 38h86v7h-86z"/></g><path d="M978 54h30v36h-30z" fill="#6e4a2a"/><circle cx="1002" cy="74" r="2.500" fill="#e2b13c"/><path d="M880 90V62m-9-6q9 13 20 4" stroke="#221d18" stroke-width="4" fill="none"/>'+bulbs(300,1120,8,6)+'<path d="M0 94h1200v36H0z" fill="#6b392d"/><path d="'+br+'" stroke="rgba(0,0,0,.22)" stroke-width="1.500"/><path d="M0 86h1200v9H0z" fill="#b9ab8d"/><path d="M0 95h1200v3H0z" fill="rgba(0,0,0,.35)"/>'),
+  stoop:v('stoop','<path d="M0 0h1200v130H0z" fill="#7d4f3c"/><path d="M0 30H1200M0 60H1200M0 90H1200M90 0v30M330 0v30M870 0v30M1110 0v30M210 30v30M990 30v30M90 60v30M330 60v30M870 60v30M1110 60v30" stroke="rgba(40,14,8,.4)" stroke-width="2"/><g fill="#efe4cd"><path d="M226 14h64v60h-64zM910 14h64v60h-64z"/></g><path d="M232 20h52v48h-52zM916 20h52v48h-52z" fill="#f3b95d"/><path d="M218 74h80v7h-80zM902 74h80v7h-80z" fill="#a36f58"/><path d="M400 90h400v40H400z" fill="#9b6850"/><path d="M380 104h440v26H380z" fill="#a9755c"/><path d="M356 118h488v12H356z" fill="#b8846a"/><path d="M400 90h400v4H400zM380 104h440v4H380zM356 118h488v4H356z" fill="#d3a58a"/><path d="M392 44v60M808 44v60M372 58v60M828 58v60" stroke="#17120e" stroke-width="4"/><path d="M386 44h-20v16M814 44h20v16" stroke="#17120e" stroke-width="5" fill="none"/>'),
+  base:v('base','<path d="M0 0h1200v130H0z" fill="#3b3e3f"/><path d="M0 44H1200M0 88H1200M150 0v44M450 0v44M750 0v44M1050 0v44M300 44v44M600 44v44M900 44v44" stroke="rgba(0,0,0,.3)" stroke-width="2"/><path d="M0 12h1200M860 12v80" stroke="#8a5a34" stroke-width="9"/><path d="M0 24h1200" stroke="#6d7478" stroke-width="5"/><path d="M600 0v22" stroke="#17120e" stroke-width="2"/><circle class="blb" cx="600" cy="28" r="8"/><path d="M0 112h1200v18H0z" fill="#25211c"/><path d="M300 72q0-14 14-14h572q14 0 14 14v46H300z" fill="#4f3a6b"/><path d="M280 82q0-10 11-10t11 10v36h-22zM898 82q0-10 11-10t11 10v36h-22z" fill="#64498a"/><path d="M302 92h596v20H302z" fill="#64498a"/><path d="M500 92v20M700 92v20" stroke="#3b2a52" stroke-width="3"/><g transform="translate(958 80)"><path d="M0 0h64v34H0z" fill="#17120e"/><circle cx="16" cy="18" r="10" fill="#8f897b"/><circle cx="48" cy="18" r="10" fill="#8f897b"/><path d="M8 0q24-18 48 0" stroke="#17120e" stroke-width="4" fill="none"/></g>'),
+  plat:v('plat','<path d="M0 0h1200v130H0z" fill="#dcd6c4"/><path d="M0 20H1200M0 40H1200M0 60H1200M0 80H1200'+Array.from({length:24},(_,i)=>'M'+(i*50)+' 0v20M'+(i*50+25)+' 20v20M'+(i*50)+' 40v20M'+(i*50+25)+' 60v20').join('')+'" stroke="#b9b29c" stroke-width="2"/><path d="M0 26h1200v13H0z" fill="#2b62c4"/><path d="M0 26h1200M0 39h1200" stroke="#e9b90c" stroke-width="3"/><g fill="#2f5a45"><path d="M330 0h26v92h-26zM846 0h26v92h-26z"/><path d="M322 84h42v8h-42zM838 84h42v8h-42z"/></g><path d="M0 90h1200v12H0z" fill="#8f8a7d"/><path d="M0 102h1200v9H0z" fill="#e9b90c"/><path d="M0 111h1200v19H0z" fill="#1b1916"/><path d="M0 125h1200" stroke="#6d7478" stroke-width="3"/>')}})();
+const spotOf=k=>k==='all'?'roof':k==='pod'?'base':k.startsWith('t:')?'plat':'stoop';
+/* who's standing there. Everyone's order stays put while the chat is open, so nobody jumps around */
+function scnWho(k){
+  const me=myUid(),mine1={uid:me,tag:PR.tag||ACCT.user.uname,on:1},t=k.startsWith('t:')?(cpD&&cpD.id===k.slice(2)?cpD:(CPS||[]).find(c=>c.id===k.slice(2))):null;
+  if(isDM(k)){const p=PEOPLE.get(k)||{};return[mine1,{uid:k,tag:p.tag||'Friend',av:p.av,on:onOf(k)||p.on}]}
+  let L=k==='pod'?(SOC&&SOC.pod?SOC.pod.m.map(x=>({uid:x.uid,tag:x.tag,av:x.av,on:onOf(x.uid)||isOnF(x.uid)})):[]):t?(t.p?Object.entries(t.p).map(([u,x])=>({uid:u,tag:x[0],av:x[1],on:onOf(u)})):(t.pv||[]).map(x=>({uid:x[0],tag:x[1],av:x[2],on:onOf(x[0])}))):(ONL?ONL.list.map(x=>({uid:x.uid,tag:x.tag,av:x.av,on:1})):[]);
+  L=L.filter(x=>!isBl(x.uid));if(k==='all'&&!L.some(x=>x.uid===me))L.unshift(mine1);
+  if(CH.ordK!==k){CH.ordK=k;const r=[...new Set(cOf(k).m.slice(-30).reverse().map(m=>m.u))];CH.ord=L.map(x=>x.uid).sort((a,b)=>(b===me)-(a===me)||((r.indexOf(a)+99)%99)-((r.indexOf(b)+99)%99))}
+  L.forEach(x=>{if(!CH.ord.includes(x.uid))CH.ord.push(x.uid)});return L.sort((a,b)=>CH.ord.indexOf(a.uid)-CH.ord.indexOf(b.uid));
+}
+const isOnF=u=>!!(SOC&&SOC.friends.some(f=>f.uid===u&&f.on));
+const cuHTML=(x,cls)=>'<li class="cu'+(x.on?'':' off')+(cls?' '+cls:'')+'" data-cu="'+esc(x.uid)+'"><button type="button" data-peek="'+esc(x.uid)+'" aria-label="'+esc(x.tag)+(x.on?'':', offline')+'"><span class="ap-av" aria-hidden="true">'+avOf(x.uid,x.av)+'</span><b aria-hidden="true">'+esc(x.tag)+'</b></button></li>';
+function scnPaint(){
+  if(!CH.open||!ACCT.user)return;const k=CH.open;
+  $$('.scn-p').forEach(u=>{const all=scnWho(k),n=Math.max(2,Math.floor((u.clientWidth||500)/(isDM(k)?1:50))),L=all.slice(0,n);
+    L.forEach(x=>{if(!PEOPLE.has(x.uid))PEOPLE.set(x.uid,{uid:x.uid,tag:x.tag,av:x.av})});
+    let h;if(isDM(k)){const r=DMH.get(k);h=cuHTML(L[0],'l')+'<li class="scb"><b>'+(r?r[0]:0)+'</b><i>to</i><b>'+(r?r[1]:0)+'</b><small>'+(r&&r[0]+r[1]?esc(r[2]):'No games yet')+'</small></li>'+(L[1]?cuHTML(L[1],'r'):'')}
+    else h=L.map(x=>cuHTML(x)).join('')+(all.length>L.length?'<li class="cu-m">+'+(all.length-L.length)+'</li>':'');
+    if(u.dataset.h!==h){u.dataset.h=h;u.innerHTML=h}});
+}
+/* what someone just said pops up over their cube */
+function scnSay(uid,t){$$('.cu[data-cu="'+uid+'"]').forEach(c=>{const o=c.querySelector('.cu-s');if(o)o.remove();c.classList.remove('hop');void c.offsetWidth;c.classList.add('hop');const i=document.createElement('i');i.className='cu-s';i.textContent=t.length>30?t.slice(0,29)+'…':t;c.append(i);const L=c.parentNode.getBoundingClientRect(),b=c.getBoundingClientRect();if(b.left-L.left<70)i.classList.add('le');else if(L.right-b.right<70)i.classList.add('ri');setTimeout(()=>i.remove(),5200)})}
+/* you against one friend: [your wins, theirs, the games] */
+const DMH=new Map();
+async function dmhLoad(uid){if(!COVE_ACCT.duel)return;try{const r=await memo('h2h|'+uid,30e3,()=>COVE_ACCT.duel.h2h(uid)),g=Object.entries(r||{}).sort((a,b)=>b[1][0]+b[1][1]-a[1][0]-a[1][1]);let w=0,l=0;g.forEach(([,v])=>{w+=v[0];l+=v[1]});DMH.set(uid,[w,l,g.slice(0,2).map(([c,v])=>gTitle(c)+' '+v[0]+'-'+v[1]).join(', ')]);scnPaint()}catch(e){}}
+
+/* ================= down to play: for 45 minutes everyone can see you want a game, and anybody may challenge you ================= */
+const DN=()=>{try{const d=JSON.parse(store.get('cove-down')||'null');return d&&d.till>Date.now()&&d.u===myUid()?d:null}catch(e){return null}};
+const dnName=g=>g==='any'?'anything':gTitle(g);
+const dnTag=p=>p&&p.dn&&!mine(p.uid)?'<em class="dn-t">'+(p.dn==='any'?'Down to play':'Down for '+esc(dnName(p.dn)))+'</em>':'';
+function dnPaint(){
+  const el=$('#dnBox');if(!el)return;if(!chatOK()){el.innerHTML='';return}if(el.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')return;const d=DN(),left=d?Math.max(1,Math.ceil((d.till-Date.now())/60000)):0;
+  const h=d?'<p><b>You\'re down for '+esc(dnName(d.g))+'</b><small>Everyone can see it for '+left+' more min</small></p><button class="chip sm" type="button" data-dnoff>Stop</button>':'<label for="dnSel">Down to play?</label><select id="dnSel"><option value="">Not right now</option><option value="any">Yes, anything</option>'+Object.keys(LIVE_G).filter(chGame).map(c=>'<option value="'+c+'">Yes, '+esc(gTitle(c))+'</option>').join('')+'</select>';
+  if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h;el.classList.toggle('on',!!d)}
+}
+async function dnSet(g){try{const r=await COVE_ACCT.social.down(g);store.set('cove-down',r&&r.g?JSON.stringify({g:r.g,till:Date.now()+r.left*1000,u:myUid()}):'');AU.tick();MEMO.delete('onl');if(r&&r.g)toast({a:'You\'re down for '+dnName(r.g),b:'Anyone can challenge you for the next 45 minutes'})}catch(e){toast({a:/cove-fn|not a function/.test(String(e))?'This needs the newest C0VE script':'That didn\'t work. Try again'})}const el=$('#dnBox');if(el)el.dataset.h='';if(document.activeElement&&document.activeElement.id==='dnSel')document.activeElement.blur();dnPaint()}
+document.addEventListener('change',e=>{if(e.target.id==='dnSel')dnSet(e.target.value)});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-dnoff],[data-dnp]');if(!b)return;if(!b.dataset.dnp){dnSet('');return}const[u,g]=b.dataset.dnp.split('|');if(g==='any'){duelDlg(u);return}b.disabled=true;try{await duelSendNow(u,g,{bo:1})}catch(x){toast({a:duelErr(x)})}b.disabled=false});
+
 /* ================= chat =================
    CH.open is the chat on screen: 'all' (everyone), a friend's id, 'pod' or 't:<tourney>'. One small request carries everything new. */
-const CH={open:null,box:false,c:{},ix:{},an:0,pod:null,duels:[],tm:[],out:0,busy:0,t:0,seen:+store.get('cove-chat-all')||0,first:true,known:new Set(),err:'',draft:{},re:null,ty:0,tray:0,share:''};
+const CH={open:null,box:false,c:{},ix:{},an:0,pod:null,duels:[],tm:[],out:0,busy:0,t:0,seen:+store.get('cove-chat-all')||0,first:true,known:new Set(),err:'',draft:{},re:null,ty:0,tray:0,share:'',nf:0,ord:[],ordK:'',feed:[]};
 const cOf=k=>CH.c[k]||(CH.c[k]={m:[],n:-1,d:0,e:0});
 const chatOK=()=>!!(ACCT.user&&fameOn()&&window.COVE_ACCT&&COVE_ACCT.chat);
-const chatOn=()=>CH.open&&(TAB==='social'||CH.box)&&!document.hidden;
+const chatOn=()=>CH.open&&(TAB==='social'||CH.box||TAB==='compete'&&!!$('#cpChat'))&&!document.hidden;
 const myUid=()=>ACCT.user&&ACCT.user.uid;
 const isDM=k=>!!k&&k!=='all'&&k!=='pod'&&!k.startsWith('t:');
 const setNow=()=>SOC&&SOC.set||{dm:1,ch:'friends',hide:0,bl:[]};
@@ -82,13 +142,13 @@ async function chatTick(now){
     const o={};if(op&&quick){const c=cOf(op);o.k=op;o.i=c.n;o.d=c.d;o.e=c.e;o.seen=1;if(isDM(op)&&Date.now()-CH.ty<5000)o.ty=1}
     const r=await COVE_ACCT.chat.sync(o);if(myUid()!==uid)return;const c=r.c;
     if(c&&c.err){if(CH.open===c.k&&/notfriend|nopod|notin/.test(c.err)){CH.open=null;chPaint()}}
-    else if(c){chMerge(cOf(c.k),c);if(c.k==='all'&&CH.open==='all'){CH.seen=c.n;store.set('cove-chat-all',String(c.n))}}
+    else if(c){const had=cOf(c.k).n;chMerge(cOf(c.k),c);if(had>=0&&CH.open===c.k)(c.m||[]).forEach(m=>{if(m.i>had&&m.u!==uid)scnSay(m.u,m.s||(m.k&&m.k.k==='stk'?'':'Look at this'))});if(c.k==='all'&&quick)chFeed();if(c.k==='all'&&CH.open==='all'){CH.seen=c.n;store.set('cove-chat-all',String(c.n))}}
     if(r.an!=null)CH.an=r.an;CH.pod=r.pod||null;if(CH.open==='pod'&&CH.pod&&quick)store.set('cove-chat-pod',CH.pod.name+'|'+CH.pod.n);
     const was=CH.ix;CH.ix=r.ix||{};CH.out=r.out||0;
     /* a friend wrote while their chat isn't on screen */
     if(!CH.first)Object.entries(CH.ix).forEach(([u,x])=>{const o=was[u];if(x.by!==uid&&x.i>x.r&&(!o||x.i>o.i)&&!(CH.open===u&&chatOn())&&isFriend(u)){const p=PEOPLE.get(u)||{};toast({i:'tag',p:1,a:(p.tag||'A friend')+' sent you a message',b:x.s});SFX.knock()}});
     duelsGot(r.ch||[]);tmGot(r.tm||[]);CH.first=false;
-    if(c)chPaintMsgs();chPaintList();chBadge();
+    if(c)chPaintMsgs();chPaintList();scnPaint();chBadge();
   }catch(e){}finally{CH.busy=0;if(now===2)chatTick()}
 }
 function chMerge(c,r){
@@ -101,34 +161,42 @@ function chBadge(){
   const t=$('#tabSocial');if(t)t.setAttribute('aria-label',n?'Social, '+n+' new':'Social');
   const b=$('#chatBtn');if(b){b.hidden=TAB==='social'||!ACCT.user||CH.box;b.classList.toggle('pub',CH.an>CH.seen)}
 }
-function openChat(k){if(!chatOK()){showGate();return}CH.open=k;CH.err='';CH.re=null;CH.tray=0;CH.share='';if(TAB!=='social')CH.box=true;chPaint();chatTick();setTimeout(()=>{const i=$('.ch-in:not([hidden]) input');if(i&&innerWidth>700)i.focus();if(TAB==='social'&&innerWidth<=900){const m=$('#chMain');if(m)m.scrollIntoView({block:'start'})}},50)}
+/* where the new messages start: everything after the last one you'd seen */
+const nfOf=k=>k==='all'?CH.seen:k==='pod'?podSeen():isDM(k)?(CH.ix[k]||{}).r||0:0;
+function openChat(k){if(!chatOK()){showGate();return}CH.nf=nfOf(k);CH.open=k;CH.err='';CH.re=null;CH.tray=0;CH.share='';if(TAB!=='social')CH.box=true;chPaint();chatTick();setTimeout(()=>{const i=$('.ch-in:not([hidden]) input');if(i&&innerWidth>700)i.focus();if(TAB==='social'&&innerWidth<=900){const m=$('#chMain');if(m)m.scrollIntoView({block:'start'})}},50)}
 /* the same chat is drawn on the Social tab and in the little window */
-const chMounts=()=>[TAB==='social'?$('#chMain'):null,CH.box?$('#chatBox'):null].filter(Boolean);
-function chPaint(){
+const chMounts=()=>[TAB==='social'?$('#chMain'):null,TAB==='compete'&&!CH.box?$('#cpChat'):null,CH.box?$('#chatBox'):null].filter(Boolean);
+function chPaint(){const cc=$('#cpChat');if(cc)cc.style.visibility=CH.box?'hidden':'';
   const bx=$('#chatBox');if(bx)bx.hidden=!CH.box;
   document.body.classList.toggle('ch-has',!!CH.open);
   if(CH.box&&bx)bx.innerHTML='<header class="cb-h">'+(CH.open?'<button class="cb-b" type="button" data-chback aria-label="All chats">&lsaquo;</button>':'')+'<b>'+(CH.open?esc(cName(CH.open)):'Chats')+'</b><button class="cb-b" type="button" data-chfull title="Open the Social tab" aria-label="Open the Social tab"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3H3v5M12 17h5v-5M3 3l6 6m8 8-6-6" fill="none" stroke="currentColor" stroke-width="2.200"/></svg></button><button class="cb-b" type="button" data-chx2 aria-label="Close chat">&times;</button></header><div class="cb-body"></div>';
   chPaintList();
-  chMounts().forEach(el=>{const b=el.id==='chatBox'?el.querySelector('.cb-body'):el;if(!b)return;if(!CH.open){if(el.id==='chMain')b.innerHTML='<div class="ch-empty"><p>'+(ACCT.user?'Pick a chat on the left.':'Sign in to chat with your friends.')+'</p>'+(ACCT.user?'':'<button class="btn sm" type="button" data-gate>Sign in or create account</button>')+'</div>';return}b.innerHTML=chHTML(el.id==='chatBox')});
-  chPaintMsgs(true);chBadge();
+  chMounts().forEach(el=>{const b=el.id==='chatBox'?el.querySelector('.cb-body'):el;if(!b)return;if(!CH.open){if(el.id==='chMain')b.innerHTML=ACCT.user?'<div class="ch-empty"><p>Pick a window to talk to someone.</p></div>':'<header class="scn s-roof">'+SCN.roof+'</header><div class="ch-empty so-out"><h3>Get on the roof</h3><p>With a free account you can chat, add friends, call people out for a 1v1 and start a pod with your crew.</p><button class="btn" type="button" data-gate>Sign in or create account</button></div>';return}b.innerHTML=chHTML(el.id==='chatBox')});
+  if(CH.open&&isDM(CH.open)&&ACCT.user)dmhLoad(CH.open);if(CH.open==='all')chFeed();
+  scnPaint();chPaintMsgs(true);chBadge();
 }
 const CHAT_I='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4.500h18v12H11l-5 4v-4H3z" fill="currentColor"/></svg>',POD_I='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4a3.500 3.500 0 1 1 0 7 3.500 3.500 0 0 1 0-7zm8 1a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM2 19c0-4 3-6.500 6-6.500s6 2.500 6 6.500zm13.500 0c0-2.300-.8-4.300-2-5.700 3.800-1.600 8.500.700 8.500 5.700z" fill="currentColor"/></svg>',CUP_I='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+AWI[1]+'" fill="currentColor"/></svg>';
 function chHTML(mini){
-  const k=CH.open,dm=isDM(k),p=dm?PEOPLE.get(k)||{}:{},on=dm&&(onOf(k)||(SOC&&SOC.friends.find(f=>f.uid===k)||{}).on),at=on&&atOf(k);
-  const rules=store.get('cove-chat-rules')!=='1';
-  return (mini?'':'<header class="ch-h">'+(!dm?'<span class="ch-pub" aria-hidden="true">'+(k==='all'?CHAT_I:k==='pod'?POD_I:CUP_I)+'</span><div><h3>'+esc(cName(k))+'</h3><small>'+(k==='all'?'The whole site can read this':k==='pod'?'Only your pod':'Everyone in this tourney')+'</small></div>':'<button class="ch-who" type="button" data-peek="'+esc(k)+'"><span class="ap-av" aria-hidden="true">'+avIco(p.av)+'</span><span><h3>'+esc(p.tag||'Friend')+'</h3><small>'+(at?at.g==='CITY'?'In C0VE City':'Playing '+esc(gTitle(at.g)):on?'Online now':'Offline')+'</small></span></button>')+'<button class="chip sm ch-back" type="button" data-chback>All chats</button></header>')
-    +(dm?'<div class="ch-act"><button class="chip sm" type="button" data-duel="'+esc(k)+'">Challenge '+esc(p.tag||'them')+'</button>'+joinBtn(Object.assign({uid:k},p)).replace('btn sm pk-join','chip sm')+(mini?'<button class="chip sm" type="button" data-peek="'+esc(k)+'">Card</button>':'')+'</div>':'')
-    +'<div class="ch-pin" hidden></div><ol class="ch-m" aria-live="polite" aria-label="Messages"></ol><p class="ch-ty" hidden></p>'
+  const k=CH.open,dm=isDM(k),p=dm?PEOPLE.get(k)||{}:{},on=dm&&(onOf(k)||isOnF(k)),at=on&&atOf(k),spot=spotOf(k);
+  const rules=store.get('cove-chat-rules')!=='1',last=dm&&CH.duels.find(d=>d.st==='done'&&d.o.uid===k);
+  const sub=dm?(at?at.g==='CITY'?'In C0VE City':'Playing '+esc(gTitle(at.g)):on?'Online now':'Offline'):k==='all'?'The whole site can read this':k==='pod'?'Only your pod':'Everyone in this tourney';
+  const acts=(dm?'<button class="btn sm" type="button" data-duel="'+esc(k)+'">Challenge</button>'+(last?'<button class="chip sm" type="button" data-dagain="'+esc(last.id)+'">Run it back: '+esc(dT(last))+'</button>':'')+joinBtn(Object.assign({uid:k},p)).replace('btn sm pk-join','chip sm'):k==='all'?'<button class="chip sm" type="button" data-shm="open">Who wants a 1v1?</button>':k.startsWith('t:')&&TAB!=='compete'?'<button class="chip sm" type="button" data-cpopen="'+esc(k.slice(2))+'">See the tourney</button>':'');
+  return (mini?(dm?'<div class="ch-act"><button class="chip sm" type="button" data-duel="'+esc(k)+'">Challenge '+esc(p.tag||'them')+'</button>'+joinBtn(Object.assign({uid:k},p)).replace('btn sm pk-join','chip sm')+'<button class="chip sm" type="button" data-peek="'+esc(k)+'">Card</button></div>':'')
+      :'<header class="scn s-'+spot+'">'+SCN[spot]+'<div class="scn-h"><h3>'+esc(cName(k))+'</h3><small>'+(dm?dot(on):'')+sub+'</small></div><div class="scn-a">'+acts+'<button class="chip sm ch-back" type="button" data-chback>All chats</button></div><ul class="scn-p" aria-label="Who\'s here"></ul></header>')
+    +'<div class="ch-pin" hidden></div><div class="ch-box"><ol class="ch-m" aria-live="polite" aria-label="Messages"></ol><button class="ch-dn" type="button" data-chdn hidden>New messages</button></div><p class="ch-ty" hidden></p>'
     +(rules?'<div class="ch-rules"><b>Before you chat</b><p>Be decent. Don\'t share your real name, number, address, socials or links. Messages are filtered and kept for 7 days. Anyone can report a message, and admins read the reports.</p><button class="btn sm" type="button" data-chrules>Got it</button></div>':'')
-    +'<p class="ch-err" role="status">'+esc(CH.err)+'</p><div class="ch-share" hidden></div><div class="ch-reb" hidden></div><form class="ch-in" data-chf'+(rules?' hidden':'')+'><button class="ch-plus" type="button" data-chplus aria-label="Share something" aria-expanded="false">+</button><input maxlength="200" autocomplete="off" placeholder="'+(k==='all'?'Say something to everyone':'Message '+esc(cName(k)))+'" aria-label="Message" value="'+esc(CH.draft[k]||'')+'"><button class="btn sm" type="submit">Send</button></form>';
+    +'<p class="ch-err" role="status">'+esc(CH.err)+'</p><div class="ch-share" hidden></div><div class="ch-reb" hidden></div><ul class="ch-men" hidden></ul><form class="ch-in" data-chf'+(rules?' hidden':'')+'><button class="ch-plus" type="button" data-chplus aria-label="Share something" aria-expanded="false">+</button><button class="ch-plus ch-stb" type="button" data-shm="stk" aria-label="Send a sticker">'+rxs(3)+'</button><input maxlength="200" autocomplete="off" placeholder="'+(k==='all'?'Say something to everyone':'Message '+esc(cName(k)))+'" aria-label="Message" value="'+esc(CH.draft[k]||'')+'"><button class="btn sm" type="submit">Send</button></form>';
 }
+/* what's happening on C0VE runs through the public chat as announcements */
+async function chFeed(){if(!COVE_ACCT.feed)return;try{const f=await memo('feed',60e3,()=>COVE_ACCT.feed());const n=JSON.stringify(f).length;CH.feed=(f||[]).filter(x=>feedLine(x)&&x.k!=='flag');if(CH.feedN!==n){CH.feedN=n;chPaintMsgs()}}catch(e){}}
+const chDay=t=>{const d=new Date(t),n=new Date(),y=new Date(n-864e5);return d.toDateString()===n.toDateString()?'Today':d.toDateString()===y.toDateString()?'Yesterday':d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})};
 const chWhen=t=>{const d=new Date(t),n=new Date();return (d.toDateString()===n.toDateString()?'':d.toLocaleDateString('en-US',{weekday:'short'})+' ')+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
 /* @names stand out, and a message that says yours is marked */
 const chText=s=>esc(s).replace(/(^|\s)@([\w.-]{2,17})/g,'$1<b class="ch-at">@$2</b>');
 const atMe=s=>{const n=ACCT.user&&ACCT.user.uname;return !!(n&&String(s).toLowerCase().split(/[^\w@.-]+/).includes('@'+n.toLowerCase()))};
 /* something shared in a message: a room, a score, an award, a tourney, an open 1v1 or the city */
 function chCard(m){
-  const k=m.k,my=m.u===myUid(),box=(a,b,c,btn)=>'<div class="ck"><span class="ck-i">'+a+'</span><span class="ck-t"><b>'+b+'</b><small>'+c+'</small></span>'+btn+'</div>';
+  const k=m.k,my=m.u===myUid();if(k.k==='stk')return '<span class="ch-stk" style="--r:'+((m.i*7%19)-9)+'deg" role="img" aria-label="'+esc((RXST[k.n]||['A'])[0])+' sticker">'+rxs(k.n)+'</span>';const box=(a,b,c,btn)=>'<div class="ck"><span class="ck-i">'+a+'</span><span class="ck-t"><b>'+b+'</b><small>'+c+'</small></span>'+btn+'</div>';
   if(k.k==='inv'){const g=Object.keys(MPCODE).find(x=>x===k.p),c=g&&MPCODE[g];return c?box(cover(chGame(c),true),esc(gTitle(c)),'There\'s a spot in the room',my?'':'<button class="btn sm" type="button" data-joinr="'+g+'|'+esc(k.code)+'">Join</button>'):''}
   if(k.k==='best')return box(cover(chGame(k.g),true),(k.g==='CV-009'?rcTime(k.v):num(k.v)+' '+esc(chOf(k.g)[2]||'')),esc(gTitle(k.g))+(k.rk?', #'+k.rk+' of all time':''),my?'':'<button class="chip sm" type="button" data-play="'+k.g+'">Beat it</button>');
   if(k.k==='aw')return box(awSvg(k),esc(k.n),'Won in '+esc(k.cn)+', '+esc(gTitle(k.g)),'');
@@ -139,29 +207,45 @@ function chCard(m){
 }
 function chPaintMsgs(jump){
   if(!CH.open)return;const k=CH.open,c=cOf(k),me=myUid(),dm=isDM(k);
-  const list=c.m.filter(m=>!isBl(m.u));let last=null,lastMine=0;list.forEach(m=>{if(m.u===me&&!m.wait)lastMine=m.i});
-  const h=list.length?list.map((m,n)=>{const same=last&&last.u===m.u&&m.t-last.t<180000&&!m.re;last=m;const my=m.u===me,p=PEOPLE.get(m.u)||{};
+  const list=c.m.filter(m=>!isBl(m.u));let last=null,lastMine=0,day='',nw=0;list.forEach(m=>{if(m.u===me&&!m.wait)lastMine=m.i});
+  const from=list.length?list[0].t:0,ev=k==='all'?CH.feed.filter(x=>x.t>=from).slice(0,14).map(x=>({ev:x,t:x.t})):[];
+  const flow=list.concat(ev).sort((a,b)=>(a.wait?1:0)-(b.wait?1:0)||a.t-b.t);
+  const h=flow.length?flow.map(m=>{let pre='';const dd=chDay(m.t);if(dd!==day){day=dd;pre='<li class="ch-day"><span>'+dd+'</span></li>';last=null}
+    if(m.ev){last=null;const[t,ic]=feedLine(m.ev);return pre+'<li class="ch-ev"><span aria-hidden="true">'+ico(ic)+'</span><p>'+t+'</p>'+(m.ev.k==='comp'&&m.ev.id?'<button class="lnk" type="button" data-cpopen="'+esc(m.ev.id)+'">See it</button>':'')+'</li>'}
+    if(!nw&&CH.nf>0&&m.i>CH.nf&&m.u!==me&&!m.wait){nw=1;pre+='<li class="ch-new"><span>New</span></li>';last=null}
+    const same=last&&last.u===m.u&&m.t-last.t<240000&&!m.re;last=m;const my=m.u===me,p=PEOPLE.get(m.u)||{};
     if(!dm&&!PEOPLE.has(m.u)&&!my)PEOPLE.set(m.u,{uid:m.u,tag:m.g,av:m.av,x:m.x||'',adm:m.adm,aw:m.aw});
-    const rx=m.rx?Object.keys(m.rx):[];
-    return '<li data-mi="'+m.i+'" class="'+(my?'my':'')+(same?' same':'')+(m.wait?' wait':'')+(!my&&atMe(m.s)?' men':'')+(CH.tray===m.i?' tray':'')+'">'+(same?'':'<div class="ch-n">'+(!dm&&!my?'<button type="button" data-peek="'+esc(m.u)+'"><span class="ap-av" aria-hidden="true">'+avIco(m.av)+'</span><b class="ns-'+xDec(m.x).ns+'">'+esc(m.g||p.tag||'?')+'</b></button>'+awTiny(m.aw)+admB({adm:m.adm},1):'')+'<time>'+chWhen(m.t)+'</time></div>')
+    const rx=m.rx?Object.keys(m.rx):[],stk=m.k&&m.k.k==='stk',av=m.av!=null?m.av:p.av;
+    return pre+'<li data-mi="'+m.i+'" class="'+(my?'my':'')+(same?' same':'')+(m.wait?' wait':'')+(!my&&atMe(m.s)?' men':'')+(CH.tray===m.i?' tray':'')+'"'+(my?'':' style="--k:'+avDec(av||0).c1+'"')+'>'+(my||same?'':'<button class="ch-av" type="button" data-peek="'+esc(m.u)+'" aria-label="'+esc(m.g||p.tag||'Player')+'"><span class="ap-av" aria-hidden="true">'+avIco(av)+'</span></button>')
+      +(same?'':'<div class="ch-n">'+(my?'':'<b class="ns-'+xDec(m.x||p.x).ns+'">'+esc(m.g||p.tag||'?')+'</b>'+(dm?'':awTiny(m.aw)+admB({adm:m.adm},1)))+'<time>'+chWhen(m.t)+'</time></div>')
       +(m.re?'<div class="ch-q"><b>'+esc(m.re.u===me?'You':m.re.g||'')+'</b> '+esc(m.re.s)+'</div>':'')
-      +'<div class="ch-b">'+(m.k?chCard(m):'')+(m.s?'<span class="ch-tx">'+chText(m.s)+'</span>':'')+(m.wait?'':'<button class="ch-mo" type="button" data-chmore="'+m.i+'" aria-label="Stickers, reply and more" aria-expanded="'+(CH.tray===m.i)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v10l-6 6H4zM14 20v-6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>')+'</div>'
-      +(rx.length?'<div class="ch-rx">'+rx.map((q,j)=>'<button type="button" data-chrx="'+m.i+':'+q+'" aria-pressed="'+!!m.rx[q][1]+'" title="'+(RXST[q]||[''])[0]+'" style="--r:'+(((m.i*7+q*13)%17)-8)+'deg">'+rxs(+q)+(m.rx[q][0]>1?'<i>'+m.rx[q][0]+'</i>':'')+'</button>').join('')+'</div>':'')
+      +'<div class="ch-b">'+(m.k?chCard(m):'')+(m.s&&!stk?'<span class="ch-tx">'+chText(m.s)+'</span>':'')+(m.wait?'':'<button class="ch-mo" type="button" data-chmore="'+m.i+'" aria-label="Stickers, reply and more" aria-expanded="'+(CH.tray===m.i)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v10l-6 6H4zM14 20v-6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>')+'</div>'
+      +(rx.length?'<div class="ch-rx">'+rx.map(q=>'<button type="button" data-chrx="'+m.i+':'+q+'" aria-pressed="'+!!m.rx[q][1]+'" title="'+(RXST[q]||[''])[0]+'" style="--r:'+(((m.i*7+q*13)%17)-8)+'deg">'+rxs(+q)+(m.rx[q][0]>1?'<i>'+m.rx[q][0]+'</i>':'')+'</button>').join('')+'</div>':'')
       +(CH.tray===m.i?trayHTML(m,my):'')+(dm&&my&&m.i===lastMine&&c.sr>=m.i?'<small class="ch-seen">Seen</small>':'')+'</li>'}).join('')
-    :'<li class="ch-none">'+(c.n<0?'Loading…':k==='all'?'Quiet in here. Say hi.':'No messages yet.')+'</li>';
-  $$('.ch-m').forEach(o=>{if(o.dataset.h===h&&!jump)return;const end=o.scrollHeight-o.scrollTop-o.clientHeight<90;o.dataset.h=h;o.innerHTML=h;if(end||jump===true)o.scrollTop=o.scrollHeight});
+    :'<li class="ch-none">'+(c.n<0?'Loading…':k==='all'?'Quiet up here. Say hi.':dm?'Nothing yet. Say something, or call them out.':'No messages yet.')+'</li>';
+  $$('.ch-m').forEach(o=>{if(o.dataset.h===h&&!jump)return;const end=o.scrollHeight-o.scrollTop-o.clientHeight<90,more=o.dataset.n&&+o.dataset.n<c.n;o.dataset.h=h;o.dataset.n=c.n;o.innerHTML=h;const dn=o.parentNode.querySelector('.ch-dn');if(end||jump===true){o.scrollTop=o.scrollHeight;if(dn)dn.hidden=true}else if(more&&dn)dn.hidden=false});
   $$('.ch-err').forEach(e=>{e.textContent=CH.err||(CH.out?'You can chat again in '+CH.out+' minute'+(CH.out===1?'':'s')+'.':'')});
   $$('.ch-ty').forEach(e=>{e.hidden=!c.ty;if(c.ty&&!e.firstChild)e.innerHTML='<i></i><i></i><i></i><span>'+esc(cName(k))+' is typing</span>'});
   $$('.ch-pin').forEach(e=>{e.hidden=!c.pin;if(c.pin)e.innerHTML='<b>'+esc(c.pin.g)+'</b> '+chText(c.pin.s)+(ACCT.admin?'<button class="lnk" type="button" data-chpin="'+c.pin.i+':0">Unpin</button>':'')});
   $$('.ch-reb').forEach(e=>{e.hidden=!CH.re;if(CH.re)e.innerHTML='<span>Replying to <b>'+esc(CH.re.u===me?'yourself':CH.re.g||(PEOPLE.get(CH.re.u)||{}).tag||'')+'</b>: '+esc((CH.re.s||'').slice(0,60))+'</span><button type="button" data-chre="0" aria-label="Don\'t reply">&times;</button>'});
 }
+/* type @ and the first letters of a name: up to 5 people to pick from */
+function menList(inp){
+  const el=inp.form.parentNode.querySelector('.ch-men');if(!el)return;const m=/(?:^|\s)@([\w.-]{0,16})$/.exec(inp.value.slice(0,inp.selectionStart));
+  if(!m||isDM(CH.open)){el.hidden=true;return}const q=m[1].toLowerCase(),L=scnWho(CH.open).concat(cOf(CH.open).m.map(x=>({uid:x.u,tag:x.g,av:x.av})).reverse()),seen=new Set([myUid()]),o=[];
+  for(const x of L){if(seen.has(x.uid)||o.length>4)continue;seen.add(x.uid);const n=(PEOPLE.get(x.uid)||{}).uname||String(x.tag||'').replace(/\s+/g,'');if(n&&(n.toLowerCase().startsWith(q)||String(x.tag).toLowerCase().startsWith(q)))o.push([n,x])}
+  el.hidden=!o.length;el.innerHTML=o.map(([n,x])=>'<li><button type="button" data-chmen="'+esc(n)+'"><span class="ap-av" aria-hidden="true">'+avOf(x.uid,x.av)+'</span>'+esc(x.tag)+'</button></li>').join('');
+}
 /* under a message: the sticker sheet, reply, and report or block (admins can take it down) */
 const trayHTML=(m,my)=>'<div class="ch-tr"><div class="ch-tr-s">'+RXST.map((s,i)=>'<button type="button" data-chrx="'+m.i+':'+i+'" aria-label="'+s[0]+' sticker">'+rxs(i)+'</button>').join('')+'</div><div class="ch-tr-b"><button type="button" data-chre="'+m.i+'">Reply</button>'+(my?'':'<button type="button" data-chrep="'+m.i+'">Report</button><button type="button" data-block="'+esc(m.u)+'">Block '+esc(m.g||(PEOPLE.get(m.u)||{}).tag||'them')+'</button>')
   +(ACCT.admin?(isDM(CH.open)?'':'<button type="button" data-chpin="'+m.i+':1">Pin it</button>')+'<button type="button" data-chdel="'+m.i+'">Take it down</button>'+(my?'':'<button type="button" data-chdel="'+m.i+'" data-mins="60">Down + 1 hour timeout</button><button type="button" data-chdel="'+m.i+'" data-mins="1440">Down + 1 day timeout</button>'):'')+'</div></div>';
 /* the + button: things to share. The server checks each one, so nobody can post a score they didn't get */
+/* the sticker sheet by the message box: one tap sends it */
+const h0=el=>el.forEach(e=>{e.hidden=false;e.innerHTML='<div class="stk-s">'+RXST.map((s,i)=>'<button type="button" data-sh="stk:'+i+'" aria-label="Send the '+esc(s[0])+' sticker">'+rxs(i)+'</button>').join('')+'</div>'});
 const myRoom=()=>{const r=window.COVE_PARTY&&COVE_PARTY.room;return r&&r.id&&MPCODE[r.g]&&plGame&&!player.hidden&&!MATCH?r:null};
 function chShare(){
-  const k=CH.open,el=$$('.ch-share'),r=myRoom();$$('[data-chplus]').forEach(b=>b.setAttribute('aria-expanded',!!CH.share));if(!CH.share){el.forEach(e=>{e.hidden=true;e.innerHTML=''});return}
+  const k=CH.open,el=$$('.ch-share'),r=myRoom();$$('.ch-m').forEach(m=>{if(m.scrollHeight-m.scrollTop-m.clientHeight<60)setTimeout(()=>m.scrollTop=m.scrollHeight)});$$('[data-chplus]').forEach(b=>b.setAttribute('aria-expanded',!!CH.share));if(!CH.share){el.forEach(e=>{e.hidden=true;e.innerHTML=''});return}
+  if(CH.share==='stk'){h0(el);return}
   const mineB=(PEOPLE.get(myUid())||{}).places||[],aw=AWS.get(myUid())||[];let h='';
   if(CH.share==='top')h=(r?'<button type="button" data-sh="inv">Invite to your '+esc(gTitle(MPCODE[r.g]))+' room</button>':'')+(k==='all'?'<button type="button" data-shm="open">Who wants a 1v1?</button>':'')+(CITY_LOB?'<button type="button" data-sh="city">Meet up in C0VE City</button>':'')+'<button type="button" data-shm="best">A score of yours</button><button type="button" data-shm="aw">An award of yours</button>'+(k==='all'||k==='pod'?'<button type="button" data-shm="comp">A tourney</button>':'');
   else if(CH.share==='best')h=mineB.length?mineB.slice(0,8).map(b=>'<button type="button" data-sh="best:'+b.c+'">'+esc(gTitle(b.c))+': '+num(b.v)+'</button>').join(''):'<p>Get on a game\'s board first, then you can share it.</p>';
@@ -174,8 +258,8 @@ async function shareIt(v){
   const i=v.indexOf(':'),k=i<0?v:v.slice(0,i),x=i<0?'':v.slice(i+1),to=CH.open;CH.share='';chShare();CH.err='';
   try{
     if(k==='open'){const d=await COVE_ACCT.duel.send('*',x,{bo:1});CH.duels.unshift(d);toast({a:'It\'s up in the chat',b:'The game opens as soon as someone takes it'});chatTick();return}
-    const m=await COVE_ACCT.chat.send(to,'',k==='inv'?{k,code:myRoom().id}:k==='best'?{k,g:x}:k==='city'?{k,l:CITY_LOB}:{k,id:x});const c=cOf(to);if(!c.m.some(q=>q.i===m.i))c.m.push(m);AU.tick();
-  }catch(e){CH.err=/gone/.test(String(e))?'That isn\'t open anymore.':/nobest/.test(String(e))?'You\'re not on that board yet.':/already/.test(String(e))?'You already have a 1v1 going.':chErr(e)}chPaintMsgs(true);
+    const m=await COVE_ACCT.chat.send(to,'',k==='inv'?{k,code:myRoom().id}:k==='best'?{k,g:x}:k==='stk'?{k,n:+x}:k==='city'?{k,l:CITY_LOB}:{k,id:x});const c=cOf(to);if(!c.m.some(q=>q.i===m.i))c.m.push(m);k==='stk'?SFX.slap():AU.tick();
+  }catch(e){CH.err=/gone/.test(String(e))?'That isn\'t open anymore.':/nobest/.test(String(e))?'You\'re not on that board yet.':/already/.test(String(e))?'You already have a 1v1 going.':k==='stk'&&/chat-empty|cove-chat-|cove-msg/.test(String(e))?'Stickers need the newest C0VE script.':chErr(e)}chPaintMsgs(true);
 }
 /* the list: requests first, then everyone, your pod, tourneys you're in, then friends (newest message first, then who's on) */
 function chListHTML(){
@@ -191,7 +275,7 @@ function chListHTML(){
     +(SOC&&SOC.outgoing.length?'<p class="ap-out">Waiting on: '+SOC.outgoing.map(p=>esc(p.tag)+' <button class="lnk" type="button" data-fdrop="'+esc(p.uid)+'">cancel</button>').join(', ')+'</p>':'');
 }
 function chPaintList(){
-  bldPaint();const h=chListHTML(),a=$('#chList');if(a&&TAB==='social'&&a.dataset.h!==h){a.dataset.h=h;a.innerHTML=h}
+  bldPaint();const h=CH.box&&!CH.open?chListHTML():'';
   if(CH.box&&!CH.open){const b=$('#chatBox .cb-body');if(b&&!(b.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'))b.innerHTML='<div class="cb-list">'+h+(ACCT.user?'<form class="fr-add" data-fform><input class="search" name="u" maxlength="17" placeholder="Add by username" aria-label="Add a friend by username" autocomplete="off" spellcheck="false"><button class="chip sm" type="submit">Add</button></form><p class="fr-msg" role="status"></p>':'')+'</div>'}
 }
 const chErr=e=>{const c=String(e&&e.message||e),m=/timeout:(\d+)/.exec(c),w=/word:(\d+)/.exec(c);
@@ -199,20 +283,22 @@ const chErr=e=>{const c=String(e&&e.message||e),m=/timeout:(\d+)/.exec(c),w=/wor
     :/chat-care/.test(c)?'That wasn\'t sent, but it matters. If you\'re having a hard time, talk to someone you trust, or call or text 988 any time (US). It\'s free.':/chat-long/.test(c)?'That\'s too long. 200 characters is the most.':/toofast/.test(c)?'Slow down a little.':/repeat/.test(c)?'You just said that.':/muted/.test(c)?'An admin turned off your chat.':/nodm/.test(c)?'They aren\'t taking messages.':/notfriend/.test(c)?'You can only message friends.':/cove-fn/.test(c)?'Chat needs the newest C0VE script. Ask the site owner to update it.':'That didn\'t send. Try again.'};
 let chSending=false;
 document.addEventListener('submit',async e=>{
-  const f=e.target.closest&&e.target.closest('[data-chf]');if(!f)return;e.preventDefault();const i=f.querySelector('input'),s=i.value.trim(),k=CH.open;if(!s||chSending||!chatOK())return;chSending=true;
+  const f=e.target.closest&&e.target.closest('[data-chf]');if(!f)return;e.preventDefault();const i=f.querySelector('input'),s=i.value.trim(),k=CH.open;if(!s||chSending||!chatOK())return;chSending=true;$$('.ch-men').forEach(x=>x.hidden=true);
   const c=cOf(k),re=CH.re,tmp={i:1e9+Date.now()%1e6,t:Date.now(),u:myUid(),s,wait:1,av:PR.av,re:re?{u:re.u,g:re.g,s:re.s||''}:undefined};c.m.push(tmp);i.value='';CH.draft[k]='';CH.err='';CH.re=null;CH.ty=0;CH.share='';chShare();chPaintMsgs(true);
-  try{const m=await COVE_ACCT.chat.send(k,s,null,re?re.i:0);c.m=c.m.filter(x=>x!==tmp);if(!c.m.some(x=>x.i===m.i))c.m.push(m);if(k==='all')CH.seen=Math.max(CH.seen,m.i);AU.tick()}
+  try{const m=await COVE_ACCT.chat.send(k,s,null,re?re.i:0);c.m=c.m.filter(x=>x!==tmp);if(!c.m.some(x=>x.i===m.i))c.m.push(m);if(k==='all')CH.seen=Math.max(CH.seen,m.i);CH.nf=0;scnSay(myUid(),s);AU.tick()}
   catch(x){c.m=c.m.filter(y=>y!==tmp);CH.err=chErr(x);if(!i.value&&!/word/.test(String(x)))i.value=s}
   chSending=false;chPaintMsgs(true);
 });
-document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('[data-chf]')&&CH.open){CH.draft[CH.open]=e.target.value;CH.ty=e.target.value?Date.now():0}});
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('[data-chf]')&&CH.open){CH.draft[CH.open]=e.target.value;CH.ty=e.target.value?Date.now():0;menList(e.target)}});
 const socSave=async o=>{try{const s=await COVE_ACCT.chat.set(o);if(SOC)SOC.set=s;return true}catch(e){toast({a:'Couldn\'t save that',b:'Try again in a moment'});return false}};
 document.addEventListener('click',async e=>{
   const q=s=>e.target.closest(s);let b;
   if(b=q('[data-chat]')){AU.tick();openChat(b.dataset.chat);return}
   if(q('#chatBtn')||q('#plChat')){AU.tick();CH.box=!CH.box;CH.open=null;chPaint();chatTick();return}
-  if(q('[data-chx2]')){CH.box=false;CH.open=null;chPaint();return}
+  if(q('[data-chx2]')){CH.box=false;CH.open=null;chPaint();cpBack();return}
   if(q('[data-chback]')){CH.open=null;chPaint();return}
+  if(b=q('[data-chdn]')){const o=b.parentNode.querySelector('.ch-m');o.scrollTop=o.scrollHeight;b.hidden=true;return}
+  if(b=q('[data-chmen]')){const i=b.closest('.so-c,.cb-body').querySelector('.ch-in input'),at=i.selectionStart,a=i.value.slice(0,at).replace(/@[\w.-]*$/,'@'+b.dataset.chmen+' ');i.value=a+i.value.slice(at);CH.draft[CH.open]=i.value;b.closest('.ch-men').hidden=true;i.focus();i.setSelectionRange(a.length,a.length);return}
   if(q('[data-chfull]')){const o=CH.open;CH.box=false;if(plGame&&!player.hidden){toast({a:'Close the game first'});CH.box=true;return}nav('social');CH.open=o;chPaint();return}
   if(q('[data-chrules]')){store.set('cove-chat-rules','1');chPaint();return}
   if(b=q('[data-chmore]')){const i=+b.dataset.chmore;CH.tray=CH.tray===i?0:i;chPaintMsgs();const li=$('.ch-m li.tray');if(li)li.scrollIntoView({block:'nearest'});return}
@@ -220,7 +306,7 @@ document.addEventListener('click',async e=>{
     try{const r=await COVE_ACCT.chat.react(k,i,n);const j=c.m.findIndex(x=>x.i===i);if(r&&j>=0)c.m[j]=r}catch(x){CH.err=chErr(x)}chPaintMsgs();return}
   if(b=q('[data-chre]')){const i=+b.dataset.chre;CH.re=i?cOf(CH.open).m.find(x=>x.i===i)||null:null;CH.tray=0;chPaintMsgs();const n=$('.ch-in input');if(i&&n)n.focus();return}
   if(q('[data-chplus]')){CH.share=CH.share?'':'top';if(CH.share&&!AWS.has(myUid()))awLoad(myUid());if(CH.share)wantMyBest();chShare();return}
-  if(b=q('[data-shm]')){CH.share=b.dataset.shm;chShare();return}
+  if(b=q('[data-shm]')){CH.share=CH.share===b.dataset.shm?'':b.dataset.shm;chShare();return}
   if(b=q('[data-sh]')){shareIt(b.dataset.sh);return}
   if(b=q('[data-chrep]')){try{await COVE_ACCT.chat.report(CH.open,+b.dataset.chrep);CH.err='Reported. An admin will look at it.'}catch(x){CH.err='That report didn\'t send. Try again.'}CH.tray=0;chPaintMsgs();return}
   if((b=q('[data-chdel]'))||(b=q('[data-chpin]'))){try{const o={k:chFile(CH.open)};if(b.dataset.chpin){const[i,p]=b.dataset.chpin.split(':');o.i=+i;o.pin=+p;cOf(CH.open).pin=null}else{o.i=+b.dataset.chdel;o.del=1;o.mins=+b.dataset.mins||0}await COVE_ACCT.chat.mod(o);const c=cOf(CH.open);c.n=-1;c.d=-1;chatTick()}catch(x){}CH.tray=0;return}
@@ -230,7 +316,9 @@ document.addEventListener('click',async e=>{
 });
 /* the chat's name on the server */
 const chFile=k=>k==='all'?'all':k==='pod'?'p-'+((SOC&&SOC.pod&&SOC.pod.id)||''):k.startsWith('t:')?'t-'+k.slice(2):[myUid(),k].sort().join('~');
-addEventListener('keydown',e=>{if(e.key==='Escape'&&CH.box&&$('#peek').hidden&&!$('#duelDlg')){CH.box=false;CH.open=null;chPaint()}});
+/* Tab picks the first name from the @ list */
+document.addEventListener('keydown',e=>{const f=e.key==='Tab'&&!e.shiftKey&&e.target.closest&&e.target.closest('[data-chf]'),b=f&&f.parentNode.querySelector('.ch-men:not([hidden]) [data-chmen]');if(b&&e.target.tagName==='INPUT'){e.preventDefault();b.click()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&CH.box&&$('#peek').hidden&&!$('#duelDlg')){CH.box=false;CH.open=null;chPaint();cpBack()}});
 /* Profile settings: who can reach you */
 function renderSocSet(){
   const el=$('#socSet');if(!el)return;if(!ACCT.user||!SOC){el.innerHTML='';return}const s=setNow(),c=(k,v,t,on)=>'<button class="chip" type="button" data-sset="'+k+':'+v+'" aria-pressed="'+on+'">'+t+'</button>';
@@ -247,20 +335,27 @@ const SFX={
   spray(){if(!AU.on)return;[0,70,140].forEach(d=>setTimeout(()=>AU.t(2300,.02,'square',.02),d));for(let i=0;i<26;i++)setTimeout(()=>AU.t(4200+Math.random()*2600,.03,'sawtooth',.007),260+i*22)}
 };
 
-/* ================= the building: every friend is a window =================
-   Lit = online, a flickering TV = in a game, dark = off. Friend requests wait at the door, and you add people with the buzzer. */
+/* ================= the building: every friend is a window, and a window is their chat =================
+   Lit = online, a flickering TV = in a game, dark = off. Signs up top lead to the group chats, requests wait at the door, and the
+   buzzer adds people. */
 function bldPaint(){
-  const el=$('#blW');if(!el||TAB!=='social')return;const box=$('#bldg');box.hidden=!ACCT.user;if(!ACCT.user)return;
-  const fr=(SOC?SOC.friends:[]).slice().sort((a,b)=>b.on-a.on||b.xp-a.xp),h=[];
+  const el=$('#blW');if(!el||TAB!=='social')return;const user=!!ACCT.user;$('#bldg').classList.toggle('shut',!user);
+  const sgn=(k,cls,ic,name,sub,n)=>'<li><button type="button" class="bl-c '+cls+(CH.open===k?' sel':'')+(n?' un':'')+'" data-chat="'+esc(k)+'"><span aria-hidden="true">'+ic+'</span><b>'+name+'</b><small>'+sub+'</small>'+(n?'<i class="tab-n">'+(n===true?'!':n)+'</i>':'')+'</button></li>';
+  const ch=user?sgn('all','c-all',CHAT_I,'Everyone','The roof',CH.an>CH.seen&&CH.open!=='all'?true:0)+(CH.pod?sgn('pod','c-pod',POD_I,esc(CH.pod.name),'The basement',podNew()):'<li><button type="button" class="bl-c c-no" data-gopods><span aria-hidden="true">'+POD_I+'</span><b>Start a pod</b><small>Your own crew chat</small></button></li>')
+    +CH.tm.filter(t=>t.st!=='done'&&!t.house).slice(0,2).map(t=>sgn('t:'+t.id,'c-cup',CUP_I,esc(t.name),'The platform',0)).join(''):'';
+  const c0=$('#blCh');if(c0.dataset.h!==ch){c0.dataset.h=ch;c0.innerHTML=ch}
+  const fr=(user&&SOC?SOC.friends:[]).slice().sort((a,b)=>b.on-a.on||b.xp-a.xp),h=[];
   fr.forEach((p,n)=>{const at=p.on&&(atOf(p.uid)||(p.at?{g:p.at.split('|')[0]}:null)),g=at&&gTitle(at.g)?at.g:'',city=g==='CITY',un=dmUnread(p.uid),du=duelsIn().some(d=>d.o.uid===p.uid),st=!p.on?'off':city?'out':g?'tv':'lit';
-    h.push('<li><button type="button" class="wn '+st+(n%3===1?' ac':'')+(n%5===2?' pl':'')+'" data-peek="'+esc(p.uid)+'" aria-label="'+esc(p.tag+', '+(!p.on?'offline':city?'in C0VE City':g?'playing '+gTitle(g):'online')+(un?', '+un+' new messages':'')+(du?', challenged you':''))+'"><span class="wn-g" aria-hidden="true">'+(p.on?(st==='tv'?'<i class="tvl"></i><span class="tvs">'+cover(chGame(g),true)+'</span>':'')+(city?'<em>Out in the city</em>':'<span class="wn-a">'+avIco(p.av)+'</span>'):'<i class="bld"></i>')+(un?'<b class="wn-n">'+(un>9?'9+':un)+'</b>':'')+(du?'<b class="wn-p">'+PHONE+'</b>':'')+'</span><span class="wn-t"><b>'+esc(p.tag)+'</b><small>'+(!p.on?'Lights off':city?'C0VE City':g?esc(gTitle(g)):'Home')+'</small></span></button></li>')});
-  const cols=Math.max(3,Math.floor((el.clientWidth||900)/116)),need=innerWidth<620&&fr.length?(cols-fr.length%cols)%cols:Math.max(cols,Math.ceil(Math.max(1,fr.length+(fr.length<4?2:1))/cols)*cols)-fr.length;
-  for(let i=0;i<need;i++)h.push('<li><span class="wn vac'+(i%4===1?' bd':'')+'"><span class="wn-g" aria-hidden="true"><i class="bld"></i></span><span class="wn-t"><small>Vacant</small></span></span></li>');
+    h.push('<li><button type="button" class="wn '+st+(n%5===1?' ac':'')+(n%7===3?' pl':'')+(CH.open===p.uid?' sel':'')+'" data-chat="'+esc(p.uid)+'" aria-label="'+esc(p.tag+', '+(!p.on?'offline':city?'in C0VE City':g?'playing '+gTitle(g):'online')+(p.dn?', down for '+dnName(p.dn):'')+(un?', '+un+' new messages':'')+(du?', challenged you':''))+'"><span class="wn-g" aria-hidden="true">'+(p.on?(st==='tv'?'<i class="tvl"></i><span class="tvs">'+cover(chGame(g),true)+'</span>':'')+(city?'<em>Out in the city</em>':'<span class="wn-a">'+avIco(p.av)+'</span>'):'<i class="bld"></i>')+(p.dn&&p.on?'<em class="wn-d">Down</em>':'')+(un?'<b class="wn-n">'+(un>9?'9+':un)+'</b>':'')+(du?'<b class="wn-p">'+PHONE+'</b>':'')+'</span><span class="wn-t"><b>'+esc(p.tag)+'</b><small>'+(!p.on?'Lights off':p.dn?esc(p.dn==='any'?'For anything':'For '+gTitle(p.dn)):city?'C0VE City':g?esc(gTitle(g)):'Home')+'</small></span></button></li>')});
+  const w=el.clientWidth||300,cols=Math.max(3,Math.floor(w/100)),rows=innerWidth>900?Math.floor((el.parentNode.clientHeight-c0.offsetHeight-20)/118):1,need=Math.max(cols*rows,Math.ceil((fr.length+(fr.length?0:1))/cols)*cols)-fr.length;
+  el.style.setProperty('--c',cols);for(let i=0;i<need;i++)h.push('<li><span class="wn vac'+(i%4===1?' bd':'')+'"><span class="wn-g" aria-hidden="true"><i class="bld"></i></span><span class="wn-t"><small>Vacant</small></span></span></li>');
   const s=h.join('');if(el.dataset.h!==s){el.dataset.h=s;el.innerHTML=s}
-  const d=$('#blDoor'),rq=SOC?SOC.incoming:[],n=fr.filter(p=>p.on).length,dh=(rq.length?rq.slice(0,3).map(p=>'<div class="bl-rq"><span class="ap-av" aria-hidden="true">'+avIco(p.av)+'</span><p><b>'+esc(p.tag)+'</b> is at the door</p><button class="btn sm" type="button" data-facc="'+esc(p.uid)+'">Let them in</button><button class="chip sm" type="button" data-fdrop="'+esc(p.uid)+'">No</button></div>').join(''):'')+'<p class="bl-n">'+(fr.length?n+' of '+fr.length+' home':'Nobody lives here yet. Buzz someone in.')+'</p>';
+  const d=$('#blDoor'),rq=user&&SOC?SOC.incoming:[],n=fr.filter(p=>p.on).length,du=user?duelRows():'';
+  const dh=du+(rq.length?rq.slice(0,3).map(p=>'<div class="bl-rq"><span class="ap-av" aria-hidden="true">'+avIco(p.av)+'</span><p><b>'+esc(p.tag)+'</b><small>Wants in</small></p><button class="btn sm" type="button" data-facc="'+esc(p.uid)+'">Let in</button><button class="chip sm" type="button" data-fdrop="'+esc(p.uid)+'" aria-label="Don\'t let '+esc(p.tag)+' in">No</button></div>').join(''):'')+'<p class="bl-n">'+(!user?'':fr.length?n+' of '+fr.length+' home':'Nobody lives here yet. Buzz someone in.')+(user&&SOC&&SOC.outgoing.length?'<small>Waiting on '+SOC.outgoing.slice(0,3).map(p=>esc(p.tag)+' <button class="lnk" type="button" data-fdrop="'+esc(p.uid)+'">cancel</button>').join(', ')+'</small>':'')+'</p>';
   if(d.dataset.h!==dh){d.dataset.h=dh;d.innerHTML=dh}
 }
-addEventListener('resize',()=>{if(TAB==='social')bldPaint()});
+addEventListener('resize',()=>{if(TAB==='social'){bldPaint();scnPaint()}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-gopods]')){const p=$('#pods');p.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{const i=p.querySelector('[data-pcreate] [name=n]');if(i)i.focus({preventScroll:true})},500)}});
 
 /* ================= challenges: a 1v1 in any game =================
    Party games open a room for the two of you, one game or a best of 3 or 5. Score games are a duel: your first finished run after
@@ -299,8 +394,8 @@ function callBar(){
   if(ring!==ringId){ringId=ring;ringN=0;clearInterval(ringT);if(ring){SFX.ring();ringT=setInterval(()=>{if(++ringN>3||!ringId){clearInterval(ringT);const r=$('.cb-ph.ring');if(r)r.classList.remove('ring');return}SFX.ring()},2600)}}
 }
 function duelRows(){
-  const L=CH.duels.filter(d=>d.st!=='no');if(!L.length)return'';
-  return '<h4 class="ap-h">Challenges</h4><ul class="cl-d">'+L.slice(0,6).map(d=>'<li><span class="pl-g">'+(chGame(d.g)?cover(chGame(d.g),true):'')+'</span><span class="cl-t"><b>'+esc(d.st==='open'?'Open 1v1':d.o.tag)+'</b><small>'+esc(dT(d))+(d.k==='race'?', '+esc(rcTrack(d.tr).name):d.bo>1&&!(d.st==='sent'&&d.me==='b')?', best of '+d.bo:'')+'. '
+  const L=CH.duels.filter(d=>d.st!=='no'&&d.st!=='done');if(!L.length)return'';   /* finished ones: 'Run it back' in that friend's chat */
+  return '<ul class="cl-d">'+L.slice(0,6).map(d=>'<li><span class="pl-g">'+(chGame(d.g)?cover(chGame(d.g),true):'')+'</span><span class="cl-t"><b>'+esc(d.st==='open'?'Open 1v1':d.o.tag)+'</b><small>'+esc(dT(d))+(d.k==='race'?', '+esc(rcTrack(d.tr).name):d.bo>1&&!(d.st==='sent'&&d.me==='b')?', best of '+d.bo:'')+'. '
     +(d.st==='open'?'Waiting for someone to take it':d.st==='sent'?(d.me==='b'?esc(duelWhat(d)):'Ringing…'):d.st==='on'?(d.k==='live'?(d.bo>1?d.sc[0]+'-'+d.sc[1]+' so far':'Ready to play'):d.mine!=null?'You: '+duelVal(d,d.mine)+'. Waiting for theirs':d.theirs==='in'?'They\'re done. Your turn':'Your first run counts'):d.w===1?'You won':d.w===0?'Tied':'You lost')+(d.st==='done'&&d.k!=='live'&&d.mine!=null&&d.theirs!=null&&d.theirs!=='in'?', '+duelVal(d,d.mine)+' to '+duelVal(d,d.theirs):d.st==='done'&&d.bo>1?', '+d.sc[0]+'-'+d.sc[1]:'')+'</small></span>'
     +(d.st==='sent'&&d.me==='b'?'<button class="chip sm" type="button" data-dyes="'+esc(d.id)+'">Pick up</button><button class="lnk" type="button" data-dno="'+esc(d.id)+'">No</button>':d.st==='sent'||d.st==='open'?'<button class="lnk" type="button" data-dno="'+esc(d.id)+'">Cancel</button>':d.st==='on'&&(d.k==='live'||d.mine==null)?'<button class="chip sm" type="button" data-dgo="'+esc(d.id)+'">Play</button>':d.st==='done'&&d.o.uid?'<button class="chip sm" type="button" data-dagain="'+esc(d.id)+'">Run it back</button>':'')+'</li>').join('')+'</ul>';
 }
@@ -360,7 +455,7 @@ const gSlats='<i class="gt-lock" aria-hidden="true"></i>';
 const gPaste=(tag,av,lv,side,s)=>'<figure class="gt-p '+side+'"><span class="gt-av" aria-hidden="true">'+av+'</span><figcaption><b>'+esc(tag)+'</b>'+(lv?'<small>LV '+lv+'</small>':'')+'</figcaption>'+(s!=null?'<i class="gt-s">'+s+'</i>':'')+'</figure>';
 /* a name in spray paint: outlines first, then the fill, then it drips */
 function sprayed(txt,sub,cls){
-  const n=String(txt||'').slice(0,14),r=seeded('sp'+n+Date.now()),fs=Math.min(150,Math.round(1180/Math.max(4,n.length))),w=Math.min(800,n.length*fs*.56);
+  const n=String(txt||'').slice(0,14),r=seeded('sp'+n+(cls==='still'?'':Date.now())),fs=Math.min(150,Math.round(1180/Math.max(4,n.length))),w=Math.min(800,n.length*fs*.56);
   return '<div class="gt-sp '+(cls||'')+'"><svg viewBox="0 0 900 250" role="img" aria-label="'+esc(n)+'"><g transform="rotate(-4 450 130)">'+Array.from({length:44},()=>'<circle class="sp-d" cx="'+(450+(r()-.5)*(w+190)).toFixed(0)+'" cy="'+(30+r()*190).toFixed(0)+'" r="'+(1+r()*4.5).toFixed(1)+'" style="--d:'+(.1+r()*.7).toFixed(2)+'s"/>').join('')
     +'<text x="450" y="165" text-anchor="middle" class="sp-o" style="font-size:'+fs+'px">'+esc(n)+'</text><text x="450" y="165" text-anchor="middle" class="sp-f" style="font-size:'+fs+'px">'+esc(n)+'</text>'+Array.from({length:Math.max(3,Math.min(7,Math.round(w/95)))},(_,i,k=Math.max(3,Math.min(7,Math.round(w/95))))=>'<rect class="sp-r" x="'+(450-w/2+(i+.25+r()*.5)*w/k).toFixed(0)+'" y="'+(160+r()*10).toFixed(0)+'" width="'+(4+r()*4).toFixed(1)+'" height="'+(24+r()*56).toFixed(0)+'" rx="3" style="--d:'+(.7+r()*.6).toFixed(2)+'s"/>').join('')+'</g></svg>'+(sub?'<p>'+sub+'</p>':'')+'</div>';
 }
@@ -424,12 +519,16 @@ setInterval(()=>{if(MATCH&&!GT.on&&(!plGame||player.hidden||plGame.code!==MATCH.
   /* a tourney match that got its next game while the result is up */
   if(MATCH&&MATCH.kind==='comp'&&MATCH.done&&GT.on){const t=CH.tm.find(x=>x.id===MATCH.id);if(t&&t.code&&t.code!==MATCH.code&&!t.sent&&x0!==MATCH)countNext(matchOfT(t))}},1500);
 
-/* ================= Compete: tourneys, C0VE's own cups, the bracket as a subway map, and the wall of winners ================= */
-let CPS=null,cpT=0,cpId='',cpD=null,cpTab='now',cpHost=null,cpF=null,cpHall=null;
+/* ================= Compete =================
+   The front is a street corner: C0VE's cup with its top three standing on milk crates, the week's cups, what you're in, and players'
+   tourneys on a departures board. A bracket is a subway map. Anyone can call who wins. */
+/* put html in place only when it really changed (award drawings carry ids that are new every time) */
+const putH=(el,h)=>{if(!el)return;const k=h.replace(/aw\d+/g,'aw');if(el.dataset.k===k)return;el.dataset.k=k;el.innerHTML=h};
+let CPH=null,CPS=null,cpT=0,cpId='',cpD=null,cpTab='now',cpHost=null,cpF=null,cpHall=null;
 const cpOK=()=>!!(chatOK()&&COVE_ACCT.comp);
 const TRK=c=>c.track?rcTrack(c.track).name:'';
 const inT=ms=>{const s=Math.max(0,Math.round(ms/1000));return s<60?s+'s':s<3600?Math.floor(s/60)+'m '+(s<600?s%60+'s':''):s<172800?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':Math.floor(s/86400)+' days'};
-const cpWhen=c=>{const n=Date.now();return c.st==='up'?'Starts in '+inT(c.start-n):c.st==='live'?(c.fmt==='score'?'Ends in '+inT(c.end-n):'Being played now'):c.st==='off'?(c.why==='few'?'Called off: not enough players showed up':'Called off'):'Finished '+ago(c.start)};
+const cpWhen=c=>{const n=Date.now();return c.st==='up'?'Starts in '+inT(c.start-n):c.st==='live'?(c.fmt==='score'?'Ends in '+inT(c.end-n):'Being played now'):c.st==='off'?(c.why==='few'?'Called off: not enough players showed up':'Called off'):'Finished '+(a=>a==='now'?'just now':a+' ago')(ago(c.dt||c.end||c.start))};
 const WINS_G=['CV-007','CV-008','CV-012','CV-015'],WATCH_G=['CV-015'];
 const cpRule=c=>c.fmt==='bracket'?'Bracket, '+(c.g==='CV-015'?(PGN[c.pg]||'a new game each match')+', ':'')+(c.bo===3?'best of 3':'one game each round')+', up to '+c.max+' players':WINS_G.includes(c.g)?'Most online wins':c.g==='CV-009'?'Fastest time on '+TRK(c):'Best score';
 const cpVal=(c,v)=>c.g==='CV-009'?rcTime(v):num(v)+(WINS_G.includes(c.g)?v===1?' win':' wins':' '+(chOf(c.g)[2]||''));
@@ -445,105 +544,185 @@ function tmGot(list){
 async function cpLoad(force){
   clearTimeout(cpT);if(TAB!=='compete')return;cpT=setTimeout(cpLoad,cpId?8000:25000);if(document.hidden&&!force)return;
   if(!cpOK()){cpPaint();return}
-  try{if(cpId){const d=await COVE_ACCT.comp.get(cpId);if(d&&d.id===cpId)cpD=d}else if(cpTab==='wall')cpHall=await COVE_ACCT.comp.hall();else CPS=await COVE_ACCT.comp.list()}catch(e){if(cpId&&/gone/.test(String(e))){cpId='';toast({a:'That tourney is gone'});cpLoad(true);return}CPS=CPS||[];CPS.err=/cove-fn/.test(String(e))?1:0}
+  const C=COVE_ACCT.comp;
+  try{
+    if(cpId){const d=await C.get(cpId);if(d&&d.id===cpId)cpD=d}
+    else if(cpTab==='wall'){const[h,l]=await Promise.all([C.hall(),CPS&&!force?CPS:C.list()]);cpHall=h;CPS=l}
+    else{let h=null;try{h=await C.home()}catch(e){if(!/cove-fn|not a function/.test(String(e)))throw e}if(h){CPH=h;CPS=h.list}else{CPH=null;CPS=await C.list()}}
+  }catch(e){if(cpId&&/gone/.test(String(e))){cpId='';toast({a:'That tourney is gone'});cpLoad(true);return}CPS=CPS||[];CPS.err=/cove-fn/.test(String(e))?1:0}
   if(!cpF)cpPaint();
 }
-/* C0VE's own cups are big posters at the top. Nobody signs up: play the game and you're in */
-const cpCup=c=>{const g=chGame(c.g),up=c.st==='up',top=c.top||[];return '<li class="cupx'+(c.house==='w'?' party':'')+'" style="--tear:'+tear('cup'+c.id,6,16)+'"><article><div class="cup-a">'+awSvg(Object.assign({t:c.tier===0?0:c.tier},c.aw),'xl')+'</div><div class="cup-t"><h3>'+esc(c.name)+'</h3><p class="cup-g"><span class="cp-g">'+(g?cover(g,true):'')+'</span><span><b>'+esc(gTitle(c.g))+'</b>'+esc(cpRule(c))+'<br><i class="cp-w" data-w="'+esc(c.id)+'">'+esc(cpWhen(c))+'</i></span></p><p class="cup-go">'+(up?'<span>'+(c.house==='w'?'Runs all weekend.':'A new one every day.')+' Play once it starts and you\'re in.</span>':'<button class="btn" type="button" data-play="'+c.g+'"'+(c.g==='CV-009'&&c.track?' data-cuptrack="'+esc(c.track)+'"':'')+'>Play</button><span>No sign-up. Your best counts.</span>')+'</p></div>'
-  +'<ol class="cup-l">'+(top.length?top.map((r,i)=>'<li'+(r[0]===myUid()?' class="me"':'')+'><span>'+(i+1)+'</span><button type="button" class="lnk cp-p" data-cpp="'+esc(r[0])+'" data-tag="'+esc(r[1])+'" data-av="'+(r[2]|0)+'"><span class="ap-av" aria-hidden="true">'+avIco(r[2])+'</span>'+esc(r[1])+'</button><b>'+esc(cpVal(c,r[3]))+'</b></li>').join(''):'<li class="none">'+(up?'Nobody yet':'Nobody has played yet. First place is open.')+'</li>')+(c.mr>3?'<li class="me"><span>'+c.mr+'</span><span>You</span><b>'+esc(cpVal(c,c.mv))+'</b></li>':'')+(top.length?'<li class="all"><button class="lnk" type="button" data-cp="'+esc(c.id)+'">All '+c.n+' players</button></li>':'')+'</ol></article></li>'};
-const cpPoster=c=>{const g=chGame(c.g);return '<li class="wp cp st-'+c.st+'" style="--tear:'+tear('cp'+c.id,5,9)+';--r:'+((c.start%5)-2)*.35+'deg"><article class="paper"><button type="button" class="cp-b" data-cp="'+esc(c.id)+'"><span class="cp-g">'+(g?cover(g,true):'')+'</span><span class="cp-t"><b>'+esc(c.name)+'</b><span>'+esc(gTitle(c.g))+'. '+esc(cpRule(c))+'</span><span>'+(c.house?'A C0VE cup':'Hosted by '+esc(c.tag)+(c.rk?', #'+c.rk+' in the game':''))+'</span></span><span class="cp-a">'+awSvg(Object.assign({t:c.st==='done'&&c.got>=0?c.got:c.tier},c.aw))+'<small>'+esc(c.aw.n)+'</small></span></button><footer><span class="cp-w" data-w="'+esc(c.id)+'">'+esc(cpWhen(c))+'</span><span>'+c.n+(c.n===1?' player':' players')+(c.pay&&c.st!=='done'?', coins up to '+num(TIER_CAP[c.tier]):'')+'</span>'+(c.st==='done'?(c.awt?'<span class="cp-win">Won by '+esc(c.awt)+'</span>':''):c.me?'<span class="cp-in">You\'re in</span>':c.st==='up'||c.fmt==='score'&&c.st==='live'?'<button class="btn sm" type="button" data-cpj="'+esc(c.id)+'">Join</button>':'')+'</footer></article></li>'};
-function cpPaint(){
-  const el=$('#cpMain');if(!el||TAB!=='compete')return;
-  $$('#cpTabs [data-cpt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cpt===cpTab&&!cpId));
-  if(!ACCT.user||!fameOn()){el.innerHTML=note('Sign in to join tourneys and win awards.','<button class="btn sm" type="button" data-gate>Sign in or create account</button>');return}
-  if(CPS&&CPS.err){el.innerHTML=note('Tourneys need the newest C0VE script. Ask the site owner to update it.');return}
-  if(cpId){el.innerHTML=cpD&&cpD.id===cpId?cpOne(cpD):note('Loading…');return}
-  if(cpTab==='host'){el.innerHTML=cpForm();cpPrev();return}
-  if(cpTab==='wall'){el.innerHTML=cpHall?cpWall(cpHall):note('Loading the wall…');return}
-  if(cpTab==='awards'){const l=AWS.get(myUid());if(!l){el.innerHTML=note('Loading…');awLoad(myUid()).then(()=>cpTab==='awards'&&!cpId&&cpPaint());return}
-    el.innerHTML=l.length?'<p class="cp-hint">Pick up to 3 for your card. The first one also shows next to your name on the boards and in chat.</p><ul class="aws">'+l.map(a=>'<li><button type="button" data-awpin="'+esc(a.id)+'" aria-pressed="'+!!a.pin+'"><span class="aw-w">'+awSvg(a)+'</span><b>'+esc(a.n)+'</b><small>'+TIER4[a.t]+' '+TIER_IS[a.t].toLowerCase()+', '+esc(gTitle(a.g))+'<br>'+esc(a.cn)+'</small><span>'+(a.pin?'On your card':'Put on card')+'</span></button></li>').join('')+'</ul>':note('No awards yet. Win a tourney and its award goes on your card.','<button class="btn sm" type="button" data-cpt="now">See tourneys</button>');return}
-  if(!CPS){el.innerHTML=note('Loading tourneys…');return}
-  const cups=CPS.filter(c=>c.house&&(c.st==='up'||c.st==='live')).sort((a,b)=>(b.house==='w')-(a.house==='w'));
-  const L=cpTab==='done'?CPS.filter(c=>c.st==='done'||c.st==='off'):CPS.filter(c=>!c.house&&(c.st==='up'||c.st==='live')).sort((a,b)=>(b.st==='live')-(a.st==='live')||a.start-b.start);
-  el.innerHTML=(cpTab==='now'&&cups.length?'<ul class="cups">'+cups.map(cpCup).join('')+'</ul>':'')+(cpTab==='now'?'<h3 class="cp-sub">Player tourneys</h3>':'')+(L.length?'<ul class="cps">'+L.map(cpPoster).join('')+'</ul>':note(cpTab==='done'?'No finished tourneys yet.':'No player tourneys right now. If you\'re in the top 25 of any game, you can start one.',cpTab==='done'?'':'<button class="btn sm" type="button" data-cpt="host">Host a tourney</button>'));
+const cpKnow=(u,tag,av)=>{if(!PEOPLE.has(u))PEOPLE.set(u,{uid:u,tag,av})};
+const cpWho=(u,tag,av)=>{cpKnow(u,tag,av);return '<button type="button" class="lnk cp-p" data-cpp="'+esc(u)+'" data-tag="'+esc(tag)+'" data-av="'+(av|0)+'"><span class="ap-av" aria-hidden="true">'+avOf(u,av)+'</span>'+esc(tag)+'</button>'};
+/* three people on milk crates, second and third on either side of first. rows: [player, name, icon, what they've got] */
+const CRATE_C=['#d8a01e','#3f7fc0','#c8502f'];
+const crates=rows=>'<ol class="crt">'+[1,0,2].map(i=>{const r=rows[i];if(r)cpKnow(r[0],r[1],r[2]);return '<li class="p'+(i+1)+(r&&r[0]===myUid()?' me':'')+'">'+(r?'<button type="button" data-cpp="'+esc(r[0])+'" data-tag="'+esc(r[1])+'" data-av="'+(r[2]|0)+'"><span class="crt-a" aria-hidden="true">'+avOf(r[0],r[2])+'</span><b>'+esc(r[1])+'</b></button>':'<span class="crt-o">Open</span>')+'<span class="crt-b" style="--k:'+CRATE_C[i]+'">'+Array.from({length:3-i},()=>'<i></i>').join('')+'</span><small>'+(r?esc(r[3]):'')+'</small></li>'}).join('')+'</ol>';
+/* C0VE's own cup. Nobody signs up: play the game and you're in */
+const cpCup=c=>{
+  const g=chGame(c.g),up=c.st==='up',top=c.top||[],party=c.house==='w',gap=c.up&&c.mr>1?(c.g==='CV-009'?rcTime(Math.max(1,c.mv-c.up[1])):num(Math.max(1,c.up[1]-c.mv+1))):'';
+  const you=up?'Play once it starts and you\'re in.':c.mr===1?'You\'re on top. Hold it.':c.mr>1?'You\'re <b>#'+c.mr+'</b> with '+esc(cpVal(c,c.mv))+'. '+(gap?(c.g==='CV-009'?gap+' faster':WINS_G.includes(c.g)?gap+(gap==='1'?' more win':' more wins'):gap+' more')+' passes '+esc(c.up[0])+'.':''):top.length?'You haven\'t played this one yet.':'Nobody has played yet. First place is open.';
+  return '<article class="cnr'+(party?' party':'')+'"><div class="cn-s"><h3>'+esc(c.name)+'</h3><div class="cn-w"><span class="cp-g">'+(g?cover(g,true):'')+'</span><p><b>'+esc(gTitle(c.g))+'</b>'+esc(cpRule(c))+'</p></div><p class="cn-led"><span class="cp-w" data-w="'+esc(c.id)+'">'+esc(cpWhen(c))+'</span></p>'
+    +(up?'':'<button class="btn" type="button" data-play="'+c.g+'"'+(c.g==='CV-009'&&c.track?' data-cuptrack="'+esc(c.track)+'"':'')+'>Play it</button>')+'</div>'
+    +'<div class="cn-p">'+crates(top.map(r=>[r[0],r[1],r[2],cpVal(c,r[3])]))+'</div>'
+    +'<div class="cn-y"><div class="cn-a">'+awSvg(Object.assign({t:c.tier||0},c.aw))+'<p><b>'+esc(c.aw.n)+'</b>'+(party?'Every weekend':'Every day')+'. The winner\'s goes on their card'+(c.pay?', and the top 3 split coins':'')+'.</p></div><p class="cn-m">'+you+'</p>'+(c.n?'<button class="lnk" type="button" data-cp="'+esc(c.id)+'">'+(c.n===1?'1 player so far':'All '+c.n+' players')+'</button>':'')+'</div></article>'};
+/* the week on a tear-off calendar: who won, today, and what's next */
+function cpWeek(){
+  const w=CPH&&CPH.wk;if(!w)return '';
+  return '<ol class="wkp" aria-label="This week\'s Corner Cups">'+w.days.map(([d,g,id,uid,tag,av,n])=>{const t=d-w.today,dt=new Date(d*864e5),nm=t===0?'Today':t===-1?'Yesterday':t===1?'Tomorrow':dt.toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'}),G=chGame(g);if(uid)cpKnow(uid,tag,av);
+    return '<li class="'+(t<0?'was':t?'nxt':'now')+'"><span class="wk-d">'+nm+'</span><span class="wk-g">'+(G?cover(G,true):'')+(uid?'<span class="ap-av" aria-hidden="true">'+avOf(uid,av)+'</span>':'')+'</span><b>'+esc(gTitle(g))+'</b><small>'+(t<0?(uid?esc(tag)+' won':'Nobody played'):t?'Up next':n?n+(n===1?' player':' players'):'On now')+'</small>'+(id&&n?'<button type="button" class="wk-b" data-cp="'+esc(id)+'" aria-label="'+esc(nm+', '+gTitle(g))+'"></button>':'')+'</li>'}).join('')+'</ol>';
 }
+/* what you're in right now, as tickets */
+function cpTix(){
+  const o=[];(CH.tm||[]).filter(t=>t.code&&t.st==='live').forEach(t=>o.push('<li class="hot"><b>Your match is on</b><p>vs '+esc(t.opp)+' in '+esc(t.name)+'</p><button class="btn sm" type="button" data-tmgo="'+esc(t.id)+'">Go play</button></li>'));
+  (CPS||[]).filter(c=>c.me&&!c.house&&(c.st==='up'||c.st==='live')).forEach(c=>{const b='<button type="button" class="lnk" data-cp="'+esc(c.id)+'">'+esc(c.name)+'</button>';
+    if(c.st==='up')o.push('<li><b>'+b+'</b><p class="cp-w" data-w="'+esc(c.id)+'">'+esc(cpWhen(c))+'</p>'+(c.fmt==='bracket'?'<small>Keep C0VE open when it starts</small>':'')+'</li>');
+    else if(c.fmt==='score')o.push('<li><b>'+b+'</b><p>'+(c.mr?'You\'re #'+c.mr+' with '+esc(cpVal(c,c.mv))+(c.up?'. '+esc(c.up[0])+' has '+esc(cpVal(c,c.up[1])):''):'No run in yet')+'</p><button class="chip sm" type="button" data-play="'+c.g+'"'+(c.track?' data-cuptrack="'+esc(c.track)+'"':'')+'>Play</button></li>');
+    else if(!o.some(x=>x.includes(esc(c.name))))o.push('<li><b>'+b+'</b><p>'+(c.on?c.on+(c.on===1?' match':' matches')+' being played':'Waiting for the next round')+'</p></li>')});
+  return o.length?'<ul class="tix" aria-label="What you\'re in">'+o.join('')+'</ul>':'';
+}
+/* players' tourneys on a departures board */
+const cpRow=c=>{const g=chGame(c.g),live=c.st==='live',done=c.st==='done'||c.st==='off',t=c.start-Date.now(),d=new Date(done&&c.dt||c.start);(c.pv||[]).forEach(x=>cpKnow(x[0],x[1],x[2]));
+  return '<li class="dpr '+c.st+(c.me?' me':'')+'"><button type="button" class="dpr-b" data-cp="'+esc(c.id)+'"><span class="dpr-t">'+(live?'<b>Live</b><small class="cp-w" data-w="'+esc(c.id)+'">'+esc(cpWhen(c))+'</small>':done?'<b>'+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+'</b><small>'+(c.st==='off'?'Called off':'Finished')+'</small>':'<b>'+(t<864e5&&d.getDate()===new Date().getDate()?'':d.toLocaleDateString('en-US',{weekday:'short'})+' ')+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'</b><small class="cp-w" data-w="'+esc(c.id)+'">'+esc(cpWhen(c))+'</small>')+'</span><span class="cp-g">'+(g?cover(g,true):'')+'</span><span class="dpr-n"><b>'+esc(c.name)+'</b><small>'+esc(gTitle(c.g))+'. '+esc(cpRule(c))+(c.house?'':'. By '+esc(c.tag)+(c.rk&&c.rk<26?', #'+c.rk+' in it':''))+'</small></span>'
+    +'<span class="dpr-f"><span class="dpr-c" aria-hidden="true">'+(c.pv||[]).slice(0,4).map(x=>'<span class="ap-av">'+avOf(x[0],x[2])+'</span>').join('')+'</span><small>'+(c.n?c.n+(c.fmt==='bracket'&&!done?' of '+c.max:'')+(c.n===1?' player':' players'):done?'Nobody joined':'No players yet')+'</small></span><span class="dpr-a">'+awSvg(Object.assign({t:c.st==='done'&&c.got>=0?c.got:c.tier},c.aw))+'<small>'+esc(c.aw.n)+'</small></span></button><span class="dpr-x">'
+    +(done?(c.awt?'<small>Won by</small><b>'+esc(c.awt)+'</b>':'<small>No award</small>'):c.me?'<em>You\'re in</em>':c.st==='up'||c.fmt==='score'?'<button class="btn sm" type="button" data-cpj="'+esc(c.id)+'">Join</button>':'<button class="chip sm" type="button" data-cp="'+esc(c.id)+'">Watch</button>')+'</span></li>'};
+/* on the right: your fare card, the most decorated players, and who calls it best */
+function cpSide(){
+  if(!CPH)return '';const m=CPH.me,n=m.n.reduce((a,b)=>a+b,0),top=CPH.top||[],eye=CPH.eye||[];
+  return '<aside class="cp-r"><section class="fare"><header><b>'+esc(PR.tag||ACCT.user.uname)+'</b><span class="ap-av" aria-hidden="true">'+kitIco(PR.av)+'</span></header><i aria-hidden="true"></i><dl><div><dt>Awards</dt><dd>'+(n?m.n.map((k,t)=>k?'<span title="'+TIER4[t]+'">'+awSvg({ic:0,c:8,t})+k+'</span>':'').reverse().join(''):'None yet')+'</dd></div><div><dt>Among the kings</dt><dd>'+(m.rk?'#'+m.rk:'Not yet')+'</dd></div><div><dt>Calls you got right</dt><dd>'+(m.call[1]?m.call[0]+' of '+m.call[1]:'None yet')+'</dd></div></dl></section>'
+    +'<section class="kng"><h3>Kings of C0VE</h3>'+(top.length?'<ol>'+top.map((t,i)=>'<li'+(t.uid===myUid()?' class="me"':'')+'><span>'+(i+1)+'</span>'+cpWho(t.uid,t.tag,t.av)+'<b>'+num(t.p)+'</b></li>').join('')+'</ol><button class="lnk" type="button" data-cpt="wall">Everyone who\'s won</button>':'<p>Nobody has won an award yet. The first one could be yours.</p>')+(eye.length?'<h4>Best at calling it</h4><ol>'+eye.map((t,i)=>'<li><span>'+(i+1)+'</span>'+cpWho(t.uid,t.tag,t.av)+'<b>'+t.r+' of '+t.n+'</b></li>').join('')+'</ol>':'')+'</section></aside>';
+}
+function cpPaint(){
+  const el=$('#cpMain');if(!el||TAB!=='compete')return;const low=$('#cpLow'),one=!!(cpId&&cpD&&cpD.id===cpId);
+  $$('#cpTabs [data-cpt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cpt===cpTab&&!cpId));low.hidden=!one||!ACCT.user;if(!one)cpHush();
+  if(!ACCT.user||!fameOn()){putH(el,note('Sign in to join tourneys and win awards.','<button class="btn sm" type="button" data-gate>Sign in or create account</button>'));return}
+  if(CPS&&CPS.err){putH(el,note('Tourneys need the newest C0VE script. Ask the site owner to update it.'));return}
+  if(cpId){putH(el,one?cpOne(cpD):note('Loading…'));if(one){putH($('#cpSide'),cpUnder(cpD));cpTalk(cpD)}return}
+  if(cpTab==='host'){el.dataset.k='';el.innerHTML=cpForm();cpPrev();return}
+  if(cpTab==='wall'){putH(el,cpHall?cpWall(cpHall):note('Loading the wall…'));return}
+  if(cpTab==='awards'){const l=AWS.get(myUid());if(!l){putH(el,note('Loading…'));awLoad(myUid()).then(()=>cpTab==='awards'&&!cpId&&cpPaint());return}putH(el,cpJacket(l));return}
+  if(!CPS){putH(el,note('Loading tourneys…'));return}
+  const cups=CPS.filter(c=>c.house&&(c.st==='up'||c.st==='live')).sort((a,b)=>(b.house==='w')-(a.house==='w'));
+  const L=CPS.filter(c=>!c.house&&(c.st==='up'||c.st==='live')).sort((a,b)=>(b.st==='live')-(a.st==='live')||a.start-b.start),D=CPS.filter(c=>!c.house&&c.st==='done'&&c.awt).slice(0,3);
+  putH(el,cups.map(cpCup).join('')+cpWeek()+'<div class="cp-two"><div>'+cpTix()+'<section class="dep"><header><h3>Player tourneys</h3><button class="chip sm" type="button" data-cpt="host">Start one</button></header>'+(L.length?'<ul>'+L.map(cpRow).join('')+'</ul>':'<p class="dep-0">Nothing on the board. If you\'re in the top 25 of any game, you can run one.</p>')+(D.length?'<h4>Just finished</h4><ul>'+D.map(cpRow).join('')+'</ul>':'')+'</section></div>'+cpSide()+'</div>');
+  const w=$('#cpMain .wkp'),n=w&&w.querySelector('.now');if(n&&w.scrollWidth>w.clientWidth&&!w.dataset.at){w.dataset.at=1;w.scrollLeft=n.offsetLeft-w.offsetLeft-(w.clientWidth-n.offsetWidth)/2}
+}
+/* the chat beside a tourney you're in */
+function cpTalk(c){
+  const el=$('#cpChat'),may=(c.me&&!c.house||c.by===myUid())&&c.st!=='off'&&chatOK(),k='t:'+c.id;el.hidden=!may;$('#cpLow').classList.toggle('solo',!may);
+  if(may&&CH.open!==k&&!CH.box){CH.nf=0;CH.open=k;CH.ordK='';chPaint();chatTick()}
+}
+/* the mini chat was closed: put the tourney's own chat back */
+const cpBack=()=>{if(TAB==='compete'&&cpId&&cpD&&cpD.id===cpId)cpTalk(cpD)};
+function cpHush(){if(CH.open&&CH.open.startsWith('t:')&&!CH.box&&TAB==='compete'){CH.open=null;const e=$('#cpChat');if(e){e.innerHTML='';e.hidden=true}}}
 
 /* the bracket is a subway map: every match is a station, the winner's line carries on, the loser's ends there. The final is the last stop */
 const LINES=['#d8362a','#2b62c4','#2f9a4b','#ef7f1a','#8b3fa8','#e9b90c','#1f9aa8','#8a5a34'];
+const rdName=(i,N)=>i===N-1?'Final':i===N-2?'Semifinals':i===N-3?'Quarterfinals':'Round '+(i+1);
 function cpMap(c){
-  const me=myUid(),P=u=>c.p[u]||['?',0,0,0,0,0],N=c.br.length,W=218,GX=78,H=74,GY=20,m0=c.br[0].length,TH=Math.max(1,m0)*(H+GY),X=i=>i*(W+GX),Y=(i,j)=>(j+.5)*TH/c.br[i].length,wd=X(N-1)+W+150,ht=TH+44;
+  const me=myUid(),P=u=>c.p[u]||['?',0,0,0,0,0],N=c.br.length,over=c.st==='done',avail=Math.max(720,Math.min(1240,innerWidth*.9)-54),GX=N>3?58:86,W=Math.max(186,Math.min(270,Math.floor((avail-150-(N-1)*GX)/N))),H=74,GY=22,m0=c.br[0].length,TH=Math.max(1,m0)*(H+GY),X=i=>i*(W+GX),Y=(i,j)=>(j+.5)*TH/c.br[i].length,wd=X(N-1)+W+150,ht=TH+48;
   const col=[];c.br.forEach((r,i)=>{col[i]=r.map((m,j)=>i===0?LINES[j%LINES.length]:!m.w?null:m.w===m.a?col[i-1][2*j]:col[i-1][2*j+1])});
   const run=(x1,y1,x2,y2)=>{const d=Math.min(Math.abs(y2-y1),(x2-x1)/2),s=Math.sign(y2-y1),mx=(x1+x2)/2;return'M'+x1+' '+y1+'H'+(mx-d/2)+(d<Math.abs(y2-y1)?'L'+mx+' '+(y1+s*d/2)+'V'+(y2-s*d/2)+'L'+(mx+d/2)+' '+y2:'L'+(mx+d/2)+' '+y2)+'H'+x2};
-  let svg='',cards='';
-  c.br.forEach((r,i)=>r.forEach((m,j)=>{const y=Y(i,j)+44,x=X(i),done=!!m.w;
-    if(i<N-1){const y2=Y(i+1,j>>1)+44+(j%2?13:-13);svg+=done?'<path d="'+run(x+W,y,X(i+1),y2)+'" stroke="'+(col[i][j]||'#888')+'" class="ln"/>':'<path d="'+run(x+W,y,X(i+1),y2)+'" class="ln nx"/>'}
-    else svg+=done?'<path d="M'+(x+W)+' '+y+'h54" stroke="'+(col[i][j]||'#888')+'" class="ln"/>':'<path d="M'+(x+W)+' '+y+'h54" class="ln nx"/>';
-    const s=(u,k)=>'<div class="'+(m.w?m.w===u?'w':'l':m.dead?'l':'')+'">'+(u?'<button type="button" class="lnk cp-p" data-cpp="'+esc(u)+'"><span class="ap-av" aria-hidden="true">'+avIco(P(u)[1])+'</span>'+esc(P(u)[0])+'</button>':'<span class="cp-tbd">'+(m.bye||i===0?'Empty seat':'Next train')+'</span>')+(u&&c.bo===3?'<b>'+m.s[k]+'</b>':'')+'</div>';
-    cards+='<div class="sta'+(m.on?' on':'')+(m.a===me||m.b===me?' me':'')+(done?' done':'')+'" style="left:'+x+'px;top:'+(y-H/2)+'px;width:'+W+'px;height:'+H+'px;--l:'+(i===0?LINES[j%LINES.length]:col[i][j]||'#777')+'">'+s(m.a,0)+s(m.b,1)+(m.on?'<small>'+(m.code?'<button class="btn sm" type="button" data-cpgo="'+esc(m.code)+'">Play</button>':m.wc&&WATCH_G.includes(c.g)?'<button class="chip sm" type="button" data-cpw="'+esc(m.wc)+'">Watch</button>':'<i>Now playing</i>')+'</small>':m.ff&&done?'<small><i>No-show</i></small>':'')+'</div>'}));
-  const heads=c.br.map((r,i)=>'<h4 style="left:'+X(i)+'px;width:'+W+'px">'+(i===N-1?'Final':i===N-2?'Semifinals':i===N-3?'Quarterfinals':'Round '+(i+1))+'</h4>').join(''),fy=Y(N-1,0)+44,wn=c.br[N-1][0].w;
-  return '<div class="smap" tabindex="0" role="group" aria-label="Bracket"><div style="width:'+wd+'px;height:'+ht+'px"><svg width="'+wd+'" height="'+ht+'" aria-hidden="true">'+svg+'</svg>'+heads+cards+'<div class="last" style="left:'+(X(N-1)+W+46)+'px;top:'+(fy-46)+'px">'+awSvg(Object.assign({t:Math.max(0,c.st==='done'?c.got:c.tier)},c.aw))+'<b>'+(wn?esc(P(wn)[0]):'Last stop')+'</b></div></div></div>';
+  let svg='',cards='',last=null;
+  c.br.forEach((r,i)=>r.forEach((m,j)=>{const y=Y(i,j)+48,x=X(i),done=!!m.w,on=m.on&&!over,y2=i<N-1?Y(i+1,j>>1)+48+(j%2?13:-13):0,pa=i<N-1?run(x+W,y,X(i+1),y2):'M'+(x+W)+' '+y+'h54';
+    svg+=done?'<path d="'+pa+'" stroke="'+(col[i][j]||'#888')+'" class="ln'+(m.w===me?' mine':'')+'"/>':'<path d="'+pa+'" class="ln nx"/>';if(done&&!m.bye&&(!last||m.dt>last[1]))last=[pa,m.dt,col[i][j]];
+    const s=(u,k)=>'<div class="'+(m.w?m.w===u?'w':'l':m.dead?'l':'')+'">'+(u?cpWho(u,P(u)[0],P(u)[1]):'<span class="cp-tbd">'+(m.bye||i===0?'Empty seat':over?'Nobody':'Next train')+'</span>')+(u&&c.bo===3?'<b>'+m.s[k]+'</b>':'')+'</div>';
+    cards+='<div class="sta'+(on?' on':'')+(m.a===me||m.b===me?' me':'')+(done?' done':'')+'" style="left:'+x+'px;top:'+(y-H/2)+'px;width:'+W+'px;height:'+H+'px;--l:'+(i===0?LINES[j%LINES.length]:col[i][j]||'#777')+'">'+s(m.a,0)+s(m.b,1)+(on?'<small>'+(m.code?'<button class="btn sm" type="button" data-cpgo="'+esc(m.code)+'">Play</button>':m.wc&&WATCH_G.includes(c.g)?'<button class="chip sm" type="button" data-cpw="'+esc(m.wc)+'">Watch</button>':'<i>Now playing</i>')+'</small>':m.dead||m.ff&&done?'<small><i class="ns">No-show</i></small>':'')+'</div>'}));
+  if(last&&!over)svg+='<g class="trn"><rect x="-19" y="-8" width="38" height="16" rx="5" fill="#17120e"/><path d="M-13-3h6v5h-6zM-4-3h6v5h-6zM5-3h6v5H5z" fill="#ffe08a"/><animateMotion dur="3.4s" repeatCount="indefinite" rotate="auto" calcMode="spline" keyTimes="0;.7;1" keyPoints="0;1;1" keySplines=".4 0 .3 1;0 0 1 1" path="'+last[0]+'"/></g>';
+  const heads=c.br.map((r,i)=>'<h4 style="left:'+X(i)+'px;width:'+W+'px">'+rdName(i,N)+'</h4>').join(''),fy=Y(N-1,0)+48,wn=over?c.win[0]:c.br[N-1][0].w;
+  return '<div class="smap" tabindex="0" role="group" aria-label="Bracket"><div style="width:'+wd+'px;height:'+ht+'px"><svg width="'+wd+'" height="'+ht+'" aria-hidden="true">'+svg+'</svg>'+heads+cards+'<div class="last" style="left:'+(X(N-1)+W+46)+'px;top:'+(fy-46)+'px">'+awSvg(Object.assign({t:Math.max(0,over?c.got:c.tier)},c.aw))+'<b>'+(wn?esc(P(wn)[0]):'Last stop')+'</b></div></div></div>';
 }
+/* one tourney: its poster, then the bracket or the standings. The calls, the results so far and the chat sit under it */
+const cpSort=c=>{const P=u=>c.p[u];return Object.keys(c.p).sort((a,b)=>{const x=P(a),y=P(b);return (y[3]>0)-(x[3]>0)||(c.g==='CV-009'?x[2]-y[2]:y[2]-x[2])||x[5]-y[5]})};
 function cpOne(c){
-  const g=chGame(c.g),me=myUid(),mine=c.by===me,P=u=>c.p[u]||['?',0,0,0,0,0],who=u=>'<button type="button" class="lnk cp-p" data-cpp="'+esc(u)+'"><span class="ap-av" aria-hidden="true">'+avIco(P(u)[1])+'</span>'+esc(P(u)[0])+'</button>';
-  Object.keys(c.p).forEach(u=>{if(!PEOPLE.has(u))PEOPLE.set(u,{uid:u,tag:P(u)[0],av:P(u)[1]})});
-  const join=c.st==='done'||c.st==='off'?'':c.house?(c.st==='live'?'<button class="btn" type="button" data-play="'+c.g+'">Play</button>':''):c.me?'<span class="cp-in">You\'re in</span>'+(c.st==='live'&&c.fmt==='score'?'<button class="btn sm" type="button" data-play="'+c.g+'">Play</button>':'')+(c.st==='up'?'<button class="chip sm" type="button" data-cpleave="'+esc(c.id)+'">Leave</button>':''):c.st==='up'||c.fmt==='score'?'<button class="btn" type="button" data-cpj="'+esc(c.id)+'">Join</button>':'<span class="cp-in">Sign-ups are closed</span>';
-  const T=c.st==='done'?c.got:c.tier;let body='';
+  const g=chGame(c.g),me=myUid(),mine1=c.by===me,P=u=>c.p[u]||['?',0,0,0,0,0],n=Object.keys(c.p).length,T=c.st==='done'?c.got:c.tier,play='data-play="'+c.g+'"'+(c.track?' data-cuptrack="'+esc(c.track)+'"':'');
+  Object.keys(c.p).forEach(u=>cpKnow(u,P(u)[0],P(u)[1]));
+  const join=c.st==='done'||c.st==='off'?'':c.house?(c.st==='live'?'<button class="btn" type="button" '+play+'>Play it</button>':''):c.me?'<span class="cp-in">You\'re in</span>'+(c.st==='live'&&c.fmt==='score'?'<button class="btn" type="button" '+play+'>Play</button>':'')+(c.st==='up'?'<button class="chip sm" type="button" data-cpleave="'+esc(c.id)+'">Leave</button>':''):c.st==='up'||c.fmt==='score'?'<button class="btn" type="button" data-cpj="'+esc(c.id)+'">Join</button>':'<span class="cp-in">Sign-ups are closed</span>';
+  const off=c.st==='up'&&mine1||ACCT.admin&&c.st!=='done'&&c.st!=='off'?'<button class="chip sm" type="button" data-cpoff="'+esc(c.id)+'">Call it off</button>':'',on=c.br&&c.st==='live'?c.br.reduce((k,r)=>k+r.filter(m=>m.on).length,0):0;
+  const fact=(k,v)=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>',res=c.st==='done'?(c.awt?(c.win[0]!==c.aww?'<b>'+esc(P(c.win[0])[0])+'</b> came first, but hosts can\'t win their own award, so it went to <b>'+esc(c.awt)+'</b>':'<b>'+esc(c.awt)+'</b> took it')+(c.got<c.tier?'. The award dropped from '+TIER4[c.tier].toLowerCase()+' to '+TIER4[c.got].toLowerCase()+' because '+c.win.length+' people played':'')+'.':'No award this time: too few people played.')+(Object.keys(c.coins).length?' Coins: '+c.win.filter(u=>c.coins[u]).map(u=>esc(P(u)[0])+' '+num(c.coins[u])).join(', ')+'.':''):'';
+  let body='';
   if(c.br)body=cpMap(c);
-  else if(c.fmt==='bracket')body='<h4 class="cp-h4">On the platform</h4><p class="cp-ps">'+(Object.keys(c.p).map(who).join('')||'Nobody yet.')+'</p><p class="cp-hint">The bracket is drawn when it starts, from everyone who signed up and has C0VE open. You have 3 minutes to show up for each match.</p>';
-  if(c.fmt==='score'){const L=Object.keys(c.p).sort((a,b)=>{const x=P(a),y=P(b);return (y[3]>0)-(x[3]>0)||(c.g==='CV-009'?x[2]-y[2]:y[2]-x[2])||x[5]-y[5]});body='<ol class="cp-st">'+(L.length?L.map((u,i)=>'<li'+(u===me?' class="me"':'')+'><span>'+(P(u)[3]?i+1:'')+'</span>'+who(u)+'<b>'+(P(u)[3]?esc(cpVal(c,P(u)[2])):'No run yet')+'</b></li>').join(''):'<li>'+(c.house?'Nobody has played yet. First place is open.':'Nobody has joined yet.')+'</li>')+'</ol>'}
-  const res=c.st==='done'?(c.awt?sprayed(c.awt,'','still'):'')+'<p class="cp-res">'+(c.awt?(c.win[0]!==c.aww?'<b>'+esc(P(c.win[0])[0])+'</b> came first, but hosts can\'t win their own award, so it went to <b>'+esc(c.awt)+'</b> ('+TIER4[c.got]+')':'<b>'+esc(c.awt)+'</b> won the '+esc((TIER4[c.got]||'').toLowerCase())+' '+esc((TIER_IS[c.got]||'award').toLowerCase()))+(c.got<c.tier?'. It went down from '+TIER4[c.tier]+' because '+c.win.length+' people played':'')+'.':'No award: too few people played.')+(Object.keys(c.coins).length?' Coins: '+c.win.filter(u=>c.coins[u]).map(u=>esc(P(u)[0])+' '+num(c.coins[u])).join(', ')+'.':'')+'</p>':'';
-  const rm=c.br&&c.st==='live'?c.br.reduce((n,r)=>n+r.filter(m=>m.on).length,0):0;
-  return '<article class="cp1"><button class="chip sm" type="button" data-cpback>All tourneys</button><header><span class="cp-g">'+(g?cover(g,true):'')+'</span><div><h3>'+esc(c.name)+'</h3><p>'+esc(gTitle(c.g))+'. '+esc(cpRule(c))+'.</p><p>'+(c.house?'A C0VE cup. '+(c.house==='w'?'It runs every weekend.':'There\'s a new one every day.'):'Hosted by '+who2(c)+(c.rk?', #'+c.rk+' in the game':''))+'</p><p class="cp-w" data-w="'+esc(c.id)+'">'+esc(cpWhen(c))+(rm>1?', '+rm+' matches':'')+'</p></div><div class="cp-a big">'+awSvg(Object.assign({t:T>=0?T:0},c.aw))+'<b>'+esc(c.aw.n)+'</b><small>'+(TIER4[T]?TIER4[T]+' '+TIER_IS[T].toLowerCase():'No award')+(c.pay?', '+TIER_PER[c.tier]+' coins per player':'')+'</small></div></header><div class="cp-j">'+join+(c.me&&!c.house||mine?'<button class="chip sm" type="button" data-chat="t:'+esc(c.id)+'">Tourney chat</button>':'')+(c.st==='up'&&mine||ACCT.admin&&c.st!=='done'&&c.st!=='off'?'<button class="chip sm" type="button" data-cpoff="'+esc(c.id)+'">Call it off</button>':'')+'</div>'+res+body+'</article>';
+  else if(c.fmt==='bracket')body='<section class="plt"><h3>On the platform</h3>'+(n?'<ul>'+Object.keys(c.p).map(u=>'<li class="'+(onOf(u)||isOnF(u)?'':'off')+'">'+cpWho(u,P(u)[0],P(u)[1])+'</li>').join('')+'</ul>':'<p>Nobody yet. Be the first one here.</p>')+'<p>The bracket is drawn when it starts, from everyone who signed up and has C0VE open. You get 3 minutes to show up for each match.</p></section>';
+  else{const L=cpSort(c),R=L.filter(u=>P(u)[3]),best=R.length?P(R[0])[2]:1,row=(u,i)=>'<li'+(u===me?' class="me"':'')+'><span>'+(P(u)[3]?i+1:'')+'</span>'+cpWho(u,P(u)[0],P(u)[1])+'<i class="st-b"><i style="width:'+(P(u)[3]?Math.max(3,(c.g==='CV-009'?best/P(u)[2]:P(u)[2]/best)*100).toFixed(0):0)+'%"></i></i><b>'+(P(u)[3]?esc(cpVal(c,P(u)[2])):'No run yet')+'</b></li>';
+    body='<section class="stnd"><div class="stnd-p">'+crates(R.slice(0,3).map(u=>[u,P(u)[0],P(u)[1],cpVal(c,P(u)[2])]))+'</div>'+(L.length?'<ol class="cp-st">'+L.map(row).join('')+'</ol>':'<p class="cp-hint">'+(c.house?'Nobody has played yet. First place is open.':'Nobody has joined yet.')+'</p>')+'</section>'}
+  return '<article class="cp1"><button class="chip sm" type="button" data-cpback>All tourneys</button><header class="fp" style="--c:'+AWC[c.aw.c|0]+';--tear:'+tear('fp'+c.id,5,14)+'"><div class="fp-i"><span class="cp-g">'+(g?cover(g,true):'')+'</span><div class="fp-t"><h3>'+esc(c.name)+'</h3><p>'+esc(gTitle(c.g))+'. '+esc(cpRule(c))+'. '+(c.house?(c.house==='w'?'C0VE runs it every weekend.':'C0VE runs one every day.'):'Hosted by '+who2(c)+(c.rk?', #'+c.rk+' in the game':'')+'.')+'</p><dl>'+fact(c.st==='up'?'When':'Status','<span class="cp-w" data-w="'+esc(c.id)+'">'+esc(cpWhen(c))+'</span>')+fact('Players',n+(c.fmt==='bracket'&&c.st==='up'?' of '+c.max:''))+(on?fact('Matches on',on):'')+(c.pay?fact('Coins','Up to '+num(TIER_CAP[c.tier])):'')+'</dl><div class="cp-j">'+join+off+'</div></div><div class="cp-a big">'+awSvg(Object.assign({t:T>=0?T:0},c.aw))+'<b>'+esc(c.aw.n)+'</b><small>'+(TIER4[T]?TIER4[T]+' '+TIER_IS[T].toLowerCase():'No award')+'</small></div></div></header>'
+    +(res?'<div class="cp-res">'+(c.awt?sprayed(c.awt,'','still'):'')+'<p>'+res+'</p></div>':'')+body+'</article>';
+}
+/* under it: call the winner, then what's happened so far */
+function cpUnder(c){
+  let h='';const P=u=>c.p[u]||['?',0,0,0,0,0],N=c.br?c.br.length:0;
+  if(c.vt&&!c.house){const V=c.vt,all=Object.values(V).reduce((a,b)=>a+b,0),win=c.st==='done'&&c.win[0],L=Object.keys(c.p).sort((a,b)=>(V[b]|0)-(V[a]|0)||(P(b)[5]||0)-(P(a)[5]||0)).slice(0,10);
+    if(c.co?L.length>1:all)h+='<section class="cll"><h3>Who\'s taking it?</h3><p>'+(c.co?'Call it before '+(c.fmt==='bracket'?'the first match ends':'it starts')+'. Nothing to lose, and C0VE keeps count of how often you\'re right.':win&&c.call?(c.call===win?'<b>You called it.</b>':'You had '+esc(P(c.call)[0])+'. '+esc(P(win)[0])+' won.'):all+(all===1?' call':' calls')+' in. Too late to change yours.')+'</p><ul>'+L.map(u=>{const k=V[u]|0,mine2=c.call===u;return '<li><button type="button" data-cpcall="'+esc(u)+'" aria-pressed="'+mine2+'"'+(c.co?'':' disabled')+' class="'+(win===u?'won':'')+'"><i style="width:'+(all?(k/all*100).toFixed(0):0)+'%"></i><span class="ap-av" aria-hidden="true">'+avOf(u,P(u)[1])+'</span><b>'+esc(P(u)[0])+'</b><small>'+(k?k+(k===1?' call':' calls'):'')+'</small></button></li>'}).join('')+'</ul></section>'}
+  if(c.br){const E=[];c.br.forEach((r,i)=>r.forEach(m=>{if(m.w&&!m.bye&&m.a&&m.b){const l=m.w===m.a?m.b:m.a;E.push([m.dt||0,i,'<b>'+esc(P(m.w)[0])+'</b> '+(m.ff?'got through. '+esc(P(l)[0])+' didn\'t show':i===N-1?'beat '+esc(P(l)[0])+' in the final':'knocked out '+esc(P(l)[0])+(c.bo===3?', '+Math.max(...m.s)+'-'+Math.min(...m.s):''))])}}));
+    E.sort((a,b)=>b[0]-a[0]||b[1]-a[1]);h+='<section class="clg"><h3>So far</h3>'+(E.length?'<ol>'+E.slice(0,12).map(e=>'<li><span>'+rdName(e[1],N)+'</span><p>'+e[2]+'</p>'+(e[0]?'<time>'+ago(e[0])+'</time>':'')+'</li>').join('')+'</ol>':'<p>First matches are on. Results show up here.</p>')+'</section>'}
+  return h;
 }
 const who2=c=>{if(!PEOPLE.has(c.by))PEOPLE.set(c.by,{uid:c.by,tag:c.tag,av:c.av});return '<button type="button" class="lnk" data-peek="'+esc(c.by)+'">'+esc(c.tag)+'</button>'};
-/* the wall: the newest winner paints over whoever was there. Everyone's awards add up below */
+/* the wall: the newest winner has the middle, everyone before them fits around it. Kings and results are under it */
 function cpWall(h){
-  const spots=[[50,46,1.18,-4],[23,27,.8,-9],[77,29,.78,7],[25,71,.8,5],[75,73,.82,-6],[50,17,.62,3],[50,83,.62,-3],[12,49,.54,-12],[88,51,.54,10],[37,13,.46,-6],[64,90,.46,5],[11,89,.44,8],[90,11,.44,-8],[36,92,.42,3]];
-  const L=(h.wall||[]).slice(0,14);
-  return '<section class="wallx" aria-label="The wall"><div class="wx">'+(L.length?L.map((w,i)=>{const s=spots[i],d=avDec(w.av||0),a=lumOf(d.c1)<.28?'#efe7d2':d.c1;return '<button type="button" class="wx-n t'+w.t+'" data-cp="'+esc(w.id)+'" style="--x:'+s[0]+'%;--y:'+s[1]+'%;--s:'+(s[2]*Math.min(1,9/Math.max(4,w.tag.length)+.12)).toFixed(2)+';--r:'+s[3]+'deg;--a:'+a+';--b:'+(d.c2===a?'#17120e':d.c2)+';--o:'+(1-i*.045).toFixed(2)+';z-index:'+(20-i)+'" title="'+esc(w.n+', '+gTitle(w.g))+'"><span data-t="'+esc(w.tag)+'">'+esc(w.tag)+'</span><small>'+esc(w.n)+'</small></button>'}).join(''):'<p class="wx-0">Nobody\'s up yet. Win a tourney and your name goes here.</p>')+'</div></section>'
-    +'<h3 class="cp-sub">Most decorated</h3>'+(h.top&&h.top.length?'<ol class="hof">'+h.top.map((t,i)=>{if(!PEOPLE.has(t.uid))PEOPLE.set(t.uid,{uid:t.uid,tag:t.tag,av:t.av,x:t.x,aw:t.aw});return '<li'+(t.uid===myUid()?' class="me"':'')+'><span>'+(i+1)+'</span><button type="button" class="lnk cp-p" data-cpp="'+esc(t.uid)+'"><span class="ap-av" aria-hidden="true">'+avIco(t.av)+'</span>'+esc(t.tag)+'</button><span class="hof-n">'+[3,2,1,0].filter(k=>t.n[k]).map(k=>'<i title="'+TIER4[k]+'">'+awSvg({ic:0,c:8,t:k})+t.n[k]+'</i>').join('')+'</span><b>'+num(t.p)+(t.p===1?' point':' points')+'</b></li>'}).join('')+'</ol><p class="cp-hint">A crown is worth 10 points, a manhole cover 6, a bottle cap 3 and a token 1.</p>':note('No awards given out yet.'));
+  const L=(h.wall||[]).slice(0,14),sm=innerWidth<620,rows=(sm?[[1,2],[0],[3,4],[5,6,7]]:[[1,2,3],[5,0,6],[4,7,8],[9,10,11,12,13]]).map(r=>r.filter(i=>L[i])),hs=sm?[22,36,22,20]:[25,38,23,14];
+  const pc=(w,i,k)=>{const d=avDec(w.av||0),a=lumOf(d.c1)<.28?'#efe7d2':d.c1,sz=i===0?1:[.62,.74,.66,.52][k];return '<button type="button" class="wx-n t'+w.t+'" data-cp="'+esc(w.id)+'" style="--s:'+sz+';--r:'+[-2,-5,4,-3,4,-7,6,3,-4,-3,4,-2,3,-4][i]+'deg;--a:'+a+';--b:'+(d.c2===a?'#17120e':d.c2)+'" title="'+esc(w.n+', '+gTitle(w.g))+'"><span data-t="'+esc(w.tag)+'">'+esc(w.tag)+'</span><small>'+esc(w.n)+'</small></button>'};
+  const D=(CPS||[]).filter(c=>c.st==='done'&&(c.n||!c.house)).slice(0,12);
+  return '<section class="wallx" aria-label="The wall">'+(L.length?'<div class="wx">'+rows.map((r,k)=>{const len=r.reduce((n,i)=>n+(i===0?1:[.62,.74,.66,.52][k])*(L[i].tag.length+1.6),0);return '<div style="--n:'+len.toFixed(1)+';--h:'+hs[k]+'%">'+r.map(i=>pc(L[i],i,k)).join('')+'</div>'}).join('')+'</div>':'<p class="wx-0">Nobody\'s up yet. Win a tourney and your name goes here.</p>')+'</section>'
+    +'<div class="cp-two even"><section class="kng big"><h3>Kings of C0VE</h3>'+(h.top&&h.top.length?'<ol>'+h.top.map((t,i)=>'<li'+(t.uid===myUid()?' class="me"':'')+'><span>'+(i+1)+'</span>'+cpWho(t.uid,t.tag,t.av)+'<span class="hof-n">'+[3,2,1,0].filter(k=>t.n[k]).map(k=>'<i title="'+TIER4[k]+'">'+awSvg({ic:0,c:8,t:k})+t.n[k]+'</i>').join('')+'</span><b>'+num(t.p)+'</b></li>').join('')+'</ol><p>A crown is worth 10 points, a manhole cover 6, a bottle cap 3 and a token 1.</p>':'<p>No awards given out yet.</p>')
+    +((h.eye||[]).length?'<h4>Best at calling it</h4><ol>'+h.eye.map((t,i)=>'<li><span>'+(i+1)+'</span>'+cpWho(t.uid,t.tag,t.av)+'<b>'+t.r+' of '+t.n+'</b></li>').join('')+'</ol>':'')+'</section><section class="dep"><header><h3>Results</h3></header>'+(D.length?'<ul>'+D.map(cpRow).join('')+'</ul>':'<p class="dep-0">Nothing has finished yet.</p>')+'</section></div>';
+}
+/* your awards, pinned to a denim jacket. The three on the front are on your card */
+function cpJacket(l){
+  if(!l.length)return note('No awards yet. Win a tourney and its award goes on your jacket and your card.','<button class="btn sm" type="button" data-cpt="now">See what\'s on</button>');
+  const pin=l.filter(a=>a.pin),rest=l.filter(a=>!a.pin),one1=(a,big)=>'<li><button type="button" data-awpin="'+esc(a.id)+'" aria-pressed="'+!!a.pin+'"><span class="aw-w">'+awSvg(a)+(a.x>1?'<i class="aw-x">x'+a.x+'</i>':'')+'</span><b>'+esc(a.n)+'</b><small>'+TIER4[a.t]+', '+esc(gTitle(a.g))+'<br>'+esc(a.cn)+', '+new Date(a.at).toLocaleDateString('en-US',{month:'short',day:'numeric'})+'</small><em>'+(big?'Take off':'Put on the front')+'</em></button></li>';
+  return '<section class="jkt"><div class="jkt-f"><h3>The front</h3><p>These are on your card. The first one also shows next to your name on the boards and in chat.</p><ul class="aws">'+pin.map(a=>one1(a,1)).join('')+Array.from({length:3-pin.length},()=>'<li class="jkt-0"><span>Open spot</span></li>').join('')+'</ul></div>'+(rest.length?'<div class="jkt-b"><h3>The back</h3><ul class="aws">'+rest.map(a=>one1(a)).join('')+'</ul></div>':'')+'</section>';
 }
 /* hosting: your place in a game's all-time board decides the best award you can give. You can always pick a smaller one */
+const HN=['Last train home','Top floor only','Loser buys lunch','One more run','No brakes','Rent is due','Doors closing','Nobody sleeps','Out of service','Corner store rules','Street light hours','Third rail','Express only','Block vs block','The long way up','Sidewalk kings','After the bell','Two dollar bill','Stand clear','Rush hour','Late pass','Fire escape','Quarter water','Wrong side of the tracks'],HA=['Night owl','Block captain','Turnstile','Main character','Last one up','Hydrant','No days off','Rooftop','Express king','Loose change','Fresh paint','Third shift','Top bunk','Window seat','Front row','Cold pizza','Big keys','Side door'];
+/* three ways to start in one tap. Everything can still be changed */
+const HPRE=[['q','Quick bracket','1v1 rounds, 8 players, starts in 10 minutes'],['h','High score hour','Best run in one hour wins, starts in 5 minutes'],['w','The long one','Runs for 3 days, so everyone gets a turn']];
 function cpForm(){
   if(!cpHost){COVE_ACCT.comp.host().then(h=>{cpHost=h||{};if(cpTab==='host'&&!cpId)cpPaint()}).catch(()=>{cpHost={}; cpPaint()});return note('Checking your places on the boards…')}
   const gs=Object.keys(cpHost).filter(c=>chGame(c));if(!gs.length){cpHost=null;return note('You host by being good at something. Get into the top 25 of any game\'s board and come back. A higher place lets you give a bigger award.','<a class="btn sm" href="#boards" data-go="boards">See the boards</a>')}
-  const d=cpF||(cpF={g:gs.sort((a,b)=>cpHost[b].tier-cpHost[a].tier)[0],fmt:'score',tier:-1,ic:14,c:1,c2:8,p:0,name:'',n:'',when:10,len:60,bo:1,max:16,pay:true});const h=cpHost[d.g];if(d.tier<0||d.tier>h.tier)d.tier=h.tier;
+  const rs=a=>a[Math.floor(Math.random()*a.length)],d=cpF||(cpF={g:gs.sort((a,b)=>cpHost[b].tier-cpHost[a].tier)[0],fmt:'score',tier:-1,ic:Math.floor(Math.random()*36),c:Math.floor(Math.random()*8),c2:8,p:Math.floor(Math.random()*7),name:rs(HN),n:rs(HA),when:10,len:60,bo:1,max:16,pay:true});const h=cpHost[d.g];if(d.tier<0||d.tier>h.tier)d.tier=h.tier;
   const br=!!LIVE_G[d.g],sc=d.g!=='CV-011';if(!br)d.fmt='score';if(!sc)d.fmt='bracket';
-  const seg=(k,l,v)=>l.map(([x,t,off])=>'<button class="chip sm" type="button" data-cpf="'+k+':'+x+'" aria-pressed="'+(String(v)===String(x))+'"'+(off?' disabled':'')+'>'+t+'</button>').join('');
-  return '<form class="cpf" id="cpForm"><section><h3>The tourney</h3><label>Name<input class="search" name="name" maxlength="28" value="'+esc(d.name)+'" placeholder="Friday night floors" required></label><label>Game<select name="g">'+gs.map(c=>'<option value="'+c+'"'+(c===d.g?' selected':'')+'>'+esc(gTitle(c))+(cpHost[c].rk?' (you\'re #'+cpHost[c].rk+')':'')+'</option>').join('')+'</select></label>'
+  const seg=(k,l,v)=>l.map(([x,t,off])=>'<button class="chip sm" type="button" data-cpf="'+k+':'+x+'" aria-pressed="'+(String(v)===String(x))+'"'+(off?' disabled':'')+'>'+t+'</button>').join(''),dice=k=>'<button class="hst-d" type="button" data-cpdice="'+k+'" aria-label="Another name" title="Another name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+AWI[26]+'" fill="currentColor" fill-rule="evenodd"/></svg></button>',canBr=gs.some(c=>LIVE_G[c]),canSc=gs.some(c=>c!=='CV-011');
+  return '<div class="hpre">'+HPRE.map(([k,t,x])=>'<button type="button" data-cppre="'+k+'"'+(k==='q'?canBr?'':' disabled':canSc?'':' disabled')+'><b>'+t+'</b><small>'+x+'</small></button>').join('')+'</div><form class="cpf" id="cpForm"><div class="cpf-m"><section><h3>The tourney</h3><label>Name<span class="hst-n"><input class="search" name="name" maxlength="28" value="'+esc(d.name)+'" required>'+dice('name')+'</span></label><label>Game<select name="g">'+gs.map(c=>'<option value="'+c+'"'+(c===d.g?' selected':'')+'>'+esc(gTitle(c))+(cpHost[c].rk?' (you\'re #'+cpHost[c].rk+')':'')+'</option>').join('')+'</select></label>'
     +(d.g==='CV-009'?'<label>Track<select name="track">'+trackOpts()+'</select></label>':'')
     +'<div class="cpf-r"><span>How it works</span><div>'+seg('fmt',[['score',WINS_G.includes(d.g)?'Most wins':d.g==='CV-009'?'Fastest time':'Best score',!sc],['bracket','Bracket',!br]],d.fmt)+'</div></div>'
     +'<div class="cpf-r"><span>Starts in</span><div>'+seg('when',[[5,'5 min'],[10,'10 min'],[30,'30 min'],[60,'1 hour'],[180,'3 hours'],[1440,'1 day']],d.when)+'</div></div>'
     +(d.fmt==='score'?'<div class="cpf-r"><span>Runs for</span><div>'+seg('len',[[30,'30 min'],[60,'1 hour'],[180,'3 hours'],[1440,'1 day'],[4320,'3 days']],d.len)+'</div></div>':'<div class="cpf-r"><span>Each round</span><div>'+seg('bo',[[1,'1 game'],[3,'Best of 3']],d.bo)+'</div></div>'+(d.g==='CV-015'?'<label>Which game<select name="pg"><option value="">A different one each match</option>'+Object.entries(PGN).map(([k,t])=>'<option value="'+k+'"'+(d.pg===k?' selected':'')+'>'+t+'</option>').join('')+'</select></label>':'')+'<div class="cpf-r"><span>Most players</span><div>'+seg('max',[[4,4],[8,8],[16,16],[32,32]],d.max)+'</div></div>')
     +'<div class="cpf-r"><span>Coins</span><div>'+seg('pay',[['true','Yes'],['false','No']],d.pay)+'<small class="set-note">C0VE pays them, not you: '+TIER_PER[d.tier]+' per player, up to '+num(TIER_CAP[d.tier])+', split between the top 3.</small></div></div>'
-    +'</section><section><h3>The award</h3><div class="cpf-p" id="cpPrev"></div><label>Award name<input class="search" name="n" maxlength="20" value="'+esc(d.n)+'" placeholder="Night owl" required></label>'
+    +'</section><section><h3>The award</h3><label>Award name<span class="hst-n"><input class="search" name="n" maxlength="20" value="'+esc(d.n)+'" required>'+dice('n')+'</span></label>'
     +'<div class="cpf-r"><span>Size</span><div class="cpf-t">'+TIER4.map((t,i)=>'<button type="button" data-cpf="tier:'+i+'" aria-pressed="'+(d.tier===i)+'"'+(i>h.tier?' disabled':'')+'>'+awSvg({ic:d.ic,c:d.c,c2:d.c2,p:d.p,t:i})+'<b>'+t+'</b><small>'+(i>h.tier?'For '+TIER_PLACE[i]:'Needs '+TIER_MIN[i]+' players')+'</small></button>').join('')+'</div></div>'
     +awPick(d,'data-cpf')
-    +'</section><div class="cpf-go"><p>You can play in your own tourney, but the award and coins go to the best player who isn\'t you. If too few people play, the award drops to a smaller size.</p><button class="btn" type="submit">Post the tourney</button><p class="fr-msg" role="status"></p></div></form>';
+    +'</section></div><aside class="hst"><div id="cpPrev" aria-live="polite"></div><button class="btn" type="submit">Post it</button><p class="fr-msg" role="status"></p><p class="hst-s">You can play in your own tourney, but the award and coins go to the best player who isn\'t you. If too few people play, the award drops a size.</p></aside></form>';
 }
 /* icon, paint and pattern pickers */
 const awPick=(d,at)=>'<div class="cpf-r"><span>Icon</span><div class="cpf-i">'+AWI.map((p,i)=>'<button type="button" '+at+'="ic:'+i+'" aria-pressed="'+(d.ic===i)+'" aria-label="'+AW_NAME[i]+'"><svg viewBox="0 0 24 24"><path d="'+p+'" fill="currentColor" fill-rule="evenodd"/></svg></button>').join('')+'</div></div>'
     +'<div class="cpf-r"><span>Paint</span><div class="cpf-c">'+AWC.map((c,i)=>'<button type="button" '+at+'="c:'+i+'" aria-pressed="'+(d.c===i)+'" aria-label="Color '+(i+1)+'" style="background:'+c+'"></button>').join('')+'</div></div>'
     +'<div class="cpf-r"><span>Pattern</span><div class="cpf-pt">'+PATS.map((p,i)=>'<button type="button" '+at+'="p:'+i+'" aria-pressed="'+(d.p===i)+'">'+awSvg({ic:d.ic,c:d.c,c2:d.c2,p:i,t:0})+'<small>'+p+'</small></button>').join('')+'</div></div>'
     +(d.p?'<div class="cpf-r"><span>Second paint</span><div class="cpf-c">'+AWC.map((c,i)=>'<button type="button" '+at+'="c2:'+i+'" aria-pressed="'+(d.c2===i)+'" aria-label="Second color '+(i+1)+'" style="background:'+c+'"></button>').join('')+'</div></div>':'');
-function cpPrev(){const e=$('#cpPrev'),d=cpF;if(e&&d)e.innerHTML=awSvg({ic:d.ic,c:d.c,c2:d.c2,p:d.p,t:d.tier,n:d.n},'xl')+'<b>'+esc(d.n||'Your award')+'</b><small>'+TIER4[d.tier]+' '+TIER_IS[d.tier].toLowerCase()+'</small>'}
+/* the poster as it'll look on the wall, while you make it */
+function cpPrev(){
+  const e=$('#cpPrev'),d=cpF;if(!e||!d)return;const g=chGame(d.g),st=new Date(Date.now()+d.when*60000);
+  e.innerHTML='<div class="fp up" style="--c:'+AWC[d.c]+';--tear:'+tear('prev',4,14)+'"><div class="fp-i"><h3>'+esc(d.name||'Your tourney')+'</h3><span class="cp-g">'+(g?cover(g,true):'')+'</span><p><b>'+esc(gTitle(d.g))+'</b><br>'+esc(cpRule({fmt:d.fmt,g:d.g,bo:d.bo,max:d.max,pg:d.pg,track:d.track}))+'<br>'+st.toLocaleDateString('en-US',{weekday:'long'})+', '+st.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'</p><div class="cp-a big">'+awSvg({ic:d.ic,c:d.c,c2:d.c2,p:d.p,t:d.tier,n:d.n})+'<b>'+esc(d.n||'Your award')+'</b><small>'+TIER4[d.tier]+' '+TIER_IS[d.tier].toLowerCase()+(d.pay?', coins up to '+num(TIER_CAP[d.tier]):'')+'</small></div></div></div>';
+}
 const cpErr=e=>{const c=String(e&&e.message||e);return /cove-name/.test(c)?'Pick different names. They need at least 3 letters and have to be clean.':/onelive/.test(c)?'You already have one going. Wait for it to finish.':/week3/.test(c)?'You can host 3 tourneys a week.':/norank/.test(c)?'You need to be in the top 25 of that game.':/full/.test(c)?'It\'s full.':/started/.test(c)?'It already started.':/gone/.test(c)?'That tourney is over.':/muted|banned/.test(c)?'You can\'t do that right now.':'That didn\'t work. Try again.'};
 /* open a game and watch someone else's match in it */
 function watchMatch(g,code){
   openGame(g);let n=0;const t=setInterval(()=>{n++;if(!plGame||plGame.code!==g||player.hidden||n>60){clearInterval(t);return}let d=null;try{d=frame.contentDocument}catch(e){}if(!d||!d.body||d.readyState==='loading'||n<4||!d.querySelector('[data-act]'))return;clearInterval(t);const b=d.createElement('button');b.type='button';b.hidden=true;b.dataset.code=code;b.dataset.act='watch';(d.querySelector('#app')||d.body).append(b);b.click();setTimeout(()=>b.remove(),50)},500);
 }
 document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('#cpForm');if(!f||!cpF)return;const n=e.target.name;if(n==='name'||n==='n'){cpF[n]=e.target.value;cpPrev()}});
-document.addEventListener('change',e=>{const f=e.target.closest&&e.target.closest('#cpForm');if(!f||!cpF)return;if(e.target.name==='g'){cpF.g=e.target.value;cpF.tier=-1;cpPaint()}if(e.target.name==='track')cpF.track=e.target.value;if(e.target.name==='pg')cpF.pg=e.target.value});
+document.addEventListener('change',e=>{const f=e.target.closest&&e.target.closest('#cpForm');if(!f||!cpF)return;if(e.target.name==='g'){cpF.g=e.target.value;cpF.tier=-1;cpPaint()}if(e.target.name==='track')cpF.track=e.target.value;if(e.target.name==='pg')cpF.pg=e.target.value;cpPrev()});
 document.addEventListener('submit',async e=>{if(e.target.id!=='cpForm')return;e.preventDefault();const d=cpF,b=e.target.querySelector('[type=submit]'),m=e.target.querySelector('.fr-msg'),tr=e.target.elements.track;b.disabled=true;
   try{const id=await COVE_ACCT.comp.make({g:d.g,name:d.name,fmt:d.fmt,tier:d.tier,aw:{n:d.n,ic:d.ic,c:d.c,c2:d.c2,p:d.p},start:Date.now()+d.when*60000,len:d.len,bo:d.bo,max:d.max,pay:d.pay,pg:d.pg||'',track:tr?tr.value:''});cpF=null;cpTab='now';cpId=id;cpD=null;AU.ping&&AU.ping();toast({i:'crown',p:1,a:'Your tourney is up',b:'It\'s on the Compete tab and in the live feed'});cpPaint();cpLoad(true);scrollTo(0,0)}catch(x){m.textContent=cpErr(x);b.disabled=false}});
 document.addEventListener('click',async e=>{
   const q=s=>e.target.closest(s);let b;
-  if(b=q('[data-cpt]')){cpTab=b.dataset.cpt;cpId='';if(cpTab!=='host')cpF=null;else cpHost=null;if(cpTab==='awards'){MEMO.delete('aw|'+myUid());AWS.delete(myUid())}AU.tick();cpPaint();cpLoad(true);return}
+  if(b=q('[data-cpt]')){cpTab=b.dataset.cpt;cpId='';if(TAB!=='compete')nav('compete');scrollTo(0,0);if(cpTab!=='host')cpF=null;else cpHost=null;if(cpTab==='awards'){MEMO.delete('aw|'+myUid());AWS.delete(myUid())}AU.tick();cpPaint();cpLoad(true);return}
   if(b=q('[data-cpf]')){const[k,v]=b.dataset.cpf.split(':');if(cpF){cpF[k]=k==='fmt'?v:k==='pay'?v==='true':+v;AU.tick();const y=scrollY;cpPaint();scrollTo(0,y)}return}
   if(b=q('[data-cpj]')){b.disabled=true;try{await COVE_ACCT.comp.join(b.dataset.cpj,true);AU.tick();toast({a:'You\'re in',b:'C0VE tells you when it starts'});chatTick();await cpLoad(true)}catch(x){toast({a:cpErr(x)});b.disabled=false}return}
   if(b=q('[data-cpleave]')){b.disabled=true;try{await COVE_ACCT.comp.join(b.dataset.cpleave,false)}catch(x){toast({a:cpErr(x)})}cpLoad(true);return}
   if(b=q('[data-cpoff]')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sure? Tap again';return}try{await COVE_ACCT.comp.cancel(b.dataset.cpoff)}catch(x){toast({a:cpErr(x)})}cpId='';cpLoad(true);return}
   if(b=q('[data-cpgo]')){const t=CH.tm.find(x=>x.id===cpId&&x.code===b.dataset.cpgo);const N=cpD.br.length,i=cpD.br.findIndex(r=>r.some(m=>m.code===b.dataset.cpgo)),m=i<0?null:cpD.br[i].find(m=>m.code===b.dataset.cpgo),u=m&&(m.a===myUid()?m.b:m.a),q=u&&cpD.p[u]||['Your opponent',0],sc=m?(m.a===myUid()?m.s:[m.s[1],m.s[0]]):[0,0];enterMatch(t?matchOfT(t):{kind:'comp',id:cpId,g:cpD.g,code:b.dataset.cpgo,vs:q[0],uid:u,av:q[1],bo:cpD.bo||1,sc,gm:1+sc[0]+sc[1],name:cpD.name,rd:N-i});return}
+  if(b=q('[data-cpcall]')){if(!cpD)return;b.disabled=true;try{cpD=await COVE_ACCT.comp.call(cpD.id,b.dataset.cpcall);SFX.slap();cpPaint()}catch(x){toast({a:/started/.test(String(x))?'Too late, it already started':cpErr(x)});cpLoad(true)}return}
+  if(b=q('[data-cpdice]')){const k=b.dataset.cpdice,l=k==='name'?HN:HA,i=b.parentNode.querySelector('input');let v;do v=l[Math.floor(Math.random()*l.length)];while(v===cpF[k]);cpF[k]=v;i.value=v;AU.tick();cpPrev();return}
+  if(b=q('[data-cppre]')){const k=b.dataset.cppre,gs=Object.keys(cpHost||{}).filter(c=>chGame(c)).sort((x,y)=>cpHost[y].tier-cpHost[x].tier),ok=k==='q'?gs.filter(c=>LIVE_G[c]):gs.filter(c=>c!=='CV-011');if(!cpF||!ok.length)return;if(!ok.includes(cpF.g)){cpF.g=ok[0];cpF.tier=-1}Object.assign(cpF,k==='q'?{fmt:'bracket',when:10,bo:1,max:8}:k==='h'?{fmt:'score',when:5,len:60}:{fmt:'score',when:60,len:4320});AU.tick();cpPaint();return}
   if(b=q('[data-cpw]')){watchMatch(cpD.g,b.dataset.cpw);return}
   if(b=q('[data-cpp]')){const u=b.dataset.cpp;if(!PEOPLE.has(u))PEOPLE.set(u,{uid:u,tag:b.dataset.tag||b.textContent,av:+b.dataset.av||0});peek(u,b);return}
   if(b=q('[data-cpopen]')){cpId=b.dataset.cpopen;cpD=null;cpTab='now';CH.box=false;CH.open=null;if(TAB!=='compete')nav('compete');cpPaint();cpLoad(true);return}
@@ -561,9 +740,9 @@ async function repLoad(){
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-rep]');if(b&&b.dataset.k){const[a,,m]=b.dataset.rep.split(':');b.disabled=true;try{await COVE_ACCT.chat.mod({k:b.dataset.k,i:+b.dataset.i,u:b.dataset.u,[a]:1,mins:+m||0})}catch(x){}repLoad();return}if(e.target.closest('[data-repload]'))repLoad()});
 
 /* ================= starting up ================= */
-function socialIn(){if(!CH.open&&innerWidth>900)CH.open='all';CH.box=false;chPaint();chatTick()}
-function competeIn(){cpLoad(true);cpPaint()}
-function cpGoTab(){chBadge();if(TAB!=='social'&&!CH.box)CH.open=null;const b=$('#chatBox');if(b&&TAB==='social'){CH.box=false;b.hidden=true}}
-addEventListener('cove:auth',()=>{Object.assign(CH,{open:null,c:{},ix:{},pod:null,duels:[],tm:[],first:true,out:0,re:null,tray:0,share:''});CPS=null;cpHost=null;cpF=null;cpHall=null;AWS.clear();setTimeout(()=>{chatTick();if(ACCT.user)awLoad(myUid());chPaint();if(TAB==='social')socialIn();if(TAB==='compete')competeIn()},2200);chBadge()});
+function socialIn(){skyPut();if(CH.open&&CH.open.startsWith('t:')&&!CH.tm.some(t=>'t:'+t.id===CH.open))CH.open=null;if(!CH.open&&innerWidth>900){CH.nf=CH.seen;CH.open='all'}CH.box=false;CH.ordK='';chPaint();dnPaint();chatTick();if(!ONL)loadOnl().then(scnPaint)}
+function competeIn(){skyPut();if(!CH.box)CH.open=null;cpLoad(true);cpPaint()}
+function cpGoTab(){chBadge();if(TAB!=='social'&&TAB!=='compete'&&!CH.box)CH.open=null;const b=$('#chatBox');if(b&&TAB==='social'){CH.box=false;b.hidden=true}}
+addEventListener('cove:auth',()=>{Object.assign(CH,{open:null,c:{},ix:{},pod:null,duels:[],tm:[],first:true,out:0,re:null,tray:0,share:''});CPS=null;CPH=null;cpHost=null;cpF=null;cpHall=null;DMH.clear();AWS.clear();setTimeout(()=>{chatTick();if(ACCT.user)awLoad(myUid());chPaint();if(TAB==='social')socialIn();if(TAB==='compete')competeIn()},2200);chBadge()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)chatTick()});
-setInterval(()=>{if(TAB==='compete'&&!document.hidden)$$('#cpMain [data-w]').forEach(w=>{const c=(CPS||[]).concat(cpD||[]).find(x=>x.id===w.dataset.w);if(c){const t=cpWhen(c);if(w.textContent!==t)w.textContent=t}})},1000);
+setInterval(()=>{if(TAB==='compete'&&!document.hidden)$$('#t-compete [data-w]').forEach(w=>{const c=(cpId&&cpD?[cpD]:[]).concat(CPS||[]).find(x=>x.id===w.dataset.w);if(c){const t=cpWhen(c);if(w.textContent!==t)w.textContent=t}})},1000);

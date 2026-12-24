@@ -614,6 +614,18 @@ function ping_(uid, game, room) {
   var g = /^(CV-\d{3}|CITY)$/.test(String(game || '')) ? String(game) : '', r = /^[A-Za-z0-9-]{1,24}$/.test(String(room || '')) ? String(room) : '';
   try { CacheService.getScriptCache().put('on:' + uid, String(Date.now()) + (g ? '|' + g + (r ? '|' + r : '') : ''), 300); } catch (e) {}
 }
+/* "down to play": for 45 minutes friends and everyone on the Social tab see that you want a game ('any', or one game), and anybody may challenge you */
+var DOWN_FOR = 2700;
+function downSet(g) {
+  var uid = member_(), c = CacheService.getScriptCache(); g = String(g || '');
+  if (g !== 'any' && !DUEL_LIVE[g]) { c.remove('dn:' + uid); return { g: '', left: 0 }; }
+  if (bans_().indexOf(uid) >= 0) throw new Error('cove-banned');
+  c.put('dn:' + uid, g, DOWN_FOR); return { g: g, left: DOWN_FOR };
+}
+function downs_(uids) {
+  if (!uids.length) return {}; var out = {}, got = CacheService.getScriptCache().getAll(uids.slice(0, 300).map(function (u) { return 'dn:' + u; }));
+  uids.forEach(function (u) { if (got['dn:' + u]) out[u] = got['dn:' + u]; }); return out;
+}
 function online_(uids) {
   if (!uids.length) return {};
   var got = CacheService.getScriptCache().getAll(uids.map(function (u) { return 'on:' + u; })), out = {}, now = Date.now();
@@ -640,11 +652,11 @@ function social(game, room) {
   if (!(v.hd && v.hd[uid])) ping_(uid, game, room);
   var fr = arr_(v.f, uid).slice(), inc = arr_(v.rq, uid).slice(), out = [];
   for (var k in v.rq) if (k !== uid && v.rq[k].indexOf(uid) >= 0) out.push(k);
-  var on = online_(fr);
+  var on = online_(fr), dn = downs_(fr.filter(function (u) { return on[u]; }));
   var pod = v.pm[uid] && v.pods[v.pm[uid]] ? podOut_(v.pods[v.pm[uid]], xpb, true) : null;
   return {
     me: uid,
-    friends: fr.map(function (u) { var w = who_(u, xpb); if (w) { w.on = !!on[u]; w.at = on[u] && on[u] !== '1' ? on[u] : ''; } return w; }).filter(Boolean),
+    friends: fr.map(function (u) { var w = who_(u, xpb); if (w) { w.on = !!on[u]; w.at = on[u] && on[u] !== '1' ? on[u] : ''; if (dn[u]) w.dn = dn[u]; } return w; }).filter(Boolean),
     incoming: inc.map(function (u) { return who_(u, xpb); }).filter(Boolean),
     outgoing: out.map(function (u) { return who_(u, xpb); }).filter(Boolean),
     pod: pod, set: socMine_(v, uid)
@@ -677,7 +689,8 @@ function onlineList() {
     out.push({ uid: id, uname: n, tag: x.tag || n, av: x.av | 0, x: x.x || '', title: x.title || '', xp: x.v | 0, adm: adm[id] ? 1 : 0, aw: awTop_(id), at: on[id] !== '1' ? on[id] : '' });
   }
   out.sort(function (a, b) { return b.xp - a.xp || (a.tag < b.tag ? -1 : a.tag > b.tag ? 1 : 0); });
-  return { n: out.length, list: out.slice(0, ONLINE_LIST_MAX) };
+  var top = out.slice(0, ONLINE_LIST_MAX), dn = downs_(top.map(function (x) { return x.uid; })); top.forEach(function (x) { if (dn[x.uid]) x.dn = dn[x.uid]; });
+  return { n: out.length, list: top };
 }
 /* ask by username or player id; if they already asked you, you're friends right away */
 function friendAdd(to) {
@@ -1560,6 +1573,7 @@ function chCard_(uid, c) {
   if (k === 'best') { var b = BOARD_GAMES.indexOf(g) >= 0 ? bread_(g, 'all')[uid] : null; if (!b || !(b.v > 0)) throw new Error('cove-nobest'); return { k: 'best', g: g, v: b.v, rk: rankIn_(g, uid) }; }
   if (k === 'aw') { var a = (awards_()[uid] || []).filter(function (x) { return x.id === c.id; })[0]; if (!a) throw new Error('cove-gone'); return { k: 'aw', n: a.n, ic: a.ic, c: a.c, c2: a.c2 | 0, p: a.p | 0, t: a.t, cn: a.cn, g: a.g }; }
   if (k === 'city') { var l = c.l | 0; if (l < 1 || l > CITY_LOBS || !cityLob_(l)[uid]) throw new Error('cove-gone'); return { k: 'city', l: l }; }
+  if (k === 'stk') { var sn = c.n | 0; if (sn < 0 || sn >= STICKERS) throw new Error('cove-msg'); return { k: 'stk', n: sn }; }
   if (k === 'comp') { var t = comps_()[String(c.id || '')]; if (!t) throw new Error('cove-gone'); return { k: 'comp', id: t.id, n: t.name, g: t.g }; }
   return null;
 }
@@ -1698,7 +1712,7 @@ function chatSend(to, text, card, re) {
     if (pub) { msg.g = xp.tag || uname_(uid); msg.av = xp.av | 0; msg.x = xp.x || ''; if (isAdmin_(uid)) msg.adm = 1; var aw = awTop_(uid); if (aw) msg.aw = aw; }
     v.m.push(msg); cwrite_(k, v);
     if (!pub) {
-      var a = cix_(uid), b = cix_(to), s = f.s.slice(0, 60) || { inv: 'Invited you to a game', best: 'Shared a score', city: 'Meet up in C0VE City', aw: 'Shared an award', comp: 'Shared a tourney' }[kd.k];
+      var a = cix_(uid), b = cix_(to), s = f.s.slice(0, 60) || { inv: 'Invited you to a game', best: 'Shared a score', city: 'Meet up in C0VE City', aw: 'Shared an award', comp: 'Shared a tourney', stk: 'Sent a sticker' }[kd.k];
       a[to] = { i: v.n, r: v.n, t: now, s: s, by: uid };
       b[uid] = { i: v.n, r: b[uid] ? b[uid].r | 0 : 0, t: now, s: s, by: uid };
       var off = !online_([to])[to];
@@ -1853,7 +1867,7 @@ function duelSend(to, g, o) {
   if (to === '*') return duelOpen_(uid, g, bo);
   if (mutes_().indexOf(uid) >= 0 || bans_().indexOf(uid) >= 0) throw new Error('cove-muted');
   if (!uname_(to) || to === uid) throw new Error('cove-nouser');
-  var s = set_(soc, to); if (blocked_(soc, uid, to) || s.ch === 'none' || (s.ch !== 'all' && arr_(soc.f, uid).indexOf(to) < 0)) throw new Error('cove-nochal');
+  var s = set_(soc, to); if (blocked_(soc, uid, to) || s.ch === 'none' || (s.ch !== 'all' && arr_(soc.f, uid).indexOf(to) < 0 && !downs_([to])[to])) throw new Error('cove-nochal');
   var k = DUEL_LIVE[g] ? 'live' : DUEL_SCORE.indexOf(g) >= 0 ? 'score' : g === 'CV-009' ? 'race' : null; if (!k) throw new Error('cove-code');
   var tr = k === 'race' ? raceTrack_(o.track) : '', pg = g === 'CV-015' && Object.prototype.hasOwnProperty.call(PG_MAX, o.pg) ? o.pg : '';   /* one of the Party Games; with none picked, every game is a surprise */
   return duelEdit_(function (v) {
@@ -2026,12 +2040,15 @@ function cups_(v) {
   return out;
 }
 /* who has the most to show for it, and the last winners for the wall */
-function compHall() {
-  member_(); var c = cget_('d:hall'); if (c != null) { try { return JSON.parse(c); } catch (e) {} }
+function compHall() { member_(); return hall_(); }
+function hall_() {
+  var c = cget_('d:hall'); if (c != null) { try { return JSON.parse(c); } catch (e) {} }
   var a = awards_(), xb = bread_('xp', 'all'), W = [1, 3, 6, 10], top = [], bans = bans_(), v = comps_(), wall = [];
   for (var u in a) { if (!a[u].length || bans.indexOf(u) >= 0) continue; var n = [0, 0, 0, 0], p = 0; a[u].forEach(function (x) { n[x.t] += x.x || 1; p += W[x.t] * (x.x || 1); }); var x = xb[u] || {}; top.push({ uid: u, tag: x.tag || uname_(u) || '?', av: x.av | 0, x: x.x || '', p: p, n: n, aw: awTop_(u) }); }
   for (var k in v) { var t = v[k]; if (t.st !== 'done' || !t.aww || bans.indexOf(t.aww) >= 0) continue; wall.push({ id: t.id, n: t.name, g: t.g, t: t.got, uid: t.aww, tag: (xb[t.aww] || {}).tag || (t.p[t.aww] || {}).tag || '?', av: (xb[t.aww] || {}).av | 0, at: t.dt }); }
   var out = { top: top.sort(function (p, q) { return q.p - p.p; }).slice(0, 30), wall: wall.sort(function (p, q) { return q.at - p.at; }).slice(0, 14) };
+  /* who calls it right the most, from 3 calls up */
+  var cf = rj_('calls', {}) || {}; out.eye = Object.keys(cf).filter(function (u) { return cf[u][1] >= 3 && cf[u][0] > 0 && bans.indexOf(u) < 0; }).sort(function (p, q) { return cf[q][0] / cf[q][1] - cf[p][0] / cf[p][1] || cf[q][1] - cf[p][1]; }).slice(0, 3).map(function (u) { return { uid: u, tag: (xb[u] || {}).tag || uname_(u) || '?', av: (xb[u] || {}).av | 0, r: cf[u][0], n: cf[u][1] }; });
   cput_('d:hall', JSON.stringify(out), 120); return out;
 }
 function compDue_(c, now) {
@@ -2078,6 +2095,7 @@ function compMatches_(c, now) {
     else if (now - m.t > COMP_LONG) { m.w = (c.p[m.a].sd || 99) < (c.p[m.b].sd || 99) ? m.a : m.b; m.ff = 1; }
     if (!m.w && !m.dead && !m.code && !m.nx) { m.code = proomFor_(DUEL_LIVE[c.g], (m.g | 0) % 2 ? [m.b, m.a] : [m.a, m.b], { gm: c.pg }, 'Tourney match'); m.t = now; }
     if (m.s[0] * 2 > c.bo) m.w = m.a; else if (m.s[1] * 2 > c.bo) m.w = m.b;
+    if (m.w && !m.dt) m.dt = now;
   }
   /* rounds after this one may have opened up */
   var f = c.br[c.br.length - 1][0]; if (f.w || f.dead) { compEnd_(c); return; }
@@ -2103,8 +2121,9 @@ function compEnd_(c) {
   c.st = 'done'; c.dt = Date.now(); var ps = [];
   if (c.fmt === 'score') ps = Object.keys(c.p).filter(function (u) { return c.p[u].n > 0 && c.p[u].v > 0; }).sort(function (a, b) { var x = c.p[a], y = c.p[b]; return (c.g === 'CV-009' ? x.v - y.v : y.v - x.v) || x.t - y.t; });
   else { var seen = {}, add = function (u) { if (u && !seen[u]) { seen[u] = 1; ps.push(u); } }; add(c.br[c.br.length - 1][0].w);
-    for (var i = c.br.length - 1; i >= 0; i--) c.br[i].map(function (m) { return !m.bye && m.w ? (m.w === m.a ? m.b : m.a) : ''; }).sort(function (a, b) { return (c.p[a] && c.p[a].sd || 99) - (c.p[b] && c.p[b].sd || 99); }).forEach(add); }
-  c.win = ps.slice(0, 200); var n = ps.length, tier = c.tier; while (tier >= 0 && n < TIERS[tier].min) tier--;
+    /* round by round from the last one back: whoever went out there, and both players of a match nobody showed up for */
+    for (var i = c.br.length - 1; i >= 0; i--) c.br[i].reduce(function (l, m) { return l.concat(m.dead ? [m.a, m.b] : !m.bye && m.w ? [m.w === m.a ? m.b : m.a] : []); }, []).filter(Boolean).sort(function (a, b) { return (c.p[a] && c.p[a].sd || 99) - (c.p[b] && c.p[b].sd || 99); }).forEach(add); }
+  c.win = ps.slice(0, 200); compCalls_(c); var n = ps.length, tier = c.tier; while (tier >= 0 && n < TIERS[tier].min) tier--;
   c.got = tier; if (tier < 0) return;
   /* the host can play, but the award and the coins go to the best players who aren't the host */
   var ok = ps.filter(function (u) { return u !== c.by; }); if (!ok.length) return;
@@ -2122,13 +2141,41 @@ function compEnd_(c) {
   }
   feedAdd_({ k: 'comp', uid: ok[0], tag: c.p[ok[0]].tag, g: c.g, v: 1, n: c.name, id: c.id, aw: c.aw.n });
 }
+/* calling it: anyone can say who's going to win until the tourney starts (a bracket: until its first match is over). Nothing is at stake
+   but the count of how often you were right (Drive file 'calls': { player: [right, all] }) */
+function compCallOpen_(c) { return !c.house && (c.st === 'up' || (c.fmt === 'bracket' && c.st === 'live' && !!c.br && !c.br[0].some(function (m) { return (m.w && !m.bye) || m.dead; }))); }
+function compCall(id, who) {
+  var uid = member_(); if (bans_().indexOf(uid) >= 0) throw new Error('cove-banned');
+  return compEdit_(function (v) { var c = v[id]; if (!c) throw new Error('cove-gone'); if (!compCallOpen_(c)) throw new Error('cove-started'); c.vt = c.vt || {}; if (c.vt[uid] === who || !who) delete c.vt[uid]; else { if (!c.p[who]) throw new Error('cove-gone'); if (Object.keys(c.vt).length >= 400) throw new Error('cove-full'); c.vt[uid] = who; } return compOut_(c, uid, true); });
+}
+function compCalls_(c) {
+  if (!c.vt || !c.win.length || Object.keys(c.p).length < 2) return; var f = rj_('calls', {}); if (!f || typeof f !== 'object' || Array.isArray(f)) f = {};
+  for (var u in c.vt) { var x = f[u] || (f[u] = [0, 0]); x[1]++; if (c.vt[u] === c.win[0]) x[0]++; }
+  wj_('calls', f); cdel_('d:hall');
+}
+/* C0VE's daily cup, four days back and two ahead: [day number, game, id, winner's id, name, icon, players] */
+function cupWeek_(v) {
+  var at = Utilities.formatDate(new Date(), 'America/New_York', 'yyyyMMdd'), n = Math.floor(Date.UTC(+at.slice(0, 4), +at.slice(4, 6) - 1, +at.slice(6)) / 864e5), out = [], xb = bread_('xp', 'all');
+  for (var d = n - 4; d <= n + 2; d++) { var c = v['d' + d], w = c && c.aww || c && c.st === 'done' && c.win && c.win[0] || ''; out.push([d, c ? c.g : CUP_GAMES[d % CUP_GAMES.length], c ? c.id : '', w, w ? (xb[w] || {}).tag || (c.p[w] || {}).tag || '?' : '', w ? (xb[w] || {}).av | 0 : 0, c ? Object.keys(c.p).length : 0]); }
+  return { today: n, days: out };
+}
+/* the front of the Compete tab in one trip */
+function compHome() {
+  var uid = member_(), list = compList(), h = hall_(), v = comps_(), a = awards_()[uid] || [], n = [0, 0, 0, 0], c = (rj_('calls', {}) || {})[uid] || [0, 0]; a.forEach(function (x) { n[x.t] += x.x || 1; });
+  var rk = 0; h.top.some(function (x, i) { if (x.uid === uid) { rk = i + 1; return true; } });
+  return { list: list, wk: cupWeek_(v), top: h.top.slice(0, 5), eye: h.eye, wall: h.wall.slice(0, 5), me: { n: n, rk: rk, call: c } };
+}
 function compOut_(c, uid, full) {
-  var ps = Object.keys(c.p), o = { id: c.id, g: c.g, by: c.by, tag: c.tag, av: c.av, rk: c.rk, name: c.name, fmt: c.fmt, tier: c.tier, pay: c.pay, aw: c.aw, at: c.at, start: c.start, end: c.end, bo: c.bo, max: c.max, pg: c.pg || '', track: c.track, st: c.st, house: c.house || '', n: ps.length, me: c.p[uid] ? 1 : 0, why: c.why || '', got: c.got, aww: c.aww || '', awt: c.aww && c.p[c.aww] ? c.p[c.aww].tag : '' };
+  var ps = Object.keys(c.p), o = { id: c.id, g: c.g, by: c.by, tag: c.tag, av: c.av, rk: c.rk, name: c.name, fmt: c.fmt, tier: c.tier, pay: c.pay, aw: c.aw, at: c.at, start: c.start, end: c.end, dt: c.dt || 0, bo: c.bo, max: c.max, pg: c.pg || '', track: c.track, st: c.st, house: c.house || '', n: ps.length, me: c.p[uid] ? 1 : 0, why: c.why || '', got: c.got, aww: c.aww || '', awt: c.aww && c.p[c.aww] ? c.p[c.aww].tag : '' };
   /* the top three and where you are, for the big posters */
-  if (c.fmt === 'score' && c.st !== 'up') { var rk = ps.filter(function (u) { return c.p[u].n > 0; }).sort(function (a, b) { var x = c.p[a], y = c.p[b]; return (c.g === 'CV-009' ? x.v - y.v : y.v - x.v) || x.t - y.t; }); o.top = rk.slice(0, 3).map(function (u) { return [u, c.p[u].tag, c.p[u].av, c.p[u].v]; }); o.mr = rk.indexOf(uid) + 1; o.mv = c.p[uid] ? c.p[uid].v : 0; }
+  if (c.fmt === 'score' && c.st !== 'up') { var rk = ps.filter(function (u) { return c.p[u].n > 0; }).sort(function (a, b) { var x = c.p[a], y = c.p[b]; return (c.g === 'CV-009' ? x.v - y.v : y.v - x.v) || x.t - y.t; }); o.top = rk.slice(0, 3).map(function (u) { return [u, c.p[u].tag, c.p[u].av, c.p[u].v]; }); o.mr = rk.indexOf(uid) + 1; o.mv = c.p[uid] ? c.p[uid].v : 0; if (o.mr > 1) { var ab = c.p[rk[o.mr - 2]]; o.up = [ab.tag, ab.v]; } }
+  /* a few faces for the lists, how many matches are on, and the calls */
+  o.pv = ps.slice(0, 6).map(function (u) { return [u, c.p[u].tag, c.p[u].av]; }); if (c.br && c.st === 'live') o.on = c.br.reduce(function (k, r) { return k + r.filter(function (m) { return m.code && !m.w; }).length; }, 0);
+  o.nc = c.vt ? Object.keys(c.vt).length : 0; o.co = compCallOpen_(c) ? 1 : 0;
   if (!full) return o;
+  o.vt = {}; for (var vu in c.vt || {}) o.vt[c.vt[vu]] = (o.vt[c.vt[vu]] | 0) + 1; o.call = c.vt && c.vt[uid] || '';
   o.p = {}; ps.forEach(function (u) { var p = c.p[u]; o.p[u] = [p.tag, p.av, p.v, p.n, p.out ? 1 : 0, p.t]; });
-  o.br = c.br ? c.br.map(function (r) { return r.map(function (m) { return { a: m.a, b: m.b, s: m.s, w: m.w, bye: m.bye, ff: m.ff, dead: m.dead, on: m.code && !m.w ? 1 : 0, wc: m.code && !m.w ? m.code : '', code: m.code && !m.w && (m.a === uid || m.b === uid) ? m.code : '' }; }); }) : null;
+  o.br = c.br ? c.br.map(function (r) { return r.map(function (m) { var on = c.st === 'live' && m.code && !m.w && !m.dead; return { a: m.a, b: m.b, s: m.s, w: m.w, bye: m.bye, ff: m.ff, dead: m.dead, dt: m.dt || 0, on: on ? 1 : 0, wc: on ? m.code : '', code: on && (m.a === uid || m.b === uid) ? m.code : '' }; }); }) : null;
   o.win = c.win; o.coins = c.coins || {}; return o;
 }
 function compList() { var uid = member_(), v = compTick_(), out = []; for (var k in v) out.push(compOut_(v[k], uid)); return out.filter(function (c) { return (c.st !== 'off' || c.by === uid) && !(c.house && c.st === 'done' && !c.n); }).sort(function (a, b) { return b.start - a.start; }).slice(0, 80); }
@@ -2219,7 +2266,7 @@ var API = {
   cityNet: cityNet, cityTag: cityTag, cityReport: cityReport, chatReact: chatReact, duelTake: duelTake, compHall: compHall,
   chatSync: chatSync, chatSend: chatSend, chatReport: chatReport, chatReports: chatReports, chatMod: chatMod, socSet: socSet,
   duelSend: duelSend, duelAnswer: duelAnswer, duelResult: duelResult, h2hOf: h2hOf,
-  compHost: compHost, compMake: compMake, compJoin: compJoin, compCancel: compCancel, compResult: compResult, compList: compList, compGet: compGet, awardsOf: awardsOf, awardSet: awardSet,
+  compHost: compHost, compMake: compMake, compJoin: compJoin, compCancel: compCancel, compResult: compResult, compList: compList, compGet: compGet, compHome: compHome, compCall: compCall, downSet: downSet, awardsOf: awardsOf, awardSet: awardSet,
   podList: podList, podCreate: podCreate, podJoin: podJoin, podLeave: podLeave, podSet: podSet
 };
 function batch(list, tok) {

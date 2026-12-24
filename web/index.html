@@ -218,62 +218,43 @@
 </div>
 
 <div class="tab" id="t-social" data-tab="social" hidden>
-<section class="band social" aria-labelledby="soH"><div class="wrap">
-  <div class="sh"><h2 id="soH" tabindex="-1">Social</h2><p>Your friends, your chats and everyone who's on. Tap any name to see their card, message them or challenge them.</p></div>
-  <section class="bldg" id="bldg" aria-label="Your friends" hidden>
-    <div class="bl-roof" aria-hidden="true"><svg class="bl-tank" viewBox="0 0 90 100"><path d="M12 38 45 12l33 26v4H12z"/><path d="M15 44h60v32H15z"/><path d="M20 76 14 100M70 76l6 24M45 76v24M17 88h56" fill="none" stroke-width="4"/></svg><svg class="bl-ant" viewBox="0 0 60 70"><path d="M30 70V10M14 18h32M18 28h24M22 38h16" fill="none" stroke-width="3"/></svg></div>
-    <div class="bl-corn" aria-hidden="true"></div>
-    <p class="bl-sign" aria-hidden="true">C0VE Apartments</p>
-    <ul class="bl-w" id="blW"></ul>
-    <div class="bl-st"><div class="bl-door" aria-hidden="true"><i></i><i></i></div><div id="blDoor" aria-live="polite"></div>
-      <form class="fr-add buzz" data-fform><span class="bz-h" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><label for="bzU">Buzz someone in</label><input class="search" id="bzU" name="u" maxlength="17" placeholder="Their username" autocomplete="off" spellcheck="false"><button class="btn sm" type="submit">Add</button><p class="fr-msg" role="status"></p></form></div>
-  </section>
-  <div class="so-grid">
-    <section class="so-l" aria-label="Chats">
-      <div id="chList"></div>
+<section class="band social" aria-labelledby="soH"><div class="sky" aria-hidden="true"></div><div class="wrap">
+  <div class="blk">
+    <section class="bldg" id="bldg" aria-label="Your friends and chats">
+      <div class="bl-roof"><svg class="bl-tank" viewBox="0 0 90 100" aria-hidden="true"><path d="M12 38 45 12l33 26v4H12z"/><path d="M15 44h60v32H15z"/><path d="M20 76 14 100M70 76l6 24M45 76v24M17 88h56" fill="none" stroke-width="4"/></svg><h2 id="soH" class="bl-sign" tabindex="-1">Social</h2></div>
+      <div class="bl-corn" aria-hidden="true"></div>
+      <div class="bl-in"><ul class="bl-ch" id="blCh"></ul><ul class="bl-w" id="blW"></ul></div>
+      <div class="bl-st"><div class="bl-door" aria-hidden="true"><i></i><i></i></div><div id="blDoor" aria-live="polite"></div>
+        <form class="fr-add buzz" data-fform><input class="search" id="bzU" name="u" maxlength="17" placeholder="Add by username" aria-label="Add a friend by username" autocomplete="off" spellcheck="false"><button class="btn sm" type="submit">Add</button><p class="fr-msg" role="status"></p></form></div>
     </section>
     <section class="so-c" id="chMain" aria-label="Chat"></section>
-    <section class="ap so-r" id="players" aria-labelledby="apH">
+    <section class="ap so-r" id="players" aria-labelledby="apH" data-v="on">
       <div class="clip"><div class="clip-p">
         <h3 id="apH">Who's on</h3>
+        <div class="dn" id="dnBox"></div>
+        <div class="ap-tabs" role="group" aria-label="Which list"><button type="button" data-apv="on" aria-pressed="true">On now</button><button type="button" data-apv="xp" aria-pressed="false">Most XP</button></div>
         <div id="apList"></div>
       </div></div>
     </section>
   </div>
   <section class="pods" id="pods" aria-labelledby="podsH">
-        <h3 class="on-h" id="podsH">Pods</h3>
-        <div class="pods-g">
-          <div class="denim">
-            <h4>Joinable pods</h4>
-            <ul class="patches" id="podPatches">
-              <li class="patch empty"><span>Open spot</span></li><li class="patch empty"><span>Open spot</span></li><li class="patch empty"><span>Open spot</span></li>
-              <li class="patch empty"><span>Open spot</span></li><li class="patch empty"><span>Open spot</span></li>
-              <li class="patch new"><button type="button" data-pnew disabled><b aria-hidden="true">+</b><span>Create your own pod!</span></button></li>
-            </ul>
-            <div class="pod-panel" id="podPanel" hidden></div>
-          </div>
-          <div class="chalk">
-            <h4>Pods leaderboard</h4>
-            <ol class="chalk-list" id="podBoard" aria-label="Pods leaderboard, empty"><li><span>1</span><i></i></li><li><span>2</span><i></i></li><li><span>3</span><i></i></li><li><span>4</span><i></i></li><li><span>5</span><i></i></li></ol>
-            <p id="podNote">Sign in to start or join a pod.</p>
-          </div>
-        </div>
-      </section>
+    <h3 class="on-h" id="podsH">Pods</h3>
+    <div class="pods-g"><div class="pd-me" id="podMine" aria-live="polite"></div><div class="denim"><h4>Every pod on C0VE</h4><ol class="pd-l" id="podList"></ol><p class="pd-n" id="podNote"></p></div></div>
+  </section>
 </div></section>
 </div>
 
 <div class="tab" id="t-compete" data-tab="compete" hidden>
-<section class="band compete" aria-labelledby="cpH"><div class="wrap">
-  <nav class="cp-tabs" id="cpTabs" aria-label="Compete"><button class="chip" type="button" data-cpt="now" aria-pressed="true">Tourneys</button><button class="chip" type="button" data-cpt="wall">The wall</button><button class="chip" type="button" data-cpt="done">Results</button><button class="chip" type="button" data-cpt="host">Host</button><button class="chip" type="button" data-cpt="awards">My awards</button><a class="chip" href="#boards" data-go="boards">Leaderboards</a></nav>
-  <header class="bd-head"><h2 id="cpH" tabindex="-1">Compete</h2><p>C0VE runs a cup every day, and the best players in each game host their own. Win one and its award goes on your card.</p></header>
-  <div id="cpMain" aria-live="polite"></div>
+<section class="band compete" aria-labelledby="cpH"><div class="sky" aria-hidden="true"></div><div class="wrap">
+  <header class="cp-top"><h2 id="cpH" tabindex="-1">Compete</h2><nav class="cp-tabs" id="cpTabs" aria-label="Compete"><button class="chip" type="button" data-cpt="now">Tourneys</button><button class="chip" type="button" data-cpt="wall">Winners</button><button class="chip" type="button" data-cpt="host">Host</button><button class="chip" type="button" data-cpt="awards">My awards</button><a class="chip" href="#boards" data-go="boards">Leaderboards</a></nav></header>
+  <div id="cpMain"></div>
+  <div class="cp-low" id="cpLow" hidden><div id="cpSide"></div><section class="so-c" id="cpChat" aria-label="Tourney chat" hidden></section></div>
 </div></section>
 </div>
 
 <div class="tab" id="t-boards" data-tab="boards" hidden>
 <section class="band boards" aria-labelledby="bdH"><div class="wrap bds">
-  <nav class="cp-tabs" aria-label="Compete"><a class="chip" href="#compete" data-go="compete">Tourneys</a><a class="chip" href="#boards" data-go="boards" aria-current="page">Leaderboards</a></nav>
-  <header class="bd-head"><h2 id="bdH" tabindex="-1">Leaderboards</h2><p>Every board on C0VE, top 100 on each. Tap a name to see their card.</p></header>
+  <header class="cp-top"><h2 id="bdH" tabindex="-1">Leaderboards</h2><nav class="cp-tabs" aria-label="Compete"><button class="chip" type="button" data-cpt="now">Tourneys</button><button class="chip" type="button" data-cpt="wall">Winners</button><button class="chip" type="button" data-cpt="host">Host</button><button class="chip" type="button" data-cpt="awards">My awards</button><a class="chip" href="#boards" data-go="boards" aria-current="page">Leaderboards</a></nav></header>
   <div class="bd-grid">
     <nav class="bd-pick" id="bdPick" aria-label="Pick a board"></nav>
     <section class="sb" id="bdMain" aria-live="polite"></section>
@@ -2095,17 +2076,20 @@ async function loadOnline(uids){
 /* Online tab, Players box: everyone online right now (anyone whose C0VE checked in during the last 3 minutes), most XP first */
 let ONL=null,onlAt=0,onlAll=false;
 const ONL_SHOW=20;
+/* on the right of someone's row: get in their room, take them up on a game, or their level */
+const rowAct=p=>{if(mine(p.uid)||!ACCT.user)return'<span class="ap-lv">LV '+lvl(p.xp).L+'</span>';const j=joinBtn(p);if(j)return j.replace('btn sm pk-join','chip sm').replace(/>Join their [^<]*</,'>Join<');
+  if(p.dn)return'<button class="chip sm dn-b" type="button" data-dnp="'+esc(p.uid)+'|'+esc(p.dn)+'">Play</button>';return isFriend(p.uid)||!SOC||SOC.outgoing.some(x=>x.uid===p.uid)?'<span class="ap-lv">LV '+lvl(p.xp).L+'</span>':'<button class="ap-add" type="button" data-fadd="'+esc(p.uid)+'" aria-label="Add '+esc(p.tag)+' as a friend" title="Add friend">+</button>'};
 function onlineHTML(){
-  if(!ONL)return '<h4 class="ap-h">Online now</h4><p class="ap-none">Checking who\'s on…</p>';
-  const L=ONL.list,show=onlAll?L:L.slice(0,ONL_SHOW);
-  if(!L.length)return '<h4 class="ap-h">Online now <small>0</small></h4><p class="ap-none">Nobody\'s on right now.</p>';
-  return '<h4 class="ap-h">Online now <small>'+num(ONL.n)+'</small></h4><ol class="ap-list ap-on">'+show.map(p=>{const at=atOf(p.uid);
-      return '<li'+(mine(p.uid)?' class="me"':'')+'><button type="button" class="ap-r" data-peek="'+esc(p.uid)+'"><span class="ap-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><b>'+dot(true)+'<span class="ns-'+lookOf(p).ns+'">'+esc(p.tag)+'</span>'+(mine(p.uid)?'<small> you</small>':'')+unB(p)+(at?'<small class="ap-at">Playing '+esc(gTitle(at.g))+'</small>':'')+'</b>'+admB(p,1)+'<span class="ap-lv">LV '+lvl(p.xp).L+'</span></button></li>'}).join('')+'</ol>'
+  if(!ONL)return '<p class="ap-none">Checking who\'s on…</p>';
+  const L=ONL.list.slice().sort((a,b)=>mine(b.uid)-mine(a.uid)||!!b.dn-!!a.dn||isFriend(b.uid)-isFriend(a.uid)||b.xp-a.xp),show=onlAll?L:L.slice(0,ONL_SHOW);
+  if(!L.length)return '<p class="ap-none">Nobody\'s on right now.</p>';
+  return '<ol class="ap-list ap-on">'+show.map(p=>{const at=atOf(p.uid),me=mine(p.uid);
+      return '<li'+(me?' class="me"':p.dn?' class="dn-on"':'')+'><button type="button" class="ap-r" data-peek="'+esc(p.uid)+'"><span class="ap-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><b><span class="ns-'+lookOf(p).ns+'">'+esc(p.tag)+'</span>'+(me?'<small> you</small>':'')+(p.dn&&!me?'<small class="ap-at">'+(p.dn==='any'?'Down to play':'Down for '+esc(dnName(p.dn)))+'</small>':at?'<small class="ap-at">Playing '+esc(gTitle(at.g))+'</small>':'')+'</b>'+admB(p,1)+'</button>'+rowAct(p)+'</li>'}).join('')+'</ol>'
     +(L.length>show.length?'<button class="chip sm ap-more" type="button" data-onall>Show all '+num(L.length)+'</button>':'')
     +(ONL.n>L.length?'<p class="ap-out">Plus '+num(ONL.n-L.length)+' more online.</p>':'');
 }
 function paintOnline(){
-  const el=$('#apOn');if(el)el.innerHTML=onlineHTML();
+  const el=$('#apOn');if(el)el.innerHTML=onlineHTML();$$('[data-apv=on]').forEach(b=>{b.textContent='On now'+(ONL?' '+num(ONL.n):'')});
   $$('#apList .ap-all [data-peek]').forEach(b=>{const d=b.querySelector('.on-dot'),on=onOf(b.dataset.peek);if(!d)b.querySelector('b').insertAdjacentHTML('afterbegin',dot(on));else{d.classList.toggle('on',on);d.title=on?'Online now':'Offline'}});
 }
 async function loadOnl(){
@@ -2113,12 +2097,12 @@ async function loadOnl(){
   onlAt=Date.now();
   try{
     const r=await memo('onl',20e3,()=>COVE_ACCT.social.everyone());if(!r||!Array.isArray(r.list))return;
-    r.list.forEach(x=>{const p0=PEOPLE.get(x.uid)||{};PEOPLE.set(x.uid,Object.assign(p0,{uid:x.uid,tag:x.tag,av:x.av,x:x.x||'',title:x.title,xp:x.xp,adm:x.adm,aw:x.aw,uname:x.uname}))});
+    r.list.forEach(x=>{const p0=PEOPLE.get(x.uid)||{};PEOPLE.set(x.uid,Object.assign(p0,{uid:x.uid,tag:x.tag,av:x.av,x:x.x||'',title:x.title,xp:x.xp,adm:x.adm,aw:x.aw,uname:x.uname,dn:x.dn||''}))});
     ONL={n:r.n|0,list:r.list,at:new Map(r.list.map(x=>[x.uid,x.at||'']))};
     /* the whole list came back: it's also the word on everyone else's dots */
     if(ONL.n<=r.list.length){ONLINE=new Set(ONL.at.keys());ONLINE_AT=new Map([...ONL.at].filter(e=>e[1]))}
-  }catch(e){if(!ONL){const el=$('#apOn');if(el)el.innerHTML='<h4 class="ap-h">Online now</h4><p class="ap-none">Can\'t check who\'s on right now.</p>'}return}
-  paintOnline();
+  }catch(e){if(!ONL){const el=$('#apOn');if(el)el.innerHTML='<p class="ap-none">Can\'t check who\'s on right now.</p>'}return}
+  paintOnline();if(TAB==='social')try{scnPaint()}catch(e){}
 }
 /* kept fresh while you're on the Online tab */
 setInterval(()=>{if(TAB==='social'&&plSeen&&!document.hidden&&Date.now()-onlAt>60e3)loadOnl()},15000);
@@ -2130,15 +2114,15 @@ async function loadPlayers(){socLoad();
   try{
     const A=COVE_ACCT.board,[xs,bp]=await Promise.all([memo('top25|xp|all|',60e3,()=>A.top('xp','all',25)),bestPlaces()]);
     if(my!==plBusy)return;
-    const list=ranked(xs).map(x=>{const p=setPlaces(Object.assign(PEOPLE.get(x.uid)||{},{uid:x.uid,tag:x.tag,av:x.av,x:x.x||'',title:x.title,xp:x.v,adm:x.adm,aw:x.aw,pod:x.pod||'',uname:x.un||(PEOPLE.get(x.uid)||{}).uname}),bp.get(x.uid));PEOPLE.set(x.uid,p);return p});
-    el.innerHTML='<div id="apOn">'+onlineHTML()+'</div>'
-      +'<h4 class="ap-h">Most XP <small>Top '+list.length+'</small></h4>'
-      +(list.length?'<ol class="ap-list ap-all">'+list.map(p=>'<li'+(mine(p.uid)?' class="me"':'')+'><button type="button" class="ap-r" data-peek="'+esc(p.uid)+'"><span class="ap-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><b>'+(ONLINE?dot(onOf(p.uid)):'')+'<span class="ns-'+lookOf(p).ns+'">'+esc(p.tag)+'</span>'+(mine(p.uid)?'<small> you</small>':'')+unB(p)+'</b>'+admB(p,1)+placeB(p)+'</button></li>').join('')+'</ol>':'<p class="ap-none">Nobody here yet.</p>');
+    const list=ranked(xs).map(x=>{const p=setPlaces(Object.assign(PEOPLE.get(x.uid)||{},{uid:x.uid,tag:x.tag,av:x.av,x:x.x||'',title:x.title,xp:x.v,adm:x.adm,aw:x.aw,pod:x.pod||'',uname:x.un||(PEOPLE.get(x.uid)||{}).uname}),bp.get(x.uid));p.rkN=x.rk;PEOPLE.set(x.uid,p);return p});
+    el.innerHTML='<div id="apOn">'+onlineHTML()+'</div><div id="apXp">'
+      +(list.length?'<ol class="ap-list ap-all">'+list.map(p=>'<li'+(mine(p.uid)?' class="me"':'')+'><button type="button" class="ap-r" data-peek="'+esc(p.uid)+'"><i class="ap-n">'+p.rkN+'</i><span class="ap-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><b>'+(ONLINE?dot(onOf(p.uid)):'')+'<span class="ns-'+lookOf(p).ns+'">'+esc(p.tag)+'</span>'+(mine(p.uid)?'<small> you</small>':'')+unB(p)+'</b>'+admB(p,1)+placeB(p)+'</button></li>').join('')+'</ol>':'<p class="ap-none">Nobody here yet.</p>')+'</div>';
     if(list.length)loadOnline(list.map(p=>p.uid));
     loadOnl();
   }catch(e){if(my!==plBusy)return;el.innerHTML='<p class="ap-none">Couldn\'t load players.</p><button class="chip" type="button" data-pretry>Try again</button>'}
 }
 $('#apList').addEventListener('click',e=>{if(e.target.closest('[data-pretry]')){bust('xp');loadPlayers()}if(e.target.closest('[data-onall]')){onlAll=true;paintOnline()}});
+$('#players').addEventListener('click',e=>{const b=e.target.closest('[data-apv]');if(!b)return;AU.tick();$('#players').dataset.v=b.dataset.apv;$$('[data-apv]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 if(window.IntersectionObserver){const io3=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io3.disconnect();loadPlayers()}},{rootMargin:'120px 0px'});io3.observe($('#players'))}else loadPlayers();
 
 /* tap a player: their card pops up like a die-cut sticker */
@@ -2206,7 +2190,7 @@ async function socLoad(force){
     /* pods only matter on the Online and Profile tabs; the friends list (with requests) is checked everywhere */
     const wantPods=!PODS||TAB==='social'||TAB==='profile';
     const [s,p]=await Promise.all([COVE_ACCT.social.get(...nowPlaying()),wantPods?COVE_ACCT.social.pods():Promise.resolve(PODS)]);SOC=s;PODS=p;socT=Date.now();
-    (s.friends.concat(s.incoming,s.outgoing)).forEach(f=>{const p0=PEOPLE.get(f.uid)||{};PEOPLE.set(f.uid,Object.assign(p0,{uid:f.uid,tag:f.tag,av:f.av,title:f.title,xp:f.xp,uname:f.uname,x:f.x,adm:f.adm,aw:f.aw,on:f.on,at:f.at}))});
+    (s.friends.concat(s.incoming,s.outgoing)).forEach(f=>{const p0=PEOPLE.get(f.uid)||{};PEOPLE.set(f.uid,Object.assign(p0,{uid:f.uid,tag:f.tag,av:f.av,title:f.title,xp:f.xp,uname:f.uname,x:f.x,adm:f.adm,aw:f.aw,on:f.on,at:f.at,dn:f.dn||''}))});
     frNew(s.incoming);
   }catch(e){}
   socBusy=false;socPaint();
@@ -2221,7 +2205,7 @@ function frNew(inc){
   else if(fresh.length>1)toast({a:fresh.length+' friend requests',b:'From '+fresh.slice(0,3).map(x=>x.tag).join(', ')+(fresh.length>3?' and more':'')+'. Accept them on the Social tab.',i:'star',p:1});
 }
 /* the red count on the Social tab: requests, unread messages and challenges (chBadge in social.js) */
-function frBadge(){try{chBadge();chPaintList();renderSocSet()}catch(e){}}
+function frBadge(){try{chBadge();chPaintList();renderSocSet();if(TAB==='social'){scnPaint();dnPaint();paintOnline()}}catch(e){}}
 function socPaint(){renderFriendsBox();renderFriends();renderPods();frBadge();if(TAB==='profile')renderMe()}
 const dot=on=>'<i class="on-dot'+(on?' on':'')+'" title="'+(on?'Online now':'Offline')+'"></i>';
 /* Online tab, Players box: friends first */
@@ -2245,54 +2229,48 @@ function renderFriends(){
   for(let i=fr.length;i<12;i++)h+='<li class="wp-s" style="--r:'+rot[i%6]+'deg">'+(i===0?'<span>'+(ACCT.user?'Your first friend goes here':'Sign in to add friends')+'</span>':'')+'</li>';
   el.innerHTML=h;el.setAttribute('aria-label',fr.length?'Friends, '+fr.length:'Friends, none yet');
 }
-/* Online tab: pods you can join, your own pod, and the pods leaderboard */
+/* Social tab, pods: yours (or how to start one) on the left, every pod by XP on the right */
+const PATCH=['#c8352b','#2b62c4','#2f8f57','#c97a12','#7a4fb0','#16877f','#a83a8c','#4d5232'];
+const podPatch=p=>'<span class="pd-p" style="--p:'+PATCH[hashStr(String(p.id||p.name))%PATCH.length]+'" aria-hidden="true">'+esc(String(p.name).split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())+'</span>';
 function renderPods(){
-  const pe=$('#podPatches'),pb=$('#podBoard'),pn=$('#podNote');if(!pe||!pb)return;
-  const my=SOC&&SOC.pod,list=PODS||[];
-  let h='';
-  if(my)h+='<li class="patch mine"><button type="button" data-pmine><b>'+esc(my.name)+'</b><small>Your pod · '+my.n+'/'+my.max+'</small></button></li>';
-  list.filter(p=>p.open&&p.n<p.max&&(!my||p.id!==my.id)).slice(0,my?4:5).forEach(p=>{h+='<li class="patch pod"><button type="button" data-pjoin="'+esc(p.id)+'"'+(my||!ACCT.user?' disabled':'')+'><b>'+esc(p.name)+'</b><small>'+p.n+'/'+p.max+(my||!ACCT.user?'':' · join')+'</small></button></li>'});
-  const n=(h.match(/<li/g)||[]).length;for(let i=n;i<5;i++)h+='<li class="patch empty"><span>Open spot</span></li>';
-  h+='<li class="patch new"><button type="button" data-pnew'+(my||!ACCT.user?' disabled':'')+'><b aria-hidden="true">+</b><span>'+(my?'You\'re in a pod':'Create your own pod!')+'</span></button></li>';
-  pe.innerHTML=h;
-  const top=list.slice(0,5);
-  pb.innerHTML=[0,1,2,3,4].map(i=>{const p=top[i];return '<li><span>'+(i+1)+'</span>'+(p?'<b>'+esc(p.name)+'</b><small>'+num(p.score)+' XP</small>':'<i></i>')+'</li>'}).join('');
-  pb.setAttribute('aria-label',top.length?'Pods leaderboard':'Pods leaderboard, empty');
-  if(pn)pn.textContent=top.length?'Every member\'s XP adds up. Up to '+(list[0]?list[0].max:6)+' per pod.':(ACCT.user?'No pods yet. Start one and get your crew in.':'Sign in to start or join a pod.');
+  const pe=$('#podList'),pn=$('#podNote');if(!pe)return;const my=SOC&&SOC.pod,list=PODS||[];
+  const h=list.length?list.slice(0,12).map((p,i)=>{const me=my&&my.id===p.id,can=!my&&ACCT.user&&p.open&&p.n<p.max;return '<li'+(me?' class="me"':'')+'><span class="pd-k">'+(i+1)+'</span>'+podPatch(p)+'<span class="pd-t"><b>'+esc(p.name)+'</b><span class="pd-s" role="img" aria-label="'+p.n+' of '+p.max+' spots taken">'+Array.from({length:p.max},(_,k)=>'<i'+(k<p.n?' class="on"':'')+'></i>').join('')+'</span></span><span class="pd-x">'+num(p.score)+' XP</span>'+(me?'<em>Your pod</em>':can?'<button class="chip sm" type="button" data-pjoin="'+esc(p.id)+'">Join</button>':'<em>'+(p.n>=p.max?'Full':p.open?'Open':'Invite only')+'</em>')+'</li>'}).join(''):'<li class="none">No pods yet. Start the first one.</li>';
+  if(pe.dataset.h!==h){pe.dataset.h=h;pe.innerHTML=h}
+  if(pn)pn.textContent='Every member\'s XP adds up. Up to '+(list[0]?list[0].max:6)+' people a pod.';
   podPanel();
 }
-/* the panel under the patches: make a pod, or manage yours */
-function podPanel(open){
-  const el=$('#podPanel');if(!el)return;
-  if(open==='new'){el.hidden=false;el.innerHTML='<form class="pod-f" data-pcreate><label>Pod name<input class="search" name="n" maxlength="20" required autocomplete="off"></label><label class="pod-ck"><input type="checkbox" name="o" checked> Anyone can join <small>(off: only your friends)</small></label><div class="pod-b"><button class="chip" type="submit">Create pod</button><button class="chip" type="button" data-pclose>Cancel</button></div><p class="fr-msg" role="status"></p></form>';el.querySelector('input').focus();return}
-  if(open==='mine'&&SOC&&SOC.pod){const p=SOC.pod,lead=p.lead===SOC.me;el.hidden=false;
-    el.innerHTML='<div class="pod-m"><h5>'+esc(p.name)+' <small>'+num(p.score)+' XP · '+(p.open?'open':'invite only')+'</small></h5><ol>'+p.m.map(x=>'<li><button type="button" class="lnk" data-peek="'+esc(x.uid)+'">'+esc(x.tag)+'</button>'+(x.uid===p.lead?' <small>leader</small>':'')+' <span>'+num(x.xp)+' XP</span>'+(lead&&x.uid!==SOC.me?' <button class="lnk" type="button" data-pkick="'+esc(x.uid)+'">remove</button>':'')+'</li>').join('')+'</ol>'
-      +'<div class="pod-b">'+(lead?'<button class="chip" type="button" data-popen="'+(p.open?0:1)+'">'+(p.open?'Make invite only':'Let anyone join')+'</button>':'')+'<button class="chip" type="button" data-pleave>Leave pod</button><button class="chip" type="button" data-pclose>Close</button></div><p class="fr-msg" role="status"></p></div>';return}
-  el.hidden=true;el.innerHTML='';
+/* your pod: the crew in the basement, what each one brings, and the leader's switches */
+function podPanel(){
+  const el=$('#podMine');if(!el)return;if(el.querySelector('form')&&el.contains(document.activeElement))return;const p=SOC&&SOC.pod;let h;
+  if(!ACCT.user)h='<h4>Get a crew</h4><p>A pod is up to 6 people who add their XP together. You get your own chat and a spot on the board.</p><button class="btn sm" type="button" data-gate>Sign in to start one</button>';
+  else if(!p)h='<h4>Start a crew</h4><p>A pod is up to 6 people who add their XP together. You get your own chat and a spot on the board. Or join an open one from the list.</p><form class="pod-f" data-pcreate><label>Pod name<input class="search" name="n" maxlength="20" required autocomplete="off" placeholder="Night Shift"></label><label class="pod-ck"><input type="checkbox" name="o" checked> Anyone can join <small>(off: only your friends)</small></label><button class="btn sm" type="submit">Start the pod</button><p class="fr-msg" role="status"></p></form>';
+  else{const lead=p.lead===SOC.me,top=Math.max(1,...p.m.map(x=>x.xp)),rk=(PODS||[]).findIndex(x=>x.id===p.id)+1;
+    h='<header>'+podPatch(p)+'<div><h4>'+esc(p.name)+'</h4><small>'+num(p.score)+' XP'+(rk?', #'+rk+' of '+PODS.length:'')+'. '+(p.open?'Anyone can join':'Invite only')+'</small></div><button class="btn sm" type="button" data-chat="pod">Pod chat</button></header>'
+      +'<ul class="pd-m">'+p.m.slice().sort((a,b)=>b.xp-a.xp).map(x=>{const on=onOf(x.uid)||SOC.friends.some(f=>f.uid===x.uid&&f.on);return '<li class="'+(on?'on':'')+'"><button type="button" data-peek="'+esc(x.uid)+'"><span class="ap-av" aria-hidden="true">'+avOf(x.uid,x.av)+'</span><b>'+esc(x.tag)+(x.uid===p.lead?' <small>leads</small>':'')+'</b></button><i class="pd-b"><i style="width:'+Math.max(3,x.xp/top*100).toFixed(0)+'%"></i></i><span>'+num(x.xp)+'</span>'+(lead&&x.uid!==SOC.me?'<button class="lnk" type="button" data-pkick="'+esc(x.uid)+'">Remove</button>':'')+'</li>'}).join('')
+      +(p.n<p.max?'<li class="open">'+(p.max-p.n)+(p.max-p.n===1?' spot':' spots')+' open. Friends join from the list'+(p.open?'':', but only yours')+'.</li>':'')+'</ul>'
+      +'<div class="pod-b">'+(lead?'<button class="chip sm" type="button" data-popen="'+(p.open?0:1)+'">'+(p.open?'Make it invite only':'Let anyone join')+'</button>':'')+'<button class="chip sm" type="button" data-pleave>Leave pod</button></div><p class="fr-msg" role="status"></p>'}
+  if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}
 }
 async function socDo(btn,f,msgEl){
   if(btn)btn.disabled=true;
   try{await f();AU.tick();await socLoad(true);return true}
-  catch(e){const m=msgEl||(btn&&btn.closest('form,.pod-m,#apFr,.pk-act')||document).querySelector('.fr-msg');if(m)m.textContent=socMsg(e);if(btn)btn.disabled=false;return false}
+  catch(e){const m=msgEl||(btn&&btn.closest('form,.pd-me,#apFr,.pk-act,.bl-st')||document).querySelector('.fr-msg');if(m)m.textContent=socMsg(e);if(btn)btn.disabled=false;return false}
 }
 document.addEventListener('submit',e=>{
   const f=e.target;
   if(f.matches('[data-fform]')){e.preventDefault();const u=f.u.value.trim();if(!u)return;socDo(f.querySelector('button'),()=>COVE_ACCT.social.add(u).then(r=>{const m=f.querySelector('.fr-msg')||f.nextElementSibling;if(m)m.textContent=r.state==='friends'?'You\'re friends now!':'Request sent.'}),f.nextElementSibling);return}
-  if(f.matches('[data-pcreate]')){e.preventDefault();socDo(f.querySelector('[type=submit]'),()=>COVE_ACCT.social.podCreate(f.n.value,f.o.checked).then(()=>podPanel()),f.querySelector('.fr-msg'));}
+  if(f.matches('[data-pcreate]')){e.preventDefault();socDo(f.querySelector('[type=submit]'),()=>COVE_ACCT.social.podCreate(f.n.value,f.o.checked).then(()=>{document.activeElement&&document.activeElement.blur()}),f.querySelector('.fr-msg'));}
 });
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-facc],[data-fdrop],[data-fadd],[data-pjoin],[data-pnew],[data-pmine],[data-pclose],[data-pleave],[data-pkick],[data-popen]');if(!t||!socOn())return;
+  const t=e.target.closest('[data-facc],[data-fdrop],[data-fadd],[data-pjoin],[data-pleave],[data-pkick],[data-popen]');if(!t||!socOn())return;
   const S=COVE_ACCT.social,d=t.dataset;
   if(d.facc)socDo(t,()=>S.accept(d.facc));
   else if(d.fdrop)socDo(t,()=>S.drop(d.fdrop));
   else if(d.fadd)socDo(t,()=>S.add(d.fadd)).then(ok=>{if(ok&&!$('#peek').hidden){const p=PEOPLE.get(d.fadd);if(p)$('#pkBody').innerHTML=peekHTML(p)}});
   else if(d.pjoin)socDo(t,()=>S.podJoin(d.pjoin),$('#podNote'));
-  else if('pnew' in d){AU.tick();podPanel('new')}
-  else if('pmine' in d){AU.tick();podPanel('mine')}
-  else if('pclose' in d){AU.tick();podPanel()}
-  else if('pleave' in d){if(d.sure!=='1'){d.sure='1';t.textContent='Sure? Tap again';return}socDo(t,()=>S.podLeave().then(()=>podPanel()))}
-  else if(d.pkick)socDo(t,()=>S.podSet({kick:d.pkick}).then(()=>podPanel('mine')));
-  else if(d.popen)socDo(t,()=>S.podSet({open:d.popen==='1'}).then(()=>podPanel('mine')));
+  else if('pleave' in d){if(d.sure!=='1'){d.sure='1';t.textContent='Sure? Tap again';return}socDo(t,()=>S.podLeave())}
+  else if(d.pkick)socDo(t,()=>S.podSet({kick:d.pkick}));
+  else if(d.popen)socDo(t,()=>S.podSet({open:d.popen==='1'}));
 });
 /* the friend button on a player's card */
 function friendBtn(p){
@@ -2477,13 +2455,15 @@ document.addEventListener('click',async e=>{
 });
 
 /* ---------- Online: the live feed ---------- */
+/* one line of what's happening: [html, icon], also used by the public chat */
+const feedLine=x=>{const w='<b>'+esc(x.tag||'Someone')+'</b>',g=esc(gTitle(x.g)||'');
+  return x.k==='race'?[w+' took the record on '+esc(rcTrack(x.tr).name)+' in PolyTrack','crown']:x.k==='top'?[w+' took #1 in '+g,'up']:x.k==='lv'?[w+' hit LV '+x.v,'star']:x.k==='join'?[w+' joined C0VE','tag']:x.k==='comp'?[x.v?w+' took the "'+esc(x.aw||'')+'" award in '+esc(x.n):w+' is hosting '+esc(x.n)+' in '+g,'crown']:x.k==='flag'?['Flagged: '+w+' sent '+num(x.v)+' in '+g+' (thrown out)','gem']:null};
 let feedT=0;
 async function loadFeed(){
   clearTimeout(feedT);if(TAB!=='online')return;feedT=setTimeout(loadFeed,60000);
   const el=$('#feedList');if(!el)return;if(!ACCT.user||!COVE_ACCT.feed){el.innerHTML='<li class="feed-none">Sign in to see what\'s happening on C0VE.</li>';return}
   let f=[];try{f=await memo('feed',30e3,()=>COVE_ACCT.feed())}catch(e){return}
-  const line=x=>{const w='<b>'+esc(x.tag||'Someone')+'</b>',g=esc(gTitle(x.g)||'');
-    return x.k==='race'?[w+' took the record on '+esc(rcTrack(x.tr).name)+' in PolyTrack','crown']:x.k==='top'?[w+' took #1 in '+g,'up']:x.k==='lv'?[w+' hit LV '+x.v,'star']:x.k==='join'?[w+' joined C0VE','tag']:x.k==='comp'?[x.v?w+' took the "'+esc(x.aw||'')+'" award in '+esc(x.n):w+' is hosting '+esc(x.n)+' in '+g,'crown']:x.k==='flag'?['Flagged: '+w+' sent '+num(x.v)+' in '+g+' (thrown out)','gem']:null};
+  const line=feedLine;
   const items=f.map(x=>[x,line(x)]).filter(y=>y[1]);
   el.innerHTML=items.length?items.slice(0,14).map(([x,[t,i]])=>'<li class="fd-'+x.k+'"><span class="fd-i" aria-hidden="true">'+ico(i)+'</span><span>'+t+'</span><time>'+ago(x.t)+'</time></li>').join(''):'<li class="feed-none">Nothing yet. Take a #1 and you\'ll show up here.</li>';
 }
