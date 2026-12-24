@@ -2669,14 +2669,16 @@ document.addEventListener('click',e=>{
 /* ---------- C0VE City: the Games tab as a city you walk around (admins only while it's being built) ----------
    The city is its own page (web/city/index.html, built by tools/build_city.py) in an iframe over the Games tab.
    It talks to the hub through window.COVE_CITY below. 'cove-city-on' remembers the switch on this device. */
+/* the whole city, on or off for everyone. While it's false nothing on the site mentions it, and a player's own switch is kept for when it's back */
+const CITY_OPEN=false;
 const CITY_K='cove-city-on';
 let cityOn=false,cityLoaded=false;
 function citySync(){
   const box=$('#cityBox'),fr=$('#cityFrame'),tryB=$('#cityTry');if(!box)return;
-  const want=store.get(CITY_K)==='1';
+  const want=CITY_OPEN&&store.get(CITY_K)==='1';
   if(want&&!cityLoaded){cityLoaded=true;cityLoad(fr)}
   cityOn=want;
-  box.hidden=!cityOn;if(tryB)tryB.hidden=cityOn;
+  box.hidden=!cityOn;if(tryB)tryB.hidden=cityOn||!CITY_OPEN;
   const show=cityOn&&TAB==='games';
   document.body.classList.toggle('city-games',show);
   if(show){const top=$('.top'),r=top?top.getBoundingClientRect():null;document.body.style.setProperty('--cityTop',(r?Math.max(0,r.bottom):72)+'px')}
@@ -2728,7 +2730,7 @@ window.COVE_CITY={
 };
 let CITY_LOB=0,CITY_GO=0;
 /* walk into the city, at a friend's lobby if you have one */
-function goCity(l){CITY_GO=l|0;if(plGame&&!player.hidden){closeGame(true)}store.set(CITY_K,'1');if(TAB!=='games')nav('games');citySync();try{const w=$('#cityFrame').contentWindow;if(w&&w.cityLobby&&l){w.cityLobby(l|0);CITY_GO=0}}catch(e){}scrollTo(0,0)}
+function goCity(l){if(!CITY_OPEN){toast({a:'C0VE City is closed for now'});return}CITY_GO=l|0;if(plGame&&!player.hidden){closeGame(true)}store.set(CITY_K,'1');if(TAB!=='games')nav('games');citySync();try{const w=$('#cityFrame').contentWindow;if(w&&w.cityLobby&&l){w.cityLobby(l|0);CITY_GO=0}}catch(e){}scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gocity]');if(b){unpeek();AU.tick();goCity(+b.dataset.gocity)}});
 
 /* ---------- player profile: tag, icon, levels, stickers, school-day streak, personal bests ----------
@@ -4093,7 +4095,7 @@ const avOf=(uid,av)=>mine(uid)?kitIco(PR.av):avIco(av);
 const kThumb=()=>{const g=GAMES.find(x=>x.code===KRILL);return g?cover(g,true):ico('krill')};
 /* the game boards a placement can come from (PolyTrack keeps its own race times, and XP is the list itself) */
 const placeCodes=()=>CHAMPS.map(c=>c[0]).filter(c=>c!=='xp'&&c!=='CV-009'&&GAMES.some(g=>g.code===c));
-const gTitle=c=>c==='CITY'?'C0VE City':(GAMES.find(g=>g.code===c)||{}).title||'';
+const gTitle=c=>c==='CITY'?(CITY_OPEN?'C0VE City':''):(GAMES.find(g=>g.code===c)||{}).title||'';
 /* every placement per player from the top 25 of every board, best first (a tie goes to the bigger board) */
 const byPlace=(a,b)=>a.rk-b.rk||b.n-a.n;
 async function bestPlaces(){
@@ -4129,7 +4131,7 @@ const onOf=uid=>mine(uid)||!!(ONLINE&&ONLINE.has(uid))||!!(ONL&&ONL.at.has(uid))
 function nowPlaying(){if(cityOn&&TAB==='games'&&player.hidden&&CITY_LOB)return['CITY',String(CITY_LOB)];const g=plGame&&!player.hidden?plGame.code:'',r=window.COVE_PARTY&&COVE_PARTY.room,mp={'CV-007':'pp','CV-008':'bp','CV-011':'ch','CV-013':'wg','CV-015':'pg'};return[g,g&&r&&r.id&&mp[g]===r.g?r.id:'']}
 function pingNow(){if(ACCT.user&&window.COVE_ACCT&&COVE_ACCT.social)COVE_ACCT.social.ping(...nowPlaying()).catch(()=>{})}
 let ONLINE_AT=new Map();
-const atOf=uid=>{const v=ONLINE_AT.get(uid)||(ONL&&ONL.at.get(uid))||(PEOPLE.get(uid)||{}).at||'';const[g,r]=v.split('|');return g==='CITY'||GAMES.some(x=>x.code===g)?{g,r:r||''}:null};
+const atOf=uid=>{const v=ONLINE_AT.get(uid)||(ONL&&ONL.at.get(uid))||(PEOPLE.get(uid)||{}).at||'';const[g,r]=v.split('|');return (g==='CITY'&&CITY_OPEN)||GAMES.some(x=>x.code===g)?{g,r:r||''}:null};
 async function loadOnline(uids){
   try{const a=await COVE_ACCT.social.online(uids);if(Array.isArray(a)){ONLINE=new Set(a);ONLINE_AT=new Map()}else{ONLINE=new Set(Object.keys(a||{}));ONLINE_AT=new Map(Object.entries(a||{}))}}catch(e){ONLINE=null}
   $$('#apList .ap-all [data-peek]').forEach(b=>{const d=b.querySelector('.on-dot');if(ONLINE&&!d)b.querySelector('b').insertAdjacentHTML('afterbegin',dot(onOf(b.dataset.peek)));else if(d){d.classList.toggle('on',onOf(b.dataset.peek));d.title=onOf(b.dataset.peek)?'Online now':'Offline'}});
