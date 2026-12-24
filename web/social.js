@@ -520,7 +520,7 @@ setInterval(()=>{if(MATCH&&!GT.on&&(!plGame||player.hidden||plGame.code!==MATCH.
   if(MATCH&&MATCH.kind==='comp'&&MATCH.done&&GT.on){const t=CH.tm.find(x=>x.id===MATCH.id);if(t&&t.code&&t.code!==MATCH.code&&!t.sent&&x0!==MATCH)countNext(matchOfT(t))}},1500);
 
 /* ================= Compete =================
-   The front answers three things, top to bottom: today's cup, the tourneys you're in, and the ones you can join.
+   The front has two halves of the same size: C0VE's cup for the day, and the tourneys players run, pasted up on a fence.
    Everything else has its own page: Winners, My awards, Leaderboards. A bracket is a subway map. Anyone can call who wins. */
 /* put html in place only when it really changed (award drawings carry ids that are new every time) */
 const putH=(el,h)=>{if(!el)return;const k=h.replace(/aw\d+/g,'aw');if(el.dataset.k===k)return;el.dataset.k=k;el.innerHTML=h};
@@ -567,7 +567,7 @@ const cpHow=c=>WINS_G.includes(c.g)?'Every online win':c.g==='CV-009'?'Your fast
 const cpNext=()=>{const w=CPH&&CPH.wk,d=w&&w.days.find(x=>x[0]===w.today+1);return d?'<span class="cp-nx">Tomorrow: '+esc(gTitle(d[1]))+'</span>':''};
 const cpCup=c=>{
   const g=chGame(c.g),top=c.top||[],T=c.tier||0;
-  return '<section class="cp-s"><header class="cp-h"><h3>Today\'s cup: '+esc(gTitle(c.g))+'</h3>'+cpNext()+'<p>Everyone\'s already in it. '+cpHow(c)+' '+(c.st==='up'?'counts once it starts.':'before time runs out counts.')+'</p></header><article class="cnr"><div class="cn-s"><strong>'+esc(c.name)+'</strong><span class="cp-g">'+(g?cover(g,true):'')+'</span><p class="cn-led"><span class="cp-w" data-w="'+esc(c.id)+'">'+esc(cpWhen(c))+'</span></p>'+(c.st==='up'?'':cpPlay(c,'Play'))+'</div>'
+  return '<section class="cp-s"><header class="cp-h"><h3>Today\'s cup: '+esc(gTitle(c.g))+'</h3>'+cpNext()+'<p>You\'re already in. '+cpHow(c)+' counts.</p></header><article class="cnr"><div class="cn-s"><strong>'+esc(c.name)+'</strong><span class="cp-g">'+(g?cover(g,true):'')+'</span><p class="cn-led"><span class="cp-w" data-w="'+esc(c.id)+'">'+esc(cpWhen(c))+'</span></p>'+(c.st==='up'?'':cpPlay(c,'Play'))+'</div>'
     +'<div class="cn-p">'+crates(top.map(r=>[r[0],r[1],r[2],cpVal(c,r[3])]))+'</div>'
     +'<div class="cn-y"><p class="cn-m">'+cpYou(c)+'</p>'+(c.n?'<button class="lnk" type="button" data-cp="'+esc(c.id)+'">'+(c.n===1?'See the board':'See all '+c.n+' players')+'</button>':'')+'<div class="cn-a">'+awSvg(Object.assign({t:T},c.aw))+'<p><b>1st place gets this</b>'+TIER4[T]+' '+TIER_IS[T].toLowerCase()+' for your card.'+(c.pay?' The top 3 split coins.':'')+'</p></div></div></article></section>'};
 /* the weekend cup is one line, so there's only ever one big thing on the page */
@@ -578,14 +578,20 @@ function cpWeek(){
   return '<section class="cp-s"><header class="cp-h"><h3>This week\'s cups</h3></header><ol class="wkp">'+w.days.map(([d,g,id,uid,tag,av,n])=>{const t=d-w.today,dt=new Date(d*864e5),nm=t===0?'Today':t===-1?'Yesterday':t===1?'Tomorrow':dt.toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'}),G=chGame(g);if(uid)cpKnow(uid,tag,av);
     return '<li class="'+(t<0?'was':t?'nxt':'now')+'"><span class="wk-d">'+nm+'</span><span class="wk-g">'+(G?cover(G,true):'')+(uid?'<span class="ap-av" aria-hidden="true">'+avOf(uid,av)+'</span>':'')+'</span><b>'+esc(gTitle(g))+'</b><small>'+(t<0?(uid?esc(tag)+' won':'Nobody played'):t?'Up next':n?n+(n===1?' player':' players'):'On now')+'</small>'+(id&&n?'<button type="button" class="wk-b" data-cp="'+esc(id)+'" aria-label="'+esc(nm+', '+gTitle(g))+'"></button>':'')+'</li>'}).join('')+'</ol></section>';
 }
-/* what you're in right now, as tickets */
-function cpTix(){
-  const o=[],hot=new Set();(CH.tm||[]).filter(t=>t.code&&t.st==='live').forEach(t=>{hot.add(t.id);o.push('<li class="hot"><b>Your match is on</b><p>vs '+esc(t.opp)+' in '+esc(t.name)+'</p><button class="btn sm" type="button" data-tmgo="'+esc(t.id)+'">Play</button></li>')});
-  (CPS||[]).filter(c=>c.me&&!c.house&&(c.st==='up'||c.st==='live')&&!hot.has(c.id)).forEach(c=>{const w='<span class="cp-w" data-w="'+esc(c.id)+'">'+esc(cpWhen(c))+'</span>';
-    o.push('<li><b>'+esc(c.name)+'</b><p>'+(c.st==='up'?esc(gTitle(c.g))+'. '+w+(c.fmt==='bracket'?'. Keep C0VE open':''):c.fmt==='score'?(c.mr?'You\'re #'+c.mr+' in '+esc(gTitle(c.g)):'Play '+esc(gTitle(c.g))+' to get on the board')+'. '+w:'Waiting for the next round')+'</p><span class="tx-b"><button class="chip sm" type="button" data-cp="'+esc(c.id)+'">Open</button>'+(c.st==='live'&&c.fmt==='score'?cpPlay(c,'Play','btn sm'):'')+'</span></li>')});
-  return o.length?'<section class="cp-s"><header class="cp-h"><h3>Your tourneys</h3></header><ul class="tix">'+o.join('')+'</ul></section>':'';
+/* your match is on: nothing on the page matters more */
+const cpHot=()=>{const L=(CH.tm||[]).filter(t=>t.code&&t.st==='live');return L.length?'<ul class="tix">'+L.map(t=>'<li class="hot"><b>Your match is on</b><p>vs '+esc(t.opp)+' in '+esc(t.name)+'</p><button class="btn sm" type="button" data-tmgo="'+esc(t.id)+'">Play</button></li>').join('')+'</ul>':''};
+/* the community side: every tourney is a poster on the fence. Yours come first, and the wall is never bare: open spots, then the last winners */
+let cpAll=false;
+const cpPost=(c,i)=>{const g=chGame(c.g),done=c.st==='done',br=c.fmt==='bracket',T=done&&c.got>=0?c.got:c.tier;
+  return '<li class="pst'+(done?' old':c.me?' me':'')+'" style="--c:'+AWC[c.aw.c|0]+';--k:'+(lumOf(AWC[c.aw.c|0])>.45?'#17120e':'#fff')+';--r:'+[-.8,.7,.6,-.7][i%4]+'deg"><button type="button" class="ps-b" data-cp="'+esc(c.id)+'"><span class="cp-g">'+(g?cover(g,true):'')+'</span><span class="ps-t"><b>'+esc(c.name)+'</b><small>'+esc(gTitle(c.g))+'. '+(br?'1v1 bracket'+(c.bo===3?', best of 3':''):esc(cpRule(c)))+'</small>'
+    +(done?'<em>Won by '+esc(c.awt)+'</em>':'<em><span class="cp-w" data-w="'+esc(c.id)+'">'+esc(cpWhen(c))+'</span></em>')+'</span></button><div class="ps-f">'+awSvg(Object.assign({t:T},c.aw))+'<small>'+(c.me&&!done&&c.mr?'You\'re #'+c.mr+' of '+c.n:c.n?c.n+(br&&c.st==='up'?' of '+c.max:'')+(c.n===1&&!br?' player':' players'):'No players yet')+'</small>'
+    +(done?'':c.me?(c.st==='live'&&!br?cpPlay(c,'Play','btn sm'):'<i>You\'re in</i>'):c.st==='up'||!br?'<button class="btn sm" type="button" data-cpj="'+esc(c.id)+'">Join</button>':'<button class="chip sm" type="button" data-cp="'+esc(c.id)+'">Watch</button>')+'</div></li>'};
+function cpFence(){
+  const L=CPS.filter(c=>!c.house&&(c.st==='up'||c.st==='live')).sort((a,b)=>b.me-a.me||(b.st==='live')-(a.st==='live')||a.start-b.start),D=CPS.filter(c=>!c.house&&c.st==='done'&&c.awt),show=cpAll?L:L.slice(0,4),o=show.map(cpPost);
+  if(o.length<4){o.push('<li class="pst-0"><button type="button" data-cpt="host"><b>'+(L.length?'Your tourney here':'No tourneys right now')+'</b><small>'+(L.length?'Pick the game and make the award':'Host one and it goes right here')+'</small></button></li>');D.slice(0,4-o.length).forEach(c=>o.push(cpPost(c,o.length)))}
+  return '<section class="cp-s"><header class="cp-h"><h3>Community tourneys</h3><button class="btn sm" type="button" data-cpt="host">Host one</button><p>Made by players. Win one and you get its award.</p></header><div class="fen"><ul>'+o.join('')+'</ul>'+(L.length>4?'<button class="chip sm" type="button" data-cpall>'+(cpAll?'Show fewer':'See all '+L.length)+'</button>':'')+'</div></section>';
 }
-/* players' tourneys on a departures board: what, when, how many, what for */
+/* finished tourneys, one to a line */
 const cpRow=c=>{const g=chGame(c.g),live=c.st==='live',done=c.st==='done'||c.st==='off',d=new Date(done&&c.dt||c.start),w='<small class="cp-w" data-w="'+esc(c.id)+'">'+esc(cpWhen(c))+'</small>',T=c.st==='done'&&c.got>=0?c.got:c.tier;
   return '<li class="dpr '+c.st+'"><button type="button" class="dpr-b" data-cp="'+esc(c.id)+'"><span class="cp-g">'+(g?cover(g,true):'')+'</span><span class="dpr-n"><b>'+esc(c.name)+'</b><small>'+esc(gTitle(c.g))+'. '+esc(cpRule(c))+'</small></span>'
     +'<span class="dpr-t">'+(live?'<b>On now</b>'+w:done?'<b>'+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+'</b>':'<b>'+(d.toDateString()===new Date().toDateString()?'':d.toLocaleDateString('en-US',{weekday:'short'})+' ')+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'</b>'+w)+'</span>'
@@ -602,8 +608,7 @@ function cpPaint(){
   if(cpTab==='awards'){const l=AWS.get(myUid());if(!l){putH(el,note('Loading…'));awLoad(myUid()).then(()=>cpTab==='awards'&&!cpId&&cpPaint());return}putH(el,cpJacket(l));return}
   if(!CPS){putH(el,note('Loading tourneys…'));return}
   const cups=CPS.filter(c=>c.house&&(c.st==='up'||c.st==='live')),day=cups.find(c=>c.house!=='w'),wk=cups.find(c=>c.house==='w');
-  const L=CPS.filter(c=>!c.house&&!c.me&&(c.st==='up'||c.st==='live')).sort((a,b)=>(b.st==='live')-(a.st==='live')||a.start-b.start);
-  putH(el,(day?cpCup(day):'')+(wk?cpCupW(wk):'')+cpTix()+'<section class="cp-s"><header class="cp-h"><h3>Tourneys you can join</h3><button class="btn sm" type="button" data-cpt="host">Host a tourney</button><p>Players run these. Win one and you get its award.</p></header><div class="dep">'+(L.length?'<div class="dep-h" aria-hidden="true"><span>Tourney</span><span>When</span><span>Players</span><span>Winner gets</span></div><ul>'+L.map(cpRow).join('')+'</ul>':'<p class="dep-0">None right now. Anyone in the top 25 of a game can host one.</p>')+'</div></section>');
+  putH(el,cpHot()+'<div class="cp-half'+(cpAll?' all':'')+'">'+(day?cpCup(day):'')+cpFence()+'</div>'+(wk?cpCupW(wk):''));
 }
 /* the chat beside a tourney you're in */
 function cpTalk(c){
@@ -720,6 +725,7 @@ document.addEventListener('click',async e=>{
   if(b=q('[data-cpleave]')){b.disabled=true;try{await COVE_ACCT.comp.join(b.dataset.cpleave,false)}catch(x){toast({a:cpErr(x)})}cpLoad(true);return}
   if(b=q('[data-cpoff]')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sure? Tap again';return}try{await COVE_ACCT.comp.cancel(b.dataset.cpoff)}catch(x){toast({a:cpErr(x)})}cpId='';cpLoad(true);return}
   if(b=q('[data-cpgo]')){const t=CH.tm.find(x=>x.id===cpId&&x.code===b.dataset.cpgo);const N=cpD.br.length,i=cpD.br.findIndex(r=>r.some(m=>m.code===b.dataset.cpgo)),m=i<0?null:cpD.br[i].find(m=>m.code===b.dataset.cpgo),u=m&&(m.a===myUid()?m.b:m.a),q=u&&cpD.p[u]||['Your opponent',0],sc=m?(m.a===myUid()?m.s:[m.s[1],m.s[0]]):[0,0];enterMatch(t?matchOfT(t):{kind:'comp',id:cpId,g:cpD.g,code:b.dataset.cpgo,vs:q[0],uid:u,av:q[1],bo:cpD.bo||1,sc,gm:1+sc[0]+sc[1],name:cpD.name,rd:N-i});return}
+  if(q('[data-cpall]')){cpAll=!cpAll;cpPaint();return}
   if(b=q('[data-cpcall]')){if(!cpD)return;b.disabled=true;try{cpD=await COVE_ACCT.comp.call(cpD.id,b.dataset.cpcall);SFX.slap();cpPaint()}catch(x){toast({a:/started/.test(String(x))?'Too late, it already started':cpErr(x)});cpLoad(true)}return}
   if(b=q('[data-cpdice]')){const k=b.dataset.cpdice,l=k==='name'?HN:HA,i=b.parentNode.querySelector('input');let v;do v=l[Math.floor(Math.random()*l.length)];while(v===cpF[k]);cpF[k]=v;i.value=v;AU.tick();cpPrev();return}
   if(b=q('[data-cppre]')){const k=b.dataset.cppre,gs=Object.keys(cpHost||{}).filter(c=>chGame(c)).sort((x,y)=>cpHost[y].tier-cpHost[x].tier),ok=k==='q'?gs.filter(c=>LIVE_G[c]):gs.filter(c=>c!=='CV-011');if(!cpF||!ok.length)return;if(!ok.includes(cpF.g)){cpF.g=ok[0];cpF.tier=-1}Object.assign(cpF,k==='q'?{fmt:'bracket',when:10,bo:1,max:8}:k==='h'?{fmt:'score',when:5,len:60}:{fmt:'score',when:60,len:4320});AU.tick();cpPaint();return}
