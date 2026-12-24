@@ -1500,3 +1500,12 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
 body.city-games{overflow:hidden}
 body.city-games .rr,body.city-games #t-games>.band,body.city-games .foot{display:none}
 .city-try{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 18px;font-size:13px;color:var(--mute)}
+/* ===== five doors on the subway car ===== */
+.car-doors{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.car-doors .dr-st{left:3px;right:3px;padding:4px 2px 3px;font-size:9.5px;letter-spacing:.02em}
+.car-doors .dr-dec{width:calc(100% - 8px)}
+.car-doors .dr-dec b{padding:4px 4px 3px;font-size:11px;overflow-wrap:normal}
+.car-map{gap:8px 4px;padding:10px 10px}
+.car-map li{padding-right:7px;font-size:11px}
+.car-map::before{background:linear-gradient(90deg,#ff6319,#ee352e,#0039a6,#00933c,#7a4fb0)}
+@media(max-width:620px){.car-doors{grid-template-columns:repeat(2,minmax(0,1fr))}}

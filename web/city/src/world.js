@@ -500,7 +500,7 @@
     /* booths: market stalls with round awnings */
     world.booths = C.BOOTHS.slice(0, Math.max(10, Math.min(C.BOOTHS.length, C.B && C.B.games ? C.B.games().length : 10))).map((b, k) => {
       const bx = b.x, bz = b.z, w = b.w, d = b.d, front = b.face;
-      block(bx, bz, bx + w - 1, bz + d - 1);
+      block(bx, bz, bx + w - 1, bz + d - 1); if (front === 's') tallAt(bx, bz, bx + w - 1, bz + d - 1, 3);
       const AW = [['#e84a5f', '#fff4dc'], ['#3d8ef0', '#fff4dc'], ['#2fae74', '#fff4dc'], ['#ffb020', '#fff4dc'], ['#8a6cf0', '#fff4dc'], ['#ff8a3d', '#fff4dc']][k % 6];
       const woodC = col('#b5783e'), topC = col('#d9a46a');
       S(bx, bz).box(bx + 0.12, 0, bz + 0.12, bx + w - 0.12, 0.72, bz + d - 0.12, woodC, S_WOOD, F.SEEN | F.N, topC, S_WOOD);
@@ -527,7 +527,8 @@
       const poster = { x: bx + w / 2, y: 3.42, z: bz + d * 0.5 }; glowAt(bx + w / 2, bz + d + (front === 's' ? 0.6 : 0), '#ffc07a', 2.6, 0.7);
       return { b, trig: t, mat: { x: mx, z: mz }, poster, light: [bx + w / 2, bz + d / 2], col: AW[0] };
     });
-    for (const dx of [-4.5, 4.5]) lamp(QX + dx, QZ + 16.6, 3.3, 'double');
+    const row = world.booths.length > 10;   /* booths along the south edge take the corkboard's and the cart's places */
+    for (const dx of row ? [-3.5, 3.5] : [-4.5, 4.5]) lamp(QX + dx, QZ + (row ? 17.4 : 16.6), 3.3, 'double');
     [[QX - 4, QZ + 14], [QX - 3, QZ + 14], [QX + 2, QZ + 14], [QX + 3, QZ + 14]].forEach(([x, z]) => bench(x, z));
     [[QX - 5.3, QZ + 5.6], [QX + 5.3, QZ + 5.6], [QX - 5.3, QZ + 13.4], [QX + 5.3, QZ + 13.4]].forEach(([x, z], k) => pot(x, z, ['#ff6f91', '#ffd23f', '#ffffff'][k % 3]));
     /* caution tape where the square is closed off for now */
@@ -541,10 +542,10 @@
     fest.forEach(([x, z]) => { S(x, z).cyl(x, 0, z, 0.07, 4.2, 0.06, 6, col('#3a3f4a')); S(x, z).ball(x, 4.25, z, 0.1, col('#3a3f4a'), null, 1, 6, 4); });
     for (let k = 0; k < fest.length; k++) { const a = fest[k], b = fest[(k + 1) % fest.length]; wire([a[0], 4.15, a[1]], [b[0], 4.15, b[1]], 0.7, ['#ffd25a', '#ff6f91', '#6fd6ff', '#9bff7a']); }
     /* the corkboard and the food cart, by the station side */
-    { const cx = QX - 5, cz = SQ.z1 - 2; block(cx, cz, cx + 1, cz); for (const dx of [0.1, 1.78]) S(cx, cz).box(cx + dx, 0, cz + 0.6, cx + dx + 0.12, 1.6, cz + 0.72, col('#7a5232'), null, F.ALL);
+    if (!row) { const cx = QX - 5, cz = SQ.z1 - 2; block(cx, cz, cx + 1, cz); for (const dx of [0.1, 1.78]) S(cx, cz).box(cx + dx, 0, cz + 0.6, cx + dx + 0.12, 1.6, cz + 0.72, col('#7a5232'), null, F.ALL);
       S(cx, cz).box(cx, 0.9, cz + 0.55, cx + 2, 2.3, cz + 0.65, col('#c08a54'), S_WOOD); S(cx, cz).gableX(cx - 0.1, 2.3, cz + 0.3, cx + 2.1, cz + 0.9, 0.35, col('#c4583c'), S_TILE);
       world.spots.cork = { x: cx + 1, y: 0.95, z: cz + 0.67 }; addTrig({ kind: 'cork' }, cx, cz + 1, cx + 1, cz + 1); setDoor(cx, cz, cx + 1, cz, cx + 1, cz + 1); }
-    { const cx = QX + 3, cz = SQ.z1 - 2; block(cx, cz, cx + 1, cz); S(cx, cz).bevel(cx + 0.1, 0.3, cz + 0.15, cx + 1.9, 1.15, cz + 0.85, 0.1, col('#e84a5f'), null, col('#fff4dc'));
+    if (!row) { const cx = QX + 3, cz = SQ.z1 - 2; block(cx, cz, cx + 1, cz); S(cx, cz).bevel(cx + 0.1, 0.3, cz + 0.15, cx + 1.9, 1.15, cz + 0.85, 0.1, col('#e84a5f'), null, col('#fff4dc'));
       for (const dx of [0.4, 1.6]) S(cx, cz).torusZ(cx + dx, 0.25, cz + 0.86, 0.2, 0.06, 10, 4, DARK); umbrella(cx + 1, cz + 0.5, '#ffd23f', '#fff4dc', 2.2); world.cart = { x: cx + 1, z: cz + 0.6 }; }
     /* the signpost: one plank per place, each pointing the way (actors.js paints them) */
     if (C.SIGNS) { const px = QX + 4.4, pz = QZ + 4.75; S(px, pz).cyl(px, 0, pz, 0.1, 5.5, 0.08, 9, raw('#5a4330'), S_WOOD); S(px, pz).lathe(px, 5.5, pz, [[0.1, 0], [0.15, 0.05], [0.12, 0.2], [0.02, 0.3]], 10, raw('#e2832f'), S_GLOSS); S(px, pz).lathe(px, 0, pz, [[0.3, 0], [0.3, 0.14], [0.14, 0.24]], 12, raw('#8a8474'), S_STONE); solid[I(Math.floor(px), Math.floor(pz))] = 1; world.spots.signpost = { x: px, y: 1.45, z: pz + 0.12 }; glowAt(px, pz + 0.8, '#ffc07a', 2.8, 0.5); }
@@ -1040,7 +1041,7 @@
     [[103.6, 58.4], [126.2, 53.4], [137.2, 53.6], [149.4, 65.9], [118.4, 53.8], [157, 55.4], [167.2, 55], [117.6, 95.6], [150.2, 144.8], [121.6, 154.6], [59.4, 93.6], [79.4, 77.2]].forEach(([x, z], k) => { if (k % 2) trashBags(x, z, 2 + k % 3); else { boxes(x, z); if (k % 4 === 0) trashBags(x + 0.9, z + 0.25, 2); } });
     /* steam: manholes, vents, the food stalls, the cart */
     [[56.4, 74.5], [93.5, 74.4], [114.5, 90.5], [114.5, 126.4], [56.4, 100.5], [93.4, 58.6], [152.5, 108.8], [74.5, 184.5]].forEach(([x, z]) => { PT(x, z).disc(x, 0.014, z, 0.36, 18, raw('#2f2e2a')); world.steam.push(P({ x, z, r: 0.62, hh: 2.6, n: 8, o: 0.55 })); });
-    world.stalls.forEach((s) => world.steam.push({ x: s.x, z: s.z, y: 1.2, r: 0.3, hh: 1.3, n: 5, v: 0.5, o: 0.42, c: 0xffd9a8 })); world.steam.push({ x: world.cart.x, z: world.cart.z, y: 1.2, r: 0.24, hh: 1.1, n: 4, v: 0.5, o: 0.4 });
+    world.stalls.forEach((s) => world.steam.push({ x: s.x, z: s.z, y: 1.2, r: 0.3, hh: 1.3, n: 5, v: 0.5, o: 0.42, c: 0xffd9a8 })); if (world.cart) world.steam.push({ x: world.cart.x, z: world.cart.z, y: 1.2, r: 0.24, hh: 1.1, n: 4, v: 0.5, o: 0.4 });
     /* posters pasted on blank walls, low and slightly crooked */
     [[81.4, 0.3, 71.05], [90.1, 0.32, 71.05], [97.5, 0.3, 71.05], [98.4, 0.28, 71.05], [110.8, 0.3, 71.05], [87.7, 0.34, 116.03], [101, 0.34, 116.03], [83, 0.32, 116.03], [106, 0.32, 116.03]].forEach(([x, y, z]) => wallP(x, y, z, 0.78, 1.0, 'p'));
     for (let x = 64.6; x < 78; x += 0.98) if (R() < 0.8) wallP(x, 3.35 + R() * 0.1, 66.72, 0.72, 0.92, 'p');

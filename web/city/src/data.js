@@ -80,11 +80,11 @@ window.CITY = window.CITY || {};
 
   /* Cove Square: 18 x 20 tiles, small enough that the title and most of the games are on screen from where
      you start. Booths run down both sides, facing in; PolyTrack gets the first one, then left, right, left, right.
-     Two more spots by the south edge open up when there are more than 10 games */
+     Five more spots by the south edge open up when there are more than 10 games */
   const Q = C.SQ = { x0: 71, z0: lo(80, 78)[1], x1: 88, z1: lo(80, 106)[1] - 1, cx: 80 };
   C.DISTRICTS.unshift({ id: 'square', name: 'Cove Square', x0: Q.x0, z0: Q.z0, x1: Q.x1, z1: Q.z1 });
   C.BOOTHS = [0, 1, 2, 3, 4].flatMap((k) => [{ x: Q.x0, z: Q.z0 + 1 + k * 4, w: 2, d: 3, face: 'e' }, { x: Q.x1 - 1, z: Q.z0 + 1 + k * 4, w: 2, d: 3, face: 'w' }])
-    .concat([{ x: 76, z: Q.z1 - 2, w: 3, d: 2, face: 's' }, { x: 81, z: Q.z1 - 2, w: 3, d: 2, face: 's' }]);
+    .concat([77, 81, 74, 84, 79].map((x) => ({ x, z: Q.z1 - 2, w: 2, d: 2, face: 's' })));
   C.SPAWN = { x: 80, z: Q.z0 + 4 };              /* in the square, right in front of the C0VE title */
   /* The pre-release. OPEN is the part of the map you can walk in (everything else is behind tape and coming soon signs); make it bigger, or null for
      the whole city, as more opens. BLUR: put
@@ -165,7 +165,7 @@ window.CITY = window.CITY || {};
     { code: 'CV-006', title: 'Levels', genre: 'Side-scroller', motif: 'ridge', text: 'Climb fifteen basement floors to the street, one cargo lift at a time.' },
     { code: 'CV-008', title: 'BombParty', genre: 'Word party, online', motif: 'arena', text: 'Type a word with the letters on the bomb before it goes off.' },
     { code: 'CV-012', title: 'Arena', genre: 'Top-down brawler', motif: 'arena', text: 'Pick one of four fighters and win two rounds against bots.' },
-    { code: 'CV-011', title: 'Chess', genre: 'Board game, online', motif: 'ridge', text: 'Rated online games, four computer levels, or two players on one Chromebook.' },
+    { code: 'CV-011', title: 'Chess', genre: 'Board game, online', motif: 'ridge', text: 'Rated online games, seven computer levels, puzzles, and game reviews.' },
     { code: 'CV-013', title: 'WorldGuessr', genre: 'Geo guessing, online', motif: 'ridge', text: 'Drop into Street View somewhere on Earth and pin where you are.' },
     { code: 'CV-010', title: 'Aura', genre: 'Bullet dodger', motif: 'deep', text: 'Graze bullets to gather aura.' }
   ];

@@ -15,10 +15,12 @@
     $('#toasts').appendChild(el); setTimeout(() => el.classList.add('out'), 3200); setTimeout(() => el.remove(), 3700);
   };
   function log(text, who) {
-    const li = document.createElement('li'); li.innerHTML = (who ? '<b>' + esc(who) + '</b> ' : '') + esc(text);
-    const ol = $('#chatLog'); ol.appendChild(li); while (ol.children.length > 5) ol.firstChild.remove();
+    const li = document.createElement('li'); li.className = 'sys'; li.innerHTML = (who ? '<b>' + esc(who) + '</b> ' : '') + esc(text);
+    logEl(li);
   }
-  U.log = log;
+  /* new lines fade after a while; clicking into the chat box brings the last 40 back */
+  function logEl(li) { const ol = $('#chatLog'); ol.appendChild(li); while (ol.children.length > 40) ol.firstChild.remove(); ol.scrollTop = 1e6; setTimeout(() => li.classList.add('old'), 14000); }
+  U.log = log; U.logEl = logEl; U.covered = () => !!open || C.inDeck();
   const project = (x, y, z) => C.toScreen(x, y, z);
   U.project = project;
 
@@ -38,7 +40,7 @@
     $('#guestChip').hidden = !!m.signedIn;
   }
   let lookKey = '';
-  U.refreshMe = () => { renderMe(); try { const m = C.B.me(), k = [m.icon, m.c1, m.c2].join(); if (k !== lookKey) { if (lookKey) C.avatar.setLook(m); lookKey = k; } $('#meTag').textContent = m.tag || 'You'; } catch (e) {} };
+  U.refreshMe = () => { renderMe(); try { const m = C.B.me(), k = [m.icon, m.c1, m.c2].join(); if (k !== lookKey) { if (lookKey) { C.avatar.setLook(m); if (C.net) C.net.relook(); } lookKey = k; } $('#meTag').textContent = m.tag || 'You'; } catch (e) {} };
   function renderToday() {
     const gs = C.B.games(), g = gs.find((x) => x.code === C.B.gotd());
     $('#todayB').innerHTML = '<h2>Today</h2>' + (g ? '<p class="td-g"><span>Game of the day</span><b>' + esc(g.title) + '</b><em>2x XP today</em></p><button type="button" class="btn sm" data-walk="gotd">Walk to its booth</button>' : '<p>No game of the day yet.</p>') + (C.OPEN ? '<p class="td-q">More of the city opens soon.</p>' : '<p class="td-q">Fill your City Passport: ' + stampCount() + ' of ' + C.STAMPS.length + ' stamps.</p>');
@@ -120,7 +122,7 @@
   function posterClick(e) {
     const pl = e.target.closest('[data-play]');
     if (pl) { C.stamp('square'); hide('poster'); C.B.open(pl.dataset.play); return; }
-    if (e.target.closest('[data-chal]')) { U.toast('Challenges arrive with friends and chat, in phase 2.'); return; }
+    if (e.target.closest('[data-chal]')) { const g = $('#poster [data-play]'); hide('poster'); C.B.challenge(g ? g.dataset.play : ''); return; }
     if (e.target.closest('[data-boards]')) { hide('poster'); C.B.nav('boards'); return; }
     if (e.target.closest('[data-close]') || e.target === $('#poster')) hide('poster');
   }
@@ -223,6 +225,7 @@
     $('#emo').innerHTML = '<div class="em-wheel">' + EMOTES.map(([id, n], k) => '<button type="button" data-emote="' + id + '" style="--a:' + (k * 45 - 90) + 'deg"><span>' + n + '</span><kbd>' + (k + 1) + '</kbd></button>').join('') + '<button type="button" class="em-x" data-close aria-label="Close">E</button></div>';
     show('emo');
   };
+  U.EMOTE_SAY = { wave: 'Hey!', cheer: 'Let\'s go!', laugh: 'Haha', think: 'Hmm…', heart: '<3' };
   function emote(id) {
     hide('emo');
     if (id === 'sit') {
@@ -231,7 +234,7 @@
       C.me.sit = true; return;
     }
     C.me.emote = id; C.me.et = 0; C.me.sit = false;
-    const label = { wave: 'Hey!', cheer: 'Let\'s go!', laugh: 'Haha', think: 'Hmm…', heart: '<3', dance: '', jump: '' }[id];
+    const label = U.EMOTE_SAY[id];
     if (label) U.bubble({ me: true }, null, label, 2.2);
   }
 
@@ -294,7 +297,7 @@
     show('menu');
   };
   U.openHelp = function () {
-    panel('Keys and help', '<dl class="keys"><dt>Click or tap</dt><dd>Walk there</dd><dt>WASD or arrows</dt><dd>Walk</dd><dt>Hold and drag</dt><dd>Walk that way (far out to run)</dd><dt>Shift</dt><dd>Run</dd><dt>Scroll or pinch</dt><dd>Zoom</dd><dt>Space</dt><dd>Open the booth or door you\'re at, or talk to someone</dd><dt>E</dt><dd>Emotes (1 to 8 pick one)</dd>' + (C.OPEN ? '' : '<dt>M</dt><dd>City map</dd><dt>P</dt><dd>City Passport</dd>') + '<dt>Esc</dt><dd>Close what\'s open</dd><dt>?</dt><dd>This list</dd></dl>' +
+    panel('Keys and help', '<dl class="keys"><dt>Click or tap</dt><dd>Walk there</dd><dt>WASD or arrows</dt><dd>Walk</dd><dt>Hold and drag</dt><dd>Walk that way (far out to run)</dd><dt>Shift</dt><dd>Run</dd><dt>Scroll or pinch</dt><dd>Zoom</dd><dt>Space</dt><dd>Open the booth or door you\'re at, or dap up whoever is next to you</dd><dt>Enter</dt><dd>Say something to everyone in the lobby</dd><dt>T</dt><dd>Tag the ground with your name</dd><dt>E</dt><dd>Emotes (1 to 8 pick one)</dd>' + (C.OPEN ? '' : '<dt>M</dt><dd>City map</dd><dt>P</dt><dd>City Passport</dd>') + '<dt>Esc</dt><dd>Close what\'s open</dd><dt>?</dt><dd>This list</dd></dl>' +
       '<p class="pn-p">Be kind, keep personal info to yourself, and report anyone who isn\'t. Reports go to the C0VE admins.</p>',
       '<button type="button" class="chip" data-about>About C0VE</button>');
   };
@@ -313,20 +316,22 @@
     if (l === 'm') { open === 'cmap' ? hide('cmap') : U.openMap(); return true; }
     if (l === 'p') { open === 'pass' ? hide('pass') : U.openPass(); return true; }
     if (k === '?') { U.openHelp(); return true; }
-    if (k === 'Enter' && !open) { $('#chatIn').focus(); return true; }
+    if (k === 'Enter' && !open) { if ($('#chatIn').disabled) U.toast(C.B.me().signedIn ? 'Still walking in…' : 'Make an account to talk in the city.'); else $('#chatIn').focus(); return true; }
+    if (l === 't' && !open) { C.net.tag(); return true; }
     if (l === 'f' && !open) { C.B.nav('online'); return true; }
     return false;
   };
 
   /* ---------- what you can use from where you stand: a button over the bottom row, and Space ---------- */
   let use = null;
-  const USES = { booth: (t) => { const b = world.booths[t.slot]; return b && b.game ? 'Play ' + b.game.title : null; }, store: (t) => { const s = C.STORES.find((x) => x.id === t.store); return s ? 'Open the ' + s.name : null; }, subway: () => 'Take the subway', boards: () => 'See the leaderboards', court: () => 'Look at the Court', deck: () => 'Go up to the deck', gates: () => 'Lobbies', cork: () => 'Read the corkboard' };
+  const USES = { booth: (t) => { const b = world.booths[t.slot]; return b && b.game ? 'Play ' + b.game.title : null; }, store: (t) => { const s = C.STORES.find((x) => x.id === t.store); return s ? 'Open the ' + s.name : null; }, subway: () => 'Take the subway', boards: () => 'See the leaderboards', court: () => 'Look at the Court', deck: () => 'Go up to the deck', gates: () => 'Lobbies', cork: () => 'Read the corkboard', dap: (t) => 'Dap up ' + t.who.g };
   function useHint() {
     let b = null, bd = 1.9; const mx = Math.round(C.me.x), mz = Math.round(C.me.z);
     if (!open && !C.inDeck()) for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const x = mx + dx, z = mz + dz; if (x < 0 || z < 0 || x >= C.W || z >= C.H) continue; const t = world.trig[world.I(x, z)]; if (t < 0) continue; const tr = world.triggers[t], f = USES[tr.kind], d = Math.hypot(x - C.me.x, z - C.me.z); if (f && d < bd) { bd = d; b = tr; } }
+    if (!b && !open && !C.inDeck() && C.net) { const p = C.net.near(); if (p) b = p.use || (p.use = { kind: 'dap', who: p }); }
     if (b !== use) { use = b; const el = $('#useB'), tx = b && USES[b.kind](b); el.hidden = !tx; if (tx) el.innerHTML = esc(tx) + ' <kbd>Space</kbd>'; else use = null; }
   }
-  function useNow() { if (!use) return false; const t = use; if (t.kind === 'booth') { C.me.matDone = true; U.openPoster(t.slot, true); } else C.onTrigger(t, true, Math.round(C.me.x), Math.round(C.me.z)); return true; }
+  function useNow() { if (!use) return false; const t = use; if (t.kind === 'dap') { C.net.dap(t.who); return true; } if (t.kind === 'booth') { C.me.matDone = true; U.openPoster(t.slot, true); } else C.onTrigger(t, true, Math.round(C.me.x), Math.round(C.me.z)); return true; }
 
   /* ---------- signs to the main places, on the edge of the screen ---------- */
   let WAYS = null; const wayBox = () => $('#ways');
@@ -373,7 +378,7 @@
   let names = null;
   function boothNames() {
     if (!names) names = world.booths.map((b) => { if (!b.game) return null; const el = document.createElement('div'); el.className = 'gtag'; el.textContent = b.game.title; $('#tags').appendChild(el); return { b, el, on: null }; }).filter(Boolean);
-    const off = !!open || C.inDeck(); for (const n of names) { const p = n.b.poster, q = off ? null : C.toScreen(p.x, 3.2, p.z + 0.25), on = !!q && q.x > -80 && q.x < innerWidth + 80 && q.y > 0 && q.y < innerHeight + 30; if (on !== n.on) { n.on = on; n.el.style.display = on ? '' : 'none'; } if (on) n.el.style.transform = 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px)'; }
+    const off = !!open || C.inDeck(); for (const n of names) { const p = n.b.poster, q = off ? null : C.toScreen(p.x, 3.2, p.z + 0.25), on = !!q && !n.b.down && q.x > -80 && q.x < innerWidth + 80 && q.y > 0 && q.y < innerHeight + 30; if (on !== n.on) { n.on = on; n.el.style.display = on ? '' : 'none'; } if (on) n.el.style.transform = 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px)'; }
   }
   U.frame = function (dt) {
     if (C.SIGNS) ways(); boothNames();
@@ -382,12 +387,12 @@
     for (let k = bubbles.length - 1; k >= 0; k--) {
       const b = bubbles[k]; b.t -= dt;
       if (b.t <= 0) { b.el.classList.add('out'); const el = b.el; setTimeout(() => el.remove(), 300); bubbles.splice(k, 1); continue; }
-      const [x, y, z] = whereOf(b.who), q = project(x, y + (b.who.me ? 0.35 : 0.1), z);
+      const [x, y, z] = whereOf(b.who), q = project(x, y + (b.who.me ? 0.35 : b.who.isPl ? 0.62 : 0.1), z);
       b.el.style.transform = 'translate(' + q.x.toFixed(0) + 'px,' + q.y.toFixed(0) + 'px)'; b.el.style.opacity = q.on ? '' : '0';
     }
     /* the HUD steps back while you're walking around */
     calm = C.me.moving && !open ? calm + dt : Math.min(calm, 1.6) - dt * 2; const cm = calm > 1.6; if (cm !== wasCalm && (cm || calm < 0.4)) { wasCalm = cm; document.body.classList.toggle('calm', cm); } if (calm < 0) calm = 0;
-    if (C.me.emote) { C.me.et += dt; if (C.me.et > 2.4) C.me.emote = null; }
+    if (C.me.emote) { C.me.et += dt; if (C.me.et > (C.me.emote === 'dance' ? 40 : C.me.emote === 'dap' ? 0.9 : 2.4)) C.me.emote = null; }
     if (markerEl && markerEl.visible) { markerEl.userData.t += dt; markerEl.scale.setScalar(1 + 0.15 * Math.sin(markerEl.userData.t * 8)); if (!C.me.path.length) markerEl.visible = false; }
     tagT += dt;
     if (tagT > 0.25) {
@@ -435,11 +440,9 @@
     $('#menuB').addEventListener('click', U.openMenu);
     const snd = () => { const on = C.settings.sound !== false && C.sound.hubOn(); $('#sndB').setAttribute('aria-pressed', on); $('#sndB').setAttribute('aria-label', on ? 'Turn city sounds off' : 'Turn city sounds on'); };
     $('#sndB').addEventListener('click', () => { const on = C.settings.sound !== false && C.sound.hubOn(); if (!on && !C.sound.hubOn()) { try { C.hub.soundOn(); } catch (e) {} } C.sound.set(!on); snd(); }); setInterval(snd, 1000); U.sndSync = snd; snd();
-    $('#lobbyB').addEventListener('click', () => U.toast('Other lobbies open when other players arrive.'));
     $('#meB').addEventListener('click', () => C.B.nav('profile'));
     $('#emoB').addEventListener('click', U.openEmotes); $('#mapB').addEventListener('click', U.openMap); $('#passB').addEventListener('click', U.openPass);
     $('#guestChip').addEventListener('click', () => C.B.signin());
-    $('#chatIn').addEventListener('keydown', (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.target.blur(); } });
     log('Welcome to C0VE City. Press ? for keys.', 'C0VE');
     if (!C.B.flag('city:tour')) startTour();
     pollFeed();
@@ -460,7 +463,7 @@
     if (k === 'court') { panel('The Court', '<p class="pn-p">Tourneys get played here once the Compete tab opens. Until then, the boards are where the competition is.</p>', '<button type="button" class="btn" data-nav="boards" data-focus>Open the boards</button>'); return; }
     if (k === 'boards') { panel('Scoreboard wall', '<p class="pn-p">Every board, the top 100 and your own rank.</p>', '<button type="button" class="btn" data-nav="boards" data-focus>Open the boards</button>'); return; }
     if (k === 'departures') { C.stamp('station'); U.toast('Next trains are on the board. Walk down any platform\'s steps to ride.'); return; }
-    if (k === 'gates') { panel('Lobbies', '<p class="pn-p">Each lobby holds up to 25 people. Other lobbies open when other players arrive in the city.</p><p class="pn-p">You\'re in <b>Lobby 1</b>.</p>'); return; }
+    if (k === 'gates') { C.net.panel(); return; }
     if (k === 'cork') { renderToday(); $('#today').classList.remove('folded'); U.toast('The corkboard: today\'s game, quests and news are in the Today note.'); return; }
     if (k === 'coin') { U.toast('You have ' + (C.B.me().coins || 0).toLocaleString() + ' coins.'); return; }
     if (k === 'light') { C.stamp('cove'); U.openHelp(); return; }

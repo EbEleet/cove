@@ -1,0 +1,9 @@
+/* Party Games, on top of whichever game is out: the way back to the front, and the waiting room with the six games to pick from */
+.allg{margin:0 0 16px}
+.lob.pg{max-width:900px;padding-top:22px}.lob.pg header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 20px}.lob.pg header p{margin:0}.lob.pg h2{margin:12px 0 9px;font:700 18px/1.2 var(--f)}
+.pks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.pks button{display:block;padding:5px 5px 9px;border:3px solid transparent;border-radius:calc(var(--r) + 3px);background:var(--card);color:var(--ink);text-align:left}.pks button:hover{border-color:color-mix(in srgb,var(--ink) 40%,transparent)}.pks button[aria-pressed=true]{border-color:var(--ink)}
+.pks img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r)}.pks b{display:block;margin:7px 4px 1px;font-size:15px;line-height:1.15}.pks small{display:block;margin:0 4px;font-size:13px;line-height:1.25;color:var(--mute)}
+.lob.pg .ppl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:14px 0}.lob.pg .ppl li{margin:0}.ppl li span{line-height:1.15;overflow:hidden;text-overflow:ellipsis}.ppl li span small{display:block;margin:0!important}.ppl li b{margin-left:auto;white-space:nowrap;font-size:15px}.lob.pg .ppl .inv{background:none;border:2px dashed color-mix(in srgb,var(--ink) 32%,transparent);font-weight:400;font-size:15px;color:var(--mute)}
+.lob.pg .net{margin:8px 0;font-size:14px}
+@media(max-width:700px){.pks{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lob.pg .ppl{grid-template-columns:1fr}}

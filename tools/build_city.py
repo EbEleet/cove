@@ -27,7 +27,7 @@ def fx_script():
     out.append('})();')
     return '\n'.join(out)
 
-PARTS = ['data.js', 'gfx.js', 'world.js', 'title.js', 'actors.js', 'sound.js', 'ui.js', 'main.js']
+PARTS = ['data.js', 'gfx.js', 'world.js', 'title.js', 'actors.js', 'sound.js', 'ui.js', 'net.js', 'main.js']
 
 def page(extra=''):
     src = lambda p: rd(os.path.join(CITY, 'src', p))

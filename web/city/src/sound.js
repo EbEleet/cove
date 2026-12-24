@@ -47,6 +47,11 @@
   };
   S.click = () => hit({ f: 1800, d: 0.03, v: 0.06, q: 2 });
   S.paper = () => { hit({ f: 2600, f2: 1300, d: 0.22, v: 0.13, q: 0.4, a: 0.03 }); hit({ f: 4200, d: 0.09, v: 0.07, q: 0.5, at: 0.09 }); };
+  /* other players: a soft pop for a message, two notes when someone walks in, a clap for a dap, a spray can */
+  S.pop = () => tone({ f: 620, d: 0.09, v: 0.05, w: 'triangle' });
+  S.hey = () => { tone({ f: 494, d: 0.16, v: 0.045, w: 'triangle', wet: 1 }); tone({ f: 659, d: 0.24, v: 0.045, at: 0.09, w: 'triangle', wet: 1 }); };
+  S.clap = () => { hit({ f: 1500, d: 0.05, v: 0.42, q: 0.8 }); hit({ f: 900, d: 0.12, v: 0.24, q: 0.6, at: 0.012 }); hit({ type: 'lowpass', f: 180, d: 0.13, v: 0.4 }); };
+  S.spray = () => { [0, 0.07, 0.13].forEach((at) => hit({ f: 3100, d: 0.03, v: 0.12, q: 5, at })); hit({ f: 5200, f2: 4300, d: 0.75, v: 0.16, a: 0.05, q: 0.4, at: 0.28 }); };
   S.stamp = () => { hit({ type: 'lowpass', f: 260, d: 0.2, v: 0.6 }); hit({ f: 1500, d: 0.06, v: 0.2 }); [523, 659, 784].forEach((f, k) => tone({ f, d: 0.5, v: 0.05, at: 0.14 + k * 0.08, w: 'triangle', wet: 1 })); };
   S.doors = () => { tone({ f: 740, d: 0.5, v: 0.08, wet: 1 }); tone({ f: 587, d: 0.7, v: 0.08, at: 0.24, wet: 1 }); hit({ f: 700, f2: 250, d: 0.7, v: 0.16, a: 0.12, at: 0.5, q: 0.5 }); };
   S.flap = (x, z) => { const d = Math.hypot(x - C.me.x, z - C.me.z); if (d < 10) for (let k = 0; k < 5; k++) hit({ f: 1300, d: 0.05, v: 0.05 / (1 + d * 0.4), at: k * 0.065, q: 0.6, pan: Math.max(-0.8, Math.min(0.8, (x - C.me.x) / 8)) }); };

@@ -1,0 +1,11 @@
+/* Four Cans: an old vending machine outside the corner store */
+:root{--bg:#f3d9a4;--card:#fff6e2;--ink:#2a1a12;--mute:#6d5644;--acc:#c33a1c;--onacc:#fff;--r:10px;--f:Overpass,"Helvetica Neue",Arial,sans-serif;--fd:Shrikhand,"Cooper Black",Georgia,serif}
+body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M0 0h60v60H0zM60 60h60v60H60z' fill='%23ecce93'/%3E%3C/svg%3E")}
+.menu h1{font-size:clamp(54px,6.600vw,88px);line-height:1;white-space:nowrap;color:var(--acc)}
+.mc{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.can{transition:opacity .3s}.can.dim{opacity:.32}.can.win>*{animation:gl .5s ease-in-out infinite alternate}@keyframes gl{to{filter:brightness(1.22)}}
+.col{outline:0}.my .col.ok{cursor:pointer}.my .col.ok:hover rect,.my .col.ok:focus-visible rect{opacity:.13}.col .bo{opacity:0;transition:opacity .15s;pointer-events:none}.kick .col.ok .bo{opacity:1;animation:bo .4s ease-in-out infinite alternate}@keyframes bo{to{translate:0 -10px}}
+.wn{display:inline-flex;gap:2px;margin-left:8px;vertical-align:-4px}.wn svg{width:14px;height:18px}.wn .no{opacity:.25;filter:grayscale(1)}
+.flash{top:24%}
+.msg .net{margin:0;font-weight:400}
+@media(max-width:700px){.wn svg{width:11px;height:14px}}

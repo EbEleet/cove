@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="wall.css">
+<link rel="stylesheet" href="social.css">
 <script src="firebase-config.js"></script>
 <script type="module" src="account.js"></script>
 <script>/* offline support (see sw.js) */if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
@@ -28,8 +29,9 @@
   <a class="sign" href="#games" data-go="games"><b>C0VE</b><small>Est. 2026</small></a>
   <nav class="tabs" aria-label="Sections">
     <a href="#games" data-go="games" aria-current="page">Games</a>
-    <a href="#online" data-go="online" id="tabOnline">Online<b class="tab-n" id="frBadge" hidden></b></a>
-    <a href="#boards" data-go="boards">Boards</a>
+    <a href="#online" data-go="online" id="tabOnline">Online</a>
+    <a href="#social" data-go="social" id="tabSocial">Social<b class="tab-n" id="frBadge" hidden></b></a>
+    <a href="#compete" data-go="compete" id="tabCompete">Compete</a>
     <a href="#profile" data-go="profile" id="tabProfile"><span class="tb-av" aria-hidden="true"></span>Profile</a>
     <a href="#shop" data-go="shop">Shop</a>
     <a href="#about" data-go="about">About</a>
@@ -78,7 +80,7 @@
 
 <div class="tab" id="t-online" data-tab="online" hidden>
 <section class="band online" aria-labelledby="onH"><div class="wrap">
-  <div class="sh"><h2 id="onH" tabindex="-1">Online</h2><p>Leaderboards, players, pods and multiplayer rooms. Friends are on the way.</p></div>
+  <div class="sh"><h2 id="onH" tabindex="-1">Online</h2><p>Multiplayer rooms, news and what's happening on C0VE right now.</p></div>
   <div class="on-grid">
     <div class="on-l">
       <section class="lb steel" id="fame" aria-labelledby="fameH">
@@ -107,37 +109,15 @@
           <div class="car-wheels" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         </div>
       </section>
-      <section class="feed" id="feedBox" aria-labelledby="feedH">
-        <h3 class="on-h" id="feedH">Live</h3>
-        <ol class="feed-l" id="feedList"><li class="feed-none">Sign in to see what's happening on C0VE.</li></ol>
-      </section>
-      <section class="pods" id="pods" aria-labelledby="podsH">
-        <h3 class="on-h" id="podsH">Pods</h3>
-        <div class="pods-g">
-          <div class="denim">
-            <h4>Joinable pods</h4>
-            <ul class="patches" id="podPatches">
-              <li class="patch empty"><span>Open spot</span></li><li class="patch empty"><span>Open spot</span></li><li class="patch empty"><span>Open spot</span></li>
-              <li class="patch empty"><span>Open spot</span></li><li class="patch empty"><span>Open spot</span></li>
-              <li class="patch new"><button type="button" data-pnew disabled><b aria-hidden="true">+</b><span>Create your own pod!</span></button></li>
-            </ul>
-            <div class="pod-panel" id="podPanel" hidden></div>
-          </div>
-          <div class="chalk">
-            <h4>Pods leaderboard</h4>
-            <ol class="chalk-list" id="podBoard" aria-label="Pods leaderboard, empty"><li><span>1</span><i></i></li><li><span>2</span><i></i></li><li><span>3</span><i></i></li><li><span>4</span><i></i></li><li><span>5</span><i></i></li></ol>
-            <p id="podNote">Sign in to start or join a pod.</p>
-          </div>
-        </div>
+      <section class="orooms" aria-labelledby="orH">
+        <div class="on-hr"><h3 class="on-h" id="orH">Open rooms</h3><button class="chip sm" type="button" id="orRe">Refresh</button></div>
+        <ul id="orList"><li class="or-none">Looking for rooms…</li></ul>
       </section>
     </div>
     <div class="on-r">
-      <section class="ap" id="players" aria-labelledby="apH">
-        <div class="clip"><div class="clip-p">
-          <h3 id="apH">Players</h3>
-          <p class="ap-note">Tap a name to see their card. Green dot: online now. Gray dot: offline.</p>
-          <div id="apList"></div>
-        </div></div>
+      <section class="feed" id="feedBox" aria-labelledby="feedH">
+        <h3 class="on-h" id="feedH">Live</h3>
+        <ol class="feed-l" id="feedList"><li class="feed-none">Sign in to see what's happening on C0VE.</li></ol>
       </section>
     </div>
   </div>
@@ -178,7 +158,7 @@
     <section class="pf-nt" aria-labelledby="ntH">
       <div class="pf-h"><h3 id="ntH">Notifications</h3><button class="chip" type="button" id="ntClear">Clear</button></div>
       <div class="pager"><div class="pg-lcd"><ol id="ntList"></ol></div><div class="pg-btns" aria-hidden="true"><i></i><i></i><i></i></div><span class="pg-brand" aria-hidden="true">C0VE PAGE</span></div>
-      <p class="pf-sub">Quick messages like "gg" and "rematch?" come with friends.</p>
+      
     </section>
     <section class="pf-kit" aria-labelledby="kitH">
       <div class="pf-h"><h3 id="kitH">Icon kit</h3></div>
@@ -209,6 +189,7 @@
         <div class="set-g"><span class="set-l" id="vwL">Show games as</span><div class="ctl" role="group" aria-labelledby="vwL"><button class="chip" type="button" data-v="grid">Posters</button><button class="chip" type="button" data-v="rows">List</button></div></div>
         <div class="set-g"><span class="set-l">Sound</span><button class="chip" type="button" data-snd>Sound off</button></div>
         <div class="set-g"><span class="set-l">Music</span><button class="chip" type="button" id="musBtn" aria-pressed="true">Music on</button><small class="set-note">The C0VE theme loops while Sound is on.</small></div>
+        <div id="socSet"></div>
         <div class="set-g"><span class="set-l">Animations</span><button class="chip" type="button" id="fxBtn" aria-pressed="true">Tab animations on</button><small class="set-note">Spray paint or subway doors when you change tabs.</small></div>
       </section>
       <section class="pd-acct" id="pdAcct" aria-labelledby="pdAcT"></section>
@@ -236,8 +217,62 @@
 </div></section>
 </div>
 
+<div class="tab" id="t-social" data-tab="social" hidden>
+<section class="band social" aria-labelledby="soH"><div class="wrap">
+  <div class="sh"><h2 id="soH" tabindex="-1">Social</h2><p>Your friends, your chats and everyone who's on. Tap any name to see their card, message them or challenge them.</p></div>
+  <section class="bldg" id="bldg" aria-label="Your friends" hidden>
+    <div class="bl-roof" aria-hidden="true"><svg class="bl-tank" viewBox="0 0 90 100"><path d="M12 38 45 12l33 26v4H12z"/><path d="M15 44h60v32H15z"/><path d="M20 76 14 100M70 76l6 24M45 76v24M17 88h56" fill="none" stroke-width="4"/></svg><svg class="bl-ant" viewBox="0 0 60 70"><path d="M30 70V10M14 18h32M18 28h24M22 38h16" fill="none" stroke-width="3"/></svg></div>
+    <div class="bl-corn" aria-hidden="true"></div>
+    <p class="bl-sign" aria-hidden="true">C0VE Apartments</p>
+    <ul class="bl-w" id="blW"></ul>
+    <div class="bl-st"><div class="bl-door" aria-hidden="true"><i></i><i></i></div><div id="blDoor" aria-live="polite"></div>
+      <form class="fr-add buzz" data-fform><span class="bz-h" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><label for="bzU">Buzz someone in</label><input class="search" id="bzU" name="u" maxlength="17" placeholder="Their username" autocomplete="off" spellcheck="false"><button class="btn sm" type="submit">Add</button><p class="fr-msg" role="status"></p></form></div>
+  </section>
+  <div class="so-grid">
+    <section class="so-l" aria-label="Chats">
+      <div id="chList"></div>
+    </section>
+    <section class="so-c" id="chMain" aria-label="Chat"></section>
+    <section class="ap so-r" id="players" aria-labelledby="apH">
+      <div class="clip"><div class="clip-p">
+        <h3 id="apH">Who's on</h3>
+        <div id="apList"></div>
+      </div></div>
+    </section>
+  </div>
+  <section class="pods" id="pods" aria-labelledby="podsH">
+        <h3 class="on-h" id="podsH">Pods</h3>
+        <div class="pods-g">
+          <div class="denim">
+            <h4>Joinable pods</h4>
+            <ul class="patches" id="podPatches">
+              <li class="patch empty"><span>Open spot</span></li><li class="patch empty"><span>Open spot</span></li><li class="patch empty"><span>Open spot</span></li>
+              <li class="patch empty"><span>Open spot</span></li><li class="patch empty"><span>Open spot</span></li>
+              <li class="patch new"><button type="button" data-pnew disabled><b aria-hidden="true">+</b><span>Create your own pod!</span></button></li>
+            </ul>
+            <div class="pod-panel" id="podPanel" hidden></div>
+          </div>
+          <div class="chalk">
+            <h4>Pods leaderboard</h4>
+            <ol class="chalk-list" id="podBoard" aria-label="Pods leaderboard, empty"><li><span>1</span><i></i></li><li><span>2</span><i></i></li><li><span>3</span><i></i></li><li><span>4</span><i></i></li><li><span>5</span><i></i></li></ol>
+            <p id="podNote">Sign in to start or join a pod.</p>
+          </div>
+        </div>
+      </section>
+</div></section>
+</div>
+
+<div class="tab" id="t-compete" data-tab="compete" hidden>
+<section class="band compete" aria-labelledby="cpH"><div class="wrap">
+  <nav class="cp-tabs" id="cpTabs" aria-label="Compete"><button class="chip" type="button" data-cpt="now" aria-pressed="true">Tourneys</button><button class="chip" type="button" data-cpt="wall">The wall</button><button class="chip" type="button" data-cpt="done">Results</button><button class="chip" type="button" data-cpt="host">Host</button><button class="chip" type="button" data-cpt="awards">My awards</button><a class="chip" href="#boards" data-go="boards">Leaderboards</a></nav>
+  <header class="bd-head"><h2 id="cpH" tabindex="-1">Compete</h2><p>C0VE runs a cup every day, and the best players in each game host their own. Win one and its award goes on your card.</p></header>
+  <div id="cpMain" aria-live="polite"></div>
+</div></section>
+</div>
+
 <div class="tab" id="t-boards" data-tab="boards" hidden>
 <section class="band boards" aria-labelledby="bdH"><div class="wrap bds">
+  <nav class="cp-tabs" aria-label="Compete"><a class="chip" href="#compete" data-go="compete">Tourneys</a><a class="chip" href="#boards" data-go="boards" aria-current="page">Leaderboards</a></nav>
   <header class="bd-head"><h2 id="bdH" tabindex="-1">Leaderboards</h2><p>Every board on C0VE, top 100 on each. Tap a name to see their card.</p></header>
   <div class="bd-grid">
     <nav class="bd-pick" id="bdPick" aria-label="Pick a board"></nav>
@@ -344,6 +379,7 @@
   <div class="pl-bar">
     <b id="plTitle">Game</b>
     <span class="pl-sp"></span>
+    <button class="tbtn" id="plChat" type="button">Chat<b class="tab-n" id="plN" hidden></b></button>
     <button class="tbtn" id="plRe" type="button">Restart</button>
     <button class="tbtn" id="plFull" type="button">Fullscreen</button>
     <button class="tbtn" id="plClose" type="button">Close</button>
@@ -390,6 +426,9 @@
     <p class="gt-small">Your progress saves to your account, so you can sign in on any Chromebook.</p>
   </div>
 </div>
+<div id="callBar" class="callbar" role="status" hidden></div>
+<button id="chatBtn" class="chatbtn" type="button" aria-label="Chats" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4.500h18v12H11l-5 4v-4H3z" fill="currentColor"/></svg><b class="tab-n" id="cbN" hidden></b></button>
+<section id="chatBox" class="chatbox" aria-label="Chat" hidden></section>
 <div class="peek" id="peek" hidden><div class="pk-card frm" data-fr="0" role="dialog" aria-modal="true" aria-labelledby="pkT"><button class="pk-x" id="pkX" type="button" aria-label="Close">&times;</button><div id="pkBody"></div></div></div>
 <div id="rew" aria-live="polite"></div>
 <div id="newsDlg" hidden role="dialog" aria-modal="true" aria-labelledby="ndT">
@@ -433,14 +472,15 @@ const GAMES=[
  {code:'CV-003',title:'First Light',genre:'Camping, free roam',status:'dev',motif:'ridge',url:'',text:'Free-roam camping across parks from every part of the US, Utah included.'},
  {code:'CV-004',title:'Something Lives in the Woods',genre:'Night survey',status:'dev',motif:'woods',url:'',text:'Walk the woods after dark, log the species you find, and watch the land come back.'},
  {code:'CV-012',saves:['c0ve_stats_v1','arena.setup'],unit:'rounds',title:'Arena',genre:'Top-down brawler',status:'released',motif:'arena',added:'2026-12-07',date:'Dec 2026',src:'games/arena/index.html',shot:'games/arena/shot.jpg',text:'Pick one of four fighters and win two rounds against bots, or fight a friend on the same keyboard.'},
- {code:'CV-011',saves:['chess.profile','chess.sfx','chess.prefs'],unit:'points',title:'Chess',genre:'Board game, online',status:'released',motif:'ridge',added:'2026-12-07',date:'Dec 2026',src:'games/chess/index.html',shot:'games/chess/shot.jpg',text:'Rated online games against other C0VE players, four computer levels, or two players on one Chromebook.'},
+ {code:'CV-011',saves:['chess.profile','chess.sfx','chess.prefs','chess.set','chess.puz','chess.saved','chess.games'],unit:'points',title:'Chess',genre:'Board game, online',status:'released',motif:'ridge',added:'2026-12-07',date:'Dec 2026',src:'games/chess/index.html',shot:'games/chess/shot.jpg',text:'Rated online games against other C0VE players, seven computer levels, puzzles with a daily and a three-minute rush, and a review of every game you finish.'},
  {code:'CV-013',saves:['wg_move_mode','wg_hide_road_names','wg_len','wg_timer','wg_stats'],unit:'pts',title:'WorldGuessr',genre:'Geo guessing, online',status:'released',motif:'ridge',added:'2026-12-08',date:'Dec 2026',src:'games/worldguessr/index.html',shot:'games/worldguessr/shot.jpg',text:'Drop into Street View somewhere on Earth and pin where you are. Five rounds solo, or up to 8 players online in Battle or Points mode, with GeoBots to fill the room.'},
  {code:'CV-010',saves:['aurafarm_best','aurafarm_best_endless','aurafarm_trials','aurafarm_burdens','aurafarm_epithets','aurafarm_epi','aurafarm_scarf','aurafarm_rf','aurafarm_mode','aurafarm_audio'],unit:'aura',title:'Aura',genre:'Bullet dodger',status:'released',motif:'deep',added:'2026-12-07',date:'Dec 2026',src:'games/aura/index.html',shot:'games/aura/shot.jpg',text:'Graze bullets to gather aura and flick through them at the last second. Stay calm: panic breaks your focus.'},
- {code:'CV-009',title:'PolyTrack Ranked',genre:'Time trial racing',status:'released',motif:'ridge',top:true,added:'2026-12-11',shot:'games/polytrack/shot.jpg',src:'games/polytrack/index.html',text:'Race official and community tracks, then submit your best times to C0VE Ranked Racing.'}
+ {code:'CV-009',title:'PolyTrack Ranked',genre:'Time trial racing',status:'released',motif:'ridge',top:true,added:'2026-12-11',shot:'games/polytrack/shot.jpg',src:'games/polytrack/index.html',text:'Race official and community tracks, then submit your best times to C0VE Ranked Racing.'},
+ {code:'CV-015',saves:['party.mute','deepsix.lvl','deepsix.cap','deepsix.opt.mode','deepsix.opt.sec','deepsix.rec.on','deepsix.rec.bot','crosstown.n','crosstown.lv','crosstown.opt.hand','crosstown.opt.pile','crosstown.opt.call','crosstown.rec.on','crosstown.rec.bot','bones.foes','bones.lv','bones.opt.to','bones.opt.r','bones.rec.on','bones.rec.bot','turf.foes','turf.lv','turf.opt.map','turf.opt.rl','turf.rec.on','turf.rec.bot','fourcans.lv','fourcans.opt.to','fourcans.opt.kk','fourcans.rec.on','fourcans.rec.bot','nocap.foes','nocap.lv','nocap.opt.n','nocap.opt.w','nocap.opt.x','nocap.rec.on','nocap.rec.bot'],unit:'wins',title:'Party Games',genre:'Six games, 2 to 6 players',status:'released',motif:'arena',added:'2026-12-24',date:'Dec 2026',src:'games/party-games/index.html',shot:'games/party-games/shot.jpg',text:'Six games in one building: Bones, Crosstown, No Cap, Turf, Deep Six and Four Cans. Open a party room, send one code, and switch games between rounds while C0VE keeps score. Or take on the computer.'},
 ];
 const SITE='https://claude.ai/artifact/Jnkj9CaLgzj5u9QN7wZQ2L';
 /* tabs: set by go() at the bottom; declared up here so early code can read them */
-const TABS=['games','online','boards','profile','shop','about'];
+const TABS=['games','online','social','compete','boards','profile','shop','about'];
 let TAB='games',stSeen=false,LIVE_NEWS=null;
 
 wearSaved();wireSound();
@@ -644,8 +684,26 @@ window.COVE_CITY={
   sound(){return AU.on},
   soundOn(){if(!AU.on){const b=document.querySelector('[data-snd]');if(b)b.click()}},
   music(){return !!MUS.src},
-  playing(){return !player.hidden||TAB!=='games'||!cityOn}
+  playing(){return !player.hidden||TAB!=='games'||!cityOn},
+  /* other players in the city: the script keeps who's where (cityNet in Code.gs) */
+  net(o){if(!ACCT.user||!window.COVE_ACCT||!COVE_ACCT.city)return Promise.reject(new Error('cove-api'));return COVE_ACCT.city.net(o).then(r=>{if(r&&r.l&&r.l!==CITY_LOB){CITY_LOB=r.l;setTimeout(pingNow,200)}if(o&&o.bye)CITY_LOB=0;
+    ((r&&r.p)||[]).forEach(q=>{const i=q.i;if(!i)return;const p0=PEOPLE.get(i.u)||{};PEOPLE.set(i.u,Object.assign(p0,{uid:i.u,tag:i.g,av:i.av,x:i.x,adm:i.adm||0,aw:i.aw||'',on:1}))});return r})},
+  tagGround(o){return COVE_ACCT.city.tag(o)},
+  report(u){return COVE_ACCT.city.report(u)},
+  look(av){const d=avDec(av);return{icon:d.i,c1:d.c1,c2:d.c2}},
+  card(u){if(PEOPLE.has(u))peek(u)},
+  invite(l){cityInvite(l)},
+  challenge(g){challengeFriend(g)},
+  blocked(){return setNow().bl.map(b=>b.uid)},
+  uid(){return ACCT.user?ACCT.user.uid:''},
+  why(m){return /cove-net/.test(m)?'':chErr(m)},
+  lobby(){const l=CITY_GO;CITY_GO=0;return l},
+  where(){return{city:cityOn&&TAB==='games'&&player.hidden,game:cityOn&&plGame&&!player.hidden?plGame.code:''}}
 };
+let CITY_LOB=0,CITY_GO=0;
+/* walk into the city, at a friend's lobby if you have one */
+function goCity(l){CITY_GO=l|0;if(plGame&&!player.hidden){closeGame(true)}store.set(CITY_K,'1');if(TAB!=='games')nav('games');citySync();try{const w=$('#cityFrame').contentWindow;if(w&&w.cityLobby&&l){w.cityLobby(l|0);CITY_GO=0}}catch(e){}scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gocity]');if(b){unpeek();AU.tick();goCity(+b.dataset.gocity)}});
 
 /* ---------- player profile: tag, icon, levels, stickers, school-day streak, personal bests ----------
    Saved in this browser only (localStorage). Games report finished runs to the hub with
@@ -938,6 +996,7 @@ const HTL_MUTS=['stealth','regrow','fort','poor','riptide','swarm'];
 const steps=(v,list,pre,what)=>list.filter(([n])=>v>=n).map(([n,x])=>[pre+n,what(n),x]);
 const winsMiles=(code,pre)=>steps(PR.wins[code]||0,[[1,40],[5,60],[25,120],[100,250]],pre,n=>n===1?'First online win':n+' online wins');
 function partyXP(c,pre){const it=[['Players outlasted',c.base]];if(c.win)it.push(['Win',30]);return{items:it,miles:c.win?winsMiles(c.code,pre):[]}}
+function smallXP(m,c,name,key){const on=m.mode==='online',w=c.score>=c.max,beat=Math.max(0,(m.players|0)-(m.place|0));return{items:[[on?(w?'Online win':'Online game'):(w?'Beat the computers':'Game vs computers'),on?(w?40:12):(w?12:4)]].concat(on&&!w&&beat?[['Players outlasted',beat*6]]:[]),miles:on&&w?[[key,'First online '+name+' win',50]]:[]}}
 /* each game's bonuses. c: {code, base, score, max, pb, depth, dno, win} */
 const XPR={
   'CV-001':(m,c)=>{const it=[['Dive',c.base]],d=xpDay();
@@ -964,10 +1023,15 @@ const XPR={
   /* Chess: online games pay most; beating a stronger computer pays more */
   'CV-011':(m,c)=>{const res=m.res,it=[],ms=[];
     if(m.mode==='online')it.push([res==='win'?'Online win':res==='draw'?'Online draw':'Online game',res==='win'?60:res==='draw'?30:15]);
-    else if(m.mode==='bot'){const l=Math.max(0,Math.min(3,m.lvl|0)),n=['Beginner','Casual','Strong','Expert'][l];it.push([res==='win'?'Beat the '+n+' computer':res==='draw'?'Drew the '+n+' computer':'Game vs computer',res==='win'?[15,25,40,60][l]:res==='draw'?[8,12,20,30][l]:5])}
+    else if(m.mode==='bot'){const N=['Beginner','Novice','Casual','Skilled','Advanced','Expert','Master'],l=Number.isInteger(m.bot)&&N[m.bot]?m.bot:[0,1,3,5][Math.max(0,Math.min(3,m.lvl|0))],h=m.help?.5:1;/* taking moves back or using hints pays half */
+      it.push([(res==='win'?'Beat the ':res==='draw'?'Drew with the ':'Game vs the ')+N[l]+' computer',res==='win'?Math.round([12,18,25,35,45,60,80][l]*h):res==='draw'?Math.round([6,9,12,17,22,30,40][l]*h):5])}
+    else if(m.mode==='rush')it.push(['Puzzle rush: '+num(m.score),Math.min(40,m.score*2)]);
+    else if(m.mode==='puzzles')it.push(['5 puzzles without help',10]);
+    else if(m.mode==='dailypuzzle')it.push(['Daily puzzle',20]);
     else it.push(['Game on one Chromebook',5]);
     if(m.mode==='online'&&res==='win')ms.push(['ch-on','First online win',50]);
-    if(m.mode==='bot'&&res==='win'&&(m.lvl|0)>=3)ms.push(['ch-exp','First win vs the Expert computer',100]);
+    if(m.mode==='bot'&&res==='win'&&!m.help&&(m.lvl|0)>=3)ms.push(['ch-exp','First win vs the Expert or Master computer',100]);
+    if(m.mode==='bot'&&res==='win'&&!m.help&&m.bot===6)ms.push(['ch-kr','First win vs the Master computer',150]);
     return{items:it,miles:ms}},
   /* WorldGuessr: a 5-round game by score; duels by result */
   'CV-013':(m,c)=>{const it=[],ms=[];
@@ -982,6 +1046,8 @@ const XPR={
     if(c.pb)it.push(['New best',20]);
     if(a>=60000)ms.push(['au-60k','First 60,000 aura run',60]);if(a>=250000)ms.push(['au-250k','First 250,000 aura run',150]);
     return{items:it,miles:ms}},
+  /* Party Games: online pays most; places count when there are more than 2 players */
+  'CV-015':(m,c)=>{const r=smallXP(m,c,PGN[m.gm]||'Party Games',({bs:'ds-win',cc:'ct-win',dm:'bo-win',tf:'tf-win',fc:'fc4-win',nc:'nc-win'})[m.gm]||'pg-win');if(m.gm==='bs'&&m.mode!=='online'&&c.score>=c.max)r.items[0][1]={easy:8,mid:14,hard:20,top:30}[m.lvl]||12;return r},
   /* Arena: rounds and wins, scaled by bot skill */
   'CV-012':(m,c)=>{const k={easy:.6,normal:1,hard:1.5}[m.diff]||1,win=c.score>=c.max,it=[['Rounds won',Math.round(c.score*15*k)]];
     if(win)it.push(['Match won',Math.round(40*k)]);
@@ -1010,10 +1076,11 @@ const XPG=[
   ['Levels',[['Story run (floors climbed)','up to +70'],['Escape the basement','+60'],['Endless: each floor past 15 (up to +80)','+4'],['Beat your best','+20'],['First escape','+100',['l-story']],['Endless: 10, 20, 30, 50 floors','+20 to +100',['l-e10','l-e20','l-e30','l-e50']]]],
   ['Puffer Party',[['Online match (players outlasted)','up to +70'],['Win','+30'],['1, 5, 25, 100 online wins','+40 to +250',['pp-w1','pp-w5','pp-w25','pp-w100']]]],
   ['BombParty',[['Online match (players outlasted)','up to +70'],['Win','+30'],['1, 5, 25, 100 online wins','+40 to +250',['bp-w1','bp-w5','bp-w25','bp-w100']]]],
-  ['Chess',[['Online win, draw, or loss','+60, +30, +15'],['Beat the computer (Beginner to Expert)','+15 to +60'],['Draw the computer','+8 to +30'],['Lose to the computer, or play on one Chromebook','+5'],['First online win','+50',['ch-on']],['First win vs the Expert computer','+100',['ch-exp']]]],
+  ['Chess',[['Online win, draw, or loss','+60, +30, +15'],['Beat the computer (Beginner to Master)','+12 to +80'],['Draw with the computer','+6 to +40'],['With hints or take backs','half'],['Lose to the computer, or play on one Chromebook','+5'],['Daily puzzle','+20'],['Puzzle rush','up to +40'],['Every 5 practice puzzles without help','+10'],['First online win','+50',['ch-on']],['First win vs Expert or Master','+100',['ch-exp']],['First win vs Master','+150',['ch-kr']]]],
   ['Arena',[['Each round won (Easy ×0.6, Normal ×1, Hard ×1.5)','+15'],['Win the match (×difficulty)','+40'],['First win vs Hard bots','+100',['ar-hard']]]],
   ['WorldGuessr',[['5-round game (your score out of 25,000)','up to +70'],['Beat your best','+20'],['Online game: win, 2nd place (3+ players) or play','+50, +25, +15'],['Practice vs GeoBots: win or play','+15, +5'],['First 20,000+ World game','+60',['wg-20k']],['First online win','+50',['wg-duel']]]],
   ['Aura',[['A run (aura gathered, 3,000 to 500,000)','+5 to +70'],['Beat Boss Rush','+40'],['Daily Storm','+15'],['Beat your best','+20'],['First 60,000 and 250,000 aura runs','+60, +150',['au-60k','au-250k']],['First Boss Rush clear','+100',['au-rush']],['Zen runs are practice','no XP']]],
+  ['Party Games',[['Online win or game','+40, +12'],['Each player you outlast online','+6'],['Beat the computers','+12'],['Beat a Deep Six captain (easy to top)','+8 to +30'],['First online win in each of the six games','+50 each',['bo-win','ct-win','nc-win','tf-win','ds-win','fc4-win']]]],
   ['PolyTrack Ranked',[['Finish a race (first 20 a day)','+5'],['Race a track for the first time','+10'],['Beat your best on a track','+20'],['Take #1 on a track','+50'],['First #1 on a track','+50',['pt-top']],['5, 15, 30, 60 tracks raced','+30 to +200',['pt-5','pt-15','pt-30','pt-60']]]]
 ];
 function renderXPGuide(){
@@ -1061,17 +1128,17 @@ addEventListener('message',e=>{
   let lines=[];
   /* Hold the Lagoon keeps a best for each difficulty */
   const dk=g.code==='CV-005'&&HTL_DIFF[m.diff]?m.diff:null,prev=dk?((b.bd||{})[dk]||0):b.score;
-  const noBest=g.code==='CV-013'&&m.mode!=='classic';
+  const noBest=(g.code==='CV-013'&&m.mode!=='classic')||g.code==='CV-011',plain=g.code==='CV-015';
   const pbScore=!noBest&&score>prev,depth=fin(m.depth)?Math.round(m.depth):null,pbDepth=depth!==null&&depth>b.depth;
   if((pbScore||pbDepth)&&b.runs>1&&(!dk||prev>0)){lines.push('New best!');give('pb')}
   else if(depth!==null&&b.depth>depth)lines.push(num(b.depth-depth)+' m short of your best');
   else if(prev>score&&!noBest)lines.push(num(prev-score)+' '+(g.unit||'pts')+' short of your best'+(dk?' on '+HTL_DIFF[dk][0]:''));
   if(!noBest)b.score=Math.max(b.score,score);if(dk){b.bd=Object.assign({},b.bd);b.bd[dk]=Math.max(prev,score)}if(depth!==null){b.depth=Math.max(b.depth,depth);b.sum=(b.sum||0)+depth;b.sn=(b.sn||0)+1}PR.best[g.code]=b;
   const dno=m.mode==='daily'&&Number.isInteger(m.dno)&&Math.abs(m.dno-dayNo())<=1?m.dno:null;if(dno!==null)b.dl=(b.dl||0)+1;
-  const win=(g.code==='CV-007'||g.code==='CV-008'||g.code==='CV-012')&&score>=m.max;if(win)PR.wins[g.code]=(PR.wins[g.code]||0)+1;
+  const win=((g.code==='CV-007'||g.code==='CV-008'||g.code==='CV-012')||(/^CV-01[4-8]$/.test(g.code)&&m.mode==='online'))&&score>=m.max;if(win)PR.wins[g.code]=(PR.wins[g.code]||0)+1;
   const c={code:g.code,base,score,max:m.max,pb:(pbScore||pbDepth)&&b.runs>1&&(!dk||prev>0),depth,dno,win},rule=XPR[g.code];
   const got=rule?rule(m,c):{items:[['Run',base]].concat(c.pb?[['New best',20]]:[]),miles:[]},pay=payXP(g,got.items,got.miles);
-  toast({a:g.title+': +'+pay.xp+' XP',b:(depth!==null?num(depth)+' m · ':'')+num(score)+' '+(g.unit||'pts')+(lines.length&&!(lines[0]==='New best!'&&pay.lines.some(t=>t.startsWith('New best')))?' · '+lines[0]:'')+(pay.lines.length?' · '+pay.lines.slice(0,3).join(' · '):'')});
+  toast({a:(plain&&PGN[m.gm]||g.title)+': +'+pay.xp+' XP',b:(depth!==null?num(depth)+' m · ':'')+(plain?(score>=m.max?'Won':'Lost'):num(score)+' '+(g.unit||'pts'))+(lines.length&&!(lines[0]==='New best!'&&pay.lines.some(t=>t.startsWith('New best')))?' · '+lines[0]:'')+(pay.lines.length?' · '+pay.lines.slice(0,3).join(' · '):'')});
   const bt0=badgeOf(g.code).t;addXP(pay.xp);give('run');renderXPGuide();try{gameBoard(g,m,c)}catch(e){}
   try{qEvent('runs',1,g.code);if(c.pb)qEvent('pb',1);if(win||m.win)qEvent('win',1);const bt=badgeOf(g.code).t;if(bt>bt0)toast({i:'star',p:1,a:BADGE_T[bt-1][1]+' badge: '+g.title,b:'Pin it to your card in Profile'})}catch(e){}
   if(g.code===KRILL){if(depth>=2000)give('deep');if(depth>=5000)give('hadal');if(m.krill>0)give('krill')}
@@ -1255,6 +1322,7 @@ function renderAdm(list,msg){
     +'<ul class="adm-list">'+list.map(a=>'<li><b>@'+esc(a.uname)+'</b>'+(a.me?'<small>you</small>':'')+(list.length>1?'<button class="lnk" type="button" data-admrm="'+esc(a.uname)+'">Remove</button>':'')+'</li>').join('')+'</ul>'
     +'<form class="fr-add" data-admform><input class="search" name="u" maxlength="17" placeholder="Username to make admin" aria-label="Username to make admin" autocomplete="off" spellcheck="false"><button class="chip sm" type="submit">Make admin</button></form>'
     +'<p class="fr-msg" role="status">'+esc(msg||'')+'</p>'
+    +'<h4>Reported messages</h4><div id="repOut"><button class="chip sm" type="button" data-repload>Show reports</button></div>'
     +'<h4>Player tools</h4><form class="fr-add" data-toolform><input class="search" name="u" maxlength="17" placeholder="Username" aria-label="Username to look up" autocomplete="off" spellcheck="false"><button class="chip sm" type="submit">Look up</button></form><div id="toolOut"></div>';
 }
 function toolHTML(x){
@@ -1443,7 +1511,7 @@ const ranked=list=>{let r=0,prev=null;return list.map((x,i)=>{if(x.v!==prev){r=i
 /* tags are public on the wall, so the worst words are blocked when a tag is saved */
 const BAD=['fuck','shit','bitch','cunt','cock','pussy','nigg','fag','slut','whore','porn','penis','vagina','nazi','hitler','kkk','retard','twat','wank','jizz','dick'];
 /* real admins get a badge a nickname can't fake (it comes from the server's admin list) */
-const admB=(x,short)=>x&&x.adm?(short?'<span class="adm-i" title="C0VE admin" aria-label="C0VE admin"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M6 .6 11.4 2.6V7c0 3.1-2.3 5.4-5.4 6.4C2.9 12.4.6 10.1.6 7V2.6z" fill="currentColor"/><path d="m3.6 7 1.7 1.7L8.6 5.3" fill="none" stroke="var(--onacc)" stroke-width="1.6"/></svg></span>':'<span class="adm-b" title="C0VE admin">admin</span>'):'';
+const admB=(x,short)=>(x&&x.aw&&short&&typeof awTiny==='function'?awTiny(x.aw):'')+(x&&x.adm?(short?'<span class="adm-i" title="C0VE admin" aria-label="C0VE admin"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M6 .6 11.4 2.6V7c0 3.1-2.3 5.4-5.4 6.4C2.9 12.4.6 10.1.6 7V2.6z" fill="currentColor"/><path d="m3.6 7 1.7 1.7L8.6 5.3" fill="none" stroke="var(--onacc)" stroke-width="1.6"/></svg></span>':'<span class="adm-b" title="C0VE admin">admin</span>'):'');
 const unB=x=>x&&x.uname&&String(x.uname).toLowerCase()!==String(x.tag||'').toLowerCase()?'<small class="un-b">@'+esc(x.uname)+'</small>':'';
 /* nicknames that could pass for staff are kept for admins (the server checks too) */
 const reservedTag=t=>{const b=String(t||'').toLowerCase().replace(/[0@]/g,'o').replace(/[1!|]/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/[5$]/g,'s').replace(/7/g,'t'),w=b.split(/[^a-z]+/).filter(Boolean),f=w.join('');return /admin|cove|moderator|staff|owner|official/.test(f)||/admin/.test(f.replace(/l/g,'i'))||w.some(x=>/^(mods?|devs?|system|support)$/.test(x))};
@@ -1454,7 +1522,7 @@ let fSeen=false,fBusy=0;
 const note=(t,btn)=>'<div class="fm-note"><p>'+esc(t)+'</p>'+(btn||'')+'</div>';
 /* ---------------- Leaderboards card: the best player in every game ---------------- */
 /* [game, what its board ranks, unit, word for a run, how to get on it] */
-const CHAMPS=[[KRILL,'Deepest dive','m','dive','Finish a dive'],['CV-005','Lagoon score','pts','run','Finish a run'],['CV-006','Most floors','floors','run','Finish a run'],['CV-007','Online wins','wins','','Win an online match against other players'],['CV-008','Online wins','wins','','Win an online match against other players'],['CV-009','Ranked racing','','','Race a track in PolyTrack Ranked'],['CV-011','Best rating','rating','game','Play a rated online game'],['CV-012','Most wins','wins','fight','Win a match'],['CV-010','Most aura','aura','run','Finish a run in any mode'],['CV-013','Best World games, 5 each','pts','game','Finish a 5-round game on the World map'],['xp','Most XP','','','Play anything']];
+const CHAMPS=[[KRILL,'Deepest dive','m','dive','Finish a dive'],['CV-005','Lagoon score','pts','run','Finish a run'],['CV-006','Most floors','floors','run','Finish a run'],['CV-007','Online wins','wins','','Win an online match against other players'],['CV-008','Online wins','wins','','Win an online match against other players'],['CV-009','Ranked racing','','','Race a track in PolyTrack Ranked'],['CV-011','Best rating','rating','game','Play a rated online game'],['CV-012','Most wins','wins','fight','Win a match'],['CV-010','Most aura','aura','run','Finish a run in any mode'],['CV-013','Best World games, 5 each','pts','game','Finish a 5-round game on the World map'],['xp','Most XP','','','Play anything'],['CV-015','Online wins','wins','','Win an online match in any of the six against other players']];
 let CHD=null;
 const chOf=c=>CHAMPS.find(k=>k[0]===c)||[c,'','',''];
 const chGame=c=>GAMES.find(x=>x.code===c);
@@ -1499,7 +1567,7 @@ async function chLoad(c){
     else{
       rows=ranked(await memo('top10|'+c+'|all|',60e3,()=>A.top(c,'all',10)));
       if(uid&&!rows.some(x=>x.uid===uid)){const m=await memo('me|'+c+'|all|'+uid,30e3,()=>A.mine(c,'all',uid));if(m&&m.v>0){const ab=await memo('ab|'+c+'|all|'+m.v,30e3,()=>A.above(c,'all','v',m.v));me=Object.assign({},m,{rk:ab+1})}}
-      rows.forEach(x=>{if(x.uid){const p=PEOPLE.get(x.uid)||{};PEOPLE.set(x.uid,Object.assign(p,{uid:x.uid,tag:x.tag,av:x.av,title:x.title,adm:x.adm,uname:x.un||p.uname}))}});
+      rows.forEach(x=>{if(x.uid){const p=PEOPLE.get(x.uid)||{};PEOPLE.set(x.uid,Object.assign(p,{uid:x.uid,tag:x.tag,av:x.av,title:x.title,adm:x.adm,aw:x.aw,uname:x.un||p.uname}))}});
     }
     CHX[c]={rows,me,t:Date.now()};
   }catch(e){CHX[c]={err:1,t:Date.now()}}
@@ -1640,7 +1708,7 @@ async function renderStats(){
     const gb=PR.best[g.code]||{},w=PR.wins[g.code]||0,r=[row('Times opened',num(PR.plays[g.code]))];
     if(gb.runs)r.push(row('Finished runs',num(gb.runs)));
     if(gb.score)r.push(row(g.code==='CV-006'?'Most floors':g.code==='CV-005'?'Most tides held':g.code==='CV-012'?'Most rounds won':'Best',num(gb.score)+(g.code==='CV-006'||g.code==='CV-005'||g.code==='CV-012'?'':' '+esc(g.unit||'pts'))));
-    if(g.code==='CV-007'||g.code==='CV-008'||g.code==='CV-012')r.push(row('Wins',num(w)));
+    if(g.code==='CV-007'||g.code==='CV-008'||g.code==='CV-012'||g.code==='CV-015')r.push(row('Wins',num(w)));
     if(g.code==='CV-011'){const cp=lsj('chess.profile',null);if(cp){r.push(row('Rating (blitz)',num(cp.blitz||1200)));r.push(row('Online record',num(cp.w||0)+'-'+num(cp.l||0)+'-'+num(cp.d||0)))}}
     if(g.code==='CV-010'&&!gb.score){const ab=+lsj('aurafarm_best_endless',lsj('aurafarm_best',0))||0;if(ab)r.push(row('Best endless',num(ab)+' aura'))}
     if(g.code==='CV-009'&&PR.pt){const tr=Object.keys(PR.pt).length;if(tr)r.push(row('Tracks raced',num(tr)))}
@@ -1800,21 +1868,26 @@ function go(t){
   if(!TABS.includes(t))t='games';
   const was=TAB;TAB=t;document.body.dataset.tab=t;
   TABS.forEach(k=>{const el=$('#t-'+k);if(!el)return;el.hidden=k!==t;if(k===t&&was!==t){el.classList.remove('in');void el.offsetWidth;el.classList.add('in')}});
-  $$('.tabs a').forEach(a=>{if(a.dataset.go===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  $$('.tabs a').forEach(a=>{if(a.dataset.go===(t==='boards'?'compete':t))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   clearInterval(tkT);
   if(t==='online'){renderNewsBoard();ticker();tkT=setInterval(tickCD,1000);mpLive();loadFeed();rcOnline()}
   if(t==='profile')initProfile();
   if(t==='shop')shopIn();
   if(t==='about')aboutIn();
   if(t==='boards')boardsIn();
-  if(t==='online'||t==='profile')try{socLoad(true)}catch(e){}
+  if(t==='social'&&typeof socialIn==='function')socialIn();
+  if(t==='compete'&&typeof competeIn==='function')competeIn();
+  try{cpGoTab()}catch(e){}
+  if(t==='social'||t==='profile'||t==='online')try{socLoad(true)}catch(e){}
+  if(t==='social'&&plSeen)try{loadOnl()}catch(e){}
+  if(t==='online')try{loadRooms()}catch(e){}
   try{citySync()}catch(e){}
   return was!==t;
 }
 /* the multiplayer buttons show how many rooms are open right now */
 let mpT=0;
 /* each multiplayer game is a door on the car, with its own route bullet like a subway line */
-const MPG=[['pp','CV-007','P','#ff6319'],['bp','CV-008','B','#ee352e'],['ch','CV-011','C','#0039a6'],['wg','CV-013','W','#00933c']];
+const MPG=[['pp','CV-007','P','#ff6319'],['bp','CV-008','B','#ee352e'],['ch','CV-011','C','#0039a6'],['wg','CV-013','W','#00933c'],['pg','CV-015','S','#7a4fb0']];
 const MPS={};
 const bullet=(l,c)=>'<span class="bul" style="--bc:'+c+'" aria-hidden="true">'+l+'</span>';
 function mpStat(g){const m=MPS[g];return !m?'':m.open?m.open+(m.open===1?' room open':' rooms open'):m.on?m.on+(m.on===1?' match on':' matches on'):''}
@@ -1828,29 +1901,40 @@ function renderCar(){
   $('#carMap').innerHTML=MPG.map(([g,code,l,c])=>{const G=GAMES.find(x=>x.code===code),m=MPS[g]||{};return '<li class="'+(m.open||m.on?'live':'')+'" style="--bc:'+c+'">'+bullet(l,c)+'<span>'+esc(G?G.title:'')+'</span></li>'}).join('');
 }
 /* join a room inside a game: open the game, then press that room's Join button once the game lists it */
-const MPCODE={pp:'CV-007',bp:'CV-008',ch:'CV-011',wg:'CV-013'};
+const MPCODE={pp:'CV-007',bp:'CV-008',ch:'CV-011',wg:'CV-013',pg:'CV-015'};
+/* the games inside Party Games */
+const PGN={dm:'Bones',cc:'Crosstown',nc:'No Cap',tf:'Turf',bs:'Deep Six',fc:'Four Cans'};
 function joinRoom(g,code){
   const gc=MPCODE[g];if(!gc||!code)return;openGame(gc);let n=0;
   const t=setInterval(()=>{n++;let d=null;try{d=frame.contentDocument}catch(e){}
     const b=d&&(d.querySelector('[data-act][data-code="'+code+'"]')||d.querySelector('[data-wg-join="'+code+'"]'));
     if(b&&!b.disabled){clearInterval(t);b.click();return}
+    if(n===16&&d&&d.body&&typeof JOIN_ACT!=='undefined'){const q=d.createElement('button');q.type='button';q.hidden=true;q.dataset.code=code;if(g==='wg')q.dataset.wgJoin=code;else q.dataset.act=JOIN_ACT[g];(d.querySelector('#app')||d.body).append(q);clearInterval(t);q.click();q.remove();return}
     if(n>40||!plGame||plGame.code!==gc||player.hidden){clearInterval(t);if(plGame&&plGame.code===gc&&!player.hidden)say('Room code: '+code+'. Open the online menu and join with that code.',true)}},500);
 }
 /* quick match: jump into the first open room in any multiplayer game */
 $('#qmBtn').addEventListener('click',async e=>{
   const b=e.currentTarget;if(!window.COVE_PARTY){toast({a:'Sign in to play online'});return}b.disabled=true;b.textContent='Finding a room…';
-  try{const lists=await Promise.all(['ch','wg','bp','pp'].map(g=>Promise.resolve(COVE_PARTY({g,op:'list'})).then(r=>(r&&r.rooms||[]).filter(x=>x.phase==='lobby'&&x.n<x.max).map(x=>({g,code:x.code}))).catch(()=>[])));
+  try{const lists=await Promise.all(['ch','wg','bp','pp','pg'].map(g=>Promise.resolve(COVE_PARTY({g,op:'list'})).then(r=>(r&&r.rooms||[]).filter(x=>x.phase==='lobby'&&x.n<x.max).map(x=>({g,code:x.code}))).catch(()=>[])));
     const all=lists.flat();if(all.length){const pick=all[0];AU.tick();joinRoom(pick.g,pick.code)}else toast({a:'No open rooms right now',b:'Open a door to start one, and others can quick-match into it'});
   }finally{b.disabled=false;b.textContent='Quick match'}
 });
+/* every open room in every multiplayer game, ready to join */
+const ORS={};
+function paintRooms(){const el=$('#orList');if(!el)return;if(!ACCT.user||!window.COVE_PARTY){el.innerHTML='<li class="or-none">Sign in to see open rooms.</li>';return}
+  const L=[];MPG.forEach(([g,code,l,c])=>(ORS[g]||[]).forEach(x=>L.push([g,code,l,c,x])));L.sort((a,b)=>b[4].n-a[4].n);
+  el.innerHTML=L.length?L.slice(0,12).map(([g,code,l,c,x])=>'<li>'+bullet(l,c)+'<span><b>'+esc(gTitle(code)+(g==='pg'&&x.cfg&&PGN[x.cfg.gm]?': '+PGN[x.cfg.gm]:''))+'</b><small>'+esc(x.host)+'\'s room, '+x.n+' of '+x.max+' in</small></span><button class="btn sm" type="button" data-joinr="'+g+'|'+esc(x.code)+'">Join</button></li>').join(''):'<li class="or-none">No open rooms. Pick a door above to start one.</li>'}
+function loadRooms(){if(ACCT.user)mpLive();paintRooms()}
+$('#orRe').addEventListener('click',()=>{AU.tick();loadRooms()});
 let tkR=0;
 function mpLive(){
   renderCar();
   clearTimeout(mpT);if(TAB!=='online'||!window.COVE_PARTY)return;
   if(document.hidden){mpT=setTimeout(mpLive,5000);return}
-  ['pp','bp','ch','wg'].forEach(g=>{
+  ['pp','bp','ch','wg','pg'].forEach(g=>{
     Promise.resolve(COVE_PARTY({g,op:'list'})).then(r=>{
       if(!r||r.err)return;
+      ORS[g]=(r.rooms||[]).filter(x=>x.phase==='lobby'&&x.n<x.max);paintRooms();
       const rooms=r.rooms||[],open=rooms.filter(x=>x.phase==='lobby'&&x.n<x.max).length,on=rooms.filter(x=>x.phase!=='lobby').length;
       const was=JSON.stringify(MPS[g]||{});MPS[g]={open,on};if(was!==JSON.stringify(MPS[g])){renderCar();clearTimeout(tkR);tkR=setTimeout(ticker,300)}
     }).catch(()=>{});
@@ -1861,7 +1945,7 @@ function mpLive(){
    every other tab gets sprayed over and tagged with its name. Click or Esc skips. Off in Profile settings and with reduced motion.
    Only tab links and Back/Forward play it; code that calls nav() still switches at once. ---------- */
 let tabFx=store.get('cove-tabfx')!=='0';
-const TAB_NAME={games:'Games',online:'Online',boards:'Boards',profile:'Profile',shop:'Shop',about:'About'};
+const TAB_NAME={games:'Games',online:'Online',social:'Social',compete:'Compete',boards:'Boards',profile:'Profile',shop:'Shop',about:'About'};
 const CAN_SVG='<svg viewBox="0 0 60 120" aria-hidden="true"><rect x="22" y="2" width="16" height="10" rx="3" fill="#d9d6cf" stroke="#111" stroke-width="3"/><path d="M14 26c0-9 7-14 16-14s16 5 16 14z" fill="var(--acc)" stroke="#111" stroke-width="3.5"/><rect x="10" y="26" width="40" height="88" rx="7" fill="#e9e5da" stroke="#111" stroke-width="3.5"/><rect x="10" y="50" width="40" height="34" fill="var(--acc)" stroke="#111" stroke-width="3.5"/><rect x="15" y="31" width="5" height="76" rx="2.5" fill="#fff" opacity=".6"/></svg>';
 const SWAP={el:null,timers:[],run:null,to:''};
 function swapEnd(){
@@ -1965,7 +2049,7 @@ const avOf=(uid,av)=>mine(uid)?kitIco(PR.av):avIco(av);
 const kThumb=()=>{const g=GAMES.find(x=>x.code===KRILL);return g?cover(g,true):ico('krill')};
 /* the game boards a placement can come from (PolyTrack keeps its own race times, and XP is the list itself) */
 const placeCodes=()=>CHAMPS.map(c=>c[0]).filter(c=>c!=='xp'&&c!=='CV-009'&&GAMES.some(g=>g.code===c));
-const gTitle=c=>(GAMES.find(g=>g.code===c)||{}).title||'';
+const gTitle=c=>c==='CITY'?'C0VE City':(GAMES.find(g=>g.code===c)||{}).title||'';
 /* every placement per player from the top 25 of every board, best first (a tie goes to the bigger board) */
 const byPlace=(a,b)=>a.rk-b.rk||b.n-a.n;
 async function bestPlaces(){
@@ -1998,10 +2082,10 @@ function wantMyBest(){
 let ONLINE=null;
 const onOf=uid=>mine(uid)||!!(ONLINE&&ONLINE.has(uid))||!!(ONL&&ONL.at.has(uid));
 /* what you're playing (and the room you're in), sent with your check-ins so friends can see it */
-function nowPlaying(){const g=plGame&&!player.hidden?plGame.code:'',r=window.COVE_PARTY&&COVE_PARTY.room,mp={'CV-007':'pp','CV-008':'bp','CV-011':'ch','CV-013':'wg'};return[g,g&&r&&r.id&&mp[g]===r.g?r.id:'']}
+function nowPlaying(){if(cityOn&&TAB==='games'&&player.hidden&&CITY_LOB)return['CITY',String(CITY_LOB)];const g=plGame&&!player.hidden?plGame.code:'',r=window.COVE_PARTY&&COVE_PARTY.room,mp={'CV-007':'pp','CV-008':'bp','CV-011':'ch','CV-013':'wg','CV-015':'pg'};return[g,g&&r&&r.id&&mp[g]===r.g?r.id:'']}
 function pingNow(){if(ACCT.user&&window.COVE_ACCT&&COVE_ACCT.social)COVE_ACCT.social.ping(...nowPlaying()).catch(()=>{})}
 let ONLINE_AT=new Map();
-const atOf=uid=>{const v=ONLINE_AT.get(uid)||(ONL&&ONL.at.get(uid))||(PEOPLE.get(uid)||{}).at||'';const[g,r]=v.split('|');return GAMES.some(x=>x.code===g)?{g,r:r||''}:null};
+const atOf=uid=>{const v=ONLINE_AT.get(uid)||(ONL&&ONL.at.get(uid))||(PEOPLE.get(uid)||{}).at||'';const[g,r]=v.split('|');return g==='CITY'||GAMES.some(x=>x.code===g)?{g,r:r||''}:null};
 async function loadOnline(uids){
   try{const a=await COVE_ACCT.social.online(uids);if(Array.isArray(a)){ONLINE=new Set(a);ONLINE_AT=new Map()}else{ONLINE=new Set(Object.keys(a||{}));ONLINE_AT=new Map(Object.entries(a||{}))}}catch(e){ONLINE=null}
   $$('#apList .ap-all [data-peek]').forEach(b=>{const d=b.querySelector('.on-dot');if(ONLINE&&!d)b.querySelector('b').insertAdjacentHTML('afterbegin',dot(onOf(b.dataset.peek)));else if(d){d.classList.toggle('on',onOf(b.dataset.peek));d.title=onOf(b.dataset.peek)?'Online now':'Offline'}});
@@ -2027,7 +2111,7 @@ async function loadOnl(){
   onlAt=Date.now();
   try{
     const r=await memo('onl',20e3,()=>COVE_ACCT.social.everyone());if(!r||!Array.isArray(r.list))return;
-    r.list.forEach(x=>{const p0=PEOPLE.get(x.uid)||{};PEOPLE.set(x.uid,Object.assign(p0,{uid:x.uid,tag:x.tag,av:x.av,x:x.x||'',title:x.title,xp:x.xp,adm:x.adm,uname:x.uname}))});
+    r.list.forEach(x=>{const p0=PEOPLE.get(x.uid)||{};PEOPLE.set(x.uid,Object.assign(p0,{uid:x.uid,tag:x.tag,av:x.av,x:x.x||'',title:x.title,xp:x.xp,adm:x.adm,aw:x.aw,uname:x.uname}))});
     ONL={n:r.n|0,list:r.list,at:new Map(r.list.map(x=>[x.uid,x.at||'']))};
     /* the whole list came back: it's also the word on everyone else's dots */
     if(ONL.n<=r.list.length){ONLINE=new Set(ONL.at.keys());ONLINE_AT=new Map([...ONL.at].filter(e=>e[1]))}
@@ -2035,7 +2119,7 @@ async function loadOnl(){
   paintOnline();
 }
 /* kept fresh while you're on the Online tab */
-setInterval(()=>{if(TAB==='online'&&plSeen&&!document.hidden&&Date.now()-onlAt>60e3)loadOnl()},15000);
+setInterval(()=>{if(TAB==='social'&&plSeen&&!document.hidden&&Date.now()-onlAt>60e3)loadOnl()},15000);
 async function loadPlayers(){socLoad();
   const el=$('#apList');if(!el)return;plSeen=true;
   if(ACCT.on===null){el.innerHTML='<p class="ap-none">Loading players…</p>';return}
@@ -2044,8 +2128,8 @@ async function loadPlayers(){socLoad();
   try{
     const A=COVE_ACCT.board,[xs,bp]=await Promise.all([memo('top25|xp|all|',60e3,()=>A.top('xp','all',25)),bestPlaces()]);
     if(my!==plBusy)return;
-    const list=ranked(xs).map(x=>{const p=setPlaces(Object.assign(PEOPLE.get(x.uid)||{},{uid:x.uid,tag:x.tag,av:x.av,x:x.x||'',title:x.title,xp:x.v,adm:x.adm,pod:x.pod||'',uname:x.un||(PEOPLE.get(x.uid)||{}).uname}),bp.get(x.uid));PEOPLE.set(x.uid,p);return p});
-    el.innerHTML='<div id="apFr">'+friendsHTML()+'</div><div id="apOn">'+onlineHTML()+'</div>'
+    const list=ranked(xs).map(x=>{const p=setPlaces(Object.assign(PEOPLE.get(x.uid)||{},{uid:x.uid,tag:x.tag,av:x.av,x:x.x||'',title:x.title,xp:x.v,adm:x.adm,aw:x.aw,pod:x.pod||'',uname:x.un||(PEOPLE.get(x.uid)||{}).uname}),bp.get(x.uid));PEOPLE.set(x.uid,p);return p});
+    el.innerHTML='<div id="apOn">'+onlineHTML()+'</div>'
       +'<h4 class="ap-h">Most XP <small>Top '+list.length+'</small></h4>'
       +(list.length?'<ol class="ap-list ap-all">'+list.map(p=>'<li'+(mine(p.uid)?' class="me"':'')+'><button type="button" class="ap-r" data-peek="'+esc(p.uid)+'"><span class="ap-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><b>'+(ONLINE?dot(onOf(p.uid)):'')+'<span class="ns-'+lookOf(p).ns+'">'+esc(p.tag)+'</span>'+(mine(p.uid)?'<small> you</small>':'')+unB(p)+'</b>'+admB(p,1)+placeB(p)+'</button></li>').join('')+'</ol>':'<p class="ap-none">Nobody here yet.</p>');
     if(list.length)loadOnline(list.map(p=>p.uid));
@@ -2077,17 +2161,23 @@ function peekHTML(p){
     +'<p class="pk-who">'+(p.uname?'<span>@'+esc(p.uname)+'</span>':'')+admB(p)+(mine(p.uid)?'<span class="pk-you">You</span>':'')+'</p>'
     +(on==null?'':'<p class="pk-on'+(on?' on':'')+'">'+dot(on)+(on?'Online now'+(atOf(p.uid)?' &middot; in '+esc(gTitle(atOf(p.uid).g)):''):'Offline')+'</p>')
     +(lk.pins&&lk.pins.length?'<p class="pk-pins">'+lk.pins.map((c,i)=>badgeIco(c,lk.pt[i]||1,1)).join('')+'</p>':'')
-    +(lv?'<div class="pk-lv"><b>'+(lk.pres?'<span class="pres">'+'&#9733;'.repeat(Math.min(5,lk.pres))+'</span>':'')+'LV '+lv.L+'</b><span>'+esc(p.title||'Player')+'</span>'+(lv.x?'':'<small>'+lv.have+'/'+lv.need+' XP</small><i class="pk-bar" role="progressbar" aria-label="XP toward level '+(lv.L+1)+'" aria-valuemin="0" aria-valuemax="'+lv.need+'" aria-valuenow="'+lv.have+'"><i style="width:'+Math.max(3,lv.have/lv.need*100).toFixed(1)+'%"></i></i>')+'</div>':'')
+    +awCard(p.uid)+(lv?'<div class="pk-lv"><b>'+(lk.pres?'<span class="pres">'+'&#9733;'.repeat(Math.min(5,lk.pres))+'</span>':'')+'LV '+lv.L+'</b><span>'+esc(p.title||'Player')+'</span>'+(lv.x?'':'<small>'+lv.have+'/'+lv.need+' XP</small><i class="pk-bar" role="progressbar" aria-label="XP toward level '+(lv.L+1)+'" aria-valuemin="0" aria-valuemax="'+lv.need+'" aria-valuenow="'+lv.have+'"><i style="width:'+Math.max(3,lv.have/lv.need*100).toFixed(1)+'%"></i></i>')+'</div>':'')
     +'<section class="pk-pl" aria-label="Placements"><h4>Placements</h4>'
       +(pl===undefined?'<p class="pk-none">Checking the boards…</p>':pl.length?'<ol>'+pl.slice(0,3).map(place).join('')+'</ol>'+(pl.length>3?'<p class="pk-more">+'+(pl.length-3)+' more '+(pl.length-3===1?'board':'boards')+'</p>':''):'<p class="pk-none">Not on a game board yet. Finish a run to get on one.</p>')
     +'</section>'
     +(()=>{const r=RC&&RC.stand.find(x=>x.uid===p.uid);return r?'<p class="pk-race">'+ico('crown')+'<span>PolyTrack <b>#'+r.rk+'</b> · '+num(r.pts)+' pts · '+r.wins+(r.wins===1?' record':' records')+'</span></p>':''})()
     +'<dl class="pk-st">'+cell('XP',p.xp!=null?num(p.xp):'---')+cell('Boards',pl?pl.length:'---')+cell('Pod',p.pod?esc(p.pod):'---')+'</dl>'
-    +joinBtn(p)+cardSend(p)+'<div class="pk-act">'+(mine(p.uid)?'<button class="chip" type="button" data-pedit>Edit your card</button>':friendBtn(p)+(ACCT.user?'<button class="chip" type="button" data-rival="'+(PR.rival&&PR.rival.uid===p.uid?'':esc(p.uid))+'">'+(PR.rival&&PR.rival.uid===p.uid?'Your rival &#10003;':'Make rival')+'</button>':'')+'')+'</div><p class="fr-msg" role="status"></p>';
+    +(H2H.get(p.uid)||'')+joinBtn(p)+cardAct(p)+'<div class="pk-act">'+(mine(p.uid)?'<button class="chip" type="button" data-pedit>Edit your card</button>':friendBtn(p)+(ACCT.user?'<button class="chip" type="button" data-rival="'+(PR.rival&&PR.rival.uid===p.uid?'':esc(p.uid))+'">'+(PR.rival&&PR.rival.uid===p.uid?'Your rival &#10003;':'Make rival')+'</button><button class="chip" type="button" data-'+(isBl(p.uid)?'unblock':'block')+'="'+esc(p.uid)+'">'+(isBl(p.uid)?'Unblock':'Block')+'</button>':''))+'</div><p class="fr-msg" role="status"></p>';
 }
+/* you against them, from challenges */
+const H2H=new Map();
+async function h2hLoad(uid){if(!ACCT.user||mine(uid)||!COVE_ACCT.duel)return;try{const r=await memo('h2h|'+uid,30e3,()=>COVE_ACCT.duel.h2h(uid)),g=Object.entries(r||{});let w=0,l=0;g.forEach(([,v])=>{w+=v[0];l+=v[1]});H2H.set(uid,g.length?'<p class="pk-h2h">You vs them: <b>'+w+'-'+l+'</b> <small>'+g.slice(0,3).map(([c,v])=>esc(gTitle(c))+' '+v[0]+'-'+v[1]).join(', ')+'</small></p>':'')}catch(e){}}
+/* message and challenge, right on the card */
+function cardAct(p){if(!ACCT.user||mine(p.uid)||typeof chatOK!=='function'||!COVE_ACCT.chat)return '';return '<div class="pk-go">'+(isFriend(p.uid)?'<button class="btn sm" type="button" data-chat="'+esc(p.uid)+'">Message</button>':'')+'<button class="btn sm" type="button" data-duel="'+esc(p.uid)+'">Challenge</button></div>'}
 async function peek(uid,from){
   let p=PEOPLE.get(uid);if(!p)return;pkFrom=from||null;
   $('#pkBody').innerHTML=peekHTML(p);$('.pk-card').dataset.fr=avDec(mine(p.uid)?avCode():p.av).fr;$('#peek').hidden=false;AU.tick();setTimeout(()=>$('#pkX').focus(),30);
+  if(fameOn()&&ACCT.user)Promise.all([awLoad(uid),h2hLoad(uid)]).then(()=>{if(!$('#peek').hidden&&$('#pkT')&&$('#pkT').textContent===p.tag&&((AWS.get(uid)||[]).some(a=>a.pin)||H2H.get(uid)))$('#pkBody').innerHTML=peekHTML(p)}).catch(()=>{});
   if((p.xp==null||p.places===undefined)&&fameOn()){
     const A=COVE_ACCT.board;
     try{const [x,a]=await Promise.all([memo('me|xp|all|'+uid,30e3,()=>A.mine('xp','all',uid)),placesOf(uid)]);
@@ -2096,7 +2186,7 @@ async function peek(uid,from){
   }
 }
 function unpeek(){if($('#peek').hidden)return;$('#peek').hidden=true;if(pkFrom&&pkFrom.isConnected)pkFrom.focus();pkFrom=null}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-peek]');if(b){peek(b.dataset.peek,b);return}if(e.target.id==='peek'||e.target.closest('#pkX')||e.target.closest('#peek [data-pedit]'))unpeek()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-peek]');if(b){peek(b.dataset.peek,b);return}if(e.target.closest('#peek [data-chat]'))unpeek();if(e.target.id==='peek'||e.target.closest('#pkX')||e.target.closest('#peek [data-pedit]'))unpeek()});
 addEventListener('keydown',e=>{if(e.key==='Escape')unpeek()});
 
 /* ---------------- friends and pods ----------------
@@ -2112,9 +2202,9 @@ async function socLoad(force){
   socBusy=true;
   try{
     /* pods only matter on the Online and Profile tabs; the friends list (with requests) is checked everywhere */
-    const wantPods=!PODS||TAB==='online'||TAB==='profile';
+    const wantPods=!PODS||TAB==='social'||TAB==='profile';
     const [s,p]=await Promise.all([COVE_ACCT.social.get(...nowPlaying()),wantPods?COVE_ACCT.social.pods():Promise.resolve(PODS)]);SOC=s;PODS=p;socT=Date.now();
-    (s.friends.concat(s.incoming,s.outgoing)).forEach(f=>{const p0=PEOPLE.get(f.uid)||{};PEOPLE.set(f.uid,Object.assign(p0,{uid:f.uid,tag:f.tag,av:f.av,title:f.title,xp:f.xp,uname:f.uname}))});
+    (s.friends.concat(s.incoming,s.outgoing)).forEach(f=>{const p0=PEOPLE.get(f.uid)||{};PEOPLE.set(f.uid,Object.assign(p0,{uid:f.uid,tag:f.tag,av:f.av,title:f.title,xp:f.xp,uname:f.uname,x:f.x,adm:f.adm,aw:f.aw,on:f.on,at:f.at}))});
     frNew(s.incoming);
   }catch(e){}
   socBusy=false;socPaint();
@@ -2125,15 +2215,11 @@ function frNew(inc){
   const keep=PR.gotm.filter(id=>!String(id).startsWith('fr:')||have.has(id));
   if(!fresh.length&&keep.length===PR.gotm.length)return;
   PR.gotm=keep.concat(fresh.map(x=>'fr:'+x.uid)).slice(-80);saveP();
-  if(fresh.length===1)toast({a:'Friend request',b:fresh[0].tag+' (@'+fresh[0].uname+') wants to be friends. Accept on the Online tab.',i:'star',p:1});
-  else if(fresh.length>1)toast({a:fresh.length+' friend requests',b:'From '+fresh.slice(0,3).map(x=>x.tag).join(', ')+(fresh.length>3?' and more':'')+'. Accept them on the Online tab.',i:'star',p:1});
+  if(fresh.length===1)toast({a:'Friend request',b:fresh[0].tag+' (@'+fresh[0].uname+') wants to be friends. Accept on the Social tab.',i:'star',p:1});
+  else if(fresh.length>1)toast({a:fresh.length+' friend requests',b:'From '+fresh.slice(0,3).map(x=>x.tag).join(', ')+(fresh.length>3?' and more':'')+'. Accept them on the Social tab.',i:'star',p:1});
 }
-/* the red count on the Online tab: friend requests waiting for you */
-function frBadge(){
-  const b=$('#frBadge'),n=SOC&&ACCT.user?SOC.incoming.length:0;if(!b)return;
-  b.hidden=!n;b.textContent=n>9?'9+':String(n);
-  $('#tabOnline').setAttribute('aria-label',n?'Online, '+n+' friend request'+(n>1?'s':''):'Online');
-}
+/* the red count on the Social tab: requests, unread messages and challenges (chBadge in social.js) */
+function frBadge(){try{chBadge();chPaintList();renderSocSet()}catch(e){}}
 function socPaint(){renderFriendsBox();renderFriends();renderPods();frBadge();if(TAB==='profile')renderMe()}
 const dot=on=>'<i class="on-dot'+(on?' on':'')+'" title="'+(on?'Online now':'Offline')+'"></i>';
 /* Online tab, Players box: friends first */
@@ -2216,7 +2302,7 @@ function friendBtn(p){
   return '<button class="chip" type="button" data-fadd="'+esc(p.uid)+'">Add friend</button>';
 }
 /* check in so friends see you online; refresh while the Online or Profile tab is open */
-setInterval(()=>{if(!document.hidden&&TAB==='online'&&fameOn()){const u=$$('#apList .ap-all [data-peek]').map(b=>b.dataset.peek);if(u.length)loadOnline(u)}},60000);
+setInterval(()=>{if(!document.hidden&&TAB==='social'&&fameOn()){const u=$$('#apList .ap-all [data-peek]').map(b=>b.dataset.peek);if(u.length)loadOnline(u)}},60000);
 setInterval(()=>{if(document.hidden||!socOn())return;socLoad(true)},60000);
 addEventListener('cove:auth',()=>{SOC=null;PODS=null;setTimeout(()=>socLoad(true),1500);socPaint()});
 
@@ -2227,7 +2313,7 @@ function gameBoard(g,m,c){
   let v=null;
   if(g.code==='CV-005'){const d=HTL_DIFF[m.diff]||HTL_DIFF.normal,mu=Array.isArray(m.muts)?m.muts.filter(x=>HTL_MUTS.includes(x)).length:0;v=Math.round(c.score*d[1]*(1+.15*mu)*10)}
   else if(g.code==='CV-006')v=c.score;
-  else if((g.code==='CV-007'||g.code==='CV-008'||g.code==='CV-012')&&c.win)v=PR.wins[g.code]||0;
+  else if((g.code==='CV-007'||g.code==='CV-008'||g.code==='CV-012'||/^CV-01[4-7]$/.test(g.code))&&c.win)v=PR.wins[g.code]||0;
   else if(g.code==='CV-011'&&m.mode==='online'&&m.rated&&m.best>0)v=Math.round(m.best);
   else if(g.code==='CV-010')v=c.score;
   else if(g.code==='CV-013'&&m.mode==='classic'&&m.map==='ALL')v=c.score;
@@ -2360,7 +2446,7 @@ async function inboxPoll(){
     if(m.k==='q')toast({i:'tag',p:1,a:(m.tag||'Someone')+': '+d.s,b:'Quick message'});
     else if(m.k==='ch'&&GAMES.some(g=>g.code===d.g)){PR.chal=PR.chal.filter(c=>!(c.from===m.from&&c.g===d.g)).concat([{id:m.id,from:m.from,tag:m.tag||'Someone',g:d.g,v:d.v,at:m.t}]).slice(-10);toast({i:'up',p:1,a:(m.tag||'Someone')+' challenged you',b:'Beat '+num(d.v)+' in '+gTitle(d.g)+' for 50 coins'})}
     else if(m.k==='gift'){const it=item(d.i);if(it){PR.own[it.id]=today();toast({i:'coin',p:1,a:(m.tag||'Someone')+' sent you a gift',b:it.name+' ('+TIER[it.t][0]+' '+KIND[it.k]+')'})}}
-    else if(m.k==='coins'){PR.cb+=Math.max(0,d.n|0);toast({i:'coin',p:1,a:'+'+num(d.n|0)+' coins',b:'From C0VE admins'})}
+    else if(m.k==='coins'){PR.cb+=Math.max(0,d.n|0);toast({i:'coin',p:1,a:'+'+num(d.n|0)+' coins',b:d.why?String(d.why).slice(0,60):'From C0VE admins'})}
   });
   saveP();renderProfile();COVE_ACCT.msg.ack(done).catch(()=>{});
 }
@@ -2371,7 +2457,7 @@ function chalCheck(code,v){
   PR.chal=PR.chal.filter(c=>!hit.includes(c));hit.forEach(c=>{PR.cb+=50;toast({i:'up',p:1,a:'Challenge beaten: +50 coins',b:'You beat '+c.tag+'\'s '+num(c.v)+' in '+gTitle(c.g)})});saveP();renderToday();
 }
 function chalRows(){return PR.chal.length?'<h4 class="td-h">Challenges</h4><ul class="td-ch">'+PR.chal.map(c=>'<li><span><b>'+esc(c.tag)+':</b> beat '+num(c.v)+' in '+esc(gTitle(c.g))+'</span><button class="chip sm" type="button" data-play="'+esc(c.g)+'">Play</button><button class="lnk" type="button" data-chx="'+esc(c.id)+'" aria-label="Turn down">&times;</button></li>').join('')+'</ul>':''}
-function joinBtn(p){const at=atOf(p.uid),gk=at&&Object.keys(MPCODE).find(k=>MPCODE[k]===at.g);if(!at||!at.r||!gk||mine(p.uid)||!statusOf(p))return '';return '<button class="btn sm pk-join" type="button" data-joinr="'+gk+'|'+esc(at.r)+'">Join their '+esc(gTitle(at.g))+' room</button>'}
+function joinBtn(p){const at=atOf(p.uid);if(at&&at.g==='CITY'&&!mine(p.uid)&&statusOf(p))return '<button class="btn sm pk-join" type="button" data-gocity="'+(+at.r||0)+'">Meet up in C0VE City</button>';const gk=at&&Object.keys(MPCODE).find(k=>MPCODE[k]===at.g);if(!at||!at.r||!gk||mine(p.uid)||!statusOf(p))return '';return '<button class="btn sm pk-join" type="button" data-joinr="'+gk+'|'+esc(at.r)+'">Join their '+esc(gTitle(at.g))+' room</button>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-joinr]');if(!b)return;const[g,code]=b.dataset.joinr.split('|');unpeek();AU.tick();joinRoom(g,code)});
 /* sending from a player's card: quick messages and challenges go to friends */
 function cardSend(p){
@@ -2395,7 +2481,7 @@ async function loadFeed(){
   const el=$('#feedList');if(!el)return;if(!ACCT.user||!COVE_ACCT.feed){el.innerHTML='<li class="feed-none">Sign in to see what\'s happening on C0VE.</li>';return}
   let f=[];try{f=await memo('feed',30e3,()=>COVE_ACCT.feed())}catch(e){return}
   const line=x=>{const w='<b>'+esc(x.tag||'Someone')+'</b>',g=esc(gTitle(x.g)||'');
-    return x.k==='race'?[w+' took the record on '+esc(rcTrack(x.tr).name)+' in PolyTrack','crown']:x.k==='top'?[w+' took #1 in '+g,'up']:x.k==='lv'?[w+' hit LV '+x.v,'star']:x.k==='join'?[w+' joined C0VE','tag']:x.k==='flag'?['Flagged: '+w+' sent '+num(x.v)+' in '+g+' (thrown out)','gem']:null};
+    return x.k==='race'?[w+' took the record on '+esc(rcTrack(x.tr).name)+' in PolyTrack','crown']:x.k==='top'?[w+' took #1 in '+g,'up']:x.k==='lv'?[w+' hit LV '+x.v,'star']:x.k==='join'?[w+' joined C0VE','tag']:x.k==='comp'?[x.v?w+' took the "'+esc(x.aw||'')+'" award in '+esc(x.n):w+' is hosting '+esc(x.n)+' in '+g,'crown']:x.k==='flag'?['Flagged: '+w+' sent '+num(x.v)+' in '+g+' (thrown out)','gem']:null};
   const items=f.map(x=>[x,line(x)]).filter(y=>y[1]);
   el.innerHTML=items.length?items.slice(0,14).map(([x,[t,i]])=>'<li class="fd-'+x.k+'"><span class="fd-i" aria-hidden="true">'+ico(i)+'</span><span>'+t+'</span><time>'+ago(x.t)+'</time></li>').join(''):'<li class="feed-none">Nothing yet. Take a #1 and you\'ll show up here.</li>';
 }
@@ -2604,7 +2690,7 @@ async function bdLoad(){
   try{
     const A=COVE_ACCT.board,[top,tot]=await Promise.all([memo('top100|'+c[0]+'|'+bdCol+'|',60e3,()=>A.top(c[0],bdCol,100)),memo('tot|'+c[0]+'|'+bdCol+'|',60e3,()=>A.totals(c[0],bdCol)).catch(()=>null)]);
     if(my!==bdBusy)return;
-    const rows=ranked(top||[]);rows.forEach(x=>{if(!x.uid)return;const p=PEOPLE.get(x.uid)||{};PEOPLE.set(x.uid,Object.assign(p,{uid:x.uid,tag:x.tag,av:x.av,x:x.x||p.x||'',title:x.title,adm:x.adm,uname:x.un||p.uname,pod:x.pod||p.pod}))});
+    const rows=ranked(top||[]);rows.forEach(x=>{if(!x.uid)return;const p=PEOPLE.get(x.uid)||{};PEOPLE.set(x.uid,Object.assign(p,{uid:x.uid,tag:x.tag,av:x.av,x:x.x||p.x||'',title:x.title,adm:x.adm,aw:x.aw,uname:x.un||p.uname,pod:x.pod||p.pod}))});
     let me=null;const uid=ACCT.user&&ACCT.user.uid;
     if(uid&&!rows.some(x=>x.uid===uid)){try{const m=await memo('me|'+c[0]+'|'+bdCol+'|'+uid,30e3,()=>A.mine(c[0],bdCol,uid));if(m&&m.v>0)me={v:m.v,rk:(await memo('ab|'+c[0]+'|'+bdCol+'|'+m.v,30e3,()=>A.above(c[0],bdCol,'v',m.v)))+1}}catch(e){}}
     if(my!==bdBusy)return;
@@ -2876,6 +2962,9 @@ function adoptSaves(uid){GAMES.forEach(g=>{const s=svRead('guest',g.code);if(s){
 
 /* header icons + start on the tab in the address bar (Games by default) */
 $('.tools .rnd').innerHTML=SVG('<rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M8.5 8.5h.01M15.5 15.5h.01M12 12h.01M15.5 8.5h.01M8.5 15.5h.01" stroke-width="3"/>');
+
+/* chat, challenges, awards and tourneys: web/social.js, put here by tools/build_gas.py */
+/*@social.js@*/
 
 go(hashTab());
 if(location.hash==='#fame')requestAnimationFrame(()=>$('#fame').scrollIntoView());

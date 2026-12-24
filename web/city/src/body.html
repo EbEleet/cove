@@ -8,7 +8,7 @@
   <div class="hud-tl">
     <button type="button" class="chip ib" id="menuB" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
     <button type="button" class="chip ib" id="sndB" aria-pressed="true" aria-label="Turn city sounds off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.500-4H4z" fill="currentColor"/><path class="sw" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/><path class="sx" d="M16 9.500l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg></button>
-    <button type="button" class="chip" id="lobbyB">Lobby 1 · 1 here</button>
+    <button type="button" class="chip" id="lobbyB">Walking in…</button>
     <button type="button" class="chip guest" id="guestChip" hidden>Make an account to show up in the city</button>
   </div>
   <div class="hud-tc"><div id="dist" aria-live="polite"></div><div id="feed" aria-live="polite"></div></div>
@@ -16,11 +16,12 @@
   <aside class="today" id="today" aria-label="Today"><button type="button" class="td-tab" id="todayTab">Today</button><div id="todayB"></div></aside>
   <div class="hud-bl" id="chat">
     <ol id="chatLog" aria-live="polite"></ol>
-    <input id="chatIn" type="text" placeholder="Lobby chat opens when other players arrive" disabled aria-label="Lobby chat">
+    <input id="chatIn" type="text" placeholder="Walking in…" maxlength="120" autocomplete="off" disabled aria-label="Say something to the lobby">
   </div>
   <button type="button" class="btn use" id="useB" hidden></button>
   <div class="hud-bm">
     <button type="button" class="chip" id="emoB">Emotes <kbd>E</kbd></button>
+    <button type="button" class="chip" id="tagB" hidden>Tag the ground <kbd>T</kbd></button>
     <button type="button" class="chip" id="mapB">Map <kbd>M</kbd></button>
     <button type="button" class="chip" id="passB">Passport <kbd>P</kbd></button>
   </div>

@@ -27,13 +27,14 @@ var FILES = {
   'aura': 'web/games/aura/index.html',
   'chess': 'web/games/chess/index.html',
   'arena': 'web/games/arena/index.html',
+  'party-games': 'web/games/party-games/index.html',
   'worldguessr': 'web/games/worldguessr/index.html',
   'city': 'web/city/index.html',                         /* C0VE City (tools/build_city.py): the Games tab as a city */
   'music': 'web/music/cove-theme.ogg',
   'tape': 'web/tape.txt',                                /* the inside jokes on the opening's caution tape */
   'polytrack': PT_DIR + 'page.cove'
 };
-var GAME_FILES = ['krillion', 'hold-the-lagoon', 'levels', 'puffer-party', 'bombparty', 'polytrack', 'aura', 'chess', 'arena', 'worldguessr', 'city'];
+var GAME_FILES = ['krillion', 'hold-the-lagoon', 'levels', 'puffer-party', 'bombparty', 'polytrack', 'aura', 'chess', 'arena', 'worldguessr', 'city', 'party-games'];
 var SITE_CACHE_SECS = 600;   /* pushes show up within about 10 minutes (run clearSiteCache to see them now) */
 var BOARD_CACHE_SECS = 60;
 var DATA_FOLDER = 'C0VE data', SITE_FOLDER = 'C0VE site';
@@ -149,6 +150,10 @@ var BUILDERS = { krillion: function () { return krillionFromRepo_(); } };
 function krillionFromRepo_() {
   var base = function (p) { return raw_(KRILLION.repo, KRILLION.branch, KRILLION.folder + p); };
   var html = fetchText_(base('index.html'));
+  /* C0VE's bigger answer lists go right after Krillion's own (web/games/krillion/more.js); without them it plays with its own */
+  var more = ''; try { more = fetchText_(raw_(GITHUB.repo, GITHUB.branch, 'web/games/krillion/more.js')); } catch (e) {}
+  var last = html.lastIndexOf('<script src="js/data/'), cut = last < 0 ? -1 : html.indexOf('</script>', last);
+  if (more && cut > 0) html = html.slice(0, cut + 9) + '<script>' + more.replace(/<\/script/gi, '<\\/script') + '</script>' + html.slice(cut + 9);
   var srcs = [], m, rs = /<script src="([^"]+)"><\/script>/g, rl = /<link rel="stylesheet" href="([^":]+)">/g;
   while ((m = rs.exec(html))) srcs.push(m[1]);
   while ((m = rl.exec(html))) srcs.push(m[1]);
@@ -461,6 +466,7 @@ function bTop(game, col, n) {
   top.forEach(function (r) {
     r.un = pa['u:' + r.uid] || '';
     if (adm[r.uid]) r.adm = 1;
+    var aw = awTop_(r.uid); if (aw) r.aw = aw;
     var pod = s && s.pm[r.uid] && s.pods[s.pm[r.uid]];
     if (pod) r.pod = pod.name;
   });
@@ -536,12 +542,14 @@ function bSubmit(game, run, c, seed, parts) {
     bwrite_(game, col, b);
     return { col: col, v: v, first: true };
   });
+  /* this run also counts for duels and tourneys ('all' is sent once per run) */
+  if (parts.indexOf('all') >= 0 && out.all && !(fl && v <= fl)) { if (!WINS[game]) duelRun_(uid, game, v); if (!WINS[game] || out.all.first || out.all.pb) compRun_(uid, game, v); }
   try { var top1 = topOf_(game); if (top1 && top1.uid === uid && (!top0 || top0.uid !== uid)) feedAdd_({ k: 'top', uid: uid, tag: c.tag, g: game, v: top1.v }); } catch (e) {}
   return out;
 }
 /* the most a real score can be in each game; anything above is thrown out and flagged for admins */
 var SANE = { 'CV-001': 12000, 'CV-005': 6000, 'CV-006': 999, 'CV-011': 3500, 'CV-013': 25000, 'CV-010': 9999999 };
-var WINS = { 'CV-007': 1, 'CV-008': 1, 'CV-012': 1 };
+var WINS = { 'CV-007': 1, 'CV-008': 1, 'CV-012': 1, 'CV-015': 1 };
 function topOf_(game) { var t = rows_(bread_(game, 'all')).sort(function (a, b) { return b.v - a.v || a.at - b.at; })[0]; return t || null; }
 /* the Levels board: XP climbs at most 2,000 per update, 30+ seconds apart */
 function bSyncXP(xp, c) {
@@ -603,7 +611,7 @@ function soc_() {
 function socSave_(v) { wj_('social', v); cput_('d:social', JSON.stringify(v), 60); }
 function socEdit_(fn) { return locked_(function () { cdel_('d:social'); var v = soc_(); var out = fn(v); socSave_(v); return out; }); }
 function ping_(uid, game, room) {
-  var g = /^CV-\d{3}$/.test(String(game || '')) ? String(game) : '', r = /^[A-Za-z0-9-]{1,24}$/.test(String(room || '')) ? String(room) : '';
+  var g = /^(CV-\d{3}|CITY)$/.test(String(game || '')) ? String(game) : '', r = /^[A-Za-z0-9-]{1,24}$/.test(String(room || '')) ? String(room) : '';
   try { CacheService.getScriptCache().put('on:' + uid, String(Date.now()) + (g ? '|' + g + (r ? '|' + r : '') : ''), 300); } catch (e) {}
 }
 function online_(uids) {
@@ -615,7 +623,7 @@ function online_(uids) {
 /* what other players see of someone: their XP board entry and username */
 function who_(uid, xpb) {
   var x = xpb[uid] || {}, n = uname_(uid), adm = REQ.adm || (REQ.adm = adminSet_());
-  return n ? { uid: uid, uname: n, tag: x.tag || n, av: x.av | 0, x: x.x || '', title: x.title || '', xp: x.v | 0, adm: adm[uid] ? 1 : 0 } : null;
+  return n ? { uid: uid, uname: n, tag: x.tag || n, av: x.av | 0, x: x.x || '', title: x.title || '', xp: x.v | 0, adm: adm[uid] ? 1 : 0, aw: awTop_(uid) } : null;
 }
 function podOut_(p, xpb, full) {
   var o = { id: p.id, name: p.name, lead: p.lead, open: !!p.open, n: p.m.length, max: POD_MAX, score: 0 };
@@ -629,7 +637,7 @@ function socClean_(s) { return String(s || '').replace(/[\u0000-\u001f<>]/g, '')
 /* everything the Online and Profile tabs show about you: friends (with online dots), requests, your pod */
 function social(game, room) {
   var uid = member_(), v = soc_(), xpb = bread_('xp', 'all');
-  ping_(uid, game, room);
+  if (!(v.hd && v.hd[uid])) ping_(uid, game, room);
   var fr = arr_(v.f, uid).slice(), inc = arr_(v.rq, uid).slice(), out = [];
   for (var k in v.rq) if (k !== uid && v.rq[k].indexOf(uid) >= 0) out.push(k);
   var on = online_(fr);
@@ -639,10 +647,10 @@ function social(game, room) {
     friends: fr.map(function (u) { var w = who_(u, xpb); if (w) { w.on = !!on[u]; w.at = on[u] && on[u] !== '1' ? on[u] : ''; } return w; }).filter(Boolean),
     incoming: inc.map(function (u) { return who_(u, xpb); }).filter(Boolean),
     outgoing: out.map(function (u) { return who_(u, xpb); }).filter(Boolean),
-    pod: pod
+    pod: pod, set: socMine_(v, uid)
   };
 }
-function ping(game, room) { ping_(member_(), game, room); return true; }
+function ping(game, room) { var u = member_(), h = soc_().hd; if (!(h && h[u])) ping_(u, game, room); return true; }
 /* which of these players are online right now (their C0VE pinged in the last 3 minutes), for the dots on the players list */
 function onlineNow(uids) {
   if (!Array.isArray(uids)) return [];
@@ -666,7 +674,7 @@ function onlineList() {
   for (var id in on) {
     if (bans.indexOf(id) >= 0) continue;
     var x = xpb[id] || {}, n = names[id];
-    out.push({ uid: id, uname: n, tag: x.tag || n, av: x.av | 0, x: x.x || '', title: x.title || '', xp: x.v | 0, adm: adm[id] ? 1 : 0, at: on[id] !== '1' ? on[id] : '' });
+    out.push({ uid: id, uname: n, tag: x.tag || n, av: x.av | 0, x: x.x || '', title: x.title || '', xp: x.v | 0, adm: adm[id] ? 1 : 0, aw: awTop_(id), at: on[id] !== '1' ? on[id] : '' });
   }
   out.sort(function (a, b) { return b.xp - a.xp || (a.tag < b.tag ? -1 : a.tag > b.tag ? 1 : 0); });
   return { n: out.length, list: out.slice(0, ONLINE_LIST_MAX) };
@@ -679,6 +687,7 @@ function friendAdd(to) {
   if (!them) throw new Error('cove-nouser');
   if (them === uid) throw new Error('cove-self');
   return socEdit_(function (v) {
+    if (blocked_(v, uid, them)) throw new Error('cove-nouser');
     var mine = arr_(v.f, uid), theirs = arr_(v.f, them), myIn = arr_(v.rq, uid), theirIn = arr_(v.rq, them);
     if (mine.indexOf(them) >= 0) return { state: 'friends' };
     if (myIn.indexOf(them) >= 0) {
@@ -943,10 +952,13 @@ var PPE = (function () {
    Puffer Party: this script keeps the answers; the rules above (PPE) work out the rest, the same way in
    every browser. Only lobby changes wait for the script lock, so a busy moment never stalls a match. */
 var PARTY_TTL = 21600, PARTY_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-var PARTY_MAX = { bp: 8, pp: 10, ch: 2, wg: 8 };
-var PARTY_BOTS = { bp: ['NovaQ', 'Lexi', 'Quill', 'Mango', 'Riff', 'Zed', 'Pip', 'Juno'], pp: ['Kelp', 'Barnacle', 'Sandy', 'Coral', 'Drift', 'Pebble', 'Squid', 'Murk', 'Ripple'], ch: [], wg: ['GeoBot', 'Atlas', 'Mercator', 'Magellan', 'Sherpa', 'Scout', 'Drifter', 'Tundra'] };
+var PARTY_MAX = { bp: 8, pp: 10, ch: 2, wg: 8, pg: 6 };
+/* Party Games: one kind of room for all of its games. cfg.gm says which one is out; an open room only takes as many people as that game seats */
+var PG_MAX = { dm: 4, cc: 4, nc: 6, tf: 4, bs: 2, fc: 2 };
+function pmax_(r) { return r.g === 'pg' && r.cfg.pub !== false ? PG_MAX[r.cfg.gm] || 6 : PARTY_MAX[r.g]; }
+var PARTY_BOTS = { pg: [], bp: ['NovaQ', 'Lexi', 'Quill', 'Mango', 'Riff', 'Zed', 'Pip', 'Juno'], pp: ['Kelp', 'Barnacle', 'Sandy', 'Coral', 'Drift', 'Pebble', 'Squid', 'Murk', 'Ripple'], ch: [], wg: ['GeoBot', 'Atlas', 'Mercator', 'Magellan', 'Sherpa', 'Scout', 'Drifter', 'Tundra'] };
 /* games where the host's browser runs the match */
-function prelay_(g) { return g === 'bp' || g === 'ch' || g === 'wg'; }
+function prelay_(g) { return g !== 'pp'; }
 
 function pc_() { return CacheService.getScriptCache(); }
 function pget_(k) { var v = pc_().get(k); return v ? JSON.parse(v) : null; }
@@ -976,6 +988,7 @@ function pcfg_(g, c) {
   if (g === 'pp') return PPE.cfg(c);
   c = c && typeof c === 'object' ? c : {};
   if (g === 'ch') return { tc: [60, 180, 300, 600].indexOf(+c.tc) >= 0 ? +c.tc : 300, pub: c.pub !== false };
+  if (g === 'pg') return { pub: c.pub !== false, gm: Object.prototype.hasOwnProperty.call(PG_MAX, c.gm) ? c.gm : 'dm' };
   if (g === 'wg') return { map: ['ALL', 'STATE:NY', 'REGION:LI', 'THEME_PARKS:NA', 'COUNTRY:KR'].indexOf(c.map) >= 0 ? c.map : 'ALL', rules: ['MOVE', 'NO_MOVE', 'NMPZ'].indexOf(c.rules) >= 0 ? c.rules : 'MOVE', mode: c.mode === 'classic' ? 'classic' : 'battle', pub: c.pub !== false };
   return {
     dict: c.dict === 'sc' ? 'sc' : 'bp',
@@ -1018,8 +1031,8 @@ var PARTY_OPS = {
       var v = got['pm:' + c]; if (!v) return;
       if (now - (+got['ph:' + c] || 0) > 45000) return;          /* the host stopped checking in */
       var r = JSON.parse(v), st = got['ps:' + c] ? JSON.parse(got['ps:' + c]) : null, h = r.ps.filter(function (p) { return p.host; })[0];
-      if ((g === 'ch' || g === 'wg') && r.cfg && r.cfg.pub === false) return;      /* private rooms join by code only */
-      var o = { code: c, name: r.name, host: h ? h.n : '?', phase: prelay_(g) ? (st ? st.phase : 'lobby') : r.phase, n: r.ps.length, max: PARTY_MAX[g], cfg: r.cfg };
+      if (r.only || (g !== 'bp' && r.cfg && r.cfg.pub === false)) return;      /* private rooms join by code only */
+      var o = { code: c, name: r.name, host: h ? h.n : '?', phase: prelay_(g) ? (st ? st.phase : 'lobby') : r.phase, n: r.ps.length, max: pmax_(r), cfg: r.cfg };
       if (g === 'bp') { o.mode = r.cfg.mode; o.fuse = r.cfg.fuse; o.lives = r.cfg.lives; o.round = st && st.state && st.state.round || 1; }
       if (g === 'ch') o.tc = r.cfg.tc;
       out.push(o);
@@ -1030,10 +1043,13 @@ var PARTY_OPS = {
     var who = pwho_();
     return plock_(function () {
       var r = proom_(q.code, g);
+      /* a challenge or tourney room is only for its players; the first time each one arrives is written down */
+      if (r.only) { if (r.only.indexOf(who.uid) < 0) throw new Error('That room is private'); r.here = r.here || {}; if (!r.here[who.uid]) { r.here[who.uid] = 1; psave_(r); } }
       for (var i = 0; i < r.ps.length; i++) if (r.ps[i].u === who.uid) return { id: r.ps[i].id, token: r.ps[i].k, room: ppub_(r), back: true };
       var phase = prelay_(g) ? pstate_(r.code).phase : r.phase;
-      if (phase !== 'lobby') throw new Error('Game already in progress');
-      if (r.ps.length >= PARTY_MAX[g]) throw new Error('Room is full');
+      /* a party room lets friends in during a game: they look on until the next one */
+      if (phase !== 'lobby' && !(g === 'pg' && !r.only && r.cfg.pub === false)) throw new Error('Game already in progress');
+      if (r.ps.length >= pmax_(r)) throw new Error('Room is full');
       var me = { id: pid_(), n: who.name, av: r.ps.length % 8, ready: g !== 'bp', u: who.uid, k: Utilities.getUuid() };
       r.ps.push(me); psave_(r);
       return { id: me.id, token: me.k, room: ppub_(r) };
@@ -1175,7 +1191,7 @@ var PARTY_OPS = {
 function party(q) {
   try {
     q = q && typeof q === 'object' ? q : {};
-    var g = q.g === 'bp' || q.g === 'pp' || q.g === 'ch' || q.g === 'wg' ? q.g : null;
+    var g = typeof q.g === 'string' && Object.prototype.hasOwnProperty.call(PARTY_MAX, q.g) ? q.g : null;
     if (!g) throw new Error('Unknown game');
     if (!Object.prototype.hasOwnProperty.call(PARTY_OPS, q.op)) throw new Error('Unknown op');
     return PARTY_OPS[q.op](q, g);
@@ -1269,6 +1285,7 @@ function raceSubmit(track, ms) {
   if (!name) throw new Error('cove-noname');
   if (bans_().indexOf(uid) >= 0) throw new Error('cove-banned');
   track = raceTrack_(track); ms = raceMs_(ms);
+  duelRun_(uid, 'CV-009', ms, track); compRun_(uid, 'CV-009', ms, track);
   return locked_(function() {
     var d = raceData_(), t = d.tracks[track] || {}, old = t[uid] || null;
     if (old && ms >= (+old.ms || Infinity))
@@ -1462,7 +1479,7 @@ function feed() {
 /* week number (Thursday-based, same as the hub) and the level for an XP total */
 function wkNo_() { return Math.floor((Date.now() / 864e5 + 3) / 7); }
 function lvOf_(xp) { var L = 1, base = 0; while (xp >= base + 40 + 20 * (L - 1)) { base += 40 + 20 * (L - 1); L++; } return L; }
-var BOARD_GAMES = ['CV-001', 'CV-005', 'CV-006', 'CV-007', 'CV-008', 'CV-010', 'CV-011', 'CV-012', 'CV-013'];
+var BOARD_GAMES = ['CV-001', 'CV-005', 'CV-006', 'CV-007', 'CV-008', 'CV-010', 'CV-011', 'CV-012', 'CV-013', 'CV-015'];
 
 /* ---------------- likes and plays: hearts on the wall and what's trending this week ---------------- */
 function gameStats() {
@@ -1514,6 +1531,683 @@ function adminUnban(who) {
   return locked_(function () { var b = bans_(), i = b.indexOf(who); if (i >= 0) { b.splice(i, 1); props_().setProperty('bans', JSON.stringify(b)); } return true; });
 }
 
+/* ================= chat: friends, pods, tourneys and the site-wide public chat =================
+   Messages live in the cache and are copied to Drive (files c-<chat>) at most every 25 seconds, or right away when the
+   other person is offline. A chat's file is 'all' (everyone), two player ids joined with '~', 'p-<pod>' or 't-<tourney>'.
+   The hub names them 'all', the friend's id, 'pod' and 't:<tourney>' (chKey_ turns one into the other and checks you're allowed
+   in). Messages last 7 days. */
+function chKey_(uid, to) {
+  to = String(to || '');
+  if (to === 'all') return 'all';
+  if (to === 'pod') { var v = soc_(), p = v.pm[uid]; if (!p || !v.pods[p]) throw new Error('cove-nopod'); return 'p-' + p; }
+  if (/^t:[\w-]{3,16}$/.test(to)) { var c = comps_()[to.slice(2)]; if (!c || !(c.p[uid] || c.by === uid || isAdmin_(uid))) throw new Error('cove-notin'); return 't-' + to.slice(2); }
+  if (/^[A-Za-z0-9_-]{20}$/.test(to) && to !== uid) return pair_(uid, to);
+  throw new Error('cove-chat');
+}
+/* a message as one player sees it: stickers become a count and whether one of them is yours */
+var STICKERS = 8;
+function chOut_(m, uid) {
+  if (!m.rx && !m.rp) return m;
+  var o = {}; for (var k in m) if (k !== 'rx' && k !== 'rp') o[k] = m[k];
+  if (m.rx) { o.rx = {}; for (var q in m.rx) if (m.rx[q].length) o.rx[q] = [m.rx[q].length, m.rx[q].indexOf(uid) >= 0 ? 1 : 0]; }
+  return o;
+}
+function chEdit_(v, id) { v.e = (v.e | 0) + 1; v.el = (v.el || []).concat([[v.e, id]]).slice(-60); }
+/* things you can put in a message besides words. The server looks each one up, so nobody can make one up */
+function chCard_(uid, c) {
+  if (!c || typeof c !== 'object') return null; var k = String(c.k || ''), g = String(c.g || '');
+  if (k === 'inv') { var code = pcode_(c.code), rm = pget_('pm:' + code); if (!rm || rm.only || !rm.ps.some(function (p) { return p.u === uid; })) throw new Error('cove-gone'); return { k: 'inv', p: rm.g, code: code }; }
+  if (k === 'best') { var b = BOARD_GAMES.indexOf(g) >= 0 ? bread_(g, 'all')[uid] : null; if (!b || !(b.v > 0)) throw new Error('cove-nobest'); return { k: 'best', g: g, v: b.v, rk: rankIn_(g, uid) }; }
+  if (k === 'aw') { var a = (awards_()[uid] || []).filter(function (x) { return x.id === c.id; })[0]; if (!a) throw new Error('cove-gone'); return { k: 'aw', n: a.n, ic: a.ic, c: a.c, c2: a.c2 | 0, p: a.p | 0, t: a.t, cn: a.cn, g: a.g }; }
+  if (k === 'city') { var l = c.l | 0; if (l < 1 || l > CITY_LOBS || !cityLob_(l)[uid]) throw new Error('cove-gone'); return { k: 'city', l: l }; }
+  if (k === 'comp') { var t = comps_()[String(c.id || '')]; if (!t) throw new Error('cove-gone'); return { k: 'comp', id: t.id, n: t.name, g: t.g }; }
+  return null;
+}
+var CHAT_MAX = 200, CHAT_KEEP = 150, CHAT_DAYS = 7;
+/* the filter's word lists (LDNOOBW, CC BY 4.0, plus our own), encoded so the words aren't sitting in the open:
+   h = the message is refused and counts as a strike, s = the word is starred out */
+var CHAT_H = null, CHAT_S = null;
+function chatWords_() {
+  if (CHAT_H) return;
+  var dec = function (s) { return JSON.parse(Utilities.newBlob(Utilities.base64Decode(s)).getDataAsString('UTF-8')); };
+  var list = dec('WyIyZzFjIiwiMiBnaXJscyAxIGN1cCIsImFjcm90b21vcGhpbGlhIiwiYWxhYmFtYSBob3QgcG9ja2V0IiwiYWxhc2thbiBwaXBlbGluZSIsImFuaWxpbmd1cyIsImFudXMiLCJhc3NtdW5jaCIsImF1dG8gZXJvdGljIiwiYXV0b2Vyb3RpYyIsImJhYmVsYW5kIiwiYmFieSBiYXR0ZXIiLCJiYWJ5IGp1aWNlIiwiYmFsbCBnYWciLCJiYWxsIGdyYXZ5IiwiYmFsbCBraWNraW5nIiwiYmFsbCBsaWNraW5nIiwiYmFsbCBzYWNrIiwiYmFuZ2Jyb3MiLCJiYW5nYnVzIiwiYmFyZWJhY2siLCJiYXJlbHkgbGVnYWwiLCJiYXN0YXJkbyIsImJhc3RpbmFkbyIsImJidyIsImJkc20iLCJiZWFuZXIiLCJiZWFuZXJzIiwiYmVhc3RpYWxpdHkiLCJiZXN0aWFsaXR5IiwiYmlnIGJyZWFzdHMiLCJiaWcga25vY2tlcnMiLCJiaWcgdGl0cyIsImJpcmRsb2NrIiwiYmxhY2sgY29jayIsImJsb25kZSBhY3Rpb24iLCJibG9uZGUgb24gYmxvbmRlIGFjdGlvbiIsImJsb3dqb2IiLCJibG93IGpvYiIsImJsb3cgeW91ciBsb2FkIiwiYmx1ZSB3YWZmbGUiLCJibHVtcGtpbiIsImJvbGxvY2tzIiwiYm9uZXIiLCJib29iIiwiYm9vYnMiLCJib290eSBjYWxsIiwiYnJvd24gc2hvd2VycyIsImJydW5ldHRlIGFjdGlvbiIsImJ1a2tha2UiLCJidWxsZHlrZSIsImJ1bmcgaG9sZSIsImJ1bmdob2xlIiwiYnVzdHkiLCJidXR0Y2hlZWtzIiwiYnV0dGhvbGUiLCJjYW1naXJsIiwiY2Ftc2x1dCIsImNhbXdob3JlIiwiY2FycGV0IG11bmNoZXIiLCJjYXJwZXRtdW5jaGVyIiwiY2hvY29sYXRlIHJvc2VidWRzIiwiY2lhbGlzIiwiY2lyY2xlamVyayIsImNsZXZlbGFuZCBzdGVhbWVyIiwiY2xpdCIsImNsaXRvcmlzIiwiY2xvdmVyIGNsYW1wcyIsImNvY2siLCJjb2NrcyIsImNvcHJvbGFnbmlhIiwiY29wcm9waGlsaWEiLCJjb3JuaG9sZSIsImNvb25zIiwiY3JlYW1waWUiLCJjdW0iLCJjdW1taW5nIiwiY3Vtc2hvdCIsImN1bXNob3RzIiwiY3VubmlsaW5ndXMiLCJjdW50IiwiZGF0ZSByYXBlIiwiZGF0ZXJhcGUiLCJkZWVwIHRocm9hdCIsImRlZXB0aHJvYXQiLCJkZW5kcm9waGlsaWEiLCJkaWxkbyIsImRpbmdsZWJlcnJ5IiwiZGluZ2xlYmVycmllcyIsImRpcnR5IHBpbGxvd3MiLCJkaXJ0eSBzYW5jaGV6IiwiZG9nZ2llIHN0eWxlIiwiZG9nZ2llc3R5bGUiLCJkb2dneSBzdHlsZSIsImRvZ2d5c3R5bGUiLCJkb2cgc3R5bGUiLCJkb2xjZXR0IiwiZG9tbWVzIiwiZG9ua2V5IHB1bmNoIiwiZG91YmxlIGRvbmciLCJkb3VibGUgcGVuZXRyYXRpb24iLCJkcCBhY3Rpb24iLCJkcnkgaHVtcCIsImR2ZGEiLCJlYXQgbXkgYXNzIiwiZWNjaGkiLCJlamFjdWxhdGlvbiIsImZhZyIsImZhZ2dvdCIsImZlbGNoIiwiZmVsbGF0aW8iLCJmZWx0Y2giLCJmZW1hbGUgc3F1aXJ0aW5nIiwiZmVtZG9tIiwiZmlnZ2luZyIsImZpbmdlcmJhbmciLCJmaXN0aW5nIiwiZm9vdCBmZXRpc2giLCJmb290am9iIiwiZnJvdHRpbmciLCJmdWNrIGJ1dHRvbnMiLCJmdWNrdGFyZHMiLCJmdWRnZSBwYWNrZXIiLCJmdWRnZXBhY2tlciIsImZ1dGFuYXJpIiwiZ2FuZ2JhbmciLCJnYW5nIGJhbmciLCJnYXkgc2V4IiwiZ2lhbnQgY29jayIsImdpcmwgb24gdG9wIiwiZ2lybHMgZ29uZSB3aWxkIiwiZ29hdGN4IiwiZ29hdHNlIiwiZ29ra3VuIiwiZ29sZGVuIHNob3dlciIsImdvbyBnaXJsIiwiZ29yZWdhc20iLCJncm91cCBzZXgiLCJndXJvIiwiaGFuZCBqb2IiLCJoYW5kam9iIiwiaGFyZCBjb3JlIiwiaGFyZGNvcmUiLCJoZW50YWkiLCJob21vZXJvdGljIiwiaG9ybnkiLCJob3QgY2FybCIsImhvdCBjaGljayIsImh1Z2UgZmF0IiwiaHVtcGluZyIsImluY2VzdCIsImludGVyY291cnNlIiwiamFjayBvZmYiLCJqYWlsIGJhaXQiLCJqYWlsYmFpdCIsImplbGx5IGRvbnV0IiwiamVyayBvZmYiLCJqaWdhYm9vIiwiamlnZ2Fib28iLCJqaWdnZXJib28iLCJqaXp6Iiwia2lrZSIsImtpbmJha3UiLCJraW5rc3RlciIsImtub2JiaW5nIiwibGVhdGhlciByZXN0cmFpbnQiLCJsZWF0aGVyIHN0cmFpZ2h0IGphY2tldCIsImxlbW9uIHBhcnR5IiwibGl2ZXNleCIsImxvbGl0YSIsImxvdmVtYWtpbmciLCJtYWtlIG1lIGNvbWUiLCJtYWxlIHNxdWlydGluZyIsIm1hc3R1cmJhdGUiLCJtYXN0dXJiYXRpbmciLCJtYXN0dXJiYXRpb24iLCJtZW5hZ2UgYSB0cm9pcyIsIm1pbGYiLCJtaXNzaW9uYXJ5IHBvc2l0aW9uIiwibW9uZyIsIm1vdW5kIG9mIHZlbnVzIiwibXIgaGFuZHMiLCJtdWZmIGRpdmVyIiwibXVmZmRpdmluZyIsIm5hbWJsYSIsIm5pZ2dhIiwibmlnZ2VyIiwibmlnIG5vZyIsIm5pbXBob21hbmlhIiwibmlwcGxlIiwibmlwcGxlcyIsIm5zZnciLCJuc2Z3IGltYWdlcyIsIm51dHRlbiIsIm9tb3Jhc2hpIiwib25lIGN1cCB0d28gZ2lybHMiLCJvbmUgZ3V5IG9uZSBqYXIiLCJvcmdhc20iLCJvcmd5IiwicGFlZG9waGlsZSIsInBha2kiLCJwZWRvYmVhciIsInBlZG9waGlsZSIsInBlZ2dpbmciLCJwZW5pcyIsInBob25lIHNleCIsInBpZWNlIG9mIHNoaXQiLCJwaWtleSIsInBpc3NpbmciLCJwaXNzIHBpZyIsInBpc3NwaWciLCJwbGVhc3VyZSBjaGVzdCIsInBvbGUgc21va2VyIiwicG9vbiIsInBvb250YW5nIiwicHVuYW55IiwicG9vcCBjaHV0ZSIsInBvb3BjaHV0ZSIsInBvcm4iLCJwb3JubyIsInBvcm5vZ3JhcGh5IiwicHJpbmNlIGFsYmVydCBwaWVyY2luZyIsInB0aGMiLCJwdXNzeSIsInF1ZWFmIiwicXVlZWYiLCJxdWltIiwicmFnaGVhZCIsInJhcGUiLCJyYXBpbmciLCJyYXBpc3QiLCJyZXZlcnNlIGNvd2dpcmwiLCJyaW1qb2IiLCJyaW1taW5nIiwicm9zeSBwYWxtIGFuZCBoZXIgNSBzaXN0ZXJzIiwicnVzdHkgdHJvbWJvbmUiLCJzYW50b3J1bSIsInNjaGxvbmciLCJzY2lzc29yaW5nIiwic2VtZW4iLCJzZXh1YWwiLCJzZXh1YWxseSIsInNleHVhbGl0eSIsInNoYXZlZCBiZWF2ZXIiLCJzaGF2ZWQgcHVzc3kiLCJzaGVtYWxlIiwic2hpYmFyaSIsInNoaXRibGltcCIsInNocmltcGluZyIsInNrZWV0Iiwic2x1dCIsInNtdXQiLCJzb2RvbWl6ZSIsInNvZG9teSIsInNwYXN0aWMiLCJzcGljIiwic3Bsb29nZSBtb29zZSIsInNwb29nZSIsInNwcmVhZCBsZWdzIiwic3RyYXAgb24iLCJzdHJhcG9uIiwic3RyYXBwYWRvIiwic3R5bGUgZG9nZ3kiLCJzdWljaWRlIGdpcmxzIiwidGFpbnRlZCBsb3ZlIiwidGVhIGJhZ2dpbmciLCJ0aHJvYXRpbmciLCJ0aHVtYnppbGxhIiwidGlnaHQgd2hpdGUiLCJ0aXQiLCJ0aXRzIiwidGl0dGllcyIsInRpdHR5IiwidG9uZ3VlIGluIGEiLCJ0b3dlbGhlYWQiLCJ0cmFubnkiLCJ0cmliYWRpc20iLCJ0dWIgZ2lybCIsInR1YmdpcmwiLCJ0d2luayIsInR3aW5raWUiLCJ1bmRyZXNzaW5nIiwidXBza2lydCIsInVyb3BoaWxpYSIsInZhZ2luYSIsInZlbnVzIG1vdW5kIiwidmlhZ3JhIiwidm9yYXJlcGhpbGlhIiwidm95ZXVyd2ViIiwidm95dWVyIiwidnVsdmEiLCJ3ZXRiYWNrIiwid2V0IGRyZWFtIiwid2hvcmUiLCJ3b3JsZHNleCIsIndyYXBwaW5nIG1lbiIsIndyaW5rbGVkIHN0YXJmaXNoIiwieHh4IiwidHdhdCIsImNvb24iLCJkYXJraWUiLCJuZW9uYXppIiwid2hpdGUgcG93ZXIiLCJzZXgiLCJzZXhjYW0iLCJ0b3BsZXNzIiwic2xhbnRleWUiLCJ3YW5rIiwiem9vcGhpbGlhIiwiaG93IHRvIGtpbGwiLCJob3cgdG8gbXVyZGVyIiwiZ2VuaXRhbHMiLCJudWRlIiwibnVkaXR5IiwicG9vZiIsInBhbnRpZXMiLCJlcm90aWMiLCJ2aWJyYXRvciIsImFuYWwiLCJ0aHJlZXNvbWUiLCJjYW1lbCB0b2UiLCJueW1waG8iLCJ5ZWxsb3cgc2hvd2VycyIsImt5cyIsImtpbGwgeW91cnNlbGYiLCJraWxsIHVyc2VsZiIsImtpbGwgeW91ciBzZWxmIiwiZ28gZGllIiwibmVjayB5b3Vyc2VsZiIsImhhbmcgeW91cnNlbGYiLCJyYXBlZCIsIm1vbGVzdCIsInBvcm5odWIiLCJvbmx5ZmFucyIsInNlbmQgbnVkZXMiLCJudWRlcyIsImhpdGxlciB3YXMgcmlnaHQiLCJoZWlsIGhpdGxlciIsImdhcyB0aGUiLCJzaG9vdCB1cCB0aGUgc2Nob29sIiwic2Nob29sIHNob290ZXIiLCJjb2Nrc3Vja2VyIiwidGhvdCJd');
+  CHAT_H = { w: {}, p: [] }; CHAT_S = {};
+  list.forEach(function (w) { if (w.indexOf(' ') >= 0) CHAT_H.p.push(w); else CHAT_H.w[chatSqz_(w)] = 1; });
+  dec('WyJzaGl0IiwiZnVjayIsImJpdGNoIiwiYXNzaG9sZSIsImJhc3RhcmQiLCJidWxsc2hpdCIsInBpc3MiLCJkaWNrIiwibW90aGVyZnVja2VyIiwiZnVja2luZyIsImZ1Y2tpbiIsInNoaXR0eSIsInNoaXRoZWFkIiwiZGlja2hlYWQiLCJkdW1iYXNzIiwiamFja2FzcyIsImFyc2Vob2xlIiwiYml0Y2hlcyIsImZ1Y2tlZCIsImZ1Y2tlciIsImZ1Y2tlcnMiLCJwaXNzZWQiXQ==').forEach(function (w) { CHAT_S[chatSqz_(w)] = 1; });
+}
+/* letters only, with number-for-letter swaps undone and stretched letters shortened: "Sh1iiit" -> "shit" */
+function chatLeet_(s) {
+  try { s = s.normalize('NFKD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
+  return s.toLowerCase().replace(/[@4]/g, 'a').replace(/3/g, 'e').replace(/[1!|]/g, 'i').replace(/0/g, 'o').replace(/[5$]/g, 's').replace(/7/g, 't').replace(/[^a-z]/g, '');
+}
+function chatSqz_(s) { return chatLeet_(s).replace(/(.)\1+/g, '$1'); }
+function chatHit_(word, set) {
+  var a = chatSqz_(word); if (a.length < 3) return false;
+  if (set[a]) return true;
+  var ends = ['s', 'es', 'ed', 'er', 'ers', 'ing', 'in', 'y', 'z'];
+  for (var i = 0; i < ends.length; i++) { var e = ends[i]; if (a.length - e.length >= 3 && a.slice(-e.length) === e && set[a.slice(0, -e.length)]) return true; }
+  return false;
+}
+/* checks one message: { ok, s (the text to post) } or { why }. Strikes are for slurs, sexual words and threats */
+function chatFilter_(raw) {
+  chatWords_();
+  var s = String(raw == null ? '' : raw).replace(/[\u0000-\u001f\u007f<>\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/g, ' ').replace(/[\u0300-\u036f]{2,}/g, '').replace(/\s+/g, ' ').trim();
+  if (!s) return { why: 'empty' };
+  if (s.length > CHAT_MAX) return { why: 'long' };
+  var low = s.toLowerCase();
+  if (/\b(want(ed)?|going|gonna|wanna|thinking (of|about)) (to )?(kill(ing)?|hurt(ing)?|end(ing)?) (myself|my life|it all)\b|\bkms\b|\bsuicid|\bi (want|wanna) (to )?die\b/.test(low)) return { why: 'care' };
+  if (/https?:|www\.|\b[a-z0-9-]{2,}\s*(\.|\(dot\)|\bdot\b)\s*(com|net|org|io|gg|app|xyz|dev|tv|gov|edu|info|site|online|club)\b|\b[a-z0-9-]{2,}\.(co|me|ly|us|to|be|link|live|fun|shop)(\/|$)/.test(low)) return { why: 'link' };
+  if (/[a-z0-9._-]+\s*(@|\(at\))\s*[a-z0-9-]+\s*(\.|\bdot\b)\s*[a-z]{2,}/.test(low)) return { why: 'info' };
+  if (/(\+?\d[\s().-]*){10,}/.test(s) || /\b\d{3}[\s.-]\d{4}\b/.test(s)) return { why: 'info' };
+  if (/\b\d{1,5}\s+([a-z]+\s+){1,3}(street|st|avenue|ave|road|rd|lane|ln|drive|dr|blvd|boulevard|court|ct|place|pl|terrace|way)\b\.?/.test(low)) return { why: 'info' };
+  if (/\b(my|his|her|their) (snap(chat)?|insta(gram)?|ig|tiktok|discord|telegram|whatsapp)\s*(user(name)?|handle|name|@)?\s*(is|:|=|-)\s*\S{3,}/.test(low) || /\b(snap(chat)?|insta(gram)?|ig|sc|tiktok|discord|disc|telegram|whatsapp|phone|cell|number)\s*(is|:|=|-|@)\s*\S*[\d_]\S*/.test(low) || /\b(add|text|dm|follow|snap|call|message) me (on|at)\s*(my\s*)?(snap|insta|ig|tiktok|discord|telegram|whatsapp|\d)/.test(low)) return { why: 'info' };
+  /* words, and single letters spaced out to spell something */
+  var parts = s.split(' '), flat = ' ' + low.replace(/[^a-z0-9 ]/g, '') .replace(/\s+/g, ' ') + ' ';
+  for (var p = 0; p < CHAT_H.p.length; p++) if (flat.indexOf(' ' + CHAT_H.p[p] + ' ') >= 0) return { why: 'word', strike: 1 };
+  var run = [];
+  for (var i = 0; i <= parts.length; i++) {
+    var w = parts[i] || '', l = chatLeet_(w);
+    if (l.length === 1 && i < parts.length) { run.push(l); continue; }
+    if (run.length >= 3) { var j = run.join(''); if (chatHit_(j, CHAT_H.w)) return { why: 'word', strike: 1 }; if (chatHit_(j, CHAT_S)) return { why: 'word' }; }
+    run = [];
+    if (i < parts.length && chatHit_(w, CHAT_H.w)) return { why: 'word', strike: 1 };
+    var bits = w.split(/[-_\/.,+]+/); if (bits.length > 1) for (var b = 0; b < bits.length; b++) if (chatHit_(bits[b], CHAT_H.w)) return { why: 'word', strike: 1 };
+  }
+  s = parts.map(function (w) { return chatHit_(w, CHAT_S) || /f+[^a-z]*u+[^a-z]*c+[^a-z]*k/i.test(w) ? w.charAt(0) + '****' : w; }).join(' ');
+  if (s.length > 12 && s.replace(/[^a-z]/gi, '').length > 8 && s === s.toUpperCase()) s = s.charAt(0) + s.slice(1).toLowerCase();
+  return { ok: 1, s: s.replace(/(.)\1{7,}/g, '$1$1$1$1') };
+}
+function clean_(s, max) { var f = chatFilter_(String(s || '').slice(0, max)); return f.ok && f.s.indexOf('****') < 0 && !reservedTag_(f.s) ? f.s : ''; }
+
+function pair_(a, b) { return a < b ? a + '~' + b : b + '~' + a; }
+function cfile_(k) { return 'c-' + k; }
+function cread_(k) {
+  var c = cget_('ch:' + k), v = null;
+  if (c != null) { try { v = JSON.parse(c); } catch (e) {} }
+  if (!v) { v = rj_(cfile_(k), null); if (!v || !Array.isArray(v.m)) v = { n: 0, d: 0, e: 0, m: [] }; cput_('ch:' + k, JSON.stringify(v), 21600); }
+  return v;
+}
+function cwrite_(k, v) {
+  var old = Date.now() - CHAT_DAYS * 864e5;
+  v.m = v.m.filter(function (m) { return m.t > old; }).slice(-CHAT_KEEP);
+  cput_('ch:' + k, JSON.stringify(v), 21600);
+  pc_().put('cd:' + k, '1', 21600);
+}
+/* copy a chat to Drive if it changed and hasn't been copied in the last 25 seconds */
+function cflush_(k, now) {
+  var c = pc_(); if (!c.get('cd:' + k)) return;
+  if (!now && c.get('cf:' + k)) return;
+  c.put('cf:' + k, '1', 25); c.remove('cd:' + k);
+  try { var s = cget_('ch:' + k); if (s) wj_(cfile_(k), JSON.parse(s)); } catch (e) { c.put('cd:' + k, '1', 21600); }
+}
+/* your list of chats: who wrote last, and how far you've read. ix = { peer: { i, r, t, s, by } } */
+function cix_(uid) {
+  var c = cget_('ci:' + uid), v = null; if (c != null) { try { v = JSON.parse(c); } catch (e) {} }
+  if (!v) { v = rj_('ci-' + uid, null); if (!v || typeof v !== 'object' || Array.isArray(v)) v = {}; cput_('ci:' + uid, JSON.stringify(v), 21600); }
+  return v;
+}
+function cixw_(uid, v, now) {
+  cput_('ci:' + uid, JSON.stringify(v), 21600);
+  var c = pc_(); if (!now && c.get('cif:' + uid)) { c.put('cid:' + uid, '1', 21600); return; }
+  c.put('cif:' + uid, '1', 40); c.remove('cid:' + uid); wj_('ci-' + uid, v);
+}
+function set_(v, uid) { var s = v.set && v.set[uid] || {}; return { dm: s.dm === 0 ? 0 : 1, ch: s.ch === 'all' || s.ch === 'none' ? s.ch : 'friends', hide: s.hide ? 1 : 0 }; }
+function blocked_(v, a, b) { var x = v.bl || {}; return (x[a] || []).indexOf(b) >= 0 || (x[b] || []).indexOf(a) >= 0; }
+function strikes_() { var c = cget_('d:strikes'), v = null; if (c != null) { try { v = JSON.parse(c); } catch (e) {} } if (!v) { v = rj_('strikes', {}); cput_('d:strikes', JSON.stringify(v), 3600); } return v; }
+function strikesw_(v) { wj_('strikes', v); cput_('d:strikes', JSON.stringify(v), 3600); }
+/* minutes left on a chat timeout (strikes: 10 minutes, then an hour, then a day; or one set by an admin) */
+function chatOut_(uid) {
+  var t = +pc_().get('co:' + uid) || 0; if (!t) return 0;
+  return Math.max(0, t - Date.now());
+}
+function chatStrike_(uid, tag, text) {
+  return locked_(function () {
+    var s = strikes_(), x = s[uid] || { n: 0, t: 0 }, now = Date.now();
+    if (now - x.t > 14 * 864e5) x.n = 0;
+    x.n++; x.t = now; s[uid] = x; strikesw_(s);
+    var mins = x.n === 1 ? 0 : x.n === 2 ? 10 : x.n === 3 ? 60 : 1440;
+    if (mins) pc_().put('co:' + uid, String(now + mins * 60000), Math.min(21600, mins * 60));
+    if (mins > 360) { x.till = now + mins * 60000; strikesw_(s); }
+    return mins;
+  });
+}
+function chatSend(to, text, card, re) {
+  var uid = member_(), c = pc_(), now = Date.now(), k = chKey_(uid, to), pub = k.indexOf('~') < 0;
+  chatMay_(uid);
+  if (!pub) {
+    var soc = soc_(); to = String(to);
+    if (arr_(soc.f, uid).indexOf(to) < 0) throw new Error('cove-notfriend');
+    if (blocked_(soc, uid, to) || !set_(soc, to).dm) throw new Error('cove-nodm');
+  }
+  var last = +c.get('cr:' + uid) || 0;
+  if (now - last < 1400) throw new Error('cove-toofast');
+  c.put('cr:' + uid, String(now), 60);
+  var xp = bread_('xp', 'all')[uid] || {}, kd = chCard_(uid, card), f = kd && !String(text || '').trim() ? { ok: 1, s: '' } : chatFilter_(text);
+  if (!f.ok) {
+    if (f.strike) { var mins = chatStrike_(uid, xp.tag, text); throw new Error('cove-word:' + mins); }
+    throw new Error('cove-chat-' + f.why);
+  }
+  var lk = hash_((f.s.toLowerCase().replace(/[^a-z0-9]/g, '') || f.s) + (kd ? JSON.stringify(kd) : '')).slice(0, 12), prev = (c.get('cl:' + uid) || '').split(',');
+  if (k === 'all' && prev.indexOf(lk) >= 0) throw new Error('cove-repeat');
+  c.put('cl:' + uid, [lk].concat(prev).slice(0, 2).join(','), 90);
+  var msg = null;
+  locked_(function () {
+    var v = cread_(k); v.n = (v.n | 0) + 1;
+    msg = { i: v.n, t: now, u: uid, s: f.s }; if (kd) msg.k = kd;
+    if (re) { var q = v.m.filter(function (x) { return x.i === (re | 0) && !x.del; })[0]; if (q) msg.re = { i: q.i, u: q.u, g: q.g || uname_(q.u) || '', s: (q.s || (q.k ? 'Shared something' : '')).slice(0, 70) }; }
+    if (pub) { msg.g = xp.tag || uname_(uid); msg.av = xp.av | 0; msg.x = xp.x || ''; if (isAdmin_(uid)) msg.adm = 1; var aw = awTop_(uid); if (aw) msg.aw = aw; }
+    v.m.push(msg); cwrite_(k, v);
+    if (!pub) {
+      var a = cix_(uid), b = cix_(to), s = f.s.slice(0, 60) || { inv: 'Invited you to a game', best: 'Shared a score', city: 'Meet up in C0VE City', aw: 'Shared an award', comp: 'Shared a tourney' }[kd.k];
+      a[to] = { i: v.n, r: v.n, t: now, s: s, by: uid };
+      b[uid] = { i: v.n, r: b[uid] ? b[uid].r | 0 : 0, t: now, s: s, by: uid };
+      var off = !online_([to])[to];
+      cixw_(uid, a); cixw_(to, b, off); if (off) cflush_(k, true);
+    }
+  });
+  if (!pub) c.remove('ty:' + k + ':' + uid);
+  cflush_(k);
+  return msg;
+}
+/* muted, banned or on a chat timeout: throws. Everything with words in it checks this first */
+function chatMay_(uid) {
+  var now = Date.now(), c = pc_();
+  if (mutes_().indexOf(uid) >= 0 || bans_().indexOf(uid) >= 0) throw new Error('cove-muted');
+  var out = chatOut_(uid);
+  if (!out) { var sx = strikes_()[uid]; if (sx && sx.till > now) { out = sx.till - now; c.put('co:' + uid, String(sx.till), Math.min(21600, Math.ceil(out / 1000))); } }
+  if (out) throw new Error('cove-timeout:' + Math.ceil(out / 60000));
+}
+/* slap a sticker on a message, or peel yours off */
+function chatReact(to, id, n) {
+  var uid = member_(), k = chKey_(uid, to); id = id | 0; n = n | 0; if (n < 0 || n >= STICKERS) throw new Error('cove-msg'); chatMay_(uid);
+  if (k.indexOf('~') >= 0 && blocked_(soc_(), uid, String(to))) throw new Error('cove-nodm');
+  return locked_(function () {
+    var v = cread_(k), m = v.m.filter(function (x) { return x.i === id && !x.del; })[0]; if (!m) return false;
+    m.rx = m.rx || {}; var l = m.rx[n] = m.rx[n] || [], at = l.indexOf(uid); if (at >= 0) l.splice(at, 1); else if (l.length < 200) l.push(uid); if (!l.length) delete m.rx[n];
+    chEdit_(v, id); cwrite_(k, v); return chOut_(m, uid);
+  });
+}
+/* what's new since last time, in one trip. o: { a: last public message id (or null when the public chat is closed), ad: public delete count,
+   dm: the friend whose chat is open, i: last id there, dd: delete count there, seen: 1 when it's on screen } */
+function chatSync(o) {
+  var uid = member_(), out = { now: Date.now() }, c = pc_(); o = o || {};
+  var ix = cix_(uid);
+  if (o.k) {
+    var k = null; try { k = chKey_(uid, o.k); } catch (e) { out.c = { k: o.k, err: String(e.message || e) }; }
+    if (k) {
+      var v = cread_(k), from = +o.i, all = !(from >= 0) || (o.d | 0) !== (v.d | 0), seen = o.e | 0, el = v.el || [];
+      if (!all && seen < (v.e | 0) && (!el.length || el[0][0] > seen + 1)) all = true;
+      var m = v.m.filter(function (x) { return !x.del && (all || x.i > from); }).slice(-CHAT_KEEP).map(function (x) { return chOut_(x, uid); });
+      out.c = { k: o.k, m: m, n: v.n | 0, d: v.d | 0, e: v.e | 0, all: all ? 1 : 0 }; if (v.pin) out.c.pin = v.pin;
+      if (!all && seen < (v.e | 0)) { var ids = {}; el.forEach(function (x) { if (x[0] > seen) ids[x[1]] = 1; }); out.c.ch = v.m.filter(function (x) { return ids[x.i] && !x.del && x.i <= from; }).map(function (x) { return chOut_(x, uid); }); }
+      cflush_(k);
+      if (k.indexOf('~') >= 0) {
+        if (o.seen && ix[o.k] && (ix[o.k].r | 0) < (ix[o.k].i | 0)) locked_(function () { var a = cix_(uid); if (a[o.k]) { a[o.k].r = a[o.k].i; cixw_(uid, a); ix = a; } });
+        if (o.ty) c.put('ty:' + k + ':' + uid, '1', 8);
+        if (c.get('ty:' + k + ':' + o.k)) out.c.ty = 1;
+        var h = cix_(o.k)[uid]; if (h) out.c.sr = h.r | 0;
+      }
+    }
+  }
+  out.an = cread_('all').n | 0;
+  var soc = soc_(), pod = soc.pm[uid]; if (pod && soc.pods[pod]) { var pv = cread_('p-' + pod), lm = pv.m.filter(function (x) { return !x.del; }).slice(-1)[0]; out.pod = { n: pv.n | 0, name: soc.pods[pod].name, t: lm ? lm.t : 0, s: lm ? (lm.g || '') + ': ' + (lm.s || 'shared something') : '', by: lm ? lm.u : '' }; }
+  if (c.get('cid:' + uid) && !c.get('cif:' + uid)) cixw_(uid, ix);
+  out.ix = ix;
+  var t = chatOut_(uid); if (t) out.out = Math.ceil(t / 60000);
+  out.ch = duelMine_(uid);
+  out.tm = compMine_(uid);
+  return out;
+}
+/* reports go to the admins; a public message three different people report is hidden until one of them looks */
+function chatReport(to, id) {
+  var uid = member_(), key = chKey_(uid, to); id = id | 0;
+  return locked_(function () {
+    var v = cread_(key), m = v.m.filter(function (x) { return x.i === id; })[0]; if (!m || m.u === uid) return false;
+    m.rp = m.rp || []; if (m.rp.indexOf(uid) >= 0) return true;
+    m.rp.push(uid); if (key.indexOf('~') < 0 && m.rp.length >= 3 && !m.del) { m.del = 1; v.d = (v.d | 0) + 1; }
+    cwrite_(key, v); repAdd_({ k: key, i: id, mt: m.t, u: m.u, tag: m.g || uname_(m.u), s: m.s, by: uname_(uid), n: m.rp.length });
+    return true;
+  });
+}
+function repAdd_(e) {
+  var r = rj_('reports', []); if (!Array.isArray(r)) r = [];
+  var old = r.filter(function (x) { return x.k === e.k && x.i === e.i; })[0]; if (old) old.n = Math.max(e.n | 0, (old.n | 0) + (e.k === 'city' ? 1 : 0)); else { e.t = Date.now(); r.push(e); }
+  wj_('reports', r.slice(-100));
+}
+function chatReports() { if (!isAdmin_(member_())) throw new Error('cove-notadmin'); var r = rj_('reports', []); return (Array.isArray(r) ? r : []).slice().reverse(); }
+/* admins: take a message down and/or give a timeout, and close the report. o: { k, i, del, mins } */
+function chatMod(o) {
+  if (!isAdmin_(member_())) throw new Error('cove-notadmin');
+  o = o || {};
+  return locked_(function () {
+    var key = String(o.k || 'all'), v = cread_(key), m = v.m.filter(function (x) { return x.i === (o.i | 0); })[0], who = m ? m.u : String(o.u || '');
+    if (o.del && m && !m.del) { m.del = 1; v.d = (v.d | 0) + 1; if (v.pin && v.pin.i === m.i) delete v.pin; cwrite_(key, v); cflush_(key, true); }
+    if ('pin' in o && m) { if (o.pin) v.pin = { i: m.i, s: (m.s || 'Shared something').slice(0, 160), g: m.g || uname_(m.u) }; else delete v.pin; cwrite_(key, v); cflush_(key, true); return true; }
+    if (o.undo && m && m.del) { delete m.del; m.rp = []; v.d = (v.d | 0) + 1; cwrite_(key, v); }
+    if (o.mins && who) { var till = Date.now() + Math.min(10080, Math.max(1, o.mins | 0)) * 60000, s = strikes_(), x = s[who] || { n: 0, t: 0 }; x.till = till; x.t = Date.now(); s[who] = x; strikesw_(s); pc_().put('co:' + who, String(till), Math.min(21600, Math.ceil((till - Date.now()) / 1000))); }
+    var r = rj_('reports', []); wj_('reports', (Array.isArray(r) ? r : []).filter(function (x) { return !(x.k === key && x.i === (o.i | 0)); }));
+    return true;
+  });
+}
+/* who can message and challenge you, hiding when you're online, and blocking */
+function socSet(o) {
+  var uid = member_(); o = o || {};
+  return socEdit_(function (v) {
+    v.set = v.set || {}; v.bl = v.bl || {}; var s = set_(v, uid);
+    if ('dm' in o) s.dm = o.dm ? 1 : 0;
+    if ('ch' in o && ['all', 'friends', 'none'].indexOf(o.ch) >= 0) s.ch = o.ch;
+    if ('hide' in o) { s.hide = o.hide ? 1 : 0; if (s.hide) pc_().remove('on:' + uid); }
+    v.set[uid] = s; v.hd = v.hd || {}; if (s.hide) v.hd[uid] = 1; else delete v.hd[uid];
+    if (/^[A-Za-z0-9_-]{20}$/.test(String(o.block || '')) && o.block !== uid) {
+      var b = arr_(v.bl, uid); if (b.indexOf(o.block) < 0) b.push(o.block); v.bl[uid] = b.slice(-200);
+      ['f', 'rq'].forEach(function (k) { [[uid, o.block], [o.block, uid]].forEach(function (q) { if (Array.isArray(v[k][q[0]])) v[k][q[0]] = v[k][q[0]].filter(function (u) { return u !== q[1]; }); }); });
+    }
+    if (o.unblock) v.bl[uid] = arr_(v.bl, uid).filter(function (u) { return u !== o.unblock; });
+    return socMine_(v, uid);
+  });
+}
+function socMine_(v, uid) { var s = set_(v, uid); s.bl = ((v.bl || {})[uid] || []).map(function (u) { return { uid: u, n: uname_(u) || '?' }; }); return s; }
+
+/* ================= challenges: one player against another =================
+   Party games open a private room for the two of them ('live'). Score games are a duel: after accepting, each player's first
+   finished run counts, and the better one wins within a day ('score'; 'race' = a PolyTrack track, fastest time).
+   Live ones can be best of 3 or 5 (bo): every game gets a fresh room, and the two take turns hosting. A challenge with nobody
+   named in it (st 'open') sits in the public chat until someone takes it. */
+var DUEL_LIVE = { 'CV-007': 'pp', 'CV-008': 'bp', 'CV-011': 'ch', 'CV-013': 'wg', 'CV-015': 'pg' };
+var DUEL_SCORE = ['CV-001', 'CV-005', 'CV-006', 'CV-010'], DUEL_CFG = { ch: { tc: 300 }, wg: { mode: 'battle' }, bp: { lives: 3, fuse: 8 }, pp: {}, pg: {} };
+function duels_() { var c = cget_('d:duels'), v = null; if (c != null) { try { v = JSON.parse(c); } catch (e) {} } if (!v) { v = rj_('duels', {}); if (!v || typeof v !== 'object' || Array.isArray(v)) v = {}; cput_('d:duels', JSON.stringify(v), 600); } return v; }
+function duelEdit_(fn) {
+  return locked_(function () {
+    var v = duels_(), now = Date.now();
+    for (var k in v) { var d = v[k]; if (now > d.x + 3 * 864e5 || (d.st !== 'done' && d.st !== 'on' && now > d.x) || (d.st === 'no' && now > d.t + 6e4)) delete v[k]; }
+    var out = fn(v); wj_('duels', v); cput_('d:duels', JSON.stringify(v), 600); return out;
+  });
+}
+/* a private room for exactly these players, made by the script. The first one is the host; joining hands them their seat */
+function proomFor_(g, uids, cfg, tag) {
+  return plockSoft_(function () {
+    var code, c = pc_();
+    do { code = ''; for (var i = 0; i < 5; i++) code += PARTY_CHARS.charAt(Math.floor(Math.random() * PARTY_CHARS.length)); } while (c.get('pm:' + code));
+    var cf = {}, k; for (k in DUEL_CFG[g] || {}) cf[k] = DUEL_CFG[g][k]; for (k in cfg || {}) cf[k] = cfg[k]; cf.pub = false;
+    if (g === 'pg' && !Object.prototype.hasOwnProperty.call(PG_MAX, cf.gm)) { var pl = Object.keys(PG_MAX); cf.gm = pl[Math.floor(Math.random() * pl.length)]; }
+    var r = { code: code, g: g, name: g === 'ch' ? 'Match - 1200 - 0' : tag || 'Match', ver: 0, phase: 'lobby', cfg: pcfg_(g, cf), only: uids, at: Date.now(),
+      ps: [{ id: pid_(), n: uname_(uids[0]), av: 0, ready: true, host: true, u: uids[0], k: Utilities.getUuid() }] };
+    psave_(r); c.put('ph:' + code, String(Date.now()), PARTY_TTL);
+    return code;
+  });
+}
+function plockSoft_(fn) { return LOCKED_ ? fn() : locked_(fn); }
+function duelOut_(d, uid) {
+  var o = d.a === uid ? d.b : d.a, x = bread_('xp', 'all')[o] || {};
+  return { id: d.id, k: d.k, g: d.g, st: d.st, me: d.a === uid ? 'a' : 'b', o: { uid: o, tag: o ? x.tag || uname_(o) || '?' : 'Anyone', av: x.av | 0, x: x.x || '', lv: lvOf_(x.v | 0) }, t: d.t, x: d.x, code: d.st === 'on' ? d.code || '' : '', tr: d.tr || '', pg: d.pg || '', bo: d.bo || 1, sc: d.sc ? d.a === uid ? d.sc : [d.sc[1], d.sc[0]] : [0, 0], gm: d.gm || 1, note: d.note || '', mine: d.r[uid] == null ? null : d.r[uid], theirs: d.r[uid] == null && d.st !== 'done' ? (d.r[o] == null ? null : 'in') : d.r[o] == null ? null : d.r[o], w: d.w === undefined ? null : d.w === uid ? 1 : d.w === '' ? 0 : -1 };
+}
+function duelMine_(uid) {
+  var v = duels_(), now = Date.now(), out = [], late = false;
+  for (var k in v) { var d = v[k]; if (d.a !== uid && d.b !== uid) continue; if (d.st === 'on' && (now > d.x || (d.k === 'live' && d.rt && now - d.rt > 60000))) late = true; if (d.st !== 'done' && d.st !== 'on' && now > d.x) continue; if (d.st === 'done' && now - (d.dt || 0) > 864e5) continue; if (d.st === 'no' && now - (d.dt || 0) > 60000) continue; out.push(duelOut_(d, uid)); }
+  if (late) duelEdit_(function (v) { for (var k in v) { var d = v[k]; if (d.st !== 'on') continue; if (now > d.x) duelEnd_(d); else if (d.k === 'live' && d.rt && now - d.rt > 60000) duelGame_(d); } });
+  return out.sort(function (a, b) { return b.t - a.t; }).slice(0, 20);
+}
+function duelSend(to, g, o) {
+  var uid = member_(), soc = soc_(); to = String(to || ''); g = String(g || ''); o = o || {};
+  var bo = DUEL_LIVE[g] && (o.bo === 3 || o.bo === 5) ? o.bo : 1, note = o.note ? clean_(o.note, 60) : '';
+  if (to === '*') return duelOpen_(uid, g, bo);
+  if (mutes_().indexOf(uid) >= 0 || bans_().indexOf(uid) >= 0) throw new Error('cove-muted');
+  if (!uname_(to) || to === uid) throw new Error('cove-nouser');
+  var s = set_(soc, to); if (blocked_(soc, uid, to) || s.ch === 'none' || (s.ch !== 'all' && arr_(soc.f, uid).indexOf(to) < 0)) throw new Error('cove-nochal');
+  var k = DUEL_LIVE[g] ? 'live' : DUEL_SCORE.indexOf(g) >= 0 ? 'score' : g === 'CV-009' ? 'race' : null; if (!k) throw new Error('cove-code');
+  var tr = k === 'race' ? raceTrack_(o.track) : '', pg = g === 'CV-015' && Object.prototype.hasOwnProperty.call(PG_MAX, o.pg) ? o.pg : '';   /* one of the Party Games; with none picked, every game is a surprise */
+  return duelEdit_(function (v) {
+    var n = 0; for (var i in v) { var d = v[i]; if (d.a === uid && (d.st === 'sent' || d.st === 'on')) { n++; if (d.b === to && d.g === g) { if (d.st === 'on' && d.k === 'live') { delete v[i]; n--; } else throw new Error('cove-already'); } } }
+    if (n >= 8) throw new Error('cove-toofast');
+    var id = Utilities.getUuid().slice(0, 12), now = Date.now();
+    v[id] = { id: id, k: k, g: g, a: uid, b: to, t: now, x: now + (k === 'live' ? 10 * 60000 : 864e5), st: 'sent', r: {}, tr: tr, pg: pg, bo: bo, sc: [0, 0], gm: 1, note: note };
+    return duelOut_(v[id], uid);
+  });
+}
+/* "who wants one?": a challenge in the public chat that the first person to press it takes */
+function duelOpen_(uid, g, bo) {
+  if (!DUEL_LIVE[g]) throw new Error('cove-code'); chatMay_(uid);
+  var d = duelEdit_(function (v) {
+    for (var i in v) if (v[i].a === uid && (v[i].st === 'open' || (v[i].st === 'on' && v[i].k === 'live'))) { if (v[i].st === 'open') delete v[i]; else throw new Error('cove-already'); }
+    var id = Utilities.getUuid().slice(0, 12), now = Date.now(); return v[id] = { id: id, k: 'live', g: g, a: uid, b: '', t: now, x: now + 10 * 60000, st: 'open', r: {}, tr: '', bo: bo, sc: [0, 0], gm: 1, note: '' };
+  });
+  locked_(function () { var v = cread_('all'), xp = bread_('xp', 'all')[uid] || {}; v.n = (v.n | 0) + 1; var m = { i: v.n, t: Date.now(), u: uid, s: '', g: xp.tag || uname_(uid), av: xp.av | 0, x: xp.x || '', k: { k: 'open', id: d.id, g: g, bo: bo } }; if (isAdmin_(uid)) m.adm = 1; v.m.push(m); cwrite_('all', v); });
+  return duelOut_(d, uid);
+}
+function duelTake(id) {
+  var uid = member_(); if (bans_().indexOf(uid) >= 0) throw new Error('cove-muted');
+  return duelEdit_(function (v) {
+    var d = v[id]; if (!d || d.st !== 'open' || Date.now() > d.x) throw new Error('cove-gone'); if (d.a === uid) throw new Error('cove-own'); if (blocked_(soc_(), uid, d.a)) throw new Error('cove-gone');
+    if (!online_([d.a])[d.a]) { delete v[id]; throw new Error('cove-gone'); }
+    d.b = uid; d.st = 'on'; d.x = Date.now() + 60 * 60000; d.code = proomFor_(DUEL_LIVE[d.g], [d.a, d.b], null, 'Challenge'); return duelOut_(d, uid);
+  });
+}
+/* yes or no to a challenge; the sender can also take theirs back */
+function duelAnswer(id, yes) {
+  var uid = member_();
+  return duelEdit_(function (v) {
+    var d = v[id]; if (!d || (d.a !== uid && d.b !== uid)) throw new Error('cove-gone');
+    if (d.a === uid || !yes) { if (d.st === 'sent' || d.st === 'open') { if (d.a === uid) delete v[id]; else { d.st = 'no'; d.dt = Date.now(); } } else if (d.st === 'on' && !yes) { d.st = 'no'; d.dt = Date.now(); } return true; }
+    if (d.st !== 'sent') return duelOut_(d, uid);
+    d.st = 'on'; d.x = Date.now() + (d.k === 'live' ? 60 * 60000 : 864e5);
+    if (d.k === 'live') d.code = proomFor_(DUEL_LIVE[d.g], [d.a, d.b], { gm: d.pg }, 'Challenge');
+    return duelOut_(d, uid);
+  });
+}
+/* better score wins (lower time in a race); a missing score loses to a score */
+function duelEnd_(d) {
+  var a = d.r[d.a], b = d.r[d.b]; d.st = 'done'; d.dt = Date.now();
+  if (d.k === 'live') { d.w = d.sc[0] === d.sc[1] ? '' : d.sc[0] > d.sc[1] ? d.a : d.b; return; }
+  if (a == null && b == null) d.w = ''; else if (a == null) d.w = d.b; else if (b == null) d.w = d.a;
+  else d.w = a === b ? '' : (d.k === 'race' ? a < b : a > b) ? d.a : d.b;
+  if (a == null && b == null) return; h2hAdd_(d, d.w);
+}
+function h2hAdd_(d, w) { var h = rj_('h2h', {}), p = pair_(d.a, d.b), x = h[p] || (h[p] = {}), y = x[d.g] || (x[d.g] = {}); if (w) y[w] = (y[w] | 0) + 1; else y.d = (y.d | 0) + 1; wj_('h2h', h); cdel_('d:h2h'); }
+/* one live game is over: count it, then either that's the match or the next game gets its room */
+function duelGame_(d) {
+  var a = d.r[d.a], b = d.r[d.b], w = (a === 'w' && b !== 'w') || (b === 'l' && a !== 'l') ? d.a : (b === 'w' && a !== 'w') || (a === 'l' && b !== 'l') ? d.b : '';
+  d.last = w; h2hAdd_(d, w); if (w) d.sc[w === d.a ? 0 : 1]++; d.dr = w ? d.dr | 0 : (d.dr | 0) + 1;
+  if ((d.bo || 1) === 1 || d.sc[0] * 2 > d.bo || d.sc[1] * 2 > d.bo || d.dr > 3) { duelEnd_(d); return; }
+  d.gm = (d.gm | 0) + 1; d.r = {}; d.rt = 0; d.x = Date.now() + 60 * 60000; d.code = proomFor_(DUEL_LIVE[d.g], d.gm % 2 ? [d.a, d.b] : [d.b, d.a], { gm: d.pg }, 'Challenge');
+}
+/* a live match's result from one side: 'w', 'l' or 'd'. A loss is believed right away; a win waits a minute for the other side */
+function duelResult(id, res, code) {
+  var uid = member_(); if (['w', 'l', 'd'].indexOf(res) < 0) throw new Error('cove-msg');
+  return duelEdit_(function (v) {
+    var d = v[id]; if (!d || d.k !== 'live' || (d.a !== uid && d.b !== uid)) return null;
+    if (d.st !== 'on' || (code && code !== d.code)) return duelOut_(d, uid);
+    var o = d.a === uid ? d.b : d.a; d.r[uid] = res; d.rt = d.rt || Date.now();
+    if (res === 'l' && d.r[o] == null) d.r[o] = 'w';
+    if (d.r[o] != null) duelGame_(d);
+    return duelOut_(d, uid);
+  });
+}
+/* a finished run in a score game, or a time on a track, counts toward any duel that's waiting for it */
+function duelRun_(uid, g, val, track) {
+  try {
+    var v = duels_(), hit = false; for (var k in v) { var d = v[k]; if (d.st === 'on' && d.g === g && d.k !== 'live' && (d.a === uid || d.b === uid) && d.r[uid] == null && (d.k !== 'race' || d.tr === track)) hit = true; }
+    if (!hit) return;
+    duelEdit_(function (v) { for (var k in v) { var d = v[k]; if (d.st === 'on' && d.g === g && d.k !== 'live' && (d.a === uid || d.b === uid) && d.r[uid] == null && (d.k !== 'race' || d.tr === track)) { d.r[uid] = val; if (d.r[d.a] != null && d.r[d.b] != null) duelEnd_(d); } } });
+  } catch (e) {}
+}
+/* you against one other player, game by game */
+function h2hOf(who) {
+  var uid = member_(), c = cget_('d:h2h'), h = null; if (c != null) { try { h = JSON.parse(c); } catch (e) {} } if (!h) { h = rj_('h2h', {}); cput_('d:h2h', JSON.stringify(h), 120); }
+  var x = h[pair_(uid, String(who || ''))] || {}, out = {}; for (var g in x) out[g] = [x[g][uid] | 0, x[g][who] | 0, x[g].d | 0]; return out;
+}
+
+/* ================= Compete: tourneys and awards =================
+   Anyone in the top 25 of a game's board (all time) can host a tourney for it. Their place decides the best award they can give;
+   they can always pick a smaller one. Coins come from C0VE, not from the host. */
+var TIERS = [ /* Bronze, Silver, Gold, Legendary: the place needed, the fewest players, coins per player, the most coins */
+  { rk: 25, min: 2, per: 25, cap: 300 }, { rk: 10, min: 4, per: 50, cap: 1000 }, { rk: 3, min: 6, per: 100, cap: 2500 }, { rk: 1, min: 8, per: 200, cap: 5000 }];
+var COMP_SCORE = ['CV-001', 'CV-005', 'CV-006', 'CV-007', 'CV-008', 'CV-010', 'CV-012', 'CV-013', 'CV-015', 'CV-009'];
+var COMP_NOSHOW = 180000, COMP_LONG = 30 * 60000;
+function comps_() { var c = cget_('d:comps'), v = null; if (c != null) { try { v = JSON.parse(c); } catch (e) {} } if (!v) { v = rj_('comps', {}); if (!v || typeof v !== 'object' || Array.isArray(v)) v = {}; cput_('d:comps', JSON.stringify(v), 600); } return v; }
+function compEdit_(fn) {
+  return locked_(function () {
+    var v = comps_(), now = Date.now(); for (var k in v) if ((v[k].st === 'done' || v[k].st === 'off') && now - (v[k].dt || v[k].end) > 21 * 864e5) delete v[k];
+    var out = fn(v); wj_('comps', v); cput_('d:comps', JSON.stringify(v), 600); return out;
+  });
+}
+/* your place on a game's all-time board (PolyTrack: the racing points standings); 0 = not on it */
+function rankIn_(g, uid) {
+  if (g === 'CV-009') {
+    var d = raceData_(), pts = {}, bans = bans_();
+    Object.keys(d.tracks).forEach(function (t) { var r = d.tracks[t], best = Infinity; for (var u in r) if (+r[u].ms > 0 && +r[u].ms < best) best = +r[u].ms; for (var q in r) if (+r[q].ms > 0) pts[q] = (pts[q] || 0) + Math.round(best / r[q].ms * 1000); });
+    if (!pts[uid] || bans.indexOf(uid) >= 0) return 0; var n = 1; for (var z in pts) if (pts[z] > pts[uid]) n++; return n;
+  }
+  var b = bread_(g, 'all'), me = b[uid]; if (!me || !(me.v > 0)) return 0; var k = 1; for (var p in b) if ((b[p].v | 0) > (me.v | 0)) k++; return k;
+}
+function tierFor_(rk) { for (var i = TIERS.length - 1; i >= 0; i--) if (rk > 0 && rk <= TIERS[i].rk) return i; return -1; }
+/* the games you can host for right now: { 'CV-001': { rk, tier } } */
+function compHost() { var uid = member_(), out = {}, adm = isAdmin_(uid); BOARD_GAMES.concat(['CV-009']).forEach(function (g) { var rk = 0; try { rk = rankIn_(g, uid); } catch (e) {} var t = tierFor_(rk); if (adm && t < 3) { t = 3; } if (t >= 0) out[g] = { rk: rk, tier: t }; }); return out; }
+function compMake(o) {
+  var uid = member_(), now = Date.now(); o = o || {};
+  if (mutes_().indexOf(uid) >= 0 || bans_().indexOf(uid) >= 0) throw new Error('cove-muted');
+  var g = String(o.g || ''), adm = isAdmin_(uid), rk = BOARD_GAMES.indexOf(g) >= 0 || g === 'CV-009' ? rankIn_(g, uid) : 0, best = adm ? 3 : tierFor_(rk);
+  if (best < 0) throw new Error('cove-norank');
+  var tier = Math.max(0, Math.min(best, o.tier | 0)), fmt = o.fmt === 'bracket' ? 'bracket' : 'score';
+  if (fmt === 'bracket' && !DUEL_LIVE[g]) throw new Error('cove-code');
+  if (fmt === 'score' && COMP_SCORE.indexOf(g) < 0) throw new Error('cove-code');
+  var name = clean_(o.name, 28), an = clean_(o.aw && o.aw.n, 20); if (name.length < 3 || an.length < 2) throw new Error('cove-name');
+  var start = Math.max(now + 60000, Math.min(now + 7 * 864e5, +o.start || 0)), len = Math.max(15, Math.min(4320, o.len | 0 || 60)), track = g === 'CV-009' ? raceTrack_(o.track) : '';
+  var x = bread_('xp', 'all')[uid] || {};
+  return compEdit_(function (v) {
+    var live = 0, week = 0; for (var k in v) if (v[k].by === uid && v[k].st !== 'off') { if (v[k].st !== 'done') live++; if (now - v[k].at < 7 * 864e5) week++; }
+    if (!adm && live >= 1) throw new Error('cove-onelive'); if (!adm && week >= 3) throw new Error('cove-week3');
+    var id = Utilities.getUuid().slice(0, 10), cfg = {};
+    v[id] = { id: id, g: g, by: uid, tag: x.tag || uname_(uid), av: x.av | 0, rk: rk, name: name, fmt: fmt, tier: tier, pay: o.pay === false ? 0 : 1, aw: { n: an, ic: Math.max(0, Math.min(35, o.aw.ic | 0)), c: Math.max(0, Math.min(11, o.aw.c | 0)), c2: Math.max(0, Math.min(11, o.aw.c2 | 0)), p: Math.max(0, Math.min(6, o.aw.p | 0)) },
+      at: now, start: start, end: fmt === 'score' ? start + len * 60000 : 0, bo: o.bo === 3 ? 3 : 1, max: [4, 8, 16, 32].indexOf(o.max | 0) >= 0 ? o.max | 0 : 16, track: track, pg: g === 'CV-015' && fmt === 'bracket' && Object.prototype.hasOwnProperty.call(PG_MAX, o.pg) ? o.pg : '', st: 'up', p: {}, br: null, win: [] };
+    feedAdd_({ k: 'comp', uid: uid, tag: v[id].tag, g: g, v: 0, n: name, id: id });
+    return id;
+  });
+}
+function compJoin(id, on) {
+  var uid = member_(); if (bans_().indexOf(uid) >= 0) throw new Error('cove-banned');
+  var x = bread_('xp', 'all')[uid] || {};
+  return compEdit_(function (v) {
+    var c = v[id]; if (!c || c.st === 'done' || c.st === 'off') throw new Error('cove-gone');
+    if (on === false) { if (c.fmt === 'bracket' && c.st !== 'up') throw new Error('cove-started'); if (c.p[uid] && !c.p[uid].n) delete c.p[uid]; return true; }
+    if (c.fmt === 'bracket' && c.st !== 'up') throw new Error('cove-started');
+    if (c.p[uid]) return true;
+    if (Object.keys(c.p).length >= (c.fmt === 'bracket' ? c.max : 200)) throw new Error('cove-full');
+    c.p[uid] = { tag: x.tag || uname_(uid), av: x.av | 0, v: 0, n: 0, t: Date.now() };
+    return true;
+  });
+}
+function compCancel(id) {
+  var uid = member_(), adm = isAdmin_(uid);
+  return compEdit_(function (v) { var c = v[id]; if (!c) throw new Error('cove-gone'); if (!adm && (c.by !== uid || c.st !== 'up')) throw new Error('cove-notadmin'); if (c.st === 'done') return false; c.st = 'off'; c.dt = Date.now(); return true; });
+}
+/* a finished run counts in every live score tourney for that game you joined: best run, or wins added up (wins games), or fastest time */
+function compRun_(uid, g, val, track) {
+  try {
+    var now = Date.now(), v = comps_(), hit = false, ok = function (c) { return c.fmt === 'score' && c.g === g && (c.p[uid] || c.house) && now >= c.start && now <= c.end + 20000 && c.st !== 'done' && c.st !== 'off' && (g !== 'CV-009' || c.track === track); };
+    for (var k in v) if (ok(v[k])) hit = true; if (!hit) return;
+    compEdit_(function (v) { for (var k in v) { var c = v[k]; if (!ok(c)) continue; if (!c.p[uid]) { if (Object.keys(c.p).length >= 300) continue; var x = bread_('xp', 'all')[uid] || {}; c.p[uid] = { tag: x.tag || uname_(uid), av: x.av | 0, v: 0, n: 0, t: now }; } var p = c.p[uid]; p.n++; var old = p.v; p.v = WINS[g] ? p.v + 1 : g === 'CV-009' ? (p.v ? Math.min(p.v, val) : val) : Math.max(p.v, val); if (p.v !== old) p.t = now; } });
+  } catch (e) {}
+}
+/* time moves tourneys along: whoever asks next makes it happen */
+/* C0VE's own cups, so there's always one on. The Corner Cup is one game a day, midnight to 9 pm New York time; the Block Party runs
+   from Friday 3 pm to Sunday 9 pm. Nobody signs up: play the game and you're in. Returns the ones that should exist and don't */
+var CUP_GAMES = ['CV-001', 'CV-013', 'CV-006', 'CV-015', 'CV-005', 'CV-009', 'CV-010'], PARTY_GAMES = ['CV-013', 'CV-015', 'CV-009', 'CV-001', 'CV-006'];
+function cups_(v) {
+  var now = Date.now(), at = Utilities.formatDate(new Date(now), 'America/New_York', 'yyyyMMdd|H|m|u').split('|'), h = +at[1] + at[2] / 60, dow = +at[3], mid = now - h * 36e5, out = [];
+  var mk = function (id, house, g, name, start, end, tier, aw) {
+    if (v[id]) return; var track = '';
+    if (g === 'CV-009') { var ts = []; try { var d = raceData_().tracks; ts = Object.keys(d).filter(function (k) { return Object.keys(d[k]).length > 1; }).sort(); } catch (e) {} if (ts.length) track = ts[Math.floor(mid / 864e5) % ts.length]; else g = 'CV-013'; }
+    out.push({ id: id, house: house, g: g, by: '', tag: 'C0VE', av: 0, rk: 0, name: name, fmt: 'score', tier: tier, pay: 1, aw: aw, at: now, start: start, end: end, bo: 1, max: 300, track: track, st: 'up', p: {}, br: null, win: [] });
+  };
+  var day = Math.floor((now - 5 * 36e5) / 864e5), cup = function (n, start) { var g = CUP_GAMES[n % CUP_GAMES.length]; mk('d' + n, 'd', g, 'Corner Cup', start, start + 21 * 36e5, 0, { n: 'Corner Cup', ic: 14, c: 1, c2: 11, p: 2 }); };
+  /* the day changes at midnight there; after 9 pm the next one goes up on the wall */
+  var n = Math.floor(Date.UTC(+at[0].slice(0, 4), +at[0].slice(4, 6) - 1, +at[0].slice(6)) / 864e5); if (h < 20.9) cup(n, mid); else cup(n + 1, mid + 864e5);
+  if ((dow === 5 && h >= 12) || dow === 6 || (dow === 7 && h < 20)) { var fri = mid - (dow - 5) * 864e5 + 15 * 36e5, w = Math.floor((n - dow) / 7); mk('w' + w, 'w', PARTY_GAMES[w % PARTY_GAMES.length], 'Block Party', fri, fri + 54 * 36e5, 2, { n: 'Block Party', ic: 15, c: 7, c2: 2, p: 3 }); }
+  return out;
+}
+/* who has the most to show for it, and the last winners for the wall */
+function compHall() {
+  member_(); var c = cget_('d:hall'); if (c != null) { try { return JSON.parse(c); } catch (e) {} }
+  var a = awards_(), xb = bread_('xp', 'all'), W = [1, 3, 6, 10], top = [], bans = bans_(), v = comps_(), wall = [];
+  for (var u in a) { if (!a[u].length || bans.indexOf(u) >= 0) continue; var n = [0, 0, 0, 0], p = 0; a[u].forEach(function (x) { n[x.t] += x.x || 1; p += W[x.t] * (x.x || 1); }); var x = xb[u] || {}; top.push({ uid: u, tag: x.tag || uname_(u) || '?', av: x.av | 0, x: x.x || '', p: p, n: n, aw: awTop_(u) }); }
+  for (var k in v) { var t = v[k]; if (t.st !== 'done' || !t.aww || bans.indexOf(t.aww) >= 0) continue; wall.push({ id: t.id, n: t.name, g: t.g, t: t.got, uid: t.aww, tag: (xb[t.aww] || {}).tag || (t.p[t.aww] || {}).tag || '?', av: (xb[t.aww] || {}).av | 0, at: t.dt }); }
+  var out = { top: top.sort(function (p, q) { return q.p - p.p; }).slice(0, 30), wall: wall.sort(function (p, q) { return q.at - p.at; }).slice(0, 14) };
+  cput_('d:hall', JSON.stringify(out), 120); return out;
+}
+function compDue_(c, now) {
+  if (c.st === 'done' || c.st === 'off') return false;
+  if (c.st === 'up') return now >= c.start;
+  if (c.fmt === 'score') return now >= c.end + 20000;
+  return now - (c.tk || 0) > 8000;
+}
+function compTick_() {
+  var v = comps_(), now = Date.now(), due = false, cup = cups_(v); for (var k in v) if (compDue_(v[k], now)) due = true; if (!due && !cup.length) return v;
+  try {
+    return locked_(function () {
+      var v = comps_(), ch = false; cups_(v).forEach(function (c) { v[c.id] = c; ch = true; });
+      for (var k in v) { var c = v[k]; if (!compDue_(c, now)) continue; var was = JSON.stringify(c);
+        if (c.fmt === 'score') { if (c.st === 'up') c.st = 'live'; if (now >= c.end + 20000) compEnd_(c); }
+        else if (c.st === 'up') compDraw_(c, now); else compMatches_(c, now);
+        c.tk = now; if (JSON.stringify(Object.assign({}, c, { tk: 0 })) !== JSON.stringify(Object.assign(JSON.parse(was), { tk: 0 }))) ch = true; }
+      if (ch) wj_('comps', v); cput_('d:comps', JSON.stringify(v), 600); return v;
+    });
+  } catch (e) { return v; }
+}
+/* the bracket: everyone who signed up and is on C0VE when it starts, seeded by their place on the game's board */
+function compDraw_(c, now) {
+  var on = online_(Object.keys(c.p)), b = c.g === 'CV-009' ? {} : bread_(c.g, 'all'), who = Object.keys(c.p).filter(function (u) { return on[u]; });
+  Object.keys(c.p).forEach(function (u) { if (!on[u]) c.p[u].out = 1; });
+  if (who.length < 2) { c.st = 'off'; c.dt = now; c.why = 'few'; return; }
+  who.sort(function (x, y) { return (b[y] ? b[y].v | 0 : 0) - (b[x] ? b[x].v | 0 : 0); });
+  var size = 2; while (size < who.length) size *= 2;
+  var seeds = [1, 2]; while (seeds.length < size) { var n = seeds.length * 2 + 1, s2 = []; seeds.forEach(function (s) { s2.push(s, n - s); }); seeds = s2; }
+  var r1 = []; for (var i = 0; i < size; i += 2) { var A = who[seeds[i] - 1] || '', B = who[seeds[i + 1] - 1] || ''; r1.push({ a: A, b: B, s: [0, 0], w: !B ? A : !A ? B : '', r: {}, bye: !A || !B ? 1 : 0 }); }
+  c.br = [r1]; for (var z = size / 4; z >= 1; z /= 2) { var row = []; for (var q = 0; q < z; q++) row.push({ a: '', b: '', s: [0, 0], w: '', r: {} }); c.br.push(row); }
+  who.forEach(function (u, i) { c.p[u].sd = i + 1; }); c.st = 'live'; compMatches_(c, now);
+}
+function compMatches_(c, now) {
+  for (var i = 0; i < c.br.length; i++) for (var j = 0; j < c.br[i].length; j++) {
+    var m = c.br[i][j];
+    if (i) { var x = c.br[i - 1][j * 2], y = c.br[i - 1][j * 2 + 1]; if ((x.w || x.dead) && (y.w || y.dead)) { m.a = x.w || ''; m.b = y.w || ''; if (!m.a && !m.b) m.dead = 1; else if (!m.a || !m.b) { m.w = m.a || m.b; m.bye = 1; } } }
+    if (m.w || m.dead || !m.a || !m.b) continue;
+    if (!m.code) { m.code = proomFor_(DUEL_LIVE[c.g], [m.a, m.b], { gm: c.pg }, 'Tourney match'); m.t = now; m.r = {}; continue; }
+    var rm = pget_('pm:' + m.code), here = rm && rm.here || {};
+    if (m.r[m.a] && m.r[m.b]) compSettle_(m, now);
+    else if ((m.r[m.a] || m.r[m.b]) && now - (m.rt || now) > 60000) compSettle_(m, now);
+    else if (!m.r[m.a] && !m.r[m.b] && now - m.t > COMP_NOSHOW && !(here[m.a] && here[m.b])) { if (here[m.a]) m.w = m.a; else if (here[m.b]) m.w = m.b; else m.dead = 1; m.ff = 1; }
+    else if (now - m.t > COMP_LONG) { m.w = (c.p[m.a].sd || 99) < (c.p[m.b].sd || 99) ? m.a : m.b; m.ff = 1; }
+    if (!m.w && !m.dead && !m.code && !m.nx) { m.code = proomFor_(DUEL_LIVE[c.g], (m.g | 0) % 2 ? [m.b, m.a] : [m.a, m.b], { gm: c.pg }, 'Tourney match'); m.t = now; }
+    if (m.s[0] * 2 > c.bo) m.w = m.a; else if (m.s[1] * 2 > c.bo) m.w = m.b;
+  }
+  /* rounds after this one may have opened up */
+  var f = c.br[c.br.length - 1][0]; if (f.w || f.dead) { compEnd_(c); return; }
+  if (!c.again) { c.again = 1; compMatches_(c, now); delete c.again; }
+}
+/* both sides agree: count it. A draw or two people claiming the win: play it again (twice), then the higher seed goes through */
+function compSettle_(m, now) {
+  var a = m.r[m.a], b = m.r[m.b], w = a === 'w' && b !== 'w' ? 0 : b === 'w' && a !== 'w' ? 1 : a === 'l' && b !== 'l' ? 1 : b === 'l' && a !== 'l' ? 0 : -1;
+  if (w >= 0) m.s[w]++; else { m.rp = (m.rp | 0) + 1; if (m.rp >= 3) m.s[0]++; }
+  m.g = (m.g | 0) + 1; m.code = ''; m.r = {}; m.rt = 0; m.t = now;
+}
+function compResult(id, code, res) {
+  var uid = member_(), now = Date.now(); if (['w', 'l', 'd'].indexOf(res) < 0) throw new Error('cove-msg');
+  return compEdit_(function (v) {
+    var c = v[id]; if (!c || c.st !== 'live' || !c.br) return false;
+    for (var i = 0; i < c.br.length; i++) for (var j = 0; j < c.br[i].length; j++) { var m = c.br[i][j]; if (m.code !== code || m.w || (m.a !== uid && m.b !== uid)) continue;
+      m.r[uid] = res; m.rt = m.rt || now; var o = m.a === uid ? m.b : m.a; if (res === 'l' && !m.r[o]) m.r[o] = 'w'; compMatches_(c, now); return true; }
+    return false;
+  });
+}
+/* results: places, the award (a smaller one when too few people played), and coins for the top 3 */
+function compEnd_(c) {
+  c.st = 'done'; c.dt = Date.now(); var ps = [];
+  if (c.fmt === 'score') ps = Object.keys(c.p).filter(function (u) { return c.p[u].n > 0 && c.p[u].v > 0; }).sort(function (a, b) { var x = c.p[a], y = c.p[b]; return (c.g === 'CV-009' ? x.v - y.v : y.v - x.v) || x.t - y.t; });
+  else { var seen = {}, add = function (u) { if (u && !seen[u]) { seen[u] = 1; ps.push(u); } }; add(c.br[c.br.length - 1][0].w);
+    for (var i = c.br.length - 1; i >= 0; i--) c.br[i].map(function (m) { return !m.bye && m.w ? (m.w === m.a ? m.b : m.a) : ''; }).sort(function (a, b) { return (c.p[a] && c.p[a].sd || 99) - (c.p[b] && c.p[b].sd || 99); }).forEach(add); }
+  c.win = ps.slice(0, 200); var n = ps.length, tier = c.tier; while (tier >= 0 && n < TIERS[tier].min) tier--;
+  c.got = tier; if (tier < 0) return;
+  /* the host can play, but the award and the coins go to the best players who aren't the host */
+  var ok = ps.filter(function (u) { return u !== c.by; }); if (!ok.length) return;
+  c.aww = ok[0];
+  var aw = rj_('awards', {}), l = arr_(aw, ok[0]), pins = l.filter(function (x) { return x.pin; }).length;
+  /* C0VE's own cups come round again: winning the same one again adds to the one you have */
+  var same = c.house ? l.filter(function (x) { return x.hs === c.house && x.t === tier; })[0] : null;
+  if (same) { same.x = (same.x || 1) + 1; same.at = Date.now(); same.g = c.g; }
+  else l.push({ id: c.id, n: c.aw.n, ic: c.aw.ic, c: c.aw.c, c2: c.aw.c2 | 0, p: c.aw.p | 0, t: tier, g: c.g, cn: c.name, by: c.tag, of: n, at: Date.now(), pin: pins < 3 ? 1 : 0, hs: c.house || undefined, x: 1 }); aw[ok[0]] = l.slice(-60); wj_('awards', aw); cdel_('d:awards');
+  c.coins = {}; if (c.pay) {
+    var pot = Math.min(TIERS[tier].cap, TIERS[tier].per * n), xb = bread_('xp', 'all'), wk = rj_('comppay-' + wkNo_(), {}), split = ok.length >= 3 ? [.5, .3, .2] : ok.length === 2 ? [.7, .3] : [1];
+    split.forEach(function (s, i) { var u = ok[i]; if (!u || lvOf_(xb[u] ? xb[u].v | 0 : 0) < 5 || (wk[u] | 0) >= 3) return; var amt = Math.round(pot * s / 5) * 5; wk[u] = (wk[u] | 0) + 1; c.coins[u] = amt;
+      var box = rj_('m-' + u, []); if (!Array.isArray(box)) box = []; box.push({ id: Utilities.getUuid().slice(0, 12), t: Date.now(), from: '', tag: 'C0VE', k: 'coins', d: { n: amt, why: '#' + (i + 1) + ' in ' + c.name } }); wj_('m-' + u, box.slice(-50)); });
+    wj_('comppay-' + wkNo_(), wk);
+  }
+  feedAdd_({ k: 'comp', uid: ok[0], tag: c.p[ok[0]].tag, g: c.g, v: 1, n: c.name, id: c.id, aw: c.aw.n });
+}
+function compOut_(c, uid, full) {
+  var ps = Object.keys(c.p), o = { id: c.id, g: c.g, by: c.by, tag: c.tag, av: c.av, rk: c.rk, name: c.name, fmt: c.fmt, tier: c.tier, pay: c.pay, aw: c.aw, at: c.at, start: c.start, end: c.end, bo: c.bo, max: c.max, pg: c.pg || '', track: c.track, st: c.st, house: c.house || '', n: ps.length, me: c.p[uid] ? 1 : 0, why: c.why || '', got: c.got, aww: c.aww || '', awt: c.aww && c.p[c.aww] ? c.p[c.aww].tag : '' };
+  /* the top three and where you are, for the big posters */
+  if (c.fmt === 'score' && c.st !== 'up') { var rk = ps.filter(function (u) { return c.p[u].n > 0; }).sort(function (a, b) { var x = c.p[a], y = c.p[b]; return (c.g === 'CV-009' ? x.v - y.v : y.v - x.v) || x.t - y.t; }); o.top = rk.slice(0, 3).map(function (u) { return [u, c.p[u].tag, c.p[u].av, c.p[u].v]; }); o.mr = rk.indexOf(uid) + 1; o.mv = c.p[uid] ? c.p[uid].v : 0; }
+  if (!full) return o;
+  o.p = {}; ps.forEach(function (u) { var p = c.p[u]; o.p[u] = [p.tag, p.av, p.v, p.n, p.out ? 1 : 0, p.t]; });
+  o.br = c.br ? c.br.map(function (r) { return r.map(function (m) { return { a: m.a, b: m.b, s: m.s, w: m.w, bye: m.bye, ff: m.ff, dead: m.dead, on: m.code && !m.w ? 1 : 0, wc: m.code && !m.w ? m.code : '', code: m.code && !m.w && (m.a === uid || m.b === uid) ? m.code : '' }; }); }) : null;
+  o.win = c.win; o.coins = c.coins || {}; return o;
+}
+function compList() { var uid = member_(), v = compTick_(), out = []; for (var k in v) out.push(compOut_(v[k], uid)); return out.filter(function (c) { return (c.st !== 'off' || c.by === uid) && !(c.house && c.st === 'done' && !c.n); }).sort(function (a, b) { return b.start - a.start; }).slice(0, 80); }
+function compGet(id) { var uid = member_(), v = compTick_(); if (!v[id]) throw new Error('cove-gone'); return compOut_(v[id], uid, true); }
+/* what you need to know wherever you are on C0VE: a match that's ready, or a tourney you're in that starts soon or is live */
+function compMine_(uid) {
+  var v = compTick_(), now = Date.now(), out = [];
+  for (var k in v) { var c = v[k]; if (!c.p[uid] || c.st === 'off' || (c.st === 'done' && now - c.dt > 3600000)) continue;
+    var o = { id: c.id, g: c.g, name: c.name, fmt: c.fmt, st: c.st, start: c.start, end: c.end, track: c.track, house: c.house || '', bo: c.bo || 1 };
+    if (c.st === 'done') { o.pl = c.win.indexOf(uid) + 1; o.aw = c.aww === uid ? 1 : 0; o.coins = c.coins && c.coins[uid] || 0; }
+    if (c.br && c.st === 'live') { o.alive = 0; for (var i = 0; i < c.br.length; i++) c.br[i].forEach(function (m) { if (m.w || m.dead || (m.a !== uid && m.b !== uid)) return; o.alive = 1; if (m.code) { var q = m.a === uid ? m.b : m.a; o.code = m.code; o.opp = c.p[q] ? c.p[q].tag : '?'; o.ou = q; o.oav = c.p[q] ? c.p[q].av | 0 : 0; o.rd = c.br.length - i; o.left = Math.max(0, COMP_NOSHOW - (now - m.t)); o.sent = m.r[uid] ? 1 : 0; o.s = m.a === uid ? m.s : [m.s[1], m.s[0]]; } });
+      if (!o.alive) { c.br.some(function (r) { return r.some(function (m) { if (!m.w && !m.dead && !m.code && false) return true; }); }); var next = c.br.some(function (r, i) { return r.some(function (m, j) { return m.w === uid && i < c.br.length - 1 && !c.br[i + 1][j >> 1].w && !c.br[i + 1][j >> 1].dead; }); }); o.alive = next ? 1 : 0; } }
+    out.push(o); }
+  return out.slice(0, 6);
+}
+function awards_() { var c = cget_('d:awards'), v = null; if (c != null) { try { v = JSON.parse(c); } catch (e) {} } if (!v) { v = rj_('awards', {}); cput_('d:awards', JSON.stringify(v), 300); } return v; }
+function awardsOf(who) { return (awards_()[String(who || member_())] || []).slice().reverse(); }
+/* the first pinned award, small, for rows and lists: "icon.colour.tier.colour2.pattern" */
+function awTop_(uid) { var a = REQ.aw || (REQ.aw = awards_()), l = (a[uid] || []).filter(function (x) { return x.pin; })[0]; return l ? l.ic + '.' + l.c + '.' + l.t + '.' + (l.c2 | 0) + '.' + (l.p | 0) : ''; }
+/* o: { pin: [ids] } picks up to 3 for your card; admins can take one away with { uid, drop: id } */
+function awardSet(o) {
+  var uid = member_(); o = o || {}; var who = o.drop && o.uid && isAdmin_(uid) ? String(o.uid) : uid;
+  return locked_(function () { var a = rj_('awards', {}), l = arr_(a, who); if (o.drop && isAdmin_(uid)) l = l.filter(function (x) { return x.id !== o.drop; }); if (Array.isArray(o.pin)) { var p = o.pin.slice(0, 3); l.forEach(function (x) { x.pin = p.indexOf(x.id) >= 0 ? 1 : 0; }); } a[who] = l; wj_('awards', a); cdel_('d:awards'); return l.slice().reverse(); });
+}
+
+/* ================= C0VE City: everyone walking around the square =================
+   Up to 20 people a lobby. Each player's page posts where it has walked since last time (a few points with times) and gets everyone
+   else's, so other cubes replay the same steps about two seconds later. It all lives in the cache: cyl:<lobby> is who's in it (changed
+   only when someone comes in), cyp:<id> one player's last post, cys:<id> their name and look. Chalk tags on the ground are kept in the
+   Drive file 'citytags': one per player, and a new one covers whatever is under it. */
+var CITY_MAX = 20, CITY_LOBS = 10, CITY_GONE = 30000;
+function cityLob_(n) { var v = pget_('cyl:' + n); return v && typeof v === 'object' ? v : {}; }
+function cityHere_(l) { var ks = Object.keys(l); if (!ks.length) return []; var got = pc_().getAll(ks.map(function (u) { return 'cyp:' + u; })), now = Date.now(); return ks.filter(function (u) { try { var p = JSON.parse(got['cyp:' + u] || 'null'); return p && now - p.t < CITY_GONE; } catch (e) { return false; } }); }
+/* o: { l lobby (0 = pick one), j 1 when coming in, k 1 when the look changed, s the page's clock, p [[time, x, z, run]], e [emote, number, who], w game being played, say, tv }  */
+function cityNet(o) {
+  var uid = member_(), c = pc_(), now = Date.now(), out = {}; o = o && typeof o === 'object' ? o : {}; if (bans_().indexOf(uid) >= 0) throw new Error('cove-banned');
+  if (o.bye) { c.remove('cyp:' + uid); return { bye: 1 }; }
+  var lob = Math.max(0, Math.min(CITY_LOBS, o.l | 0));
+  if (o.j || !lob) {
+    locked_(function () {
+      var best = 0, bn = -1, here = {};
+      for (var n = 1; n <= CITY_LOBS; n++) { if (lob && n !== lob) continue; var l = cityHere_(cityLob_(n)).filter(function (u) { return u !== uid; }); here[n] = l; if (l.length < CITY_MAX && l.length > bn) { best = n; bn = l.length; } if (!lob && !l.length) break; }
+      if (!best) throw new Error('cove-full'); lob = best; var v = {}; here[best].concat([uid]).forEach(function (u) { v[u] = 1; }); pput_('cyl:' + lob, v);
+    }); o.k = 1;
+  }
+  var got = c.getAll(['cyl:' + lob, 'cys:' + uid, 'cyp:' + uid]), was = null, st = null; try { was = JSON.parse(got['cyp:' + uid] || 'null'); st = JSON.parse(got['cys:' + uid] || 'null'); } catch (e) {}
+  if (!st || o.k) { var x = bread_('xp', 'all')[uid] || {}; st = { u: uid, g: x.tag || uname_(uid), av: x.av | 0, x: x.x || '', lv: lvOf_(x.v | 0) }; if (isAdmin_(uid)) st.adm = 1; var aw = awTop_(uid); if (aw) st.aw = aw; c.put('cys:' + uid, JSON.stringify(st), 21600); }
+  var f = function (v, a, b) { v = Math.round(+v * 100) / 100; return v >= a && v <= b ? v : a; }, me = { t: now, i: st, s: Math.max(0, Math.round(+o.s || 0)), p: (Array.isArray(o.p) ? o.p : []).slice(-40).map(function (q) { return Array.isArray(q) ? [Math.round(+q[0] || 0), f(q[1], 0, 400), f(q[2], 0, 400), q[3] ? 1 : 0] : null; }).filter(Boolean), c: was && was.c || [] };
+  if (Array.isArray(o.e)) me.e = [String(o.e[0]).replace(/[^a-z]/g, '').slice(0, 8), o.e[1] | 0, /^[A-Za-z0-9_-]{20}$/.test(String(o.e[2] || '')) ? o.e[2] : ''];
+  if (/^CV-\d{3}$/.test(String(o.w || ''))) me.w = o.w;
+  if (o.say) {
+    try {
+      chatMay_(uid); if (now - (+c.get('cr:' + uid) || 0) < 1200) throw new Error('cove-toofast'); c.put('cr:' + uid, String(now), 60);
+      var fl = chatFilter_(String(o.say).slice(0, 120)); if (!fl.ok) throw new Error(fl.strike ? 'cove-word:' + chatStrike_(uid, st.g, o.say) : 'cove-chat-' + fl.why);
+      me.c = me.c.concat([[now, fl.s]]).slice(-3); out.said = fl.s;
+    } catch (e) { out.err = String(e.message || e); }
+  }
+  c.put('cyp:' + uid, JSON.stringify(me), 60);
+  var l = {}; try { l = JSON.parse(got['cyl:' + lob] || '{}'); } catch (e) {} if (o.j || !got['cyl:' + lob]) l = cityLob_(lob);
+  if (!l[uid]) return { l: lob, re: 1, p: [] };   /* the list was lost or someone else's join raced ours: come in again */
+  var ks = Object.keys(l).filter(function (u) { return u !== uid; }), g2 = ks.length ? c.getAll(ks.map(function (u) { return 'cyp:' + u; })) : {}; out.l = lob; out.p = [];
+  ks.forEach(function (u) { try { var p = JSON.parse(g2['cyp:' + u] || 'null'); if (p && now - p.t < CITY_GONE) { p.a = now - p.t; delete p.t; p.c = p.c.filter(function (m) { return now - m[0] < 20000; }); out.p.push(p); } } catch (e) {} });
+  var tg = cityTags_(); if ((o.tv | 0) !== (tg.v | 0)) out.tags = tg;
+  if (o.lobs) { out.lobs = []; for (var n = 1; n <= CITY_LOBS; n++) { var h = cityHere_(cityLob_(n)).length; if (h || n === lob) out.lobs.push([n, h]); } }
+  return out;
+}
+function cityTags_() { var c = cget_('d:citytags'), v = null; if (c != null) { try { v = JSON.parse(c); } catch (e) {} } if (!v) { v = rj_('citytags', null); if (!v || !Array.isArray(v.t)) v = { v: 1, t: [] }; cput_('d:citytags', JSON.stringify(v), 1800); } return v; }
+/* your name in chalk on the ground, one at a time; it covers any it lands on */
+function cityTag(o) {
+  var uid = member_(), c = pc_(); o = o || {}; chatMay_(uid); if (c.get('cyt:' + uid)) throw new Error('cove-toofast'); var x = +o.x, z = +o.z; if (!(x >= 0 && x <= 400 && z >= 0 && z <= 400)) throw new Error('cove-msg');
+  c.put('cyt:' + uid, '1', 20); var xp = bread_('xp', 'all')[uid] || {};
+  return locked_(function () { var v = cityTags_(), now = Date.now(), over = 0; v.t = v.t.filter(function (q) { if (q.u === uid || now - q.t > 3 * 864e5) return false; if (Math.abs(q.x - x) < 1.5 && Math.abs(q.z - z) < 0.8) { over++; return false; } return true; }).slice(-59); v.t.push({ u: uid, g: xp.tag || uname_(uid), av: xp.av | 0, x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100, a: Math.max(-0.5, Math.min(0.5, +o.a || 0)), k: Math.max(0, Math.min(3, o.k | 0)), t: now }); v.v = (v.v | 0) + 1; wj_('citytags', v); cput_('d:citytags', JSON.stringify(v), 1800); return { tags: v, over: over }; });
+}
+/* report something said in the city: the script keeps the player's own words, not the reporter's */
+function cityReport(who) {
+  var uid = member_(); who = String(who || ''); var p = pget_('cyp:' + who), m = p && p.c.slice(-1)[0]; if (!m || who === uid) return false;
+  return locked_(function () { repAdd_({ k: 'city', i: m[0], mt: m[0], u: who, tag: p.i.g, s: p.c.map(function (x) { return x[1]; }).join(' / '), by: uname_(uid), n: 1 }); return true; });
+}
+
 var API = {
   boot: boot, signUp: signUp, signIn: signIn, loadProfile: loadProfile, saveProfile: saveProfile, logins: logins,
   loadSave: loadSave, saveSave: saveSave, loadNews: loadNews, saveNews: saveNews, isAdmin: isAdmin, adminList: adminList, adminSet: adminSet,
@@ -1522,6 +2216,10 @@ var API = {
   social: social, ping: ping, onlineNow: onlineNow, onlineList: onlineList, friendAdd: friendAdd,
   msgSend: msgSend, msgList: msgList, msgAck: msgAck, feed: feed, gameStats: gameStats, gameLike: gameLike, gamePlayed: gamePlayed,
   adminFind: adminFind, adminMute: adminMute, adminUnban: adminUnban, adminFloor: adminFloor, friendAccept: friendAccept, friendDrop: friendDrop,
+  cityNet: cityNet, cityTag: cityTag, cityReport: cityReport, chatReact: chatReact, duelTake: duelTake, compHall: compHall,
+  chatSync: chatSync, chatSend: chatSend, chatReport: chatReport, chatReports: chatReports, chatMod: chatMod, socSet: socSet,
+  duelSend: duelSend, duelAnswer: duelAnswer, duelResult: duelResult, h2hOf: h2hOf,
+  compHost: compHost, compMake: compMake, compJoin: compJoin, compCancel: compCancel, compResult: compResult, compList: compList, compGet: compGet, awardsOf: awardsOf, awardSet: awardSet,
   podList: podList, podCreate: podCreate, podJoin: podJoin, podLeave: podLeave, podSet: podSet
 };
 function batch(list, tok) {

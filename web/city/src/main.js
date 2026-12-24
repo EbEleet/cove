@@ -29,6 +29,19 @@
     coins: (n) => { try { if (HUB && HUB.coins) HUB.coins(n); } catch (e) {} },
     signin: () => { try { if (HUB && HUB.signin) return HUB.signin(); } catch (e) {} C.ui.toast('In C0VE this opens the sign-in popup.'); },
     classic: (why) => { try { if (HUB && HUB.classic) return HUB.classic(why); } catch (e) {} C.ui.toast('In C0VE this switches back to the Classic view.'); },
+    /* other players (net.js). With no hub there's nobody to talk to */
+    net: (o) => { try { if (HUB && HUB.net) return HUB.net(o); } catch (e) {} return Promise.reject(new Error('cove-api')); },
+    tag: (o) => { try { if (HUB && HUB.tagGround) return HUB.tagGround(o); } catch (e) {} return Promise.reject(new Error('cove-api')); },
+    report: (u) => { try { if (HUB && HUB.report) return HUB.report(u); } catch (e) {} return Promise.reject(new Error('cove-api')); },
+    look: (av) => { try { if (HUB && HUB.look) return HUB.look(av); } catch (e) {} return { icon: (av | 0) & 63, c1: '#f0ead4', c2: '#e2832f' }; },
+    card: (u) => { try { if (HUB && HUB.card) return HUB.card(u); } catch (e) {} },
+    invite: (l) => { try { if (HUB && HUB.invite) return HUB.invite(l); } catch (e) {} C.ui.toast('In C0VE this sends friends an invite.'); },
+    blocked: () => { try { if (HUB && HUB.blocked) return HUB.blocked(); } catch (e) {} return []; },
+    uid: () => { try { if (HUB && HUB.uid) return HUB.uid(); } catch (e) {} return ''; },
+    why: (m) => { try { if (HUB && HUB.why) return HUB.why(m); } catch (e) {} return ''; },
+    challenge: (code) => { try { if (HUB && HUB.challenge) return HUB.challenge(code); } catch (e) {} C.ui.toast('In C0VE this sends a friend a challenge.'); },
+    lobby: () => { try { if (HUB && HUB.lobby) return HUB.lobby(); } catch (e) {} return 0; },
+    where: () => { try { if (HUB && HUB.where) return HUB.where(); } catch (e) {} return { city: true, game: '' }; },
     playing: () => { try { return !!(HUB && HUB.playing && HUB.playing()); } catch (e) { return false; } }
   };
   C.settings = Object.assign({ q: 'auto', auto: true, feed: true, tod: 'evening', sound: true }, local.settings || {});
@@ -225,7 +238,7 @@
     C.toNdc(cx, cy, ndc);
     ray.setFromCamera(ndc, cam);
     if (deep) {
-      const npc = C.actors.pickNpc(ray); if (npc) return { npc };
+      const pl = C.net && C.net.pick(ray); if (pl) return { pl }; const npc = C.actors.pickNpc(ray); if (npc) return { npc };
       const hit = ray.intersectObjects(pickMeshes(), false)[0];
       if (hit) { const p = hit.point.clone().addScaledVector(hit.face.normal, -0.05); return { x: Math.floor(p.x), z: Math.floor(p.z) }; }
     }
@@ -255,6 +268,7 @@
     C.toNdc(d.nx, d.ny, ndc); ray.setFromCamera(ndc, cam); const pl = C.actors.pickPlank(ray); if (pl) { C.ui.goTo(pl); return; }
     const bo = C.actors.pickBooth(ray); if (bo) { if (C.walkTo(bo.mat.x, bo.mat.z)) me.clickArrive = true; return; }
     const t = tileAt(d.nx, d.ny, true);
+    if (t.pl) { C.B.card(t.pl.u); return; }
     if (t.npc) { const n = t.npc; C.walkTo(Math.round(n.x), Math.round(n.z) + 1, () => C.actors.talk(n)); C.ui.tourEvent('walk'); return; }
     if (!C.isOpen(t.x, t.z)) closed();
     if (C.walkTo(t.x, t.z)) C.ui.tourEvent('walk');
@@ -374,7 +388,7 @@
       else { const want = pxGoal * push, w2 = Math.abs(push - 1) < 0.004 ? pxGoal : want; if (Math.abs(px - w2) > 0.02) { px += (w2 - px) * Math.min(1, dt * 7); if (Math.abs(px - w2) < 0.06) px = w2; applyView(); } }
     }
     placeCam();
-    C.actors.update(dt, t, me);
+    C.actors.update(dt, t, me); if (C.net) C.net.frame(dt);
     /* the cutaway follows the player on screen */
     sp3.set(me.x + 0.5, me.y + 0.5, me.z + 0.5).project(cam);
     const vz = tmp.set(me.x + 0.5, me.y + 0.6, me.z + 0.5).applyMatrix4(cam.matrixWorldInverse).z;
@@ -404,7 +418,9 @@
   setShadows(); resize();
   C.teleport(C.SPAWN.x, C.SPAWN.z);
   camT.z -= 6;
-  me.settled = true; arrive(me.x, me.z);
+  /* people come in at slightly different spots, so a full lobby isn't a pile */
+  { const w = nearestWalk(C.SPAWN.x + Math.round(Math.random() * 6 - 3), C.SPAWN.z + Math.round(Math.random() * 3)); if (w && C.isOpen(w.x, w.z) && world.trig[I(w.x, w.z)] < 0) { me.x = w.x; me.z = w.z; } }
+  me.settled = true; arrive(me.x, me.z); if (C.net) C.net.init();
   requestAnimationFrame(frame);
   document.body.classList.add('ready');
   window.cityPause = C.pause;

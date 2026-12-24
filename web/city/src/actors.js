@@ -7,7 +7,7 @@
   let scene, M, world;
   const npcs = [], cars = [], trains = [], boats = [], tick = [];
   const FONT = '"Saira Stencil One", "Black Ops One", Impact, "Arial Narrow", sans-serif', MARK = '"Sedgwick Ave Display", "Permanent Marker", "Saira Stencil One", Impact, sans-serif';
-  A.FONT = FONT; const live = [];   /* canvases drawn again once the site's fonts arrive */
+  A.FONT = FONT; A.MARK = MARK; const live = [];   /* canvases drawn again once the site's fonts arrive */
   const GLOSS = C.st(30), DARK = col('#25232e'), WHITE = col('#ffffff');
   const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
   /* a mesh from a little builder function, in the toon material */
@@ -53,7 +53,7 @@
         root.position.set(s.x + 0.5, s.y, s.z + 0.5);
         /* it always shows you its face, turning a little towards where it's going */
         const dx = Math.sin(s.dir || 0), dz = Math.cos(s.dir || 0), want = s.moving || s.hold ? dx * 0.62 : 0; yaw += (want - yaw) * Math.min(1, dt * 10);
-        let y = 0, sy = 1, rz = 0, rx = 0;
+        let y = 0, sy = 1, rz = 0, rx = 0; if (s.emote !== 'dap') body.position.x = body.position.z = 0;
         const spd = s.speed || (run ? 7 : 4), tumble = s.moving && run && Math.abs(dx) > 0.35;
         if (s.moving) {
           /* one hop covers about a tile and a half, whatever the speed */
@@ -71,7 +71,8 @@
           const e = s.emote, t = s.et;
           if (e === 'wave') rz = Math.sin(t * 11) * 0.24; else if (e === 'dance') { yaw = Math.sin(t * 6) * 0.9; y = Math.abs(Math.sin(t * 6)) * 0.22; rz = Math.sin(t * 6) * 0.2; sy = 1 + Math.cos(t * 12) * 0.08; }
           else if (e === 'jump' || e === 'cheer') { const u = (t % 0.85) / 0.62; if (u < 1) { y = Math.sin(u * Math.PI) * 1.05; rz = -u * Math.PI * (e === 'jump' ? 2 : 0); sy = 1.05; } else sy = 0.88; }
-          else if (e === 'laugh') { sy = 1 + Math.sin(t * 24) * 0.06; rx = -0.12; } else if (e === 'think') rz = 0.16; else if (e === 'heart') { sy = 1 + Math.pow(Math.abs(Math.sin(t * 5)), 6) * 0.14; }
+          else if (e === 'laugh') { sy = 1 + Math.sin(t * 24) * 0.06; rx = -0.12; } else if (e === 'think') rz = 0.16; else if (e === 'dap') { /* a step in, contact, a step back */ const q = Math.min(1, t / 0.7), h = Math.sin(q * Math.PI); body.position.x = dx * 0.42 * h; body.position.z = dz * 0.42 * h; y = h * 0.16; sy = 1 - (t > 0.24 && t < 0.4 ? 0.14 : 0); }
+          else if (e === 'heart') { sy = 1 + Math.pow(Math.abs(Math.sin(t * 5)), 6) * 0.14; }
         } else if (s.pose === 'talk') { y = Math.abs(Math.sin(performance.now() / 1000 * 7)) * 0.07; sy = 1 + Math.sin(performance.now() / 1000 * 14) * 0.03; }
         const wide = 1 + (1 - sy) * 0.55; body.position.y = y; body.rotation.set(rx - 0.13, yaw, 0); cube.scale.set(S * wide, S * sy, S * wide);
         cube.position.set(0, 0, 0); cube.rotation.z = rz; if (rz) { const c = Math.cos(rz), q = Math.sin(rz), hh = S * sy / 2; cube.position.set(q * hh, hh - c * hh, 0); }
@@ -276,6 +277,8 @@
       g.add(mk((q) => { q.bevel(-PW / 2 - 0.1, -PH / 2 - 0.1, -0.09, PW / 2 + 0.1, PH / 2 + 0.1, -0.01, 0.025, col(isG ? '#c9682a' : '#8a6a42'), C.st(22), null, null, F.ALL); for (const s of [-1, 1]) q.limb([s * 0.8, -PH / 2 - 1.2, -0.12], [s * 0.8, PH / 2, -0.1], 0.045, 0.045, col('#4d4a42')); q.limb([0, PH / 2 + 0.08, -0.06], [0, PH / 2 + 0.3, 0.32], 0.025, 0.025, DARK); q.cyl(0, PH / 2 + 0.2, 0.36, 0.17, PH / 2 + 0.32, 0.05, 12, DARK); }));
       const pm = new T.Mesh(new T.PlaneGeometry(PW, PH), new T.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false })); C.keepAlpha(pm.material); pm.position.z = 0.02; g.add(pm); b.paper = pm;
       const lm = new C.Acc(); lm.ball(0, PH / 2 + 0.19, 0.36, 0.075, C.col('#ffe0a8'), null, 1, 8, 6); g.add(new T.Mesh(lm.geometry(), M.glow));
+      /* the poster folds down while you stand behind it, so it never covers you */
+      let up = 1; tick.push((dt) => { const dz = p.z - C.me.z - 0.5, hide = Math.abs(C.me.x + 0.5 - p.x) < PW / 2 + 0.6 && dz > 0.3 && dz < (p.y + PH) * 1.12; if (up === (hide ? 0 : 1)) return; up += ((hide ? 0 : 1) - up) * Math.min(1, dt * 9); if (Math.abs(up - (hide ? 0 : 1)) < 0.01) up = hide ? 0 : 1; b.down = up < 0.5; g.visible = up > 0.03; g.scale.y = Math.max(0.03, up); g.position.y = p.y + PH / 2 * 0.82 * g.scale.y; });
       b.mesh = g; b.game = game; A.papers = (A.papers || []).concat(pm.material);
       if (isG) {
         const gm = C.addMat({ color: 0xff9a3a, opacity: 0.5 }), glow = new T.Mesh(new T.RingGeometry(0.62, 0.95, 40), gm); glow.rotation.x = -Math.PI / 2; glow.position.set(b.mat.x + 0.5, 0.05, b.mat.z + 0.5); scene.add(glow);

@@ -1,0 +1,28 @@
+/* Deep Six: a harbor chart, printed in navy on sea-green paper, marked up in red pencil */
+:root{--bg:#c9ddd3;--card:#dbe9e0;--ink:#16324a;--mute:#4a6473;--acc:#c5362b;--onacc:#fff;--r:4px;--f:Overpass,"Segoe UI",system-ui,sans-serif;--fd:"Alfa Slab One",Rockwell,"Roboto Slab",Georgia,serif}
+body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='420' fill='none' stroke='%2316324a' stroke-opacity='.1' stroke-width='1.4'%3E%3Cpath d='M0 90C80 30 160 140 260 80S430 40 520 90M0 120C80 60 170 176 270 112S440 70 520 120M0 156C70 100 170 214 280 146S450 104 520 156M0 330C90 280 150 380 250 330S420 300 520 330M0 362C90 312 160 412 260 362S430 332 520 362'/%3E%3C/svg%3E")}
+.g{position:relative;height:100%;display:flex;flex-direction:column}
+.turn{font:400 24px/1.1 var(--fd)}
+.sea{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,340px);gap:26px;max-width:1160px;width:100%;margin:0 auto;padding:2px 20px 16px;align-items:center}
+.bd h2{margin:0 0 4px;font:700 16px/1.3 var(--f);display:flex;justify-content:space-between;gap:10px}
+.bx{position:relative;aspect-ratio:1;width:100%}
+.bd.hero .bx{width:min(100%,calc(100vh - 176px));margin:0 auto}.bd.hero{width:min(100%,calc(100vh - 176px));margin:0 auto}
+.bx svg{display:block;width:100%;height:100%;touch-action:none;user-select:none}
+.bx canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.act svg{cursor:crosshair}
+.side{display:flex;flex-direction:column;gap:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;min-height:44px;align-items:center}
+.tl{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 13px 0 9px;border:2px solid var(--ink);border-radius:4px;background:var(--card);font-weight:700;font-size:15px}
+.tl svg{width:24px;height:24px}.tl[aria-pressed=true]{background:var(--ink);color:var(--bg)}.tl:disabled{opacity:.4;cursor:default}.tl.used{text-decoration:line-through;text-decoration-color:var(--acc);text-decoration-thickness:3px}
+.flt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px;margin:8px 0 0;padding:0;list-style:none;font-size:13px;color:var(--mute)}.flt li{display:flex;align-items:center;gap:7px}.flt svg{height:11px;width:auto;flex:none}.flt .x{color:var(--acc);text-decoration:line-through}
+.end{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:rgba(22,50,74,.42);z-index:15}
+.end>div{position:relative;width:min(460px,100%);padding:26px 26px 22px;background:#f1ead6;color:#16324a;box-shadow:0 10px 0 rgba(22,50,74,.35);transform:rotate(-.6deg)}
+.end>div::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:repeating-linear-gradient(#0000 0 27px,rgba(22,50,74,.16) 27px 28px);pointer-events:none}
+.end h2{margin:0 0 8px;font:400 40px/1 var(--fd)}.end p{position:relative;margin:0 0 8px}.end .row{position:relative;margin-top:16px}
+.stp{position:absolute;right:14px;top:14px;padding:6px 12px;border:4px double var(--acc);border-radius:6px;color:var(--acc);font:400 20px/1 var(--fd);transform:rotate(9deg);animation:stp .32s .5s both cubic-bezier(.2,1.4,.5,1)}
+@keyframes stp{from{transform:rotate(9deg) scale(2.6);opacity:0}}
+.sunk{position:absolute;left:50%;top:44%;z-index:4;padding:8px 18px;border:5px double var(--acc);border-radius:6px;background:rgba(241,234,214,.92);color:var(--acc);font:400 clamp(20px,3.4vw,34px)/1 var(--fd);white-space:nowrap;pointer-events:none;animation:snk 1.7s both}
+@keyframes snk{0%{transform:translate(-50%,-50%) rotate(-7deg) scale(2.4);opacity:0}14%{transform:translate(-50%,-50%) rotate(-7deg) scale(1);opacity:1}80%{transform:translate(-50%,-50%) rotate(-7deg);opacity:1}100%{transform:translate(-50%,-50%) rotate(-7deg);opacity:0}}
+.caps{display:grid;gap:6px}.cp{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:4px 12px;border:2px solid var(--ink);border-radius:4px;background:none;text-align:left}.cp:hover:not(:disabled){background:var(--ink);color:var(--bg)}.cp b{flex:1}.cp small{color:inherit;opacity:.75}.cp:disabled{opacity:.42;cursor:default}
+.cp i{display:flex;gap:2px}.cp i u{width:5px;height:20px;background:currentColor;text-decoration:none}.cp i u.o{opacity:.22}.cp.done::after{content:"Beaten";color:var(--acc);font-weight:700;font-size:13px}.cp.done:hover::after{color:inherit}
+@media(max-width:820px){.sea{grid-template-columns:1fr;align-items:start;overflow:auto;gap:12px;padding:0 14px 16px}.bd.hero,.bd.hero .bx{width:100%}.side{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:start}.flt{grid-template-columns:1fr}.turn{font-size:18px}.tl{padding:0 10px 0 7px;font-size:14px}}
