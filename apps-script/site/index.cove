@@ -2096,7 +2096,6 @@ button.wn:focus-visible{outline:none}button.wn:focus-visible .wn-g,.wn.sel .wn-g
     <input class="search" id="q" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off">
     <button class="ib" type="button" id="rndBtn" aria-label="Play a random game" title="Random game"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.6" fill="currentColor"/></svg></button>
     <button class="ib" type="button" id="vBtn"></button>
-    <button class="ib rnd" type="button" data-rand aria-label="Random game" title="Random game"></button>
     <button class="ib" id="snd" type="button" data-snd aria-label="Sound" aria-pressed="false"></button>
     <button class="ib cwb" id="cwBtn" type="button"><span class="dot" aria-hidden="true"></span></button>
   </div>
@@ -3958,8 +3957,6 @@ document.addEventListener('visibilitychange',()=>{
   playIntro(true);
 });
 
-/* random game */
-$$('[data-rand]').forEach(b=>b.addEventListener('click',e=>{const pool=ORDER.filter(g=>g.src);if(!pool.length)return;const g=pool[Math.floor(Math.random()*pool.length)];AU.chime();openGame(g.code,e.currentTarget)}));
 
 /* posters wobble when you tap them */
 list.addEventListener('pointerdown',e=>{const w=e.target.closest('.wp');if(!w||matchMedia('(prefers-reduced-motion: reduce)').matches)return;w.classList.remove('wob');void w.offsetWidth;w.classList.add('wob')});
@@ -5112,7 +5109,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&plGame)sav
 function adoptSaves(uid){GAMES.forEach(g=>{const s=svRead('guest',g.code);if(s){svWrite(uid,g.code,Object.assign(s,{up:0}));store.set('cove-sv-guest-'+g.code,'');svApply(svKeys(g),s)}if(store.get('cove-svo-'+g.code)==='guest')store.set('cove-svo-'+g.code,uid)})}
 
 /* header icons + start on the tab in the address bar (Games by default) */
-$('.tools .rnd').innerHTML=SVG('<rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M8.5 8.5h.01M15.5 15.5h.01M12 12h.01M15.5 8.5h.01M8.5 15.5h.01" stroke-width="3"/>');
 
 /* chat, challenges, awards and tourneys: web/social.js, put here by tools/build_gas.py */
 /* ========================================================================================================
