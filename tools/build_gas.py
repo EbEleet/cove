@@ -33,6 +33,7 @@ def build_index():
     s = once(s, '<link rel="stylesheet" href="social.css">', '<style>\n' + rd(WEB + '/social.css') + '\n</style>')
     # the Social and Compete code shares the hub's script, so it goes inside it
     s = once(s, '/*@social.js@*/', esc_script(rd(WEB + '/social.js')))
+    s = once(s, '/*@soon.js@*/', esc_script(rd(WEB + '/soon.js')))
     adapter = rd(SRC + '/acct-gas.js')
     s = once(s, '<script type="module" src="account.js"></script>', '<script>\n' + esc_script(adapter) + '\n</script>')
     # no service worker on Apps Script
