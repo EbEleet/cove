@@ -30,6 +30,8 @@ def build_index():
     s = once(s, '<meta property="og:image" content="thumb.png">\n', '')
     s = once(s, '<link rel="stylesheet" href="wall.css">', '<style>\n' + rd(WEB + '/wall.css') + '\n</style>')
     s = once(s, '<script src="firebase-config.js"></script>\n', '')
+    # the coming soon train shares the hub's script, so it goes inside it
+    s = once(s, '/*@soon.js@*/', esc_script(rd(WEB + '/soon.js')))
     adapter = rd(SRC + '/acct-gas.js')
     s = once(s, '<script type="module" src="account.js"></script>', '<script>\n' + esc_script(adapter) + '\n</script>')
     # no service worker on Apps Script
