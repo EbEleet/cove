@@ -121,52 +121,13 @@
     podCreate: function (name, open) { return q('podCreate', String(name || ''), !!open); },
     podJoin: function (id) { return q('podJoin', String(id || '')); },
     podLeave: function () { return q('podLeave'); },
-    podSet: function (o) { return q('podSet', plain(o)); },
-    down: function (g) { return q('downSet', String(g || '')); }
+    podSet: function (o) { return q('podSet', plain(o)); }
   };
   /* inbox, live feed, likes and admin tools */
   api.msg = {
     send: function (to, kind, data) { return q('msgSend', String(to || ''), kind, plain(data)); },
     list: function () { return q('msgList'); },
     ack: function (ids) { return q('msgAck', plain(ids)); }
-  };
-  /* chat, challenges and tourneys */
-  api.chat = {
-    sync: function (o) { return q('chatSync', plain(o)); },
-    send: function (to, text, card, re) { return q('chatSend', String(to), String(text || ''), card ? plain(card) : null, re | 0); },
-    react: function (k, id, n) { return q('chatReact', String(k), id | 0, n | 0); },
-    report: function (k, id) { return q('chatReport', String(k), id | 0); },
-    reports: function () { return q('chatReports'); },
-    mod: function (o) { return q('chatMod', plain(o)); },
-    set: function (o) { return q('socSet', plain(o)); }
-  };
-  api.duel = {
-    send: function (to, g, o) { return q('duelSend', String(to), String(g), plain(o || {})); },
-    answer: function (id, yes) { return q('duelAnswer', String(id), !!yes); },
-    take: function (id) { return q('duelTake', String(id)); },
-    result: function (id, r, code) { return q('duelResult', String(id), r, String(code || '')); },
-    h2h: function (uid) { return q('h2hOf', String(uid)); }
-  };
-  api.comp = {
-    host: function () { return q('compHost'); },
-    make: function (o) { return q('compMake', plain(o)); },
-    join: function (id, on) { return q('compJoin', String(id), on !== false); },
-    cancel: function (id) { return q('compCancel', String(id)); },
-    result: function (id, code, r) { return q('compResult', String(id), String(code), r); },
-    list: function () { return q('compList'); },
-    home: function () { return q('compHome'); },
-    call: function (id, who) { return q('compCall', String(id), String(who || '')); },
-    hall: function () { return q('compHall'); },
-    get: function (id) { return q('compGet', String(id)); },
-    awards: function (uid) { return q('awardsOf', String(uid || '')); },
-    pin: function (ids) { return q('awardSet', { pin: plain(ids) }); },
-    take: function (uid, id) { return q('awardSet', { uid: String(uid), drop: String(id) }); }
-  };
-  /* C0VE City: other players in the square */
-  api.city = {
-    net: function (o) { return q('cityNet', plain(o)); },
-    tag: function (o) { return q('cityTag', plain(o)); },
-    report: function (uid) { return q('cityReport', String(uid)); }
   };
   api.feed = function () { return q('feed'); };
   api.games = {
@@ -184,9 +145,7 @@
   /* party games (BombParty, Puffer Party) reach their rooms through here; rooms use the player's C0VE username */
   var party = function (o) {
     return q('party', plain(o)).then(function (r) {
-      try { if (o && (o.op === 'create' || o.op === 'join') && r && !r.err) party.room = { g: o.g, id: String((r.room && r.room.code) || o.code || '') }; if (o && o.op === 'leave') party.room = null;
-        /* whether the match has started, for the gate that covers a challenge until then */
-        if (party.room && o.op === 'st' && o.phase) party.room.phase = o.phase; else if (party.room && r && r.room && r.room.phase && (!r.room.code || r.room.code === party.room.id)) party.room.phase = r.room.phase; } catch (e) {}
+      try { if (o && (o.op === 'create' || o.op === 'join') && r && !r.err) party.room = { g: o.g, id: String((r.room && r.room.code) || o.code || '') }; if (o && o.op === 'leave') party.room = null; } catch (e) {}
       return r;
     });
   };
