@@ -39,7 +39,6 @@
 .aw.t3{filter:drop-shadow(0 0 4px rgba(255,170,40,.75))}.aw-sh{animation:awSh 3.2s ease-in-out infinite}@keyframes awSh{0%,70%,100%{opacity:0}80%{opacity:1}}
 .pk-aw{display:flex;justify-content:center;gap:14px;margin:12px 14px 0}.pk-aw figure{width:92px;margin:0}.pk-aw .aw{width:62px;margin:0 auto 4px}.pk-aw figcaption{font:400 13px/1.2 var(--st)}.pk-aw small{display:block;font-size:11.5px;color:#5a5148}
 /* ---------- Online: open rooms, eight doors ---------- */
-.orooms{margin-top:26px}#orList{list-style:none;margin:0;padding:0}#orList li{display:flex;align-items:center;gap:12px;padding:9px 4px;border-top:2px solid var(--line)}#orList li>span:nth-child(2){flex:1}#orList b{display:block;font:400 17px/1.2 var(--st)}#orList small{color:var(--mute);font-size:13.5px}#orList .or-none{color:var(--mute)}
 .car-doors{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}.car-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.car-map::before{display:none}
 /* five doors: three on top, two wide ones below */
 @media(min-width:621px){.car-doors:has(>:nth-child(5):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}.car-doors:has(>:nth-child(5):last-child)>:nth-child(-n+3){grid-column:span 2}.car-doors:has(>:nth-child(5):last-child)>:nth-child(n+4){grid-column:span 3}}
@@ -296,3 +295,5 @@ button.wn:focus-visible{outline:none}button.wn:focus-visible .wn-g,.wn.sel .wn-g
 .cpf-t button{padding:9px 6px 8px}.cpf-t .aw{width:54px;margin:0 auto 5px}.cpf-pt button{width:66px;padding:5px 2px;border:2px solid transparent;border-radius:8px;background:none;color:inherit;cursor:pointer}.cpf-pt .aw{width:46px;margin:0 auto 3px}.cpf-pt small{font-size:12px}.cpf-pt [aria-pressed=true]{border-color:var(--acc);background:var(--s2)}.cpf-i button{width:40px;height:40px}
 @media(prefers-reduced-motion:reduce){.tvl,.wn-p,.cb-ph.ring svg,.sta.on,.ch-ty i{animation:none}#mgate.down .gt-door,#mgate.up .gt-door,.gt-p,.gt-v,.ch-rx button,.callbar{animation-duration:.01s;animation-delay:0s}}
 :is(.callbar,#mgate,.cupx,.sta,.ck,.bl-rq,.buzz,.dd-card,.cp,.cp-j,.cpf-go,.chatbox,.so-c) .btn{width:auto;flex:none}
+/* room at the end of the page so the chat button never sits on the footer's links */
+@media(min-width:621px){.foot{padding-right:max(5vw,96px)}}
