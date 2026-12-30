@@ -75,14 +75,6 @@
         <div class="fm-body" id="fmBody"></div>
         <a class="btn sm fm-all" href="#boards" data-go="boards">All leaderboards</a>
       </section>
-      <section class="lb steel rcard" id="coveRacing" aria-labelledby="coveRacingTitle">
-        <h3 class="on-h" id="coveRacingTitle">PolyTrack Ranked</h3>
-        <div id="rcOn"><p class="fm-sub">Loading the racing boards…</p></div>
-      </section>
-      <section class="nw" id="news" aria-labelledby="newsH">
-        <div class="on-hr"><h3 class="on-h" id="newsH">News</h3><button class="tbtn" id="newsEdit" type="button" hidden>Edit news</button></div>
-        <div class="fly-col" id="newsBoard"></div>
-      </section>
     </div>
     <div class="on-c">
       <section class="mp" id="mp" aria-labelledby="mpH">
@@ -99,11 +91,19 @@
         <div class="on-hr"><h3 class="on-h" id="orH">Open rooms</h3><button class="chip sm" type="button" id="orRe">Refresh</button></div>
         <ul id="orList"><li class="or-none">Looking for rooms…</li></ul>
       </section>
+      <section class="nw" id="news" aria-labelledby="newsH">
+        <div class="on-hr"><h3 class="on-h" id="newsH">News</h3><button class="tbtn" id="newsEdit" type="button" hidden>Edit news</button></div>
+        <div class="fly-col" id="newsBoard"></div>
+      </section>
     </div>
     <div class="on-r">
       <section class="feed" id="feedBox" aria-labelledby="feedH">
         <h3 class="on-h" id="feedH">Live</h3>
         <ol class="feed-l" id="feedList"><li class="feed-none">Sign in to see what's happening on C0VE.</li></ol>
+      </section>
+      <section class="lb steel rcard" id="coveRacing" aria-labelledby="coveRacingTitle">
+        <h3 class="on-h" id="coveRacingTitle">PolyTrack Ranked</h3>
+        <div id="rcOn"><p class="fm-sub">Loading the racing boards…</p></div>
       </section>
     </div>
   </div>
@@ -112,8 +112,8 @@
 
 <div class="tab" id="t-profile" data-tab="profile" hidden>
 <section class="band prof" aria-labelledby="profH"><div class="wrap">
-  <div class="sh"><h2 id="profH" tabindex="-1">Profile</h2><p>Your blackbook, your friends and your icon kit.</p></div>
-  <div class="pf-grid">
+  <div class="sh pf-top"><h2 id="profH" tabindex="-1">Profile</h2><div class="pf-tabs" id="pfTabs" role="tablist" aria-label="Profile pages"><button type="button" role="tab" id="pft-you" data-pft="you" aria-controls="pf-you" aria-selected="true">You</button><button type="button" role="tab" id="pft-kit" data-pft="kit" aria-controls="pf-kit" aria-selected="false" tabindex="-1">Icon kit</button><button type="button" role="tab" id="pft-stickers" data-pft="stickers" aria-controls="pf-stickers" aria-selected="false" tabindex="-1">Stickers</button><button type="button" role="tab" id="pft-quests" data-pft="quests" aria-controls="pf-quests" aria-selected="false" tabindex="-1">Quests</button><button type="button" role="tab" id="pft-stats" data-pft="stats" aria-controls="pf-stats" aria-selected="false" tabindex="-1">Stats</button><button type="button" role="tab" id="pft-settings" data-pft="settings" aria-controls="pf-settings" aria-selected="false" tabindex="-1">Settings</button></div></div>
+  <div class="pf-pg pf-grid" id="pf-you" data-pfpg="you" role="tabpanel" aria-labelledby="pft-you">
     <section class="pf-me" aria-labelledby="meH">
       <div class="bb-doodle" id="bbDoodle" aria-hidden="true"></div>
       <h3 class="vh" id="meH">You</h3>
@@ -135,39 +135,73 @@
         <div class="me-best"><h4>Your best 5</h4><ol id="meBest"></ol></div>
       </div>
     </section>
+    <div class="pf-r">
     <section class="pf-fr" aria-labelledby="frH">
       <div class="pf-h"><h3 id="frH">Friends</h3><form class="fr-add" data-fform><input class="search" name="u" maxlength="17" placeholder="Add by username" aria-label="Add a friend by username" autocomplete="off" spellcheck="false"><button class="chip sm" type="submit">Add</button></form></div>
       <p class="fr-msg" role="status"></p>
-      <p class="pf-sub">Highest rank on the left. Online status shows here too, but it doesn't change the order.</p>
       <ul class="wp-wall" id="frWall" aria-label="Friends, none yet"></ul>
     </section>
     <section class="pf-nt" aria-labelledby="ntH">
       <div class="pf-h"><h3 id="ntH">Notifications</h3><button class="chip" type="button" id="ntClear">Clear</button></div>
       <div class="pager"><div class="pg-lcd"><ol id="ntList"></ol></div><div class="pg-btns" aria-hidden="true"><i></i><i></i><i></i></div><span class="pg-brand" aria-hidden="true">C0VE PAGE</span></div>
-      
     </section>
+    </div>
+  </div>
+  <div class="pf-pg" id="pf-kit" data-pfpg="kit" role="tabpanel" aria-labelledby="pft-kit" hidden>
     <section class="pf-kit" aria-labelledby="kitH">
-      <div class="pf-h"><h3 id="kitH">Icon kit</h3></div>
+      <h3 class="vh" id="kitH">Icon kit</h3>
+      <div class="kit-g"><div class="kit-l">
       <div class="booth" id="booth">
         <div class="kit-stage"><span class="kit-big" id="kitBig"></span><small id="kitSlotN"></small></div>
         <div class="kit-slots" id="kitSlots" role="group" aria-label="Your icon set: pick a slot to change"></div>
       </div>
+        <h4 class="kit-ch">Your card</h4><div class="fit-c" id="kitCard"></div>
+      </div><div class="kit-r">
       <div class="kit-pick">
         <h4 id="kiL">Icons</h4><div class="kit-ics" id="kitIcs" role="group" aria-labelledby="kiL"></div>
         <h4 id="kc1L">Color 1 <small>body</small></h4><div class="caps" id="kitC1" role="group" aria-labelledby="kc1L"></div>
         <h4 id="kc2L">Color 2 <small>details</small></h4><div class="caps" id="kitC2" role="group" aria-labelledby="kc2L"></div>
-        <h4 id="kgL">Glow</h4><div class="kit-gl" id="kitGl" role="group" aria-labelledby="kgL"></div>
-        <h4 id="kfL">Card frame</h4><div class="kit-gl" id="kitFr" role="group" aria-labelledby="kfL"></div>
-        <h4 id="knL">Name style</h4><div class="kit-gl" id="kitNs" role="group" aria-labelledby="knL"></div>
-        <h4 id="kbL">Card background</h4><div class="kit-gl" id="kitBg" role="group" aria-labelledby="kbL"></div>
-        <h4 id="kaL">Icon move</h4><div class="kit-gl" id="kitAn" role="group" aria-labelledby="kaL"></div>
-        <h4 id="ktL">Trail</h4><div class="kit-gl" id="kitTr" role="group" aria-labelledby="ktL"></div>
+        <div class="kit-two">
+          <div><h4 id="kgL">Glow</h4><div class="kit-gl" id="kitGl" role="group" aria-labelledby="kgL"></div></div>
+          <div><h4 id="kfL">Card frame</h4><div class="kit-gl" id="kitFr" role="group" aria-labelledby="kfL"></div></div>
+          <div><h4 id="knL">Name style</h4><div class="kit-gl" id="kitNs" role="group" aria-labelledby="knL"></div></div>
+          <div><h4 id="kbL">Card background</h4><div class="kit-gl" id="kitBg" role="group" aria-labelledby="kbL"></div></div>
+          <div><h4 id="kaL">Icon move</h4><div class="kit-gl" id="kitAn" role="group" aria-labelledby="kaL"></div></div>
+          <div><h4 id="ktL">Trail</h4><div class="kit-gl" id="kitTr" role="group" aria-labelledby="ktL"></div></div>
+        </div>
       </div>
       <p class="pf-sub">Colors and glow cover your whole kit, and everyone sees them on the boards. Locked icons and colors are in the <a href="#shop" data-go="shop">shop</a>.</p>
+      </div></div>
     </section>
   </div>
-  <div class="pf-more">
+  <div class="pf-pg" id="pf-stickers" data-pfpg="stickers" role="tabpanel" aria-labelledby="pft-stickers" hidden>
+  <section class="pd-book" id="book" aria-labelledby="pdBk">
+    <h3 id="pdBk">Sticker book <span id="pdBkN"></span></h3>
+    <ul class="book" id="pdBook"></ul>
+  </section>
+  <section class="pd-book" id="badges" aria-labelledby="gbH">
+    <h3 id="gbH">Game badges <span>pin up to 3 to your card</span></h3><ul class="gb" id="gb" aria-labelledby="gbH"></ul>
+  </section>
+  </div>
+  <div class="pf-pg" id="pf-quests" data-pfpg="quests" role="tabpanel" aria-labelledby="pft-quests" hidden>
+  <section class="pd-book qz" id="quests" aria-labelledby="qzH">
+    <h3 id="qzH">Quests and season</h3>
+    <div class="qz-g">
+      <div><h4>Today</h4><ol class="ql" id="qzDay"></ol></div>
+      <div><h4>This week</h4><ol class="ql" id="qzWeek"></ol></div>
+    </div>
+    <h4 id="seaH">Season</h4><div class="sea" id="sea" aria-labelledby="seaH"></div>
+  </section>
+  <section class="pd-book" id="xpGuide" aria-labelledby="pdXpT">
+    <h3 id="pdXpT">How to earn XP</h3>
+    <div class="xpg" id="xpG"></div>
+  </section>
+  </div>
+  <div class="pf-pg" id="pf-stats" data-pfpg="stats" role="tabpanel" aria-labelledby="pft-stats" hidden>
     <section class="pd-stats" id="pdStats" aria-labelledby="pdStT"></section>
+  <section class="pd-book rv" id="rival" aria-labelledby="rvH"></section>
+  </div>
+  <div class="pf-pg pf-more" id="pf-settings" data-pfpg="settings" role="tabpanel" aria-labelledby="pft-settings" hidden>
     <div>
       <section class="pf-set" aria-labelledby="pfSetT">
         <h3 id="pfSetT">Settings</h3>
@@ -178,28 +212,12 @@
         <div id="socSet"></div>
         <div class="set-g"><span class="set-l">Animations</span><button class="chip" type="button" id="fxBtn" aria-pressed="true">Tab animations on</button><small class="set-note">Spray paint or subway doors when you change tabs.</small></div>
       </section>
+    </div>
+    <div>
       <section class="pd-acct" id="pdAcct" aria-labelledby="pdAcT"></section>
       <section class="pd-adm" id="pdAdm" aria-labelledby="pdAdT" hidden></section>
     </div>
   </div>
-  <section class="pd-book" id="book" aria-labelledby="pdBk">
-    <h3 id="pdBk">Sticker book <span id="pdBkN"></span></h3>
-    <ul class="book" id="pdBook"></ul>
-  </section>
-  <section class="pd-book qz" id="quests" aria-labelledby="qzH">
-    <h3 id="qzH">Quests and season</h3>
-    <div class="qz-g">
-      <div><h4>Today</h4><ol class="ql" id="qzDay"></ol></div>
-      <div><h4>This week</h4><ol class="ql" id="qzWeek"></ol></div>
-    </div>
-    <h4 id="seaH">Season</h4><div class="sea" id="sea" aria-labelledby="seaH"></div>
-    <h4 id="gbH">Game badges <small>pin up to 3 to your card</small></h4><ul class="gb" id="gb" aria-labelledby="gbH"></ul>
-  </section>
-  <section class="pd-book rv" id="rival" aria-labelledby="rvH"></section>
-  <section class="pd-book" id="xpGuide" aria-labelledby="pdXpT">
-    <h3 id="pdXpT">How to earn XP</h3>
-    <div class="xpg" id="xpG"></div>
-  </section>
 </div></section>
 </div>
 
@@ -255,9 +273,14 @@
     <div class="awn" aria-hidden="true"></div>
     <div class="bd-win">
       <div class="bd-shut" aria-hidden="true"><b>Open</b><i></i></div>
-      <div class="sh-top"><p class="wallet" id="wallet"></p><p class="bd-paper">Does this storefront have ethernet?</p><div class="aisles" id="aisles" role="tablist" aria-label="Shop aisles"></div></div>
-      <div class="deal" id="deal"></div>
-      <ul class="shelf" id="shelf" role="tabpanel"></ul>
+      <div class="sh-g">
+        <aside class="fit" id="fit" aria-label="Fitting room"><p class="wallet" id="wallet"></p><div class="fit-m"><span class="fit-t">Fitting room</span><div class="fit-c" id="fitCard" aria-hidden="true"></div></div><div class="fit-i" id="fitInfo" aria-live="polite"></div><p class="bd-paper">Does this storefront have ethernet?</p></aside>
+        <div class="sh-r">
+          <div class="aisles" id="aisles" role="tablist" aria-label="Shop aisles"></div>
+          <div class="deal" id="deal"></div>
+          <ul class="shelf" id="shelf" role="tabpanel"></ul>
+        </div>
+      </div>
     </div>
   </div>
   <div class="walk">
@@ -299,6 +322,16 @@
         <h3 id="abNumH">By the numbers</h3>
         <dl id="abNums"></dl>
       </section>
+    <section class="ab-rules" aria-labelledby="abRulesH">
+      <h3 id="abRulesH">House rules</h3>
+      <ol>
+        <li>Be decent. Everyone here is trying to take a break.</li>
+        <li>Keep nicknames clean. Names that aren't get changed.</li>
+        <li>No cheating. Scores that can't be real come off the boards.</li>
+        <li>Names that look official, like admin or mod, are kept for C0VE admins.</li>
+        <li>Your account is yours. Don't share your password.</li>
+      </ol>
+    </section>
     </div>
   </div>
 
@@ -307,6 +340,11 @@
     <div class="ab-badges">
       <article class="badge"><span class="bd-clip" aria-hidden="true"></span><p class="bd-org">The Lagoon Organization</p><span class="bd-ph" id="abP1" aria-hidden="true"></span><h4>Bob J. Strauss</h4><p class="bd-role">Founder &amp; Honorary Chair</p><p class="bd-bio">Started The Lagoon Organization in 2023 after seeing what school stress was doing to students. His rule from day one: a break should never cost anything.</p><span class="bd-bar" aria-hidden="true"></span></article>
       <article class="badge"><span class="bd-clip" aria-hidden="true"></span><p class="bd-org">The Lagoon Organization</p><span class="bd-ph" id="abP2" aria-hidden="true"></span><h4>Doug Austin</h4><p class="bd-role">Corporate Partner</p><p class="bd-bio">Signed on to turn Mr. Strauss's plan into an app every student could open, and helped grow it from a stress reliever into a full hangout.</p><span class="bd-bar" aria-hidden="true"></span></article>
+      <section class="ab-credits" aria-labelledby="abCredH">
+        <h3 id="abCredH">Credits</h3>
+        <ul id="abCreds"></ul>
+        <p class="ab-fine">Games made by others are used under their own licenses and keep their credits in the game.</p>
+      </section>
     </div>
   </section>
 
@@ -320,23 +358,6 @@
     </ul>
   </section>
 
-  <div class="ab-grid two">
-    <section class="ab-rules" aria-labelledby="abRulesH">
-      <h3 id="abRulesH">House rules</h3>
-      <ol>
-        <li>Be decent. Everyone here is trying to take a break.</li>
-        <li>Keep nicknames clean. Names that aren't get changed.</li>
-        <li>No cheating. Scores that can't be real come off the boards.</li>
-        <li>Names that look official, like admin or mod, are kept for C0VE admins.</li>
-        <li>Your account is yours. Don't share your password.</li>
-      </ol>
-    </section>
-    <section class="ab-credits" aria-labelledby="abCredH">
-      <h3 id="abCredH">Credits</h3>
-      <ul id="abCreds"></ul>
-      <p class="ab-fine">Games made by others are used under their own licenses and keep their credits in the game.</p>
-    </section>
-  </div>
   <p class="ab-foot">A Lagoon Organization project &middot; Est. 2023 &middot; C0VE est. 2026</p>
 </div></section>
 </div>
@@ -367,13 +388,16 @@
   <div class="g-tape b" aria-hidden="true"><span>Members only</span><i></i><span>Caution</span><i></i><span>C0VE</span><i></i><span>Members only</span><i></i><span>Caution</span><i></i><span>C0VE</span><i></i><span>Members only</span><i></i><span>Caution</span><i></i><span>C0VE</span><i></i><span>Members only</span><i></i><span>Caution</span><i></i><span>C0VE</span><i></i><span>Members only</span><i></i><span>Caution</span><i></i><span>C0VE</span><i></i><span>Members only</span><i></i><span>Caution</span><i></i><span>C0VE</span><i></i></div>
   <div class="gt">
     <span class="tp l" aria-hidden="true"></span><span class="tp r" aria-hidden="true"></span>
+    <div class="gt-ll">
     <h2 class="gt-mark" id="gT"><span class="vh">C0VE</span><span id="gPiece" aria-hidden="true"></span> <b>Account</b></h2>
+    <div class="gt-note" id="gNote"></div>
+    <p class="gt-small">Your progress saves to your account, so you can sign in on any Chromebook.</p>
+    </div><div class="gt-rr">
     <div class="gt-tabs" role="tablist" aria-label="Account">
       <button type="button" role="tab" id="gTabIn" aria-selected="true" aria-controls="gForm" data-gtab="in">Sign in</button>
       <button type="button" role="tab" id="gTabNew" aria-selected="false" aria-controls="gForm" data-gtab="new">Create account</button>
     </div>
     <form class="gt-form" id="gForm" novalidate>
-      <div class="gt-note" id="gNote"></div>
       <label class="gt-f"><span id="gULbl">Username</span>
         <input id="gU" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="16" inputmode="text" placeholder="like krillking22">
         <small class="gt-hint" id="gUHint" hidden>3 to 16 letters, numbers or _. Not an email, not your real name.</small>
@@ -390,7 +414,7 @@
     </form>
     <p class="gt-off" id="gOff" hidden></p>
     <button class="gt-guest" type="button" id="gGuest">Play as guest</button>
-    <p class="gt-small">Your progress saves to your account, so you can sign in on any Chromebook.</p>
+    </div>
   </div>
 </div>
 <div id="callBar" class="callbar" role="status" hidden></div>
@@ -1179,6 +1203,11 @@ function renderBook(){
 /* ---------- Profile tab: you (a blackbook page), friends (wheatpaste wall), notifications (a pager), icon kit (a spray booth).
    It used to be a dialog, so pdlg.hidden still means "not on the Profile tab". ---------- */
 const pdlg={get hidden(){return TAB!=='profile'}};let kSlot=0,kitT=0;
+/* Profile has six pages. Links to a part of it (nav('profile','quests')) open the page it's on */
+let PFP='you';const PF_SEC={book:'stickers',badges:'stickers',quests:'quests',xpGuide:'quests',rival:'stats',pdStats:'stats',pdAcct:'settings',pdAdm:'settings',kit:'kit'};
+function pfGo(k){PFP=k;$$('#pfTabs [data-pft]').forEach(b=>{const on=b.dataset.pft===k;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;if(on&&b.offsetParent){const p=b.parentNode;p.scrollLeft=b.offsetLeft-(p.clientWidth-b.offsetWidth)/2}});$$('[data-pfpg]').forEach(p=>{p.hidden=p.dataset.pfpg!==k})}
+$('#pfTabs').addEventListener('click',e=>{const b=e.target.closest('[data-pft]');if(b&&b.dataset.pft!==PFP){AU.tick();pfGo(b.dataset.pft)}});
+$('#pfTabs').addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();const L=$$('#pfTabs [data-pft]'),b=L[(L.findIndex(x=>x.dataset.pft===PFP)+d+L.length)%L.length];pfGo(b.dataset.pft);b.focus()});
 function openProfile(from,edit){nav('profile');if(edit)setTimeout(()=>$('#pdTag').focus(),60)}
 function closeProfile(){}
 function initProfile(){
@@ -1209,7 +1238,7 @@ function renderMe(){
 /* practice tags scribbled across the blackbook page */
 function doodle(){const el=$('#bbDoodle');if(!el)return;const t=esc(PR.tag||'C0VE');el.innerHTML='<span>'+t+'</span><span>'+t+'</span><span>'+t+'</span>'}
 function renderKit(){
-  const k=PR.kit,b=$('#booth');if(!b)return;b.setAttribute('style',kitStyle());
+  const k=PR.kit,b=$('#booth');if(!b)return;b.setAttribute('style',kitStyle());$('#kitCard').innerHTML=fitCard();
   $('#kitBig').innerHTML=kitIco(k.set[kSlot]);$('#kitSlotN').textContent='Icon '+(kSlot+1)+(kSlot===k.main?' · your icon':'');
   $('#kitSlots').innerHTML=k.set.map((n,i)=>'<button type="button" class="ks" data-ks="'+i+'" aria-pressed="'+(i===kSlot)+'">'+kitIco(n)+'<b>Icon '+(i+1)+'</b>'+(i===k.main?'<small>yours</small>':'')+'</button>').join('');
   $('#kitIcs').innerHTML=CUBE.map((_,n)=>{const own=owns('i'+n),at=k.set.indexOf(n);if(!own&&n>=32)return '';
@@ -1228,6 +1257,14 @@ function renderKit(){
   row('#kitBg','b',BGN,'bg','bg',n=>'<span class="kg-bg pk-ban bg-'+n+'" style="--c1:'+k.c1+';--c2:'+k.c2+'"></span>');
   row('#kitAn','a',ANN,'an','anim',n=>kitIco(PR.av,null,n));
   row('#kitTr','t',TRN,'tr','trail',n=>'<span class="kg-tr si-trail tr-'+n+'" style="--c1:'+k.c1+';--c2:'+k.c2+'"><i></i><i></i><i></i></span>');
+}
+/* your card as other players see it. `o` is anything to try on over what you're wearing: {av,c1,c2,gl,fr,ns,bg,an,tr} */
+function fitCard(o){
+  const k0=PR.kit,a0=PR.av,k=Object.assign({},k0,o||{}),lv=myLv();
+  PR.kit=k;if(o&&o.av!=null)PR.av=o.av;
+  try{return '<div class="fit-k frm" data-fr="'+k.fr+'"><div class="pk-ban bg-'+k.bg+'" style="--c1:'+k.c1+';--c2:'+k.c2+'"></div><span class="pk-av'+(k.an?' an-'+k.an:'')+'">'+kitIco(PR.av)+(k.tr?'<span class="si-trail tr-'+k.tr+'" style="--c1:'+k.c1+';--c2:'+k.c2+'"><i></i><i></i><i></i><i></i><i></i></span>':'')+'</span>'
+    +'<b class="fit-n ns-'+k.ns+'">'+esc(PR.tag||'Player')+'</b><p class="fit-l"><b>'+starTxt()+'LV '+lv.L+'</b><span>'+esc(titleNow())+'</span></p></div>'}
+  finally{PR.kit=k0;PR.av=a0}
 }
 /* the icon on the leaderboards follows the slot you use, a moment after you stop changing it */
 function kitChanged(){saveP();renderProfile();clearTimeout(kitT);kitT=setTimeout(fameCard,1500)}
@@ -1869,10 +1906,10 @@ function go(t){
   if(!TABS.includes(t))t='games';
   const was=TAB;TAB=t;document.body.dataset.tab=t;
   TABS.forEach(k=>{const el=$('#t-'+k);if(!el)return;el.hidden=k!==t;if(k===t&&was!==t){el.classList.remove('in');void el.offsetWidth;el.classList.add('in')}});
-  $$('.tabs a').forEach(a=>{if(a.dataset.go===(t==='boards'?'compete':t))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  $$('.tabs a').forEach(a=>{if(a.dataset.go===(t==='boards'?'compete':t)){a.setAttribute('aria-current','page');const p=a.parentNode;if(p.scrollWidth>p.clientWidth)p.scrollLeft=a.offsetLeft-(p.clientWidth-a.offsetWidth)/2}else a.removeAttribute('aria-current')});
   clearInterval(tkT);
   if(t==='online'){renderNewsBoard();ticker();tkT=setInterval(tickCD,1000);mpLive();loadFeed();rcOnline()}
-  if(t==='profile')initProfile();
+  if(t==='profile'){initProfile();if(was!==t)pfGo('you')}
   if(t==='shop')shopIn();
   if(t==='about')aboutIn();
   if(t==='boards')boardsIn();
@@ -1985,7 +2022,8 @@ function swapFx(t,run){
 function nav(t,sec){
   const changed=go(t),h='#'+TAB;
   if(location.hash!==h){try{history.pushState(null,'',h)}catch(e){}}
-  if(sec){const el=document.getElementById(sec);if(el)requestAnimationFrame(()=>el.scrollIntoView({behavior:calm()?'auto':'smooth',block:'start'}))}
+  if(TAB==='profile'&&(sec||changed))pfGo(PF_SEC[sec]||'you');
+  if(sec&&sec!=='kit'){const el=document.getElementById(sec);if(el)requestAnimationFrame(()=>el.scrollIntoView({behavior:calm()?'auto':'smooth',block:'start'}))}
   else if(changed){scrollTo(0,0);const hd=$('#t-'+TAB+' h2[tabindex]');if(hd)hd.focus({preventScroll:true})}
 }
 document.addEventListener('click',e=>{
@@ -2243,8 +2281,8 @@ function renderFriends(){
   const el=$('#frWall');if(!el)return;
   const fr=SOC&&ACCT.user?SOC.friends.slice().sort((a,b)=>b.xp-a.xp):[];
   const rot=[-2,1.5,-.5,2,-1.5,.8];let h='';
-  fr.slice(0,12).forEach((p,i)=>{h+='<li class="wp-s fr-s" style="--r:'+rot[i%6]+'deg"><button type="button" data-peek="'+esc(p.uid)+'"><span class="fr-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><b>'+dot(p.on)+esc(p.tag)+'</b><small>LV '+lvl(p.xp).L+' · '+(p.on?'online':'offline')+'</small></button></li>'});
-  for(let i=fr.length;i<12;i++)h+='<li class="wp-s" style="--r:'+rot[i%6]+'deg">'+(i===0?'<span>'+(ACCT.user?'Your first friend goes here':'Sign in to add friends')+'</span>':'')+'</li>';
+  fr.forEach((p,i)=>{h+='<li class="wp-s fr-s" style="--r:'+rot[i%6]+'deg"><button type="button" data-peek="'+esc(p.uid)+'"><span class="fr-av" aria-hidden="true">'+avOf(p.uid,p.av)+'</span><b>'+dot(p.on)+esc(p.tag)+'</b><small>LV '+lvl(p.xp).L+' · '+(p.on?'online':'offline')+'</small></button></li>'});
+  for(let i=fr.length,n=Math.max(6,Math.ceil(fr.length/3)*3);i<n;i++)h+='<li class="wp-s" style="--r:'+rot[i%6]+'deg">'+(i===0?'<span>'+(ACCT.user?'Your first friend goes here':'Sign in to add friends')+'</span>':'')+'</li>';
   el.innerHTML=h;el.setAttribute('aria-label',fr.length?'Friends, '+fr.length:'Friends, none yet');
 }
 /* Social tab, pods: yours (or how to start one) on the left, every pod by XP on the right */
@@ -2579,16 +2617,33 @@ function crateBox(w){
       :'<p class="cr-done">'+(w?'You own every winter item.':'You own everything in the shop.')+'</p>')
     +'<div class="cr-got" role="status">'+(got?gotHTML(lastCrate):'')+'</div></div></li>';
 }
+/* the fitting room: tap anything on the shelf to see it on your card before you buy it */
+let tryId='',trySlot='c1';
+const tryKit=it=>!it?null:it.k==='icon'?{av:it.n}:it.k==='color'?{[trySlot]:KC[it.n]}:{[SLOT[it.k]]:it.n};
+function renderFit(){
+  const it=tryId?item(tryId):null;
+  $('#fitCard').innerHTML=fitCard(tryKit(it));$('#fit').classList.toggle('on',!!it);
+  $('#fitInfo').innerHTML=!it?'<p class="fit-h">'+(aisle==='crate'?'Whatever you get goes straight on.':'Tap anything on the shelf to try it on.')+'</p>'
+    :'<b class="fit-w t-'+it.t+'">'+esc(it.name)+'<small>'+TIER[it.t][0]+' '+KIND[it.k]+'</small></b>'
+      +(it.k==='color'&&!owns(it.id)?'<span class="si-two" role="group" aria-label="Try it as"><button type="button" class="si-use" data-tslot="c1" aria-pressed="'+(trySlot==='c1')+'">Color 1</button><button type="button" class="si-use" data-tslot="c2" aria-pressed="'+(trySlot==='c2')+'">Color 2</button></span>':'')
+      +'<span class="si-act">'+actHTML(it)+giftHTML(it)+'</span><button type="button" class="lnk fit-x" data-tryoff>Take it off</button>';
+}
+document.addEventListener('click',e=>{
+  if(TAB!=='shop')return;
+  if(e.target.closest('[data-tryoff]')){tryId='';AU.tick();renderShop();return}
+  const c=e.target.closest('[data-tslot]');if(c){trySlot=c.dataset.tslot;AU.tick();renderFit();refocus('[data-tslot="'+trySlot+'"]');return}
+  const t=e.target.closest('[data-try]');if(t){tryId=t.dataset.try;sure='';AU.tick();renderShop();refocus((t.closest('#deal')?'#deal ':'#shelf ')+'[data-try="'+tryId+'"]')}
+});
 function renderShop(){
-  const w=$('#wallet');if(!w)return;
+  const w=$('#wallet');if(!w)return;renderFit();
   w.innerHTML=COIN+'<b>'+num(coins())+'</b><span>coins</span>';
-  const dl=deal();$('#deal').innerHTML=dl?'<span class="dl-tag">Today\'s deal</span><span class="si-art">'+prevHTML(dl)+'</span><span class="dl-t"><b>'+esc(dl.name)+'</b><small>'+TIER[dl.t][0]+' '+KIND[dl.k]+' &middot; 40% off until midnight</small></span><span class="si-act">'+actHTML(dl)+'</span>':'';
+  const dl=deal();$('#deal').innerHTML=dl?'<span class="dl-tag">Today\'s deal</span><button type="button" class="si-art" data-try="'+dl.id+'" aria-label="Try on '+esc(dl.name)+'">'+prevHTML(dl)+'</button><span class="dl-t"><b>'+esc(dl.name)+'</b><small>'+TIER[dl.t][0]+' '+KIND[dl.k]+' &middot; 40% off until midnight</small></span><span class="si-act">'+actHTML(dl)+'</span>':'';
   $('#aisles').innerHTML=AISLES.map(([k,n])=>{const all=CATALOG.filter(x=>x.k===k&&!x.w),got=all.filter(x=>owns(x.id)).length;
     return '<button type="button" class="chip" role="tab" data-aisle="'+k+'" aria-selected="'+(aisle===k)+'">'+n+(all.length?' <small>'+got+'/'+all.length+'</small>':'')+'</button>'}).join('');
   const sh=$('#shelf');
   if(aisle==='crate'){sh.className='shelf crate-v';sh.innerHTML=crateHTML();return}
   sh.className='shelf';
-  sh.innerHTML=CATALOG.filter(x=>x.k===aisle&&(!x.w||owns(x.id))).map(it=>'<li class="si t-'+it.t+(owns(it.id)?' own':'')+'" id="si-'+it.id+'"><span class="si-art">'+prevHTML(it)+'</span><b class="si-n">'+esc(it.name)+'</b><small class="si-t">'+TIER[it.t][0]+'</small><span class="si-act">'+actHTML(it)+giftHTML(it)+'</span></li>').join('');
+  sh.innerHTML=CATALOG.filter(x=>x.k===aisle&&(!x.w||owns(x.id))).map(it=>'<li class="si t-'+it.t+(owns(it.id)?' own':'')+(tryId===it.id?' try':'')+'" id="si-'+it.id+'"><button type="button" class="si-art" data-try="'+it.id+'" aria-pressed="'+(tryId===it.id)+'" aria-label="Try on '+esc(it.name)+'">'+prevHTML(it)+'</button><b class="si-n">'+esc(it.name)+'</b><small class="si-t">'+TIER[it.t][0]+'</small><span class="si-act">'+actHTML(it)+'</span></li>').join('');
 }
 const refocus=sel=>{const el=$(sel);if(el)el.focus()};
 const SLOT={glow:'gl',frame:'fr',name:'ns',bg:'bg',anim:'an',trail:'tr'};
@@ -2606,12 +2661,12 @@ function openCrate(key){
   let r=Math.random()*o.tot,pick=o.left[o.left.length-1];for(const x of o.left){r-=CRATE_W[x.t];if(r<=0){pick=x;break}}
   PR.own[pick.id]=today();PR.spent+=cost;saveP();
   crating=calm()?false:key;lastCrate=null;renderShop();if(crating)AU.noise(.6,.16,260);
-  setTimeout(()=>{crating=false;lastCrate=pick;bought(pick);if(TAB==='shop'&&aisle==='crate'){renderShop();refocus('.cr-got .si-use')}},crating?950:0);
+  setTimeout(()=>{crating=false;lastCrate=pick;tryId=pick.id;bought(pick);if(TAB==='shop'&&aisle==='crate'){renderShop();refocus('.cr-got .si-use')}},crating?950:0);
 }
-function shopGo(id){const it=item(id);if(!it)return;aisle=it.k;nav('shop');
+function shopGo(id){const it=item(id);if(!it)return;aisle=it.k;tryId=id;nav('shop');
   setTimeout(()=>{const el=$('#si-'+id);if(!el)return;el.scrollIntoView({block:'center',behavior:calm()?'auto':'smooth'});el.classList.add('hi');const b=el.querySelector('button');if(b)b.focus({preventScroll:true});setTimeout(()=>el.classList.remove('hi'),1800)},120)}
 document.addEventListener('click',e=>{
-  const a=e.target.closest('[data-aisle]');if(a){aisle=a.dataset.aisle;sure='';AU.tick();renderShop();refocus('[data-aisle="'+aisle+'"]');return}
+  const a=e.target.closest('[data-aisle]');if(a){aisle=a.dataset.aisle;sure='';tryId='';AU.tick();renderShop();refocus('[data-aisle="'+aisle+'"]');return}
   const b=e.target.closest('[data-buy]');if(b){const it=item(b.dataset.buy);if(!it||it.w||owns(it.id)||coins()<priceOf(it))return;
     if(sure!==it.id){askSure(it.id);refocus('[data-buy="'+it.id+'"]');return}
     sure='';PR.own[it.id]=today();PR.spent+=priceOf(it);AU.chime();bought(it);renderShop();refocus('[data-use="'+it.id+'"]');return}

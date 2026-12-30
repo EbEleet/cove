@@ -213,6 +213,8 @@ button.wn:focus-visible{outline:none}button.wn:focus-visible .wn-g,.wn.sel .wn-g
 .scb{align-self:flex-end;margin-bottom:-30px;min-width:138px;padding:8px 14px 7px;border:4px solid #8a6a44;background:#22302a;color:#f3f0e4;text-align:center;font:400 34px/1 var(--mk)}.scb i{margin:0 9px;font:400 17px/1 var(--mk);font-style:normal;opacity:.75}.scb b{font-weight:400}.scb small{display:block;margin-top:3px;font:400 14.500px/1.150 var(--mk);opacity:.85;white-space:nowrap}
 .ch-act{display:flex;gap:8px;padding:8px 12px 0}.ch-act .chip{min-height:34px;font-size:13px;overflow:hidden;text-overflow:ellipsis}
 .ch-box{position:relative;flex:1 1 0;min-height:0;display:flex;overflow:hidden}
+/* the leaderboard rows on Online use ch-m too */
+.lb-r .ch-m{padding:0;overflow:visible;font-family:inherit}
 .ch-m{list-style:none;flex:1;min-width:0;margin:0;padding:10px 16px 14px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;font-family:system-ui,"Segoe UI",Roboto,sans-serif}
 .ch-m li[data-mi]{position:relative;max-width:min(88%,620px);margin:15px 0 0;padding-left:46px}.ch-m li.same{margin-top:4px}.ch-m li.my{margin-left:auto;padding-left:0}
 .ch-av{position:absolute;left:0;top:2px;width:36px;height:36px;padding:0;border:0;background:none;cursor:pointer}.ch-av .ap-av{display:block;width:36px;height:36px}
