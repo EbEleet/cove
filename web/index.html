@@ -61,26 +61,14 @@
 <section class="band online" aria-labelledby="onH"><div class="wrap">
   <div class="sh"><h2 id="onH" tabindex="-1">Online</h2><p>Play with people, see who's on, and start a pod.</p></div>
   <div class="on-grid">
-    <div class="on-l">
-      <section class="lb steel" id="fame" aria-labelledby="fameH">
-        <h3 class="on-h" id="fameH">Leaderboards</h3>
-        <p class="fm-sub" id="fmSub" aria-live="polite"></p>
-        <div class="fm-body" id="fmBody"></div>
-        <a class="btn sm fm-all" href="#boards" data-go="boards">All leaderboards</a>
-      </section>
-      <section class="lb steel rcard" id="coveRacing" aria-labelledby="coveRacingTitle">
-        <h3 class="on-h" id="coveRacingTitle">PolyTrack Ranked</h3>
-        <div id="rcOn"><p class="fm-sub">Loading the racing boards…</p></div>
-      </section>
-    </div>
     <div class="on-c">
       <section class="mp" id="mp" aria-labelledby="mpH">
         <div class="car">
           <div class="car-top"><div class="led car-led" role="marquee" aria-label="Live board"><div class="led-trk" id="ledTrk"></div></div><span class="car-no" aria-hidden="true">C0</span></div>
           <h3 class="car-tag" id="mpH">Play multiplayer!</h3>
+          <div class="qmx"><p id="qmT" aria-live="polite"></p><button class="btn" type="button" id="qmBtn">Quick match</button><ul class="orl" id="orList" aria-label="Open rooms" hidden></ul></div>
           <div class="car-doors" id="carDoors"></div>
           <ol class="car-map" id="carMap" aria-label="Multiplayer line"></ol>
-          <div class="car-ad"><p><b>Live now.</b> Pick a door to make a room, share the code, and play with friends under your C0VE username.</p><button class="btn sm" type="button" id="qmBtn">Quick match</button></div>
           <div class="car-wheels" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         </div>
       </section>
@@ -107,6 +95,10 @@
           </div>
         </div>
       </section>
+      <section class="nw" id="news" aria-labelledby="newsH">
+        <div class="on-hr"><h3 class="on-h" id="newsH">News</h3><button class="tbtn" id="newsEdit" type="button" hidden>Edit news</button></div>
+        <div class="fly-col" id="newsBoard"></div>
+      </section>
     </div>
     <div class="on-r">
       <section class="ap" id="players" aria-labelledby="apH" data-v="on">
@@ -116,9 +108,17 @@
           <div id="apList"></div>
         </div></div>
       </section>
-      <section class="nw" id="news" aria-labelledby="newsH">
-        <div class="on-hr"><h3 class="on-h" id="newsH">News</h3><button class="tbtn" id="newsEdit" type="button" hidden>Edit news</button></div>
-        <div class="fly-col" id="newsBoard"></div>
+      <section class="lb steel rcard" id="coveRacing" aria-labelledby="coveRacingTitle">
+        <h3 class="on-h" id="coveRacingTitle">PolyTrack Ranked</h3>
+        <div id="rcOn"><p class="fm-sub">Loading the racing boards…</p></div>
+      </section>
+    </div>
+    <div class="on-l">
+      <section class="lb steel" id="fame" aria-labelledby="fameH">
+        <h3 class="on-h" id="fameH">Leaderboards</h3>
+        <p class="fm-sub" id="fmSub" aria-live="polite"></p>
+        <div class="fm-body" id="fmBody"></div>
+        <a class="btn sm fm-all" href="#boards" data-go="boards">All leaderboards</a>
       </section>
     </div>
   </div>
@@ -129,6 +129,7 @@
 <section class="band prof" aria-labelledby="profH"><div class="wrap">
   <div class="sh pf-top"><h2 id="profH" tabindex="-1">Profile</h2><div class="pf-tabs" id="pfTabs" role="tablist" aria-label="Profile pages"><button type="button" role="tab" id="pft-you" data-pft="you" aria-controls="pf-you" aria-selected="true">You</button><button type="button" role="tab" id="pft-kit" data-pft="kit" aria-controls="pf-kit" aria-selected="false" tabindex="-1">Icon kit</button><button type="button" role="tab" id="pft-stickers" data-pft="stickers" aria-controls="pf-stickers" aria-selected="false" tabindex="-1">Stickers</button><button type="button" role="tab" id="pft-quests" data-pft="quests" aria-controls="pf-quests" aria-selected="false" tabindex="-1">Quests</button><button type="button" role="tab" id="pft-stats" data-pft="stats" aria-controls="pf-stats" aria-selected="false" tabindex="-1">Stats</button><button type="button" role="tab" id="pft-settings" data-pft="settings" aria-controls="pf-settings" aria-selected="false" tabindex="-1">Settings</button></div></div>
   <div class="pf-pg pf-grid" id="pf-you" data-pfpg="you" role="tabpanel" aria-labelledby="pft-you">
+    <section class="st1" id="pfStart" aria-labelledby="st1H" hidden></section>
     <section class="pf-me" aria-labelledby="meH">
       <div class="bb-doodle" id="bbDoodle" aria-hidden="true"></div>
       <h3 class="vh" id="meH">You</h3>
@@ -147,7 +148,7 @@
         <p class="me-un" id="meUn"></p>
         <div class="me-xp" id="meXp"></div>
         <div class="pres-box" id="presBox"></div>
-        <div class="me-best"><h4>Your best 5</h4><ol id="meBest"></ol></div>
+        <div class="me-best"><h4 id="meBestH">Your best 5</h4><ol id="meBest"></ol></div>
       </div>
     </section>
     <div class="pf-r">
@@ -281,6 +282,7 @@
       <p class="ab-kick">A project of The Lagoon Organization</p>
       <h2 id="aboutH" tabindex="-1">Every student deserves a break.</h2>
       <p class="ab-lead">C0VE was founded in 2026 by The Lagoon Organization to take on school stress and boredom, one break at a time. It's free for every student, it runs on a school Chromebook, and it always will.</p>
+      <p class="ab-cta"><button class="btn" type="button" data-gotd>Take a break now</button><a class="btn ghost" href="#games" data-go="games">See every game</a></p>
     </div>
     <span class="ab-est" aria-hidden="true">Est. 2026</span>
   </header>
@@ -1003,11 +1005,15 @@ const XPG=[
   ['Aura',[['A run (aura gathered, 3,000 to 500,000)','+5 to +70'],['Beat Boss Rush','+40'],['Daily Storm','+15'],['Beat your best','+20'],['First 60,000 and 250,000 aura runs','+60, +150',['au-60k','au-250k']],['First Boss Rush clear','+100',['au-rush']],['Zen runs are practice','no XP']]],
   ['PolyTrack Ranked',[['Finish a race (first 20 a day)','+5'],['Race a track for the first time','+10'],['Beat your best on a track','+20'],['Take #1 on a track','+50'],['First #1 on a track','+50',['pt-top']],['5, 15, 30, 60 tracks raced','+30 to +200',['pt-5','pt-15','pt-30','pt-60']]]]
 ];
+let xgSel='';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-xg]');if(!b)return;xgSel=b.dataset.xg;AU.tick();renderXPGuide();const n=$$('[data-xg]').find(x=>x.dataset.xg===xgSel);if(n)n.focus()});
 function renderXPGuide(){
   const el=$('#xpG');if(!el)return;
-  el.innerHTML=XPG.map(([t,rows])=>'<section class="xpg-c"><h4>'+esc(t)+'</h4><ul>'+rows.map(([what,x,keys])=>{
+  const cur=XPG.find(x=>x[0]===xgSel)||XPG[0];
+  el.innerHTML='<div class="xg-p" role="group" aria-label="Pick a game">'+XPG.map(([t])=>'<button type="button" class="chip" data-xg="'+esc(t)+'" aria-pressed="'+(t===cur[0])+'">'+esc(t)+'</button>').join('')+'</div>'
+    +'<section class="xpg-c"><ul>'+cur[1].map(([what,x,keys])=>{
     const done=keys?keys.filter(k=>PR.ms[k]).length:0;
-    return '<li'+(keys&&done===keys.length?' class="done"':'')+'><span>'+esc(what)+(keys?' <small>'+done+'/'+keys.length+'</small>':'')+'</span><b>'+esc(x)+'</b></li>'}).join('')+'</ul></section>').join('')
+    return '<li'+(keys&&done===keys.length?' class="done"':'')+'><span>'+esc(what)+(keys?' <small>'+done+'/'+keys.length+'</small>':'')+'</span><b>'+esc(x)+'</b></li>'}).join('')+'</ul></section>'
     +'<p class="xpg-n">Runs and their bonuses pay up to '+XP_DAY_CAP+' XP per game each day ('+num(capOf('CV-005'))+' in Hold the Lagoon). One-time milestones always pay.</p>';
 }
 renderXPGuide();
@@ -1111,24 +1117,40 @@ function initProfile(){
 }
 function favGame(){const f=Object.entries(PR.plays).sort((a,b)=>b[1]-a[1])[0];return f&&GAMES.find(g=>g.code===f[0])}
 function renderMe(){
-  const k=PR.kit,lv=myLv(),st=streak(),kb=PR.best[KRILL]||{},fav=favGame();let mb=null;try{mb=myBest()}catch(e){}
+  const k=PR.kit,lv=myLv(),st=streak(),kb=PR.best[KRILL]||{},fav=favGame(),pls=Object.values(PR.plays).reduce((a,b)=>a+b,0);let mb=null;try{mb=myBest()}catch(e){}
   $('#meIcon').innerHTML=kitIco(PR.av);
   $('#mePick').innerHTML=k.set.map((n,i)=>'<button type="button" class="mp-b" data-main="'+i+'" aria-pressed="'+(i===k.main)+'" aria-label="Use icon '+(i+1)+': '+AV_NAMES[n]+'">'+kitIco(n)+'</button>').join('');
   $('#meUn').innerHTML=ACCT.user?'<b>@'+esc(ACCT.user.uname)+'</b><small>username, picked when you signed up</small>':'<b>Guest</b><small>sign in to keep a username</small>';
   $('#meXp').innerHTML='<div class="me-lv"><b>'+starTxt()+'LV '+lv.L+'</b><span class="me-bar" role="progressbar" aria-label="XP toward level '+(lv.L+1)+'" aria-valuemin="0" aria-valuemax="'+lv.need+'" aria-valuenow="'+lv.have+'"><i style="width:'+Math.max(3,lv.have/lv.need*100).toFixed(1)+'%"></i></span><small>'+lv.have+'/'+lv.need+' XP</small></div>'
-    +'<dl class="me-st"><div><dt>XP</dt><dd>'+num(PR.xp)+'</dd></div><div><dt>Coins</dt><dd><a href="#shop" data-go="shop">'+num(coins())+'</a></dd></div><div><dt>Played</dt><dd>'+num(Object.values(PR.plays).reduce((a,b)=>a+b,0))+'</dd></div><div><dt>Streak</dt><dd>'+st.cur+'d</dd></div><div><dt>Stickers</dt><dd><a href="#book" data-go="profile" data-sec="book">'+Object.keys(PR.stickers).length+'/'+STK.length+'</a></dd></div></dl>'
+    +'<dl class="me-st"><div><dt>XP</dt><dd>'+num(PR.xp)+'</dd></div><div><dt>Coins</dt><dd><a href="#shop" data-go="shop">'+num(coins())+'</a></dd></div>'+(pls?'<div><dt>Played</dt><dd>'+num(pls)+'</dd></div>':'')+(st.cur?'<div><dt>Streak</dt><dd>'+st.cur+'d</dd></div>':'')+'<div><dt>Stickers</dt><dd><a href="#book" data-go="profile" data-sec="book">'+Object.keys(PR.stickers).length+'/'+STK.length+'</a></dd></div></dl>'
     +'<button class="btn ghost sm me-share" type="button" data-pshare>Copy my card</button>';
-  $('#mePod').innerHTML='<div><dt>Pod</dt><dd>'+(SOC&&SOC.pod?esc(SOC.pod.name)+'<small>'+SOC.pod.n+'/'+SOC.pod.max+' · '+num(SOC.pod.score)+' XP</small>':'No pod yet<small>join or start one in Online</small>')+'</dd></div><div><dt>Favorite game</dt><dd>'+(fav?esc(fav.title):'None yet')+'</dd></div><div><dt>Best placement</dt><dd>'+(mb?placeB({best:mb})+'<small>'+esc(gTitle(mb.c))+'</small>':kb.rk&&ACCT.user?'<span class="pl-b"><span class="pl-g">'+kThumb()+'</span>#'+kb.rk.r+'</span>':'---')+'</dd></div>';
+  /* only what's there: an empty slot gets left out, not filled with dashes */
+  const bp=mb?placeB({best:mb})+'<small>'+esc(gTitle(mb.c))+'</small>':kb.rk&&ACCT.user?'<span class="pl-b"><span class="pl-g">'+kThumb()+'</span>#'+kb.rk.r+'</span>':'';
+  $('#mePod').innerHTML='<div><dt>Pod</dt><dd>'+(SOC&&SOC.pod?esc(SOC.pod.name)+'<small>'+SOC.pod.n+'/'+SOC.pod.max+' · '+num(SOC.pod.score)+' XP</small>':'No pod yet<small><a class="lnk" href="#online" data-go="online">Find one</a></small>')+'</dd></div>'+(fav?'<div><dt>Favorite game</dt><dd>'+esc(fav.title)+'</dd></div>':'')+(bp?'<div><dt>Best placement</dt><dd>'+bp+'</dd></div>':'');
   try{wantMyBest()}catch(e){}
   /* your five: games with a best first, then the ones you open most */
-  const rows=GAMES.filter(g=>g.src||g.url).map((g,i)=>{const b=PR.best[g.code];return{g,b,i,rel:true,pl:PR.plays[g.code]||0,sc:b?(b.depth||b.score||0):0}}).sort((a,b)=>(b.sc>0)-(a.sc>0)||b.pl-a.pl||a.i-b.i).slice(0,5);
-  while(rows.length<5)rows.push(null);
-  $('#meBest').innerHTML=rows.map((r,i)=>{
-    if(!r)return '<li class="lock"><span class="mb-th"></span><span class="mb-t"><b>Next game</b><small>On the way</small></span><span class="mb-r">---</span></li>';
-    const rk=r.g.code===KRILL&&r.b&&r.b.rk&&ACCT.user?r.b.rk:null;
-    return '<li'+(r.rel?'':' class="lock"')+'><span class="mb-th">'+cover(r.g,true)+'</span><span class="mb-t"><b>'+esc(r.g.title)+'</b><small>'+(r.sc?'Best '+num(r.sc)+' '+(r.b.depth?'m':(r.g.unit||'pts')):r.pl?'Opened '+num(r.pl)+(r.pl===1?' time':' times'):r.rel?'Not played yet':'Coming soon')+'</small></span><span class="mb-r">'+(rk?'#'+rk.r+'<small>of '+num(rk.n)+'</small>':'---')+'</span></li>'}).join('');
+  const rows=released().filter(g=>g.src||g.url).map((g,i)=>{const b=PR.best[g.code];return{g,b,i,pl:PR.plays[g.code]||0,sc:b?(b.depth||b.score||0):0}}).filter(r=>r.sc||r.pl).sort((a,b)=>(b.sc>0)-(a.sc>0)||b.pl-a.pl||a.i-b.i).slice(0,5);
+  const li=(g,sub,r)=>'<li><span class="mb-th">'+cover(g,true)+'</span><span class="mb-t"><b>'+esc(g.title)+'</b><small>'+sub+'</small></span><span class="mb-r">'+(r||'')+playB(g.code)+'</span></li>';
+  $('#meBestH').textContent=rows.length?(rows.length<5?'Your games':'Your best 5'):'Pick your first game';
+  $('#meBest').innerHTML=rows.map(r=>{const rk=r.g.code===KRILL&&r.b&&r.b.rk&&ACCT.user?r.b.rk:null;
+    return li(r.g,r.sc?'Best '+num(r.sc)+' '+(r.b.depth?'m':(r.g.unit||'pts')):'Opened '+num(r.pl)+(r.pl===1?' time':' times'),rk?'<span class="mb-k">#'+rk.r+'<small>of '+num(rk.n)+'</small></span>':'')}).join('')
+    +(rows.length<5?untried(rows.length?Math.min(2,5-rows.length):4).map(g=>li(g,(g.code===gotdCode()?'Today\'s game, double XP':'New to you: '+esc(g.genre)))).join(''):'');
+  renderStart(pls);
   renderKit();renderBook();doodle();
 }
+/* a new player's first three moves. It goes away once they're done, or at level 4 */
+function renderStart(pls){
+  const el=$('#pfStart');if(!el)return;const g=GAMES.find(x=>x.code===gotdCode()),k=PR.kit,
+    S=[[pls>0,'Play a game',g?'Today it\'s '+g.title+', and it pays double XP':'Anything on the wall counts',g?playB(g.code,'Play','btn sm'):''],
+      [PR.av!==0||k.gl>0||k.fr>0||k.c1!=='#f0ead4'||k.c2!=='#e2832f','Make your icon','Free icons and colors are waiting','<button class="chip" type="button" data-pfgo="kit">Open icon kit</button>'],
+      [!!(SOC&&SOC.friends.length),'Add a friend','You\'ll see what they\'re playing','<button class="chip" type="button" data-addfr>Add</button>']],n=S.filter(x=>x[0]).length;
+  el.hidden=!ACCT.user||n===3||myLv().L>3;if(el.hidden)return;
+  el.innerHTML='<h3 id="st1H">Start here <small>'+n+' of 3</small></h3><ol>'+S.map(([d,a,b,c])=>'<li class="'+(d?'done':'')+'"><i aria-hidden="true">'+(d?'&#10003;':'')+'</i><span><b>'+a+(d?'<span class="vh"> (done)</span>':'')+'</b>'+(d?'':'<small>'+esc(b)+'</small>')+'</span>'+(d?'':c)+'</li>').join('')+'</ol>';
+}
+document.addEventListener('click',e=>{
+  const p=e.target.closest('[data-pfgo]');if(p){AU.tick();pfGo(p.dataset.pfgo);$('#pft-'+p.dataset.pfgo).focus();return}
+  if(e.target.closest('[data-addfr]')){const i=$('.pf-fr .fr-add input');if(i){AU.tick();i.scrollIntoView({block:'center',behavior:calm()?'auto':'smooth'});i.focus({preventScroll:true})}}
+});
 /* practice tags scribbled across the blackbook page */
 function doodle(){const el=$('#bbDoodle');if(!el)return;const t=esc(PR.tag||'C0VE');el.innerHTML='<span>'+t+'</span><span>'+t+'</span><span>'+t+'</span>'}
 function renderKit(){
@@ -1647,10 +1669,10 @@ async function renderStats(){
     if(g.code==='CV-010'&&!gb.score){const ab=+lsj('aurafarm_best_endless',lsj('aurafarm_best',0))||0;if(ab)r.push(row('Best endless',num(ab)+' aura'))}
     if(g.code==='CV-009'&&PR.pt){const tr=Object.keys(PR.pt).length;if(tr)r.push(row('Tracks raced',num(tr)))}
     return '<section class="ys-g"><h4>'+esc(g.title)+'</h4><dl>'+r.join('')+'</dl></section>'}).join('');
-  el.innerHTML='<h3 id="pdStT">Your stats</h3><div class="ys">'
-    +'<section class="ys-g"><h4>C0VE</h4><dl>'+row('Level','LV '+lv.L,'ysLv')+row('XP',num(PR.xp))+row('Title',esc(titleNow()))+row('Stickers',Object.keys(PR.stickers).length+'/'+STK.length)+row('Games played',num(Object.keys(PR.plays).length))+row('Streak',streak().cur+(streak().cur===1?' day':' days'))+'</dl></section>'
-    +'<section class="ys-g"><h4>Krillion</h4><dl>'+row('Best dive',b.depth?num(b.depth)+' m':'---','ysBest')+row('Dives',num(b.runs||0),'ysRuns')+row('Average dive',b.sn?num(b.sum/b.sn)+' m':'---')+row('Daily Dives done',num(b.dl||0))+row('Best Daily placing',b.dbest?'#'+b.dbest:'---')+row('All-time rank',b.rk?'#'+b.rk.r+' of '+num(b.rk.n):'---')+'</dl></section>'
-    +extra+'</div>'
+  el.innerHTML='<h3 id="pdStT">Your stats</h3><div class="ys-w'+(extra||b.runs||PR.plays[KRILL]?'':' one')+'"><div class="ys">'
+    +'<section class="ys-g"><h4>C0VE</h4><dl>'+row('Level','LV '+lv.L,'ysLv')+row('XP',num(PR.xp))+row('Title',esc(titleNow()))+row('Stickers',Object.keys(PR.stickers).length+'/'+STK.length)+(Object.keys(PR.plays).length?row('Games played',num(Object.keys(PR.plays).length)):'')+(streak().cur?row('Streak',streak().cur+(streak().cur===1?' day':' days')):'')+'</dl></section>'
+    +(b.runs||PR.plays[KRILL]?'<section class="ys-g"><h4>Krillion</h4><dl>'+(b.depth?row('Best dive',num(b.depth)+' m','ysBest'):row('Times opened',num(PR.plays[KRILL]||0)))+(b.runs?row('Dives',num(b.runs),'ysRuns'):'')+(b.sn?row('Average dive',num(b.sum/b.sn)+' m'):'')+(b.dl?row('Daily Dives done',num(b.dl)):'')+(b.dbest?row('Best Daily placing','#'+b.dbest):'')+(b.rk?row('All-time rank','#'+b.rk.r+' of '+num(b.rk.n)):'')+'</dl></section>':'')
+    +extra+'</div>'+(()=>{const T=untried(4);return T.length?'<div><h4 class="tryn-h">Haven\'t tried yet</h4><ul class="tryn">'+T.map(g=>'<li><span class="tryn-c">'+cover(g,true)+'</span><span><b>'+esc(g.title)+'</b><small>'+esc(g.genre)+'</small></span>'+playB(g.code)+'</li>').join('')+'</ul></div>':''})()+'</div>'
     +'<p class="pd-note" id="ysNote">'+(!ACCT.user?'Sign in to see how you rank against every player.':!fameOn()?'Rankings show up once COVE Accounts are on.':'Top % compares you with '+(onDevice()?'the players on this Chromebook.':'every player on the wall.')+'</p>');
   if(!ACCT.user||!fameOn())return;
   const A=COVE_ACCT.board,uid=ACCT.user.uid,set=(id,r,n)=>{const s=$('#'+id);if(s&&brag(r,n))s.textContent=r===1?'No. 1':'top '+topPct(r,n)+'%'};
@@ -1816,7 +1838,18 @@ const MPG=[['pp','CV-007','P','#ff6319'],['bp','CV-008','B','#ee352e'],['ch','CV
 const MPS={};
 const bullet=(l,c)=>'<span class="bul" style="--bc:'+c+'" aria-hidden="true">'+l+'</span>';
 function mpStat(g){const m=MPS[g];return !m?'':m.open?m.open+(m.open===1?' room open':' rooms open'):m.on?m.on+(m.on===1?' match on':' matches on'):''}
+/* the top of the subway car: who's waiting right now, and the fastest way into a game */
+function renderQm(){
+  const t=$('#qmT'),b=$('#qmBtn'),l=$('#orList');if(!t)return;
+  const R=MPG.flatMap(([g,code,L,c])=>((MPS[g]||{}).rooms||[]).map(r=>Object.assign({g,gc:code,L,c},r))).sort((a,b)=>b.n-a.n),w=R.reduce((a,r)=>a+r.n,0),on=MPG.reduce((a,[g])=>a+((MPS[g]||{}).on||0),0);
+  t.innerHTML=!ACCT.user?'<b>Sign in to play online</b> Rooms, friends and match wins need an account.':R.length?'<b>'+(w===1?'1 player is waiting':num(w)+' players are waiting')+'</b> '+(R.length===1?'One room is open.':num(R.length)+' rooms are open.')
+    :'<b>'+(on?num(on)+(on===1?' match is on':' matches are on')+', no open rooms':'No open rooms yet')+'</b> Start one below, or play WorldGuessr: bots fill the empty seats.';
+  if(!b.disabled)b.textContent=!ACCT.user?'Sign in':R.length?'Quick match':'Play WorldGuessr';b.toggleAttribute('data-gate',!ACCT.user);
+  l.hidden=!R.length;l.innerHTML=R.slice(0,3).map(r=>'<li>'+bullet(r.L,r.c)+'<span><b>'+esc(gTitle(r.gc))+'</b><small>'+esc(r.host)+' &middot; '+r.n+' of '+r.max+'</small></span><button type="button" class="chip sm" data-jr="'+r.g+'|'+esc(r.code)+'" aria-label="Join '+esc(r.host)+' in '+esc(gTitle(r.gc))+'">Join</button></li>').join('')+(R.length>3?'<li class="orl-m">'+num(R.length-3)+' more behind the doors</li>':'');
+}
+document.addEventListener('click',e=>{const j=e.target.closest('[data-jr]');if(j){const[g,c]=j.dataset.jr.split('|');AU.tick();joinRoom(g,c)}});
 function renderCar(){
+  renderQm();
   const d=$('#carDoors');if(!d)return;
   d.innerHTML=MPG.map(([g,code,l,c])=>{const G=GAMES.find(x=>x.code===code),st=mpStat(g),m=MPS[g]||{};
     return '<button type="button" class="dr'+(m.open?' open':m.on?' busy':'')+'" data-play="'+code+'" style="--bc:'+c+'" aria-label="'+esc(G?G.title:'')+(st?', '+st:', no rooms yet')+'">'
@@ -1836,10 +1869,10 @@ function joinRoom(g,code){
 }
 /* quick match: jump into the first open room in any multiplayer game */
 $('#qmBtn').addEventListener('click',async e=>{
-  const b=e.currentTarget;if(!window.COVE_PARTY){toast({a:'Sign in to play online'});return}b.disabled=true;b.textContent='Finding a room…';
+  const b=e.currentTarget;if(!ACCT.user||!window.COVE_PARTY)return;b.disabled=true;b.textContent='Finding a room…';
   try{const lists=await Promise.all(['ch','wg','bp','pp'].map(g=>Promise.resolve(COVE_PARTY({g,op:'list'})).then(r=>(r&&r.rooms||[]).filter(x=>x.phase==='lobby'&&x.n<x.max).map(x=>({g,code:x.code}))).catch(()=>[])));
-    const all=lists.flat();if(all.length){const pick=all[0];AU.tick();joinRoom(pick.g,pick.code)}else toast({a:'No open rooms right now',b:'Open a door to start one, and others can quick-match into it'});
-  }finally{b.disabled=false;b.textContent='Quick match'}
+    const all=lists.flat();if(all.length){const pick=all[0];AU.tick();joinRoom(pick.g,pick.code)}else{openGame('CV-013',b);toast({a:'No open rooms, so here\'s WorldGuessr',b:'Go online there and bots fill the empty seats'})}
+  }finally{b.disabled=false;renderQm()}
 });
 let tkR=0;
 function mpLive(){
@@ -1850,7 +1883,7 @@ function mpLive(){
     Promise.resolve(COVE_PARTY({g,op:'list'})).then(r=>{
       if(!r||r.err)return;
       const rooms=r.rooms||[],open=rooms.filter(x=>x.phase==='lobby'&&x.n<x.max).length,on=rooms.filter(x=>x.phase!=='lobby').length;
-      const was=JSON.stringify(MPS[g]||{});MPS[g]={open,on};if(was!==JSON.stringify(MPS[g])){renderCar();clearTimeout(tkR);tkR=setTimeout(ticker,300)}
+      const was=JSON.stringify(MPS[g]||{});MPS[g]={open,on,rooms:rooms.filter(x=>x.phase==='lobby'&&x.n<x.max).map(x=>({code:x.code,host:x.host,n:x.n,max:x.max}))};if(was!==JSON.stringify(MPS[g])){renderCar();clearTimeout(tkR);tkR=setTimeout(ticker,300)}
     }).catch(()=>{});
   });
   mpT=setTimeout(mpLive,30000);
@@ -1909,6 +1942,7 @@ document.addEventListener('click',e=>{
   if(SWAP.to===k)return;
   if(fxOK(k))swapFx(k,()=>nav(t,sec));else nav(t,sec);
 });
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gotd]');if(b){AU.chime();openGame(gotdCode(),b)}});
 function histGo(){const t=hashTab(),run=()=>{if(go(t))scrollTo(0,0)};if(SWAP.to===t)return;if(fxOK(t))swapFx(t,run);else run()}
 addEventListener('popstate',histGo);
 addEventListener('hashchange',histGo);
@@ -2311,17 +2345,29 @@ function seasonXP(n){
     if(s.got<10){PR.cb+=SEA_C[s.got-1];toast({i:'coin',p:1,a:'Season tier '+s.got+': +'+SEA_C[s.got-1]+' coins',b:num(s.xp)+' XP this month'})}
     else{const o=crateOdds();if(o.left.length){let r=Math.random()*o.tot,pick=o.left[o.left.length-1];for(const x of o.left){r-=CRATE_W[x.t];if(r<=0){pick=x;break}}PR.own[pick.id]=today();toast({i:'coin',p:1,a:'Season complete: free crate',b:'You got '+pick.name+' ('+TIER[pick.t][0]+')'})}else{PR.cb+=500;toast({i:'coin',p:1,a:'Season complete: +500 coins',b:'You already own everything'})}}}
 }
-function qRow(q){const done=q.have>=q.n,pct=Math.min(100,q.have/q.n*100);return '<li class="'+(done?'done':'')+'"><span class="q-t">'+esc(q.t)+'</span><span class="q-c">'+(done?'Done':COIN+q.c)+'</span><i class="q-bar" aria-hidden="true"><i style="width:'+pct.toFixed(1)+'%"></i></i><small class="vh">'+Math.min(q.have,q.n)+' of '+q.n+'</small></li>'}
+function qRow(q,go){const done=q.have>=q.n,pct=Math.min(100,q.have/q.n*100);return '<li class="'+(done?'done':'')+'"><span class="q-t">'+esc(q.t)+'</span><span class="q-c">'+(done?'Done':COIN+q.c)+'</span><i class="q-bar" aria-hidden="true"><i style="width:'+pct.toFixed(1)+'%"></i></i><small class="vh">'+Math.min(q.have,q.n)+' of '+q.n+'</small>'+(go===true?'<span class="q-go">'+qGo(q)+'</span>':'')+'</li>'}
+/* where to go next: a game this player hasn't opened, today's game first */
+const playB=(code,label,cls)=>'<button class="'+(cls||'chip sm')+'" type="button" data-play="'+esc(code)+'">'+esc(label||'Play')+'</button>';
+function untried(n){const d=gotdCode();return released().filter(g=>g.src&&!PR.plays[g.code]).sort((a,b)=>(b.code===d)-(a.code===d)||(a.mp===1)-(b.mp===1)).slice(0,n)}
+/* the way to get a quest done */
+function qGo(q){
+  if(q.have>=q.n)return '';
+  if(q.k==='win')return '<a class="chip sm" href="#online" data-go="online">Find a match</a>';
+  if(q.k.startsWith('run:'))return playB(q.k.slice(4),'Play '+gTitle(q.k.slice(4)));
+  if(q.k==='games'){const g=untried(1)[0];if(g)return playB(g.code,'Try '+g.title)}
+  if(q.k==='pb'){const g=released().filter(g=>g.src&&PR.best[g.code]).sort((a,b)=>(PR.plays[b.code]||0)-(PR.plays[a.code]||0))[0];if(g)return playB(g.code,'Play '+g.title);return playB(gotdCode(),'Set one in '+gTitle(gotdCode()))}
+  return playB(gotdCode(),'Play '+gTitle(gotdCode()));
+}
 function renderToday(){
   try{
-    const el=$('#today');if(!el)return;const D=dailyQ(),h='<h2 id="todayH">Quests</h2><ol class="ql">'+D.map(qRow).join('')+'</ol>'+chalRows()+'<a class="lnk" href="#profile" data-go="profile" data-sec="quests">Weekly quests</a>';
+    const el=$('#today');if(!el)return;const D=dailyQ(),h='<h2 id="todayH">Quests</h2><ol class="ql">'+D.map(q=>qRow(q)).join('')+'</ol>'+chalRows()+'<a class="lnk" href="#profile" data-go="profile" data-sec="quests">Weekly quests</a>';
     if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}
     if(TAB==='profile')renderQuests();
   }catch(e){}
 }
 function renderQuests(){
   try{
-    const d=$('#qzDay');if(!d)return;d.innerHTML=dailyQ().map(qRow).join('');$('#qzWeek').innerHTML=weeklyQ().map(qRow).join('');
+    const d=$('#qzDay');if(!d)return;d.innerHTML=dailyQ().map(q=>qRow(q,true)).join('');$('#qzWeek').innerHTML=weeklyQ().map(q=>qRow(q,true)).join('');
     const s=seaState();
     $('#sea').innerHTML='<p class="sea-n"><b>'+num(s.xp)+' XP</b> this month &middot; tier '+s.got+' of 10</p><ol class="sea-t">'+Array.from({length:10},(_,i)=>'<li class="'+(i<s.got?'got':i===s.got?'now':'')+'"><b>'+(i+1)+'</b><span>'+(i<9?COIN+SEA_C[i]:'Free crate')+'</span>'+(i===s.got?'<i style="width:'+Math.min(100,(s.xp-i*250)/250*100).toFixed(1)+'%"></i>':'')+'</li>').join('')+'</ol>';
     $('#gb').innerHTML=placeCodes().map(c=>{const b=badgeOf(c),pin=PR.pins.includes(c);return '<li>'+badgeIco(c,b.t)+'<span><b>'+esc(gTitle(c))+'</b><small>'+(b.t?BADGE_T[b.t-1][1]:'No badge yet')+(b.next?' &middot; '+b.r+'/'+b.next+' runs':' &middot; maxed')+'</small></span><button type="button" class="chip" data-pin="'+c+'" aria-pressed="'+pin+'"'+(b.t?'':' disabled')+'>'+(pin?'Pinned':'Pin')+'</button></li>'}).join('');
@@ -2332,7 +2378,13 @@ function renderQuests(){
 let rvKey=null,rvAt=0;
 async function renderRival(force){
   const el=$('#rival');if(!el)return;const r=PR.rival,key=r&&r.uid||'';if(!force&&key===rvKey&&Date.now()-rvAt<60e3)return;rvKey=key;rvAt=Date.now();
-  if(!r||!r.uid){el.innerHTML='<h3 id="rvH">Rival</h3><p class="rv-none">No rival yet. Open anyone\'s card on the Online tab and tap Make rival.</p>';return}
+  if(!r||!r.uid){
+    el.innerHTML='<h3 id="rvH">Rival</h3><p class="rv-none">Pick someone to race. You\'ll see you vs them on every board, right here.</p><div class="rv-pick" id="rvPick"></div>';
+    if(!fameOn()||!ACCT.user)return;
+    try{const a=await memo('rv|'+PR.xp,60e3,()=>COVE_ACCT.board.around('xp','all',PR.xp,ACCT.user.uid,2)),L=(a.up||[]).concat(a.down||[]).filter(x=>x.uid&&!mine(x.uid)).slice(0,3),p=$('#rvPick');if(!p||PR.rival)return;
+      L.forEach(x=>PEOPLE.set(x.uid,Object.assign(PEOPLE.get(x.uid)||{},{uid:x.uid,tag:x.tag,av:x.av,x:x.x||'',title:x.title,xp:x.v,adm:x.adm,uname:x.un||(PEOPLE.get(x.uid)||{}).uname})));
+      p.innerHTML=L.map(x=>'<button type="button" class="chip" data-rival="'+esc(x.uid)+'"><span class="ap-av" aria-hidden="true">'+avOf(x.uid,x.av)+'</span>'+esc(x.tag)+' <small>LV '+lvl(x.v).L+'</small></button>').join('')}catch(e){}
+    return}
   el.innerHTML='<h3 id="rvH">Rival: you vs '+esc(r.tag||'them')+'</h3><p class="rv-none">Checking the boards…</p>';
   if(!fameOn()||!ACCT.user){el.querySelector('.rv-none').textContent='Sign in to see the rivalry.';return}
   const A=COVE_ACCT.board,me=ACCT.user.uid,codes=placeCodes();
@@ -2508,7 +2560,7 @@ function renderFit(){
   $('#fitInfo').innerHTML=!it?'<p class="fit-h">'+(aisle==='crate'?'Whatever you get goes straight on.':'Tap anything on the shelf to try it on.')+'</p>'
     :'<b class="fit-w t-'+it.t+'">'+esc(it.name)+'<small>'+TIER[it.t][0]+' '+KIND[it.k]+'</small></b>'
       +(it.k==='color'&&!owns(it.id)?'<span class="si-two" role="group" aria-label="Try it as"><button type="button" class="si-use" data-tslot="c1" aria-pressed="'+(trySlot==='c1')+'">Color 1</button><button type="button" class="si-use" data-tslot="c2" aria-pressed="'+(trySlot==='c2')+'">Color 2</button></span>':'')
-      +'<span class="si-act">'+actHTML(it)+giftHTML(it)+'</span><button type="button" class="lnk fit-x" data-tryoff>Take it off</button>';
+      +'<span class="si-act">'+actHTML(it)+(!owns(it.id)&&!it.w&&coins()<priceOf(it)?'<i class="spot-b" aria-hidden="true"><i style="width:'+Math.max(3,coins()/priceOf(it)*100).toFixed(1)+'%"></i></i>':'')+giftHTML(it)+'</span><button type="button" class="lnk fit-x" data-tryoff>Take it off</button>';
 }
 document.addEventListener('click',e=>{
   if(TAB!=='shop')return;
@@ -2519,7 +2571,9 @@ document.addEventListener('click',e=>{
 function renderShop(){
   const w=$('#wallet');if(!w)return;renderFit();
   w.innerHTML=COIN+'<b>'+num(coins())+'</b><span>coins</span>';
-  const dl=deal();$('#deal').innerHTML=dl?'<span class="dl-tag">Today\'s deal</span><button type="button" class="si-art" data-try="'+dl.id+'" aria-label="Try on '+esc(dl.name)+'">'+prevHTML(dl)+'</button><span class="dl-t"><b>'+esc(dl.name)+'</b><small>'+TIER[dl.t][0]+' '+KIND[dl.k]+' &middot; 40% off until midnight</small></span><span class="si-act">'+actHTML(dl)+'</span>':'';
+  const dl=deal(),cs=coins(),low=CATALOG.filter(x=>!x.w&&!owns(x.id)).reduce((m,x)=>!m||priceOf(x)<priceOf(m)?x:m,null),ch=low?priceOf(low):0,broke=!!low&&cs<ch,gc=gotdCode();
+  $('#deal').classList.toggle('earn',broke);
+  $('#deal').innerHTML=broke?'<span class="earn-t"><b>'+num(ch-cs)+' more '+(ch-cs===1?'coin':'coins')+' gets you <button type="button" class="lnk" data-try="'+low.id+'">'+esc(low.name)+'</button></b><small>Every XP is a coin, and '+esc(gTitle(gc))+' pays double today. Quests pay extra.</small><i class="spot-b" aria-hidden="true"><i style="width:'+Math.max(3,cs/ch*100).toFixed(1)+'%"></i></i></span><span class="earn-b">'+playB(gc,'Play '+gTitle(gc),'btn sm')+'<a class="lnk" href="#profile" data-go="profile" data-sec="quests">See quests</a></span>':dl?'<span class="dl-tag">Today\'s deal</span><button type="button" class="si-art" data-try="'+dl.id+'" aria-label="Try on '+esc(dl.name)+'">'+prevHTML(dl)+'</button><span class="dl-t"><b>'+esc(dl.name)+'</b><small>'+TIER[dl.t][0]+' '+KIND[dl.k]+' &middot; 40% off until midnight</small></span><span class="si-act">'+actHTML(dl)+'</span>':'';
   $('#aisles').innerHTML=AISLES.map(([k,n])=>{const all=CATALOG.filter(x=>x.k===k&&!x.w),got=all.filter(x=>owns(x.id)).length;
     return '<button type="button" class="chip" role="tab" data-aisle="'+k+'" aria-selected="'+(aisle===k)+'">'+n+(all.length?' <small>'+got+'/'+all.length+'</small>':'')+'</button>'}).join('');
   const sh=$('#shelf');
@@ -2615,6 +2669,20 @@ function bdPick(){
     +'<button type="button" class="bp bp-race'+(bdCode==='race'?' on':'')+'" data-bd="race" aria-pressed="'+(bdCode==='race')+'"><span class="bp-th">'+bdThumb('CV-009')+'</span><span class="bp-t"><b>PolyTrack Ranked</b><small>Racing points and every track</small></span></button>';
 }
 function boardsIn(){bdPick();bdLoad()}
+/* your spot on a board: your place, who's right above you and how far off they are */
+async function bdSpot(c,rows,me,unit){
+  const uid=ACCT.user&&ACCT.user.uid,code=c[0]==='xp'?gotdCode():c[0],play=playB(code,'Play '+gTitle(code),'btn sm'),
+    amt=(n)=>num(n)+(unit?' '+(n===1?unit.replace(/s$/,''):unit):''),
+    who=x=>'<button type="button" class="lnk" data-peek="'+esc(x.uid)+'">'+esc(x.tag||'Player')+'</button>',
+    box=(rk,t,sub,pct,btn)=>'<section class="spot" aria-label="Your spot on this board"><span class="spot-n">'+rk+'</span><span class="sb-av">'+kitIco(PR.av)+'</span><div class="spot-t"><b>'+t+'</b><small>'+sub+'</small>'+(pct==null?'':'<i class="spot-b" aria-hidden="true"><i style="width:'+Math.max(3,Math.min(100,pct)).toFixed(1)+'%"></i></i>')+'</div>'+btn+'</section>';
+  if(!uid)return box('?','You\'re not on this board','Sign in and your best counts from your next run.',null,'<button class="btn sm" type="button" data-gate>Sign in</button>');
+  const i=rows.findIndex(x=>x.uid===uid),my=i>=0?rows[i]:me;
+  if(!my){const last=rows[rows.length-1];return box('--','You\'re not on this board yet',esc(c[4]||'Finish a run')+' to get on it.'+(last?' First one to pass: '+who(last)+' with '+amt(last.v)+'.':' You\'d be #1.'),null,play)}
+  let up=null;if(i>=0){for(let j=i-1;j>=0;j--)if(rows[j].v>my.v){up=rows[j];break}}
+  else{try{const r=await memo('ar|'+c[0]+'|'+bdCol+'|'+my.v,30e3,()=>COVE_ACCT.board.around(c[0],bdCol,my.v,uid,1));up=r&&r.up&&r.up[0]||null;if(up&&up.uid)PEOPLE.set(up.uid,Object.assign(PEOPLE.get(up.uid)||{},{uid:up.uid,tag:up.tag,av:up.av,x:up.x||'',title:up.title,adm:up.adm,uname:up.un}))}catch(e){}}
+  if(!up){const n=rows.find(x=>x.uid!==uid&&x.v<=my.v);return box('#'+my.rk,'You\'re #1 with '+amt(my.v),n?(n.v===my.v?'Tied with '+who(n)+'. One more puts you clear.':who(n)+' is '+amt(my.v-n.v)+' behind you.'):'Nobody else is on this board yet.',null,play)}
+  return box('#'+my.rk,amt(up.v-my.v)+' behind '+who(up),'You have '+amt(my.v)+'. Pass them to move up'+(up.rk?' to #'+up.rk:'')+'.',up.v?my.v/up.v*100:0,play);
+}
 async function bdLoad(){
   const el=$('#bdMain');if(!el)return;if(bdCode==='race')return rcBoards(el);const c=bdList().find(x=>x[0]===bdCode)||bdList()[0],cols=bdCols(c[0]);if(!cols.some(x=>x[0]===bdCol))bdCol='all';
   const unit=c[0]==='xp'?'XP':c[2]||'',head='<header class="sb-h"><span class="sb-th">'+bdThumb(c[0])+'</span><div><h3>'+esc(c[0]==='xp'?'Most XP':gTitle(c[0]))+'</h3><p>'+esc(c[1])+' &middot; '+esc(c[4]||'')+'</p></div>'
@@ -2627,16 +2695,16 @@ async function bdLoad(){
     const rows=ranked(top||[]);rows.forEach(x=>{if(!x.uid)return;const p=PEOPLE.get(x.uid)||{};PEOPLE.set(x.uid,Object.assign(p,{uid:x.uid,tag:x.tag,av:x.av,x:x.x||p.x||'',title:x.title,adm:x.adm,uname:x.un||p.uname,pod:x.pod||p.pod}))});
     let me=null;const uid=ACCT.user&&ACCT.user.uid;
     if(uid&&!rows.some(x=>x.uid===uid)){try{const m=await memo('me|'+c[0]+'|'+bdCol+'|'+uid,30e3,()=>A.mine(c[0],bdCol,uid));if(m&&m.v>0)me={v:m.v,rk:(await memo('ab|'+c[0]+'|'+bdCol+'|'+m.v,30e3,()=>A.above(c[0],bdCol,'v',m.v)))+1}}catch(e){}}
+    const spot=await bdSpot(c,rows,me,unit);
     if(my!==bdBusy)return;
     const val=v=>num(v)+(unit?' <small>'+esc(unit)+'</small>':''),nm=x=>'<span class="ns-'+lookOf(x).ns+'">'+esc(x.tag||'Player')+'</span>';
     const pod=rows.slice(0,3),rest=rows.slice(3),q=bdQ.trim().toLowerCase(),hit=x=>!q||String(x.tag||'').toLowerCase().includes(q)||String(x.un||'').toLowerCase().includes(q);
     const podium=pod.length?'<ol class="podium">'+[1,0,2].filter(i=>pod[i]).map(i=>{const x=pod[i];return '<li class="pd p'+(i+1)+(mine(x.uid)?' me':'')+'"><button type="button" data-peek="'+esc(x.uid)+'"><span class="pd-av">'+avOf(x.uid,x.av)+'</span><b>'+nm(x)+admB(x,1)+'</b><span class="pd-v">'+val(x.v)+'</span></button><span class="pd-step">'+x.rk+'</span></li>'}).join('')+'</ol>':'';
     const list=rest.filter(hit).map(x=>'<li'+(mine(x.uid)?' class="me"':'')+'><button type="button" class="sb-r" data-peek="'+esc(x.uid)+'"><span class="sb-rk">'+x.rk+'</span><span class="sb-av">'+avOf(x.uid,x.av)+'</span><b>'+nm(x)+admB(x,1)+(mine(x.uid)?'<small> you</small>':'')+'</b><span class="sb-v">'+val(x.v)+'</span></button></li>').join('');
     el.classList.remove('busy');
-    el.innerHTML=head+'<p class="sb-n">'+(tot&&tot.players?num(tot.players)+(tot.players===1?' player':' players')+' on this board':'')+'</p>'
+    el.innerHTML=head+'<p class="sb-n">'+(tot&&tot.players?num(tot.players)+(tot.players===1?' player':' players')+' on this board':'')+'</p>'+spot
       +(rows.length?podium+(rest.length?'<label class="sb-find"><span class="vh">Find a player</span><input class="search" type="search" id="bdFind" placeholder="Find a player" value="'+esc(bdQ)+'" autocomplete="off"></label><ol class="sb-l">'+(list||'<li class="sb-none">No one by that name in the top 100.</li>')+'</ol>':'')
-        :'<p class="sb-none">Nobody on this board yet. '+esc(c[4]||'')+' to take #1.</p>')
-      +(me?'<p class="sb-me"><span class="sb-rk">'+me.rk+'</span><span class="sb-av">'+kitIco(PR.av)+'</span><b>You</b><span class="sb-v">'+val(me.v)+'</span></p>':'');
+        :'<p class="sb-none">Nobody on this board yet. '+esc(c[4]||'')+' to take #1.</p>');
     const f=$('#bdFind');if(f&&bdQ){f.focus();f.setSelectionRange(bdQ.length,bdQ.length)}
   }catch(e){if(my!==bdBusy)return;el.classList.remove('busy');el.innerHTML=head+'<p class="sb-none">Couldn\'t load this board. <button class="chip sm" type="button" data-bdretry>Try again</button></p>'}
 }

@@ -1579,3 +1579,79 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
 .ap-tabs [aria-pressed=true]{background:var(--pink);color:var(--paper)}
 #players[data-v=on] #apXp,#players[data-v=xp] :is(#apFr,#apOn){display:none}
 .ap-h .lnk{color:inherit;font:700 11.5px var(--st);text-transform:none;letter-spacing:0}
+
+/* ================= Every page: what matters is on the first screen ================= */
+/* leaderboards: a short header, then your spot, then the podium */
+.bd-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-bottom:14px}
+.tab .bd-head h2{font-size:clamp(34px,3.6vw,46px)}
+.bd-head p{margin:0}
+.boards.band{padding-top:26px}
+.spot{display:grid;grid-template-columns:auto 44px minmax(0,1fr) auto;align-items:center;gap:8px 16px;margin:12px 0 4px;padding:14px 18px;border-radius:12px;background:color-mix(in srgb,var(--acc) 17%,#11120f);box-shadow:inset 0 0 0 3px var(--acc)}
+.spot-n{font:400 44px/1 var(--st);color:var(--acc);font-variant-numeric:tabular-nums}
+.spot .sb-av{width:44px;height:44px}
+.spot-t b{display:block;font:400 21px/1.2 var(--st);color:#f0ead4}
+.spot-t small{display:block;margin-top:2px;font:14px/1.4 system-ui,"Segoe UI",Roboto,sans-serif;color:#cfc9b4}
+.spot .lnk{padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;cursor:pointer}
+.spot .btn{width:auto}
+.spot-b{display:block;height:10px;margin-top:8px;border-radius:6px;background:rgba(240,234,212,.16);overflow:hidden}
+.spot-b>i{display:block;height:100%;border-radius:6px;background:var(--acc)}
+.podium{margin-top:16px}
+.pd-av{width:48px;height:48px}.pd.p1 .pd-av{width:60px;height:60px}
+.pd-step{height:34px;font-size:24px}.pd.p1 .pd-step{height:58px}.pd.p2 .pd-step{height:44px}.pd.p3 .pd-step{height:32px}
+@media(max-width:620px){.spot{grid-template-columns:auto minmax(0,1fr);padding:12px 14px}.spot .sb-av{display:none}.spot-n{font-size:34px}.spot .btn{grid-column:1/-1;width:100%}.spot-t b{font-size:18px}}
+/* profile: first moves, and games you can start from the list */
+.st1{grid-column:1/-1;padding:14px 20px;background:var(--paper);color:var(--pink);clip-path:var(--tear-b);padding-bottom:24px}
+.st1[hidden]{display:none}
+.st1 h3{display:flex;align-items:baseline;gap:10px;margin:0 0 6px;font:400 24px/1 var(--st);text-transform:uppercase}.st1 h3 small{font:700 13px var(--st);text-transform:none;color:#5a5148}
+.st1 ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 34px;margin:0;padding:0;list-style:none}
+.st1 li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:54px;padding:4px 0}@media(max-width:900px){.st1 ol{grid-template-columns:minmax(0,1fr)}.st1 li+li{border-top:2px dashed #b3a894}}
+.st1 li>i{display:grid;place-items:center;width:26px;height:26px;border:3px solid var(--pink);border-radius:5px;font:700 15px/1 system-ui,sans-serif;font-style:normal}
+.st1 li.done{min-height:40px;color:#5a5148}.st1 li.done>i{border-color:#1d7a3a;background:#1d7a3a;color:#fff}
+.st1 b{display:block;font:400 18px/1.15 var(--st)}.st1 small{font-size:14px;color:#4a4137}
+.st1 .chip{border-color:var(--pink);color:var(--pink)}.prof .st1 .btn{width:auto;border-color:var(--pink)}
+.me-st{grid-template-columns:repeat(auto-fit,minmax(84px,1fr))}
+.mb-r{flex-direction:row;align-items:center;gap:12px}.mb-k{display:flex;flex-direction:column;align-items:flex-end}
+.me-best .chip{border-color:rgba(239,236,230,.75);color:#efece6}.me-best .chip:hover{background:#efece6;color:#141210}
+.ys{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.earn-t .lnk{padding:0;border:0;background:none;color:var(--acc);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media(min-width:900px){.ys-w.one{display:grid;grid-template-columns:300px minmax(0,1fr);gap:26px;align-items:start}.ys-w.one .ys{grid-template-columns:minmax(0,1fr)}.ys-w.one .tryn-h{margin-top:4px}.ys-w.one .tryn{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tryn-h{margin:26px 0 10px;font:400 18px/1 var(--st);text-transform:uppercase}
+.tryn{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.tryn li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:10px;background:rgba(0,0,0,.28)}
+.tryn-c{display:block;width:62px;height:62px;border-radius:7px;overflow:hidden}.tryn-c>*{display:block;width:100%;height:100%;object-fit:cover}
+.tryn b{display:block;font:400 17px/1.15 var(--st)}.tryn small{font-size:13.5px;color:var(--mute)}
+.rv-pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.rv-pick .chip{display:inline-flex;align-items:center;gap:8px}.rv-pick .ap-av{width:24px;height:24px}
+/* quests: each one says where to go, and the XP list shows one game at a time */
+.qz .ql{gap:0}.qz .ql li{grid-template-columns:minmax(0,1fr) auto auto;gap:7px 14px;padding:11px 0;border-top:2px dashed #cfc7b6}.qz .ql li:first-child{border-top:0}
+.qz .q-t{font-size:15px}.q-go{grid-row:1;grid-column:3}.q-go:empty{display:none}.qz .q-bar{grid-column:1/-1}
+.qz .q-go .chip{display:inline-flex;align-items:center;min-height:34px;border-color:#141210;color:#141210}.qz .q-go .chip:hover{background:#141210;color:#fbfaf6}
+.xpg{columns:auto}.xg-p{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}.xg-p .chip{min-height:38px;padding:0 13px;font-size:13px}.xg-p .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.xpg-c{max-width:640px;margin:0;padding:8px 16px}.xpg-c li{font-size:15px;padding:8px 0}.xpg-n{margin-top:12px}
+/* shop: broke players see how to earn, not just gray prices */
+.deal.earn{grid-template-columns:minmax(0,1fr) auto;padding:16px 18px;border-style:solid}
+.earn-t b{display:block;font:400 21px/1.15 var(--st);color:var(--ink)}.earn-t small{display:block;margin-top:3px;font-size:14.5px;line-height:1.4;color:#d9d6cc}
+.earn-b{display:flex;flex-direction:column;align-items:center;gap:4px}.earn-b .btn{width:auto}
+.fit .spot-b{width:150px;margin:6px 0 0}
+@media(max-width:560px){.deal.earn{grid-template-columns:minmax(0,1fr)}.earn-b{flex-direction:row;gap:16px}}
+/* about */
+.ab-cta{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 0}.ab-cta .btn{width:auto}.ab-cta .btn{border-color:#141210}.ab-cta .ghost{color:#141210}
+/* games: the big poster's name and Play button sit above its picture, so they're on the first screen */
+.big .po-k{position:relative;order:-2;top:0;align-self:flex-start;margin:7px 0 0 -9px}
+.big .po-l{order:-1;margin:0 -9px -9px;padding:12px 22px 20px;z-index:1;clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),91% calc(100% - 2px),77% calc(100% - 6px),62% calc(100% - 1px),45% calc(100% - 6px),29% calc(100% - 2px),14% calc(100% - 7px),0 calc(100% - 3px))}
+/* online: the car comes first, and the fastest way into a game is at the top of it */
+.on-grid{grid-template-columns:minmax(0,1fr) minmax(240px,280px) minmax(250px,290px)}
+.online .sh{margin-bottom:18px;padding:8px 20px 6px;align-items:center}.tab.tab .online .sh h2,.online.online .sh h2{font-size:clamp(32px,3.2vw,42px)}
+.online.band{padding-top:24px}
+.car-tag{margin:8px 0 4px;font-size:clamp(30px,3.4vw,42px)}
+.qmx{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 18px;margin:8px 2px 12px;padding:12px 16px;border-radius:6px;background:#fbfaf6;color:#2c2620;box-shadow:inset 0 0 0 3px #8d9195}
+.qmx p{margin:0;font-size:15px;line-height:1.4}.qmx p b{display:block;font:400 21px/1.15 var(--st);color:#141210}
+.qmx .btn{width:auto;border-color:#141210}
+.orl{grid-column:1/-1;display:grid;gap:0;margin:0;padding:0;list-style:none}.orl[hidden]{display:none}
+.orl li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 0;border-top:2px dashed #cfc7b6}.orl .bul{width:28px;height:28px;font-size:16px}
+.orl b{display:block;font:400 16px/1.15 var(--st)}.orl small{font-size:13.5px;color:#4a4137}.orl .chip{min-height:36px;padding:0 16px;border-color:#141210;color:#141210}.orl .orl-m{display:block;font-size:13.5px;color:#4a4137}
+.dr{height:158px}.dr-dec{top:38px}.dr-dec b{margin-top:22px}
+@media(max-width:1099px){.on-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.on-c,.on-r,.on-l{order:0}}
+@media(max-width:700px){.on-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.qmx{grid-template-columns:minmax(0,1fr)}.qmx .btn{width:100%}}
+.on-c .fly-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:26px 22px}
+@media(max-width:560px){.on-c .fly-col{grid-template-columns:minmax(0,1fr)}}
