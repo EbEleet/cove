@@ -1909,7 +1909,7 @@ document.addEventListener('click',e=>{
   if(SWAP.to===k)return;
   if(fxOK(k))swapFx(k,()=>nav(t,sec));else nav(t,sec);
 });
-function histGo(){const t=hashTab();if(SWAP.to===t)return;if(fxOK(t))swapFx(t,()=>go(t));else go(t)}
+function histGo(){const t=hashTab(),run=()=>{if(go(t))scrollTo(0,0)};if(SWAP.to===t)return;if(fxOK(t))swapFx(t,run);else run()}
 addEventListener('popstate',histGo);
 addEventListener('hashchange',histGo);
 
