@@ -38,8 +38,8 @@ const SOON_ART={
     /* the car */
     s+='<g transform="translate(330 138) rotate(-15)"><path class="ts-eye" style="--d:.6s" d="M116 10 176 2 152 14 186 20 150 24 118 22Z" fill="#ff8f3a"/><path d="M114 12 148 9 136 15 154 19 116 21Z" fill="#fff0b8"/><path d="M0 24 6 13 34 8 54-7 88-7 104 6 120 9 122 25Z" fill="#b9f23f" stroke="#150a2c" stroke-width="3.500" stroke-linejoin="round"/><path d="M40 8 56-3H70V8ZM75-3H86L97 8H75Z" fill="#150a2c"/><path d="M100 6 104-13 128-15" fill="none" stroke="#150a2c" stroke-width="5" stroke-linejoin="round"/><path d="M4 17 40 13" stroke="#fff" stroke-width="3" opacity=".8"/><circle cx="26" cy="25" r="11" fill="#150a2c"/><circle cx="26" cy="25" r="4.500" fill="#efe2ff"/><circle cx="98" cy="25" r="11" fill="#150a2c"/><circle cx="98" cy="25" r="4.500" fill="#efe2ff"/></g>';
     return s}},
-  /* Got Next: hoops on one end of the car, football on the other */
-  'CV-018':{ink:'#ffffff',mid:'#ffc06a',low:'#ee6420',edge:'#0a1a45',dust:'#69a0ff',up:9,draw(r){
+  /* Build a Player: hoops on one end of the car, football on the other */
+  'CV-018':{ink:'#ffffff',mid:'#ffc06a',low:'#ee6420',edge:'#0a1a45',dust:'#69a0ff',two:1,draw(r){
     let s='<rect width="480" height="176" fill="#1d56d8"/>';for(let i=0;i<18;i++){const a=i*20*Math.PI/180,b=(i*20+10)*Math.PI/180;s+='<path d="M240 96L'+n1(240+420*Math.cos(a))+' '+n1(96+420*Math.sin(a))+' '+n1(240+420*Math.cos(b))+' '+n1(96+420*Math.sin(b))+'Z" fill="#2f73f2"/>'}
     /* the crowd */
     for(let j=0;j<3;j++)for(let i=0;i<42;i++)s+='<circle cx="'+n1(i*12-4+(j%2)*6)+'" cy="'+n1(110+j*9)+'" r="6.500" fill="'+['#0f2f86','#143b9f','#0c2670','#ffb65c','#e8e2d0'][Math.floor(r()*r()*4.990)]+'"/>';
@@ -91,7 +91,7 @@ const SOON_ART={
 };
 /* one car, 480 x 232 with its wheels */
 function soonCar(g,i){
-  const r=seeded('car'+g.code),a=SOON_ART[g.code]||{ink:'#fff3d6',mid:'#e2832f',low:'#7a3a22',edge:'#17120e'},id='ts'+i,two=g.title.split(/\s+/).length>3,win=[[26,64],[190,42],[248,42],[390,64]],door=[118,308];
+  const r=seeded('car'+g.code),a=SOON_ART[g.code]||{ink:'#fff3d6',mid:'#e2832f',low:'#7a3a22',edge:'#17120e'},id='ts'+i,two=!!a.two||g.title.split(/\s+/).length>3,win=[[26,64],[190,42],[248,42],[390,64]],door=[118,308];
   const scene=a.draw?a.draw(r):cover(g,true).replace('<svg ','<svg x="0" y="-152" width="480" height="480" ').replace('<img ','<image x="0" y="-152" width="480" height="480" ').replace(' src=',' href=');
   const glass=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="5" fill="#0b0f12" opacity=".42"/><rect class="ts-lit" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="5" fill="#ffd98a"/><path d="M'+(x+w*.55)+' '+(y+3)+'h'+n1(w*.2)+'L'+n1(x+w*.3)+' '+(y+h-3)+'h-'+n1(w*.2)+'Z" fill="#fff" opacity=".16"/><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="5" fill="none" stroke="#c9ccc6" stroke-width="3.5"/>';
   let over='';for(let k=0;k<34;k++)over+='<circle cx="'+n1(8+r()*464)+'" cy="'+n1(30+r()*168)+'" r="'+n1(.7+r()*2.4)+'" fill="'+(r()<.5?a.ink:a.mid)+'" opacity="'+n1(.35+r()*.5)+'"/>';

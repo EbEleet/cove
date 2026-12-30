@@ -1493,7 +1493,7 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
 .ts-train{list-style:none;display:grid;grid-template-columns:repeat(var(--n),var(--cw));justify-content:safe center;margin:0;padding:0 14px}.ts-train>li{scroll-snap-align:center;min-width:0}
 .ts-car{position:relative;transform:translateX(112vw);will-change:transform}.ts.in .ts-car{animation:tsIn 2.5s cubic-bezier(.12,.72,.18,1) both}@keyframes tsIn{from{transform:translateX(112vw)}88%{transform:translateX(-5px)}to{transform:none}}
 .ts-svg{display:block;width:100%;height:auto;overflow:visible}.ts-roll{font:400 11px var(--st);fill:#ffb52e;letter-spacing:.1em}.ts-lit{opacity:0;transition:opacity .25s}.ts-train>li:hover .ts-lit,.ts-train>li:focus-within .ts-lit{opacity:.5}
-.ts-tag{position:absolute;left:3%;right:3%;top:14%;height:70%;display:grid;place-items:center;pointer-events:none;transition:transform .2s}.ts-tag .piece{width:100%;height:100%;max-width:none;margin:0}.ts-tag .drip{animation:none}.ts-train>li:hover .ts-tag{transform:scale(1.035) rotate(-.8deg)}
+.ts-tag{position:absolute;left:3%;right:3%;top:14%;height:70%;display:grid;grid-template:100%/100%;place-items:center;pointer-events:none;transition:transform .2s}.ts-tag.two{top:9.5%;height:81%}.ts-tag .piece{width:100%;height:100%;max-width:none;margin:0}.ts-tag .drip{animation:none}.ts-train>li:hover .ts-tag{transform:scale(1.035) rotate(-.8deg)}
 .ts-eye{animation:tsEye 5.5s var(--d) step-end infinite paused}.ts.on .ts-eye{animation-play-state:running}@keyframes tsEye{0%,100%{opacity:1}93%{opacity:0}97%{opacity:1}}
 /* the platform edge, and a notice under each car */
 .ts-note{position:relative;padding:38px 18px 0;text-align:center}
