@@ -589,7 +589,7 @@ function bRemove(game, cols, who) {
    One Drive file, "social": { f: { uid: [friend uids] }, rq: { uid: [uids asking to be their friend] },
    pods: { id: { id, name, lead, m: [uids], open, at } }, pm: { uid: pod id } }.
    Names, icons and XP come from the XP board, so nothing here needs a profile read.
-   "Online" means the player's C0VE page checked in within the last 3 minutes (kept in the script cache only). */
+   "Online" means the player's C0VE page checked in within the last 5 minutes (kept in the script cache only). */
 var POD_MAX = 6, FRIEND_MAX = 100;
 function soc_() {
   var c = cget_('d:social'), v = null;
@@ -601,14 +601,17 @@ function soc_() {
 }
 function socSave_(v) { wj_('social', v); cput_('d:social', JSON.stringify(v), 60); }
 function socEdit_(fn) { return locked_(function () { cdel_('d:social'); var v = soc_(); var out = fn(v); socSave_(v); return out; }); }
+/* a check-in counts for 5 minutes, so a missed one doesn't take someone off the list. It's kept longer than that because a full
+   cache throws out whatever expires soonest first */
+var ONLINE_MS = 300000;
 function ping_(uid, game, room) {
   var g = /^CV-\d{3}$/.test(String(game || '')) ? String(game) : '', r = /^[A-Za-z0-9-]{1,24}$/.test(String(room || '')) ? String(room) : '';
-  try { CacheService.getScriptCache().put('on:' + uid, String(Date.now()) + (g ? '|' + g + (r ? '|' + r : '') : ''), 300); } catch (e) {}
+  try { CacheService.getScriptCache().put('on:' + uid, String(Date.now()) + (g ? '|' + g + (r ? '|' + r : '') : ''), 21600); } catch (e) {}
 }
 function online_(uids) {
   if (!uids.length) return {};
   var got = CacheService.getScriptCache().getAll(uids.map(function (u) { return 'on:' + u; })), out = {}, now = Date.now();
-  uids.forEach(function (u) { var v = String(got['on:' + u] || ''), t = +v.split('|')[0] || 0; if (now - t < 180000) out[u] = v.split('|').slice(1).join('|') || '1'; });
+  uids.forEach(function (u) { var v = String(got['on:' + u] || ''), t = +v.split('|')[0] || 0; if (now - t < ONLINE_MS) out[u] = v.split('|').slice(1).join('|') || '1'; });
   return out;
 }
 /* what other players see of someone: their XP board entry and username */
@@ -642,7 +645,7 @@ function social(game, room) {
   };
 }
 function ping(game, room) { ping_(member_(), game, room); return true; }
-/* which of these players are online right now (their C0VE pinged in the last 3 minutes), for the dots on the players list */
+/* which of these players are online right now (their C0VE pinged in the last 5 minutes), for the dots on the players list */
 function onlineNow(uids) {
   if (!Array.isArray(uids)) return [];
   var list = uids.filter(function (u) { return typeof u === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(u); }).slice(0, 100);
@@ -657,7 +660,7 @@ function allNames_() {
   try { c.put('allu', JSON.stringify(out), 300); } catch (e) {}
   return out;
 }
-/* everyone online right now (their C0VE checked in during the last 3 minutes), most XP first, for the Online tab's players list */
+/* everyone online right now (their C0VE checked in during the last 5 minutes), most XP first, for the Online tab's players list */
 var ONLINE_LIST_MAX = 300;
 function onlineList() {
   var names = allNames_(), uids = Object.keys(names), on = {}, xpb = bread_('xp', 'all'), bans = bans_(), adm = REQ.adm || (REQ.adm = adminSet_()), out = [];
