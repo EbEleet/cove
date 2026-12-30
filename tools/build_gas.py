@@ -2,7 +2,8 @@
 Run from anywhere: python3 tools/build_gas.py
 Writes apps-script/site/index.cove (the hub, everything inlined, school Google sign-in) and
 apps-script/site/krillion.cove (Krillion's backup copy in one page). Code.gs pulls these from GitHub."""
-import base64, json, os, re, shutil
+import io, base64, json, os, re, shutil
+from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = ROOT + '/web'
@@ -41,8 +42,10 @@ def build_index():
     s = once(s, '<script src="pt-tracks.js"></script>', '<script>\n' + esc_script(rd(WEB + '/pt-tracks.js')) + '\n</script>')
     # covers inline (the script serves one page, so no image files)
     for g in sorted(set(re.findall(r"shot:'games/([\w-]+)/shot\.jpg'", s))):
-        b64 = base64.b64encode(rd(WEB + '/games/' + g + '/shot.jpg', 'rb')).decode()
-        s = once(s, "shot:'games/" + g + "/shot.jpg'", "shot:'data:image/jpeg;base64," + b64 + "'")
+        # as webp: the same picture at about half the size, so the page opens faster
+        b = io.BytesIO(); im = Image.open(WEB + '/games/' + g + '/shot.jpg').convert('RGB'); im.save(b, 'WEBP', quality=80, method=6)
+        b64 = base64.b64encode(b.getvalue()).decode()
+        s = once(s, "shot:'games/" + g + "/shot.jpg'", "shot:'data:image/webp;base64," + b64 + "'")
     # share link = the web app's link
     s = once(s, "const siteUrl=()=>(location.protocol==='file:'||/claude/.test(location.hostname))?SITE:location.href.split('#')[0];",
              "const siteUrl=()=>(window.COVE_GAS&&/^https:/.test(COVE_GAS.url))?COVE_GAS.url:SITE;")
