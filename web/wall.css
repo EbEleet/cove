@@ -1668,5 +1668,5 @@ body:not(.city-games) .rail{display:none!important}
 @media(max-width:560px){.qmx{grid-template-columns:minmax(0,1fr)}.qmx .btn{width:100%}}
 .orl-m .tbtn{color:#4a4137;text-decoration:underline}
 /* a coming soon game's trailer */
-.ts-note .ts-tr{margin:0 0 9px}
+#soon .ts-note .ts-tr{display:block;width:auto;margin:12px auto 12px;padding-inline:20px}
 .trl{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:18px;background:rgba(6,7,4,.94)}.trl>div{display:grid;justify-items:center}.trl video{display:block;width:min(94vw,calc((100vh - 110px)*16/9));aspect-ratio:16/9;background:#000;border:3px solid var(--white);border-radius:8px}.trl p{margin:10px 0 0;color:#f0ead4}.trl p:empty{display:none}.trl .btn{margin-top:12px;width:auto}
