@@ -958,7 +958,7 @@ function compactT(){
   if(lv.length)out.push(lv[lv.length-1]);TQ=out;
 }
 function flushT(){
-  if(hold||showing||!TQ.length)return;
+  if(hold||showing||!TQ.length||$('#v2Dlg'))return;
   if(TQ.length>2)compactT();
   showing=true;const t=TQ.shift(),el=document.createElement('div');
   el.className='rw'+(t.big?' big':'');
@@ -1806,7 +1806,7 @@ q.setAttribute('aria-keyshortcuts','/');
 addEventListener('keydown',e=>{
   if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented)return;
   const t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]'))return;
-  if(!player.hidden||!gate.hidden||!$('#newsDlg').hidden||$('#intro'))return;
+  if(!player.hidden||!gate.hidden||!$('#newsDlg').hidden||$('#intro')||$('#v2Dlg'))return;
   e.preventDefault();if(TAB!=='games')nav('games');q.focus();q.select();
 });
 
@@ -1899,9 +1899,9 @@ function showPop(side,n){
   setTimeout(tuck,12000);
 }
 function popNews(){
-  if(popsShown)return;popsShown=true;
+  if(popsShown||newPoster(popNews))return;popsShown=true;
   const s=seen();popQueue=[];
-  ['left','right'].forEach(side=>{const n=NEWS[side];if(n&&n.on&&(n.title||n.text)&&s[side]!==nhash(n))popQueue.push([side,n])});
+  ['left','right'].forEach(side=>{const n=NEWS[side];if(n&&n.on&&(n.title||n.text)&&s[side]!==nhash(n)&&!(/V1\.0\.2/.test(n.title)&&(v2Shown||store.get('cove-v102')==='1'||PR.gotm.includes('v102'))))popQueue.push([side,n])});
   if(narrow()){nextPop()}else{popQueue.forEach(([side,n],i)=>setTimeout(()=>showPop(side,n),i*260));popQueue=[]}
 }
 

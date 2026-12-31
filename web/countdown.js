@@ -38,7 +38,18 @@ var CSS=`
 .bt{position:absolute!important;left:0;right:0;bottom:0;height:52px;background:linear-gradient(180deg,#83886a,#4c503a 18%,#2a2d1f 60%,#0c0d08 62%,#1a1a17);box-shadow:0 -6px 14px rgba(0,0,0,.45)}
 .lk{position:absolute;left:50%;top:-18px;width:52px;height:66px;margin-left:-26px;padding:0;border:0;background:none;cursor:pointer;transform-origin:50% 12px}.lk svg{display:block;width:100%;height:100%}.lk:focus-visible{outline:3px solid #fbfaf6;outline-offset:3px;border-radius:6px}
 .sh.rat{animation:rat .34s}@keyframes rat{20%{transform:translateY(-5px)}45%{transform:translateY(3px)}70%{transform:translateY(-2px)}}.sh.rat .lk{animation:lk .5s}@keyframes lk{25%{rotate:16deg}55%{rotate:-11deg}80%{rotate:5deg}}
-.cd.open .sh{transform:translateY(-102%);transition:transform 1.7s cubic-bezier(.6,0,.25,1) .5s;pointer-events:none}.cd.open .lk{transform:translateY(120px) rotate(40deg);opacity:0;transition:transform .5s ease-in,opacity .15s .35s}
+/* the last ten seconds: one big number, and the gate starts to shake */
+.cd.fin .tv,.cd.fin .nt,.cd.fin #u0,.cd.fin #u1,.cd.fin #u2,.cd.fin .u small{display:none}.cd.fin .sh .tm{display:flex;justify-content:center;align-self:center;width:100%;max-width:none;margin:0}.cd.fin .u svg,.cd.fin.tvon .u svg{width:min(78vw,72vh);max-height:50vh;margin-top:4vh}.cd.fin .u.tk svg{animation:slam .42s cubic-bezier(.2,1.3,.4,1)}@keyframes slam{from{transform:scale(1.75);opacity:0}}
+.cd.fin .sh.jolt{animation:rat .3s}.cd.fin .sh.jolt .lk{animation:lk .45s}
+/* zero: the lock pops off, the tape snaps in two, the gate catches once and rolls up, and the piece gets sprayed on the wall behind it */
+.cd.open .sh{animation:roll 2s .5s cubic-bezier(.55,0,.3,1) both;pointer-events:none}@keyframes roll{0%{transform:none}6%{transform:translateY(-3%)}11%{transform:translateY(-1.500%)}17%{transform:translateY(-6%)}23%{transform:translateY(-5%)}100%{transform:translateY(-103%)}}
+.cd.open .lk{transform:translateY(120px) rotate(40deg);opacity:0;transition:transform .5s ease-in,opacity .15s .35s}.cd.open .tm,.cd.open .hd{opacity:0;transition:opacity .16s}
+.sh>.tp.hl{clip-path:polygon(0 -20%,50.400% -20%,48.700% 25%,50.600% 55%,49.200% 120%,0 120%)}.sh>.tp.hr{clip-path:polygon(50.400% -20%,100% -20%,100% 120%,49.200% 120%,50.600% 55%,48.700% 25%)}
+.cd.open .tp.hl{animation:tl .95s cubic-bezier(.5,0,.9,.6) both}.cd.open .tp.hr{animation:tr .95s cubic-bezier(.5,0,.9,.6) both}@keyframes tl{80%{opacity:1}to{opacity:0;translate:-14vw 118vh;rotate:-34deg}}@keyframes tr{80%{opacity:1}to{opacity:0;translate:14vw 118vh;rotate:34deg}}
+.cd.open #cdIn{animation:hit .5s 1.55s cubic-bezier(.2,1.45,.4,1) both}@keyframes hit{from{transform:scale(1.7) rotate(-5deg);opacity:0}}
+.cd.open .in p{animation:up .4s 2.05s ease-out both}.cd.open .go{animation:up .4s 2.3s ease-out both}@keyframes up{from{transform:translateY(26px);opacity:0}}
+.cd.open .in{animation:lamp 1s .9s both}@keyframes lamp{0%{filter:brightness(.25)}22%{filter:brightness(1.25)}30%{filter:brightness(.4)}46%{filter:brightness(1.35)}100%{filter:none}}
+#cdIn{position:relative;display:block}#cdIn i{position:absolute;left:50%;top:50%;width:var(--w);height:var(--w);margin:calc(var(--w)/-2);border-radius:50%;background:var(--c);opacity:0}.cd.open #cdIn i{animation:fleck 1.1s calc(1.62s + var(--d)) cubic-bezier(.1,.8,.3,1) both}@keyframes fleck{0%{transform:translate(0,0) scale(.2);opacity:1}55%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1);opacity:0}}
 /* the opening's caution tape (same colors, stripes and letters as .ct in wall.css), always with the plain words, behind everything else: one long strip low down and one over each top corner */
 .sh>.tp{position:absolute;left:-4%;width:108%;height:clamp(32px,6.4vh,58px);display:flex;align-items:center;justify-content:center;overflow:hidden;background:#6e7340;color:#f0ead4;font-size:clamp(17px,3.2vh,29px);line-height:1;letter-spacing:.07em;white-space:nowrap;text-transform:uppercase;box-shadow:0 6px 0 rgba(0,0,0,.4);pointer-events:none}
 .tp span{padding:0 .9em}.tp i{flex:none;width:2.4em;align-self:stretch;background:repeating-linear-gradient(-45deg,#f0ead4 0 10px,#6e7340 10px 20px)}
@@ -61,14 +72,15 @@ var CSS=`
 @media(max-height:460px) and (min-width:461px){.tv p{font-size:15px;margin:0 -20px 4px}.tv{width:min(21vw,40vh)}.tvl i{display:none}.tvl{justify-content:center}.cd.tvon .sh .piece{display:none}}
 @media(max-width:700px){.sh{padding:22px 26px 78px}.sh::before,.sh::after{width:14px}.sh .piece{height:min(20vh,50vw)}.hd{font-size:clamp(25px,8.4vw,44px)}.tm{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;max-width:400px}.u svg{max-height:20vh}.u small{font-size:17px}.nt{padding:13px 18px 10px}}
 @media(max-height:460px){.sh{gap:2px;padding-top:8px}.sh .piece{display:none}.nt{padding:7px 20px 5px}.u svg{max-height:38vh}}
-@media(prefers-reduced-motion:reduce){.u.tk svg,.sh.rat,.sh.rat .lk{animation:none}.cd.open .sh{transition-duration:.01s}}
+@media(prefers-reduced-motion:reduce){.u.tk svg,.sh.rat,.sh.rat .lk{animation:none}
+ .cd.fin .u.tk svg,.cd.fin .sh.jolt,.cd.fin .sh.jolt .lk,.cd.open .in,.cd.open #cdIn,.cd.open .in p,.cd.open .go,.cd.open .tp{animation:none!important}.cd.open .sh{animation:none;transform:translateY(-103%)}#cdIn i{display:none}}
 `;
 /*@piece@*/
 function txt(c,dy){return '<text class="'+c+'" x="125" y="'+(158+(dy||0))+'" font-family="'+FAM+'">0</text>'}
 function tape(k,n){for(var h='',w=['Caution','Do not cross'],i=0;i<n;i++)h+='<span>'+w[i%2]+'</span><i></i>';return '<div class="tp '+k+'" aria-hidden="true">'+h+'</div>'}
 function unit(n,i){return '<div class="u" id="u'+i+'"><svg viewBox="0 0 250 196" focusable="false"><g transform="rotate('+[-3,2,-1.5,2.5][i]+' 125 100)">'+txt('a',7)+txt('a')+txt('b')+txt('c',4)+txt('d')+'</g></svg><small>'+n+'</small></div>'}
 document.write('<title>C0VE</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet" id="cdF"><style>'+CSS+'</style></head><body>'
- +'<main class="cd" id="cd"><div class="in"><span id="cdIn" aria-hidden="true"></span><p>C0VE is open</p><a class="go" id="cdGo" href="#">Go in</a></div>'
+ +'<main class="cd" id="cd"><div class="in"><span id="cdIn" aria-hidden="true"></span><p>Version 1.0.2 is out</p><a class="go" id="cdGo" href="#">Go in</a></div>'
  +'<div class="sh" id="cdSh">'+tape('b',5)+tape('c',5)+tape('a',16)+'<h1><span class="vh">C0VE</span><span id="cdP" aria-hidden="true"></span></h1>'
  +'<h2 class="hd">Version 1.0.2 releases in:</h2>'
  +'<div class="tm" aria-hidden="true"><svg width="0" height="0" style="position:absolute"><defs><linearGradient id="cdg" x1="0" y1="30" x2="0" y2="165" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff3c9"/><stop offset=".5" stop-color="#f7b04b"/><stop offset="1" stop-color="#d9661c"/></linearGradient></defs></svg>'+U.map(unit).join('')+'</div>'
@@ -77,8 +89,12 @@ document.write('<title>C0VE</title><link rel="preconnect" href="https://fonts.go
  +'<div class="bt"><button class="lk" id="cdLk" type="button" aria-label="Rattle the gate"><svg viewBox="0 0 52 66" aria-hidden="true"><path d="M13 32V18a13 13 0 0 1 26 0v14" fill="none" stroke="#0c0d08" stroke-width="12"/><path d="M13 32V18a13 13 0 0 1 26 0v14" fill="none" stroke="#c9ccc4" stroke-width="7"/><rect x="3" y="28" width="46" height="35" rx="6" fill="#d99a2b" stroke="#0c0d08" stroke-width="3"/><path d="M6 36h40" stroke="#f6cf7c" stroke-width="3"/><circle cx="26" cy="44" r="5" fill="#0c0d08"/><path d="M26 44v10" stroke="#0c0d08" stroke-width="5" stroke-linecap="round"/></svg></button></div></div><div class="big" id="cdBig" role="dialog" aria-modal="true" aria-label="'+TV.name+' trailer" hidden><div style="display:grid"><video id="cdBv" controls playsinline></video><p id="cdBm" role="status"></p><button type="button" id="cdBx">Close</button></div></div></main>');
 /* everything after this point in the file turns into hidden plain text */
 document.write('<plaintext hidden style="display:none">');
-var $=function(i){return document.getElementById(i)},last=[],timer=0;
-function paint(){$('cdP').innerHTML=piece('C0VE',true,'cp');$('cdIn').innerHTML=piece('C0VE',true,'ci')}
+var $=function(i){return document.getElementById(i)},last=[],timer=0,was=-1;
+/* the paint that flies off the piece when it lands */
+var FL='';for(var q=0;q<34;q++){var an=q/34*6.283+Math.random()*.3,di=24+Math.random()*26;FL+='<i style="--x:'+(Math.cos(an)*di*1.25).toFixed(1)+'vw;--y:'+(Math.sin(an)*di*.8).toFixed(1)+'vw;--w:'+(5+Math.random()*17).toFixed(0)+'px;--d:'+(Math.random()*.12).toFixed(2)+'s;--c:'+['#e08a2c','#fbfaf6','#ffb347','#8b9152'][q%4]+'"></i>'}
+/* cuts each strip of tape in two so the halves can fall */
+function snap(){var L=[].slice.call(document.querySelectorAll('.sh>.tp'));L.forEach(function(t){var r=t.cloneNode(true);t.classList.add('hl');r.classList.add('hr');t.parentNode.insertBefore(r,t.nextSibling)})}
+function paint(){$('cdP').innerHTML=piece('C0VE',true,'cp');$('cdIn').innerHTML=FL+piece('C0VE',true,'ci')}
 /* the letters are spaced by measuring them, so paint again once the font is really here */
 function refont(){if(document.fonts&&document.fonts.load)document.fonts.load('100px "Sedgwick Ave Display"').then(paint,function(){})}
 paint();refont();$('cdF').addEventListener('load',refont);addEventListener('load',refont);
@@ -87,9 +103,11 @@ function set(i,v){if(last[i]===v)return;var e=$('u'+i),t=e.querySelectorAll('tex
 function two(n){return (n<10?'0':'')+n}
 function tick(){
  var s=Math.max(0,Math.ceil((OPEN-Date.now())/1000)),d=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60;
- set(0,String(d));set(1,two(h));set(2,two(m));set(3,two(s%60));
+ var fin=s>0&&s<=10;set(0,String(d));set(1,two(h));set(2,two(m));
+ if(fin&&s!==was){$('cd').classList.add('fin');if(s<6){var g=$('cdSh');g.classList.remove('jolt');void g.offsetWidth;g.classList.add('jolt')}}was=s;
+ set(3,fin?String(s):two(s%60));
  var say=d+' days, '+h+' hours and '+m+' minutes left';if($('cdT').textContent!==say)$('cdT').textContent=say;
- if(s<=0){clearInterval(timer);$('cd').classList.add('open');$('cdV').pause();$('cdSh').inert=true;setTimeout(function(){$('cdGo').focus()},2300)}
+ if(s<=0){clearInterval(timer);snap();$('cdSh').classList.remove('jolt','rat');$('cd').classList.add('open');$('cdV').pause();$('cdBv').pause();$('cdBig').hidden=true;$('cdSh').inert=true;setTimeout(function(){$('cdGo').focus()},2750)}
 }
 var go=$('cdGo');if(/^https:/.test(URL_)){go.href=URL_;go.target='_top'}else go.onclick=function(e){e.preventDefault();location.reload()};
 $('cdSh').onclick=function(){var x=this;x.classList.remove('rat');void x.offsetWidth;x.classList.add('rat')};
