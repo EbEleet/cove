@@ -131,7 +131,7 @@ function soonPaint(){
   const k=L.map(g=>g.code).join();
   if(el.dataset.k!==k){el.dataset.k=k;
     el.innerHTML='<div class="ts-in"><div class="ts-band" aria-hidden="true"><i></i><b>C0VE</b><i></i><b>C0VE</b><i></i></div><div class="ts-sign"><h2 id="soonH">Coming soon</h2><p>'+(L.length===1?'1 game on the way':L.length+' games on the way')+'</p></div><div class="ts-view" style="--n:'+L.length+'" tabindex="0" role="group" aria-label="Games on the way"><ul class="ts-train">'
-      +L.map((g,i)=>'<li id="g-'+esc(g.code)+'"><div class="ts-car">'+soonCar(g,i)+'</div><div class="ts-note"><h3>'+esc(g.title)+'</h3><p>'+esc(g.text)+'</p>'+(g.trailer?'<button class="btn sm ts-tr" type="button" data-trailer="'+esc(g.code)+'">Watch the trailer</button>':'')+'<div class="ts-w" data-tsw="'+esc(g.code)+'"></div></div></li>').join('')+'</ul></div></div>';
+      +L.map((g,i)=>'<li id="g-'+esc(g.code)+'"><div class="ts-car">'+soonCar(g,i)+'</div><div class="ts-note"><h3>'+esc(g.title)+'</h3>'+(g.opens?'<p><b>Opens '+esc(dropDay(g.opens))+'</b></p>':'')+'<p>'+esc(g.text)+'</p>'+(g.trailer?'<button class="btn sm ts-tr" type="button" data-trailer="'+esc(g.code)+'">Watch the trailer</button>':'')+'<div class="ts-w" data-tsw="'+esc(g.code)+'"></div></div></li>').join('')+'</ul></div></div>';
     if(calm()||!('IntersectionObserver' in window))el.classList.add('in');
     else new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){o.disconnect();el.classList.add('in');AU.noise(1.5,.1,180)}},{threshold:.28}).observe(el);
     /* the eyes only blink while the train is on screen */
@@ -159,3 +159,30 @@ function playTrailer(g,from){
     m.textContent='Loading the trailer';fetch('https://raw.githubusercontent.com/'+gh+'/main/'+t.file).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(x=>{m.textContent='';v.src=URL.createObjectURL(new Blob([x],{type:'video/mp4'}));v.play().catch(()=>{})}).catch(()=>{m.textContent="The trailer didn't load. Check the Wi-Fi and try again."})});
   b.onclick=shut;d.onclick=e=>{if(e.target===d)shut()};addEventListener('keydown',key,true);document.body.append(d);v.src='https://cdn.jsdelivr.net/gh/'+gh+'@'+t.at+'/'+t.file;v.play().catch(()=>{});b.focus()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-trailer]');if(!b)return;const g=GAMES.find(x=>x.code===b.dataset.trailer);if(g&&g.trailer){AU.tick();playTrailer(g,b)}});
+
+/* "New in V1.0.2": a poster that goes up once for everyone, the first time they get to the new site (after signing in or picking
+   guest). Remembered on this device (cove-v102) and on the account (v102 in PR.gotm). Nobody sees it from February on. */
+let v2Shown=false,v2Wait=false;
+const v2Due=()=>Date.now()<Date.UTC(2027,1,1,5)&&store.get('cove-v102')!=='1'&&!PR.gotm.includes('v102');
+function newPoster(then){
+  if(v2Wait||$('#v2Dlg'))return true;if(v2Shown||!v2Due())return false;v2Wait=true;
+  /* waits for the account to load, and never lands on top of a game, a match or another box */
+  const up=()=>{const mg=$('#mgate');if(INTRO.on||!player.hidden||!gate.hidden||(mg&&!mg.hidden)||!$('#newsDlg').hidden||document.hidden){setTimeout(up,900);return}
+    v2Wait=false;if(!v2Due()){v2Shown=true;then();return}v2Open(then)};
+  setTimeout(up,ACCT.user?1100:400);return true;
+}
+function v2Open(then){
+  v2Shown=true;store.set('cove-v102','1');
+  const L=GAMES.filter(g=>g.src&&g.added==='2027-01-04'),was=document.activeElement,el=document.createElement('div');
+  const more=[['social','Chat','Talk to everyone, one friend, or your pod.'],['compete','Cups and tourneys','A new cup every day, plus tourneys other players host.'],['shop','Fitting room','Try anything on before you buy it.']];
+  el.id='v2Dlg';el.className='v2';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','v2T');
+  el.innerHTML='<div class="v2-p"><header class="v2-h"><h2 id="v2T">New in V1.0.2</h2><button type="button" class="v2-x" aria-label="Close">×</button></header><div class="v2-b"><ul class="v2-l" style="--n:'+L.length+'">'
+    +L.map((g,i)=>'<li style="--i:'+i+'"><button type="button" data-v2g="'+g.code+'"><i class="v2-d"></i><span class="v2-c">'+cover(g,true,false)+'</span><span class="v2-n"><b>'+esc(g.title)+'</b><small>'+esc(g.genre)+'</small></span></button></li>').join('')
+    +'</ul><ul class="v2-m">'+more.map(m=>'<li><button type="button" data-v2t="'+m[0]+'"><b>'+m[1]+'</b><small>'+m[2]+'</small></button></li>').join('')+'</ul><button type="button" class="btn v2-go">Look around</button></div></div>';
+  const shut=f=>{document.removeEventListener('keydown',key,true);if(!PR.gotm.includes('v102')){PR.gotm.push('v102');saveP()}root.style.overflow='';el.remove();$('#rew').style.visibility='';setTimeout(flushT,500);if(f)f();else{if(was&&was.isConnected&&was.focus)was.focus();then()}};
+  const key=e=>{if($('#intro'))return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();AU.tick();shut()}
+    else if(e.key==='Tab'){const F=$$('#v2Dlg button'),a=F[0],z=F[F.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}else if(!el.contains(document.activeElement)){e.preventDefault();a.focus()}}};
+  el.addEventListener('click',e=>{const g=e.target.closest('[data-v2g]'),t=e.target.closest('[data-v2t]');
+    if(g){AU.chime();shut(()=>openGame(g.dataset.v2g,null))}else if(t){AU.tick();shut(()=>nav(t.dataset.v2t))}else if(e.target===el||e.target.closest('.v2-x,.v2-go')){AU.tick();shut()}});
+  document.addEventListener('keydown',key,true);root.style.overflow='hidden';document.body.append(el);$('#rew').style.visibility='hidden';AU.noise(.12,.2,900);setTimeout(()=>{const b=el.querySelector('.v2-go');b.focus({preventScroll:true})},60);
+}
