@@ -143,9 +143,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-want]');if
   PR.gotm=PR.gotm.filter(x=>x!==k);if(on)PR.gotm.push(k);saveP();if(COVE_ACCT.games)COVE_ACCT.games.like(c,on).catch(()=>{});MEMO.delete('gst');on?AU.ping():AU.tick();soonPaint();
   const n=$('#soon [data-want="'+c+'"]');if(n)n.focus();if(on)toast({a:'Got it',b:'C0VE tells you the day '+gTitle(c)+' is out'})});
 /* a game someone wanted has come out: tell them once */
-/* players who signed the fence before V1.0.2 hear about it once. The server's list of signatures counts too, in case the note on their own account didn't save */
+/* players who signed the fence before V1.2.0 hear about it once. The server's list of signatures counts too, in case the note on their own account didn't save */
 function fenceCheck(){const f='CV-102',w='want:'+f,m=!!(GST&&(GST.mine||[]).includes(f));if(!m&&!PR.gotm.includes(w))return;
-  PR.gotm=PR.gotm.filter(x=>x!==w);saveP();if(GST)GST.mine=(GST.mine||[]).filter(x=>x!==f);MEMO.delete('gst');if(COVE_ACCT.games)COVE_ACCT.games.like(f,false).catch(()=>{});toast({a:'V1.0.2 is out',b:'You signed the fence for this one'})}
+  PR.gotm=PR.gotm.filter(x=>x!==w);saveP();if(GST)GST.mine=(GST.mine||[]).filter(x=>x!==f);MEMO.delete('gst');if(COVE_ACCT.games)COVE_ACCT.games.like(f,false).catch(()=>{});toast({a:'V1.2.0 is out',b:'You signed the fence for this one'})}
 function wantCheck(){const out=PR.gotm.filter(x=>/^want:/.test(x)).map(x=>GAMES.find(g=>g.code===x.slice(5))).filter(g=>g&&(g.src||g.url));if(!out.length)return;PR.gotm=PR.gotm.filter(x=>!out.some(g=>x==='want:'+g.code));saveP();out.forEach(g=>toast({a:g.title+' is out',b:'You said you wanted it. It\'s on the wall now'}))}
 addEventListener('cove:auth',()=>setTimeout(()=>{wantCheck();soonPaint();setTimeout(fenceCheck,3000)},3600));
 soonPaint();
@@ -160,10 +160,10 @@ function playTrailer(g,from){
   b.onclick=shut;d.onclick=e=>{if(e.target===d)shut()};addEventListener('keydown',key,true);document.body.append(d);v.src='https://cdn.jsdelivr.net/gh/'+gh+'@'+t.at+'/'+t.file;v.play().catch(()=>{});b.focus()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-trailer]');if(!b)return;const g=GAMES.find(x=>x.code===b.dataset.trailer);if(g&&g.trailer){AU.tick();playTrailer(g,b)}});
 
-/* "New in V1.0.2": a poster that goes up once for everyone, the first time they get to the new site (after signing in or picking
-   guest). Remembered on this device (cove-v102) and on the account (v102 in PR.gotm). Nobody sees it from February on. */
+/* "New in V1.2.0": a poster that goes up once for everyone, the first time they get to the new site (after signing in or picking
+   guest). Remembered on this device (cove-v120) and on the account (v120 in PR.gotm). Nobody sees it from February on. */
 let v2Shown=false,v2Wait=false;
-const v2Due=()=>Date.now()<Date.UTC(2027,1,1,5)&&store.get('cove-v102')!=='1'&&!PR.gotm.includes('v102');
+const v2Due=()=>Date.now()<Date.UTC(2027,1,1,5)&&store.get('cove-v120')!=='1'&&!PR.gotm.includes('v120');
 function newPoster(then){
   if(v2Wait||$('#v2Dlg'))return true;if(v2Shown||!v2Due())return false;v2Wait=true;
   /* waits for the account to load, and never lands on top of a game, a match or another box */
@@ -172,17 +172,26 @@ function newPoster(then){
   setTimeout(up,ACCT.user?1100:400);return true;
 }
 function v2Open(then){
-  v2Shown=true;store.set('cove-v102','1');
+  v2Shown=true;store.set('cove-v120','1');
   const L=GAMES.filter(g=>g.src&&g.added==='2027-01-04'),was=document.activeElement,el=document.createElement('div');
   const more=[['social','Chat','Talk to everyone, one friend, or your pod.'],['compete','Cups and tourneys','A new cup every day, plus tourneys other players host.'],['shop','Fitting room','Try anything on before you buy it.']];
   el.id='v2Dlg';el.className='v2';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','v2T');
-  el.innerHTML='<div class="v2-p"><header class="v2-h"><h2 id="v2T">New in V1.0.2</h2><button type="button" class="v2-x" aria-label="Close">×</button></header><div class="v2-b"><ul class="v2-l" style="--n:'+L.length+'">'
+  el.innerHTML='<div class="v2-p"><header class="v2-h"><h2 id="v2T">New in V1.2.0</h2><button type="button" class="v2-x" aria-label="Close">×</button></header><div class="v2-b"><ul class="v2-l" style="--n:'+L.length+'">'
     +L.map((g,i)=>'<li style="--i:'+i+'"><button type="button" data-v2g="'+g.code+'"><i class="v2-d"></i><span class="v2-c">'+cover(g,true,false)+'</span><span class="v2-n"><b>'+esc(g.title)+'</b><small>'+esc(g.genre)+'</small></span></button></li>').join('')
     +'</ul><ul class="v2-m">'+more.map(m=>'<li><button type="button" data-v2t="'+m[0]+'"><b>'+m[1]+'</b><small>'+m[2]+'</small></button></li>').join('')+'</ul><button type="button" class="btn v2-go">Look around</button></div></div>';
-  const shut=f=>{document.removeEventListener('keydown',key,true);if(!PR.gotm.includes('v102')){PR.gotm.push('v102');saveP()}root.style.overflow='';el.remove();$('#rew').style.visibility='';setTimeout(flushT,500);if(f)f();else{if(was&&was.isConnected&&was.focus)was.focus();then()}};
+  const shut=f=>{document.removeEventListener('keydown',key,true);if(!PR.gotm.includes('v120')){PR.gotm.push('v120');saveP()}root.style.overflow='';el.remove();$('#rew').style.visibility='';setTimeout(flushT,500);if(f)f();else{if(was&&was.isConnected&&was.focus)was.focus();then()}};
   const key=e=>{if($('#intro'))return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();AU.tick();shut()}
     else if(e.key==='Tab'){const F=$$('#v2Dlg button'),a=F[0],z=F[F.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}else if(!el.contains(document.activeElement)){e.preventDefault();a.focus()}}};
   el.addEventListener('click',e=>{const g=e.target.closest('[data-v2g]'),t=e.target.closest('[data-v2t]');
     if(g){AU.chime();shut(()=>openGame(g.dataset.v2g,null))}else if(t){AU.tick();shut(()=>nav(t.dataset.v2t))}else if(e.target===el||e.target.closest('.v2-x,.v2-go')){AU.tick();shut()}});
   document.addEventListener('keydown',key,true);root.style.overflow='hidden';document.body.append(el);$('#rew').style.visibility='hidden';AU.noise(.12,.2,900);setTimeout(()=>{const b=el.querySelector('.v2-go');b.focus({preventScroll:true})},60);
 }
+
+/* the exact version: the top line of web/versions.txt (build_gas.py puts the list here). Shown in the footer and in Settings; a click lists what changed */
+const VERS=[/*@versions@*/];
+$$('[data-ver]').forEach(b=>{b.textContent=VERS.length?'V'+VERS[0][0]:'';b.setAttribute('aria-label','Version '+(VERS.length?VERS[0][0]:'')+', see what changed');b.title='See what changed'});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ver]');if(!b||$('#verDlg')||!VERS.length)return;AU.tick();
+  const el=document.createElement('div');el.id='verDlg';el.className='v2 vd';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','vdT');
+  el.innerHTML='<div class="v2-p"><header class="v2-h"><h2 id="vdT">V'+esc(VERS[0][0])+'</h2><button type="button" class="v2-x" aria-label="Close">×</button></header><ol class="vd-l" tabindex="0" aria-label="What changed in each version">'+VERS.map((v,i)=>'<li><b>'+esc(v[0])+(i?'':' <i>You have this one</i>')+'</b><time datetime="'+v[1]+'">'+new Date(v[1]+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</time><p>'+esc(v[2])+'</p></li>').join('')+'</ol></div>';
+  const shut=()=>{document.removeEventListener('keydown',key,true);root.style.overflow='';el.remove();b.focus({preventScroll:true});AU.tick()},key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();shut()}else if(e.key==='Tab'){const F=[el.querySelector('.v2-x'),el.querySelector('.vd-l')];e.preventDefault();F[document.activeElement===F[0]?1:0].focus()}};
+  el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.v2-x'))shut()});document.addEventListener('keydown',key,true);root.style.overflow='hidden';document.body.append(el);el.querySelector('.v2-x').focus({preventScroll:true})});

@@ -209,6 +209,7 @@
         <div class="set-g"><span class="set-l">Music</span><button class="chip" type="button" id="musBtn" aria-pressed="true">Music on</button><small class="set-note">The C0VE theme loops while Sound is on.</small></div>
         <div id="socSet"></div>
         <div class="set-g"><span class="set-l">Animations</span><button class="chip" type="button" id="fxBtn" aria-pressed="true">Tab animations on</button><small class="set-note">Spray paint or subway doors when you change tabs.</small></div>
+        <div class="set-g"><span class="set-l">Version</span><button class="chip" type="button" data-ver></button><small class="set-note">Tap it to see what changed.</small></div>
       </section>
     </div>
     <div>
@@ -376,7 +377,7 @@
 </div>
 
 <footer class="foot"><div class="wrap foot-row">
-  <span>Original browser games. &copy; 2026 C0VE.</span>
+  <span>Original browser games. &copy; 2026 C0VE. <button class="lk ver" type="button" data-ver></button></span>
   <nav aria-label="Footer" class="ctl"><a href="#boards" data-go="boards">Leaderboards</a><a href="#about" data-go="about">About</a><a href="https://docs.google.com/forms/d/e/1FAIpQLSesjRFRXIeT_OiD2o-4jWBUwnBZnZNVCfDREVR6npoWDbvhSg/viewform?usp=dialog" target="_blank" rel="noopener">Suggest a game</a><button class="lk" type="button" id="copyLink">Copy link</button></nav>
 </div></footer>
 
@@ -446,7 +447,7 @@
   </form>
 </div>
 
-<script type="application/json" id="newsData">{"left": {"on": true, "title": "V1.0.2 is out", "text": "New pages, five new games, chat and cups. Have a look around.", "link": "", "label": ""}, "right": {"on": false, "title": "", "text": "", "link": "", "label": ""}}</script>
+<script type="application/json" id="newsData">{"left": {"on": true, "title": "V1.2.0 is out", "text": "New pages, five new games, chat and cups. Have a look around.", "link": "", "label": ""}, "right": {"on": false, "title": "", "text": "", "link": "", "label": ""}}</script>
 <script src="pt-tracks.js"></script>
 <script src="wall.js"></script>
 <script>
@@ -474,7 +475,7 @@ const GAMES=[
  {code:'CV-014',mp:1,soon:2,saves:['bb_look','bb_bots','bb_name'],unit:'wins',title:'Boost Ball',genre:'Car soccer, online',status:'released',motif:'arena',added:'2027-01-04',date:'Jan 2027',src:'games/boost-ball/index.html',shot:'games/boost-ball/shot.jpg',text:'Rocket cars, one ball, a rooftop pitch above the city. Boost, jump, flip and fly to score, against bots or up to 6 players online.'},
  {code:'CV-015',mp:1,soon:1,saves:['party.mute','deepsix.lvl','deepsix.cap','deepsix.opt.mode','deepsix.opt.sec','deepsix.rec.on','deepsix.rec.bot','crosstown.n','crosstown.lv','crosstown.opt.hand','crosstown.opt.pile','crosstown.opt.call','crosstown.rec.on','crosstown.rec.bot','bones.foes','bones.lv','bones.opt.to','bones.opt.r','bones.rec.on','bones.rec.bot','turf.foes','turf.lv','turf.opt.map','turf.opt.rl','turf.rec.on','turf.rec.bot','fourcans.lv','fourcans.opt.to','fourcans.opt.kk','fourcans.rec.on','fourcans.rec.bot','nocap.foes','nocap.lv','nocap.opt.n','nocap.opt.w','nocap.opt.x','nocap.rec.on','nocap.rec.bot'],unit:'wins',title:'Party Games',genre:'Six games, 2 to 6 players',status:'released',motif:'arena',added:'2027-01-04',date:'Jan 2027',src:'games/party-games/index.html',shot:'games/party-games/shot.jpg',text:'Six games in one building: Bones, Crosstown, No Cap, Turf, Deep Six and Four Cans. Open a party room, send one code, and switch games between rounds while C0VE keeps score. Or take on the computer.'},
  {code:'CV-018',mp:2,soon:3,saves:['gotnext.best','gotnext.nm','gotnext.no','gotnext.career','gotnext.one','gotnext.today','gotnext.day','gotnext.skin','gotnext.hair','gotnext.big','gotnext.mute','gotnext.opt.pos','gotnext.opt.pool','gotnext.opt.hide','gotnext.rec.on','gotnext.rec.bot'],unit:'pts',title:'Build a Player',genre:'Basketball and football, solo or 1v1',status:'released',motif:'arena',added:'2027-01-04',date:'Jan 2027',src:'games/got-next/index.html',shot:'games/got-next/shot.jpg',text:'Spin a team, get a real NBA or NFL player, and keep one of his skills. Build your own star, then take him from draft night to the Hall of Fame. Or build against a friend and play it out.'},
- {code:'CV-019',mp:1,saves:['brackwater-save-1'],unit:'levels',title:'Brackwater',genre:'Pirate MMO, online',status:'released',motif:'deep',added:'2027-01-11',date:'Jan 2027',src:'games/brackwater/index.html',shot:'games/brackwater/shot.jpg',trailer:{file:'web/trailer/brackwater.mp4',at:'78357ebfaecd0b8654b72feb44d92f6847994ced'},tease:'Every ten minutes, the sea leaves. Then it comes back. Six monsters just woke up under Barrowmere, and one of them ate your ship.',text:'Every ten minutes, the sea leaves. Then it comes back. Fish, fight, steal and sail your way up 22 skills with everyone else who is online, then go after the six monsters under Barrowmere.'}
+ {code:'CV-019',mp:1,saves:['brackwater-save-1'],unit:'levels',title:'Brackwater',genre:'Pirate MMO, online',status:'released',motif:'deep',added:'2027-01-11',date:'Jan 2027',src:'games/brackwater/index.html',shot:'games/brackwater/shot.jpg',trailer:{file:'web/trailer/brackwater.mp4',at:'78357ebfaecd0b8654b72feb44d92f6847994ced'},tease:'Every ten minutes, the sea leaves. Then it comes back. Six monsters just woke up under Barrowmere, and one of them ate your ship.',text:'Every ten minutes, the sea leaves. Then it comes back. Fish, fight, steal and sail your way up 22 skills with everyone else who is online, then go after the six monsters under Barrowmere.'},
 ];
 const LOCKED=new Set();
 (function lockDrops(){GAMES.forEach(g=>{const t=DROPS[g.code];if(!t||Date.now()>=t)return;LOCKED.add(g.code);
@@ -1928,7 +1929,7 @@ function showPop(side,n){
 function popNews(){
   if(popsShown||newPoster(popNews))return;popsShown=true;
   const s=seen();popQueue=[];
-  ['left','right'].forEach(side=>{const n=NEWS[side];if(n&&n.on&&(n.title||n.text)&&s[side]!==nhash(n)&&!(/V1\.0\.2/.test(n.title)&&(v2Shown||store.get('cove-v102')==='1'||PR.gotm.includes('v102'))))popQueue.push([side,n])});
+  ['left','right'].forEach(side=>{const n=NEWS[side];if(n&&n.on&&(n.title||n.text)&&s[side]!==nhash(n)&&!(/V1\.2\.0/.test(n.title)&&(v2Shown||store.get('cove-v120')==='1'||PR.gotm.includes('v120'))))popQueue.push([side,n])});
   if(narrow()){nextPop()}else{popQueue.forEach(([side,n],i)=>setTimeout(()=>showPop(side,n),i*260));popQueue=[]}
 }
 
@@ -2121,7 +2122,7 @@ function ticker(){
 /* ---- Edit this list to post announcements (newest first) ---- */
 const POSTS=[
  {d:'2027-01-11',g:'CV-019',tag:'Games',title:'Brackwater is out',text:'A pirate world you share with everyone on C0VE: seven cities, 22 skills, ships, guilds and trading. When the bell rings the harbour empties, and you have a few minutes to grab what\'s on the bottom.'},
- {d:'2027-01-04',tag:'V1.0.2',title:'V1.0.2 is out',text:'Every page is new. Profile is split into six pages, the shop has a fitting room, Online puts open rooms first, and the leaderboards show who you have to pass.'},
+ {d:'2027-01-04',tag:'V1.2.0',title:'V1.2.0 is out',text:'Every page is new. Profile is split into six pages, the shop has a fitting room, Online puts open rooms first, and the leaderboards show who you have to pass.'},
  {d:'2027-01-04',tag:'Games',title:'Five new games',text:'Boost Ball, Party Games, Build a Player, First Light and Something Lives in the Woods are on the wall. Chess got remade too, with puzzles and seven computer levels. Brackwater is next.'},
  {d:'2027-01-04',tag:'Social',title:'Chat, challenges and cups',text:'Social has chats for everyone, your friends and your pod. Call anyone out for a 1v1, or play the daily cup and player tourneys on Compete.'},
  {d:'2026-12-09',tag:'Shop',title:'The shop is open',text:'Every XP you earn now puts a coin in your pocket. Spend them on new icons, colors, glows and card frames, or try your luck with a mystery crate. Icons got a glow-up too.'},

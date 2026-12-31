@@ -1687,7 +1687,7 @@ body:not(.city-games) .rail{display:none!important}
 .pl-bar .tbtn{flex:none;white-space:nowrap}.pl-bar>#plTitle{min-width:0}
 @media(max-width:520px){.pl-bar{gap:5px;padding:6px 8px}.pl-bar>#plTitle{font-size:17px}.pl-sp{flex:1 1 0;min-width:0}.pl-bar .tbtn{min-width:0;padding-left:10px;padding-right:10px;font-size:13px}#plFull{font-size:0;gap:0}#plFull::after{content:"Full";font-size:13px}}
 @media(max-width:340px){.gm-f .chip{padding-left:8px;padding-right:8px;font-size:12px}}
-/* the one-time "New in V1.0.2" poster: a subway line where every new game is a stop */
+/* the one-time "New in V1.2.0" poster: a subway line where every new game is a stop */
 .v2{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:14px;overflow:auto;background:rgba(8,9,6,.8);animation:v2f .2s}@keyframes v2f{from{opacity:0}}
 .v2-p{width:min(980px,100%);background:var(--paper);color:var(--pink);box-shadow:0 0 0 4px #17120e,0 16px 0 4px rgba(0,0,0,.45);transform:rotate(-.5deg);animation:v2s .42s cubic-bezier(.2,1.25,.4,1)}@keyframes v2s{from{transform:rotate(3deg) scale(1.18);opacity:0}}
 .v2-h{position:relative;padding:17px 70px 27px 26px;background:#17120e;color:var(--white)}.v2-h::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;background:repeating-linear-gradient(-45deg,#f0ead4 0 12px,#6e7340 12px 24px)}
@@ -1709,3 +1709,6 @@ body:not(.city-games) .rail{display:none!important}
  .v2-m{grid-template-columns:none;margin:14px 0!important;text-align:left}.v2-m li+li{border-left:0;border-top:2px solid rgba(23,18,14,.3)}.v2-m button{padding:9px 4px!important;text-align:left}.v2 .btn{width:100%}}
 @media(max-height:690px) and (min-width:700px){.v2-h{padding:13px 70px 23px 24px}.v2-b{padding:16px 24px 15px}.v2-c{aspect-ratio:1.18}.v2-m{margin:13px 0!important}.v2 .btn{min-height:46px}}
 @media(prefers-reduced-motion:reduce){.v2,.v2-p,.v2-l li,.v2-l::before{animation:none!important}}
+/* the version number, and the list of what changed in each one (it borrows the poster above) */
+.foot .ver{white-space:nowrap}.vd .v2-p{width:min(560px,100%);display:flex;flex-direction:column;max-height:calc(100dvh - 40px)}.vd-l{flex:1;min-height:0;margin:0;padding:4px 26px 14px;list-style:none;overflow:auto}.vd-l:focus-visible{outline:3px solid #17120e;outline-offset:-5px}
+.vd-l li{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:baseline;padding:15px 0 14px}.vd-l li+li{border-top:2px solid rgba(23,18,14,.22)}.vd-l b{font:400 22px/1.1 var(--st)}.vd-l i{display:inline-block;margin-left:7px;padding:4px 8px 3px;border-radius:6px;background:var(--acc);font:400 13px/1 var(--st);vertical-align:3px}.vd-l time{font-size:14.5px;color:#4a4037}.vd-l p{grid-column:1/-1;margin:0;font-size:16px;line-height:1.4}

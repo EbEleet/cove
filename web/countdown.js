@@ -80,9 +80,9 @@ function txt(c,dy){return '<text class="'+c+'" x="125" y="'+(158+(dy||0))+'" fon
 function tape(k,n){for(var h='',w=['Caution','Do not cross'],i=0;i<n;i++)h+='<span>'+w[i%2]+'</span><i></i>';return '<div class="tp '+k+'" aria-hidden="true">'+h+'</div>'}
 function unit(n,i){return '<div class="u" id="u'+i+'"><svg viewBox="0 0 250 196" focusable="false"><g transform="rotate('+[-3,2,-1.5,2.5][i]+' 125 100)">'+txt('a',7)+txt('a')+txt('b')+txt('c',4)+txt('d')+'</g></svg><small>'+n+'</small></div>'}
 document.write('<title>C0VE</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet" id="cdF"><style>'+CSS+'</style></head><body>'
- +'<main class="cd" id="cd"><div class="in"><span id="cdIn" aria-hidden="true"></span><p>Version 1.0.2 is out</p><a class="go" id="cdGo" href="#">Go in</a></div>'
+ +'<main class="cd" id="cd"><div class="in"><span id="cdIn" aria-hidden="true"></span><p>Version 1.2.0 is out</p><a class="go" id="cdGo" href="#">Go in</a></div>'
  +'<div class="sh" id="cdSh">'+tape('b',5)+tape('c',5)+tape('a',16)+'<h1><span class="vh">C0VE</span><span id="cdP" aria-hidden="true"></span></h1>'
- +'<h2 class="hd">Version 1.0.2 releases in:</h2>'
+ +'<h2 class="hd">Version 1.2.0 releases in:</h2>'
  +'<div class="tm" aria-hidden="true"><svg width="0" height="0" style="position:absolute"><defs><linearGradient id="cdg" x1="0" y1="30" x2="0" y2="165" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff3c9"/><stop offset=".5" stop-color="#f7b04b"/><stop offset="1" stop-color="#d9661c"/></linearGradient></defs></svg>'+U.map(unit).join('')+'</div>'
  +'<div class="tv" id="cdTv" hidden><p>'+TV.line+'</p><button class="tvb" id="cdTvb" type="button" aria-label="Watch the '+TV.name+' trailer with sound"><span class="tvs"><video id="cdV" muted loop playsinline></video></span><span class="tvl"><i></i>Watch with sound<i></i></span></button></div>'
  +'<div class="nt"><b>Monday, January 4 at 8:30 AM</b><span class="vh" id="cdT" role="timer"></span></div>'

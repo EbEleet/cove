@@ -34,7 +34,11 @@ def build_index():
     s = once(s, '<link rel="stylesheet" href="social.css">', '<style>\n' + rd(WEB + '/social.css') + '\n</style>')
     # the Social and Compete code shares the hub's script, so it goes inside it
     s = once(s, '/*@social.js@*/', esc_script(rd(WEB + '/social.js')))
-    s = once(s, '/*@soon.js@*/', esc_script(rd(WEB + '/soon.js')))
+    # the version list: the top line of web/versions.txt is the version the site shows
+    vers = [[c.strip() for c in l.split('|')] for l in rd(WEB + '/versions.txt').split('\n') if l.strip() and not l.startswith('#')]
+    assert vers and all(len(v) == 3 and re.fullmatch(r'\d+\.\d+\.\d+', v[0]) and re.fullmatch(r'\d{4}-\d\d-\d\d', v[1]) for v in vers), 'web/versions.txt: version | date | what changed'
+    soon = once(rd(WEB + '/soon.js'), '/*@versions@*/', ','.join(json.dumps(v) for v in vers))
+    s = once(s, '/*@soon.js@*/', esc_script(soon))
     # the opening countdown: it borrows the hub's own title painter (seeded and piece)
     cd = rd(WEB + '/countdown.js')
     sd = re.search(r"^const seeded=.*$", rd(WEB + '/wall.js'), re.M).group(0)
