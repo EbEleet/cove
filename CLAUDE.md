@@ -64,3 +64,4 @@
 - Calling the winner: `compCall` (one call per player per tourney, nothing at stake) is open until a score tourney starts or a bracket's first match ends. `compCalls_` adds up who was right in the Drive file `calls`; the best callers are `eye` in `hall_`.
 - `cupWeek_` picks the days for the week strip from `CUP_GAMES`, the same way `cups_` does: change both together.
 - A new party game also needs its code in `JOIN_ACT` (social.js), or challenges can't walk people into its rooms.
+- Before V1.0.2 the old layout had a fence players could sign (`v102-hype`); signing left `want:CV-102` in `PR.gotm`, and `fenceCheck` (soon.js) tells them once that it's out.
