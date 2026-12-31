@@ -1,0 +1,37 @@
+/* ---------- the third book of rules: ships, the open sea, and what lives in it */
+{const G=RULES,{ITEMS:I,GEAR,RECIPES:R,TICK}=G,it=(id,name,gold,o={})=>I[id]={name,gold,...o},rec=(at,out,skill,level,xp,need,o={})=>R.push({at,out,skill,level,xp,need,n:1,...o});
+G.SKILLS.seafaring='Seafaring';
+/* ---- wood, stone and fish you can only get to by boat */
+it('teak','Teak log',62);it('mahog','Mahogany log',150);it('goldore','Gold ore',95);it('goldbar','Gold bar',240);it('firesalt','Fire salt',70,{stack:20});it('coconut','Coconut',9,{heal:6});
+Object.assign(G.WOODS,{teak:{name:'teak',level:27,xp:52,item:'teak',back:26,ease:.06,logs:[5,9],sea:1},mahog:{name:'mahogany',level:46,xp:140,item:'mahog',back:40,ease:0,logs:[5,9],sea:1}});
+Object.assign(G.ROCKS,{gold:{name:'gold seam',level:30,xp:70,item:'goldore',back:24,ease:.05,sea:1},firesalt:{name:'fire salt vent',level:40,xp:120,item:'firesalt',back:26,ease:.04,sea:1}});
+G.WN.teak='Teak';G.WN.mahog='Mahogany';G.WC.teak='#b9803f';G.WC.mahog='#7a3026';
+for(const [w,l,xp,g,cost] of [['teak',26,84,110,6],['mahog',47,420,270,22]]){it('pl_'+w,`${G.WN[w]} plank`,g,{stack:20,color:G.WC[w]});rec('saw','pl_'+w,'crafting',l,xp,{[w]:1},{verb:'saw',gold:cost})}
+rec('furnace','goldbar','smithing',34,70,{goldore:2},{verb:'smelt'});
+/* deep-sea fish come up in the nets, a few at a time */
+for(const [id,n,raw,g,heal,cl,cx] of [['tuna','Tuna',44,66,13,28,44],['sword','Swordfish',86,125,18,44,78],['shark','Shark',150,215,24,55,130],['manta','Manta ray',260,360,32,66,260]]){it('r'+id,'Raw '+n.toLowerCase(),raw);it(id,n,g,{heal});rec('range',id,'cooking',cl,cx,{['r'+id]:1},{verb:'cook',burn:1});G.RAW[id]='r'+id}
+G.SEAFISH={tuna:{level:24,xp:58},sword:{level:40,xp:105},shark:{level:54,xp:210},manta:{level:67,xp:420}};
+G.netCast=(fish,sea,rnd=Math.random)=>{const l=Object.keys(G.SEAFISH).filter(k=>G.SEAFISH[k].level<=fish);return l.length?l[Math.max(0,l.length-1-Math.floor(rnd()**1.6*Math.min(l.length,2)))]:rnd()<.4?'cod':'mackerel'};
+/* ---- ships: what each one is, and what the shipwright wants for it */
+G.SHIPS=[null,{name:'Skiff',level:1,hp:70,v:8.4,turn:1.7,guns:1,hit:[5,9],len:6.6,hold:1,gold:0,need:{}},{name:'Sloop',level:14,hp:130,v:9.6,turn:1.42,guns:2,hit:[8,14],len:9.6,hold:2,gold:2400,need:{pl_oak:14,nails:20,cloth:3}},{name:'Brigantine',level:34,hp:230,v:10.6,turn:1.18,guns:3,hit:[14,23],len:13,hold:3,gold:14000,need:{pl_teak:20,nails:40,cloth:6,ironbar:8}},{name:'Galleon',level:54,hp:380,v:11.4,turn:.98,guns:4,hit:[23,36],len:17,hold:4,gold:68000,need:{pl_mahog:26,nails:70,silk:6,goldbar:5}}];
+G.SHIPUP={sail:{name:'Sails',note:'8% faster',lv:[6,26,48],need:[{cloth:3,rope:2},{cloth:8,silk:2},{silk:10,goldbar:2}],gold:[350,3200,18000]},hull:{name:'Hull',note:'25% more hull',lv:[10,30,52],need:[{pl_oak:8,nails:12},{pl_teak:12,steelbar:4},{pl_mahog:14,adamantbar:4}],gold:[420,3600,21000]},guns:{name:'Cannons',note:'22% more damage',lv:[12,33,55],need:[{ironbar:6,salt:6},{steelbar:8,firesalt:8},{mithril:8,firesalt:20}],gold:[500,4200,24000]},nets:{name:'Nets',note:'one more fish a haul',lv:[8,28,50],need:[{rope:3},{rope:6,silk:3},{rope:10,goldbar:3}],gold:[300,2800,15000]}};
+/* how much a minute of good sailing is worth at each level, so every job at sea can pay by how long it takes */
+G.seaRate=l=>4+l*.72+(l>40?(l-40)*1.1:0)+(l>58?(l-58)*1.6:0);
+/* ---- things to wear and swing that come from out there */
+Object.assign(GEAR,{boarding:{name:'Boarding Axe',slot:'blade',need:{attack:46,strength:46},acc:52,str:60,gold:0,color:'#c9d0d4',spec:'cleave'},harpbow:{name:"Thalassor's Harpoon-Bow",slot:'blade',kind:'bow',need:{ranged:72},racc:98,rstr:62,gold:0,color:'#5fd0c0',ticks:4},deepfang:{name:'Fang of the Deep',slot:'blade',need:{attack:73,strength:73},acc:108,str:104,gold:0,color:'#8fe0e8',spec:'tide',ticks:4},tear:{name:"Mirel's Tear",slot:'neck',need:{defence:70},def:18,acc:18,str:18,racc:18,macc:18,pray:.45,gold:0,color:'#9fe8ff'},compass:{name:"Navigator's compass",slot:'neck',need:{seafaring:20},def:4,luck:.05,gold:3200,color:'#e0b050'},signet:{name:"Corsair's signet",slot:'ring',need:{},acc:6,str:6,racc:6,macc:6,luck:.02,gold:0,color:'#c23a3a'}});
+for(const [id,p,s,m] of [['hood','hood','head',1],['coat','coat','body',2],['chaps','chaps','legs',1.5]]){GEAR['deep'+id]={name:`Deepskin ${p}`,slot:s,need:{ranged:62},def:Math.round(28*m),racc:Math.round(16*m),gold:Math.round(38000*m),color:'#2f6f7a',soft:1};rec('bench','deep'+id,'crafting',Math.min(75,63+(m-1)*2|0),Math.round(2300*m),{deephide:Math.round(2*m),leather:Math.ceil(m)},{verb:'sew'})}
+rec('bench','compass','crafting',34,320,{goldbar:2,glass:3},{verb:'make'});
+it('deephide','Deep-sea hide',1400);it('vert','Leviathan vertebra',1500,{bury:1100});it('blackpearl','Black pearl',4200);it('q_eye','Stone eye',0,{quest:1});it('q_chart','Sovereign sea-chart',0,{quest:1});it('q_post','Bundle of late letters',0,{quest:1});it('q_flag',"Meg Morrow's flag",0,{quest:1});
+/* ---- who you meet */
+const mob=(k,o)=>{o.every??=TICK*5;o.angry=!!o.boss||!!o.angry;G.MOBS[k]=o};
+mob('corsair',{name:'Corsair',hp:58,atk:38,def:36,bonus:24,hit:[4,9],gold:[60,190],drop:[['ale',.4],['silk',.2],['coins',.4],['cloth',.25]],back:18,mx:1.3,angry:1,mv:'sweep'});mob('gunner',{name:'Corsair gunner',hp:48,atk:42,def:30,bonus:20,hit:[4,10],gold:[60,200],drop:[['firesalt',.35],['ale',.3],['ironbar',.4]],back:18,mx:1.35,angry:1,mv:'shot',shot:['#ffcf4a','#8b8275']});
+mob('panther',{name:'Jungle panther',hp:66,atk:44,def:36,bonus:22,hit:[5,11],gold:[0,0],drop:[['pelt',1],['rgame',.8],['bigbone',.6]],back:18,mx:1.35,angry:1,mv:'leap'});mob('idol',{name:'Whispering idol',hp:112,atk:54,def:60,bonus:46,hit:[7,13],gold:[90,280],drop:[['goldore',.5],['emerald',.12],['sapphire',.18],['goldbar',.1]],back:22,mx:1.7,slay:32,mv:'slam'});mob('firecrab',{name:'Fire crab',hp:44,atk:34,def:46,bonus:30,hit:[4,8],gold:[0,0],drop:[['firesalt',.5],['coal',.6],['crab',.4]],back:16,mx:1.25,mv:'charge'});
+mob('morrow',{name:'Black Meg Morrow',pn:1,hp:460,atk:66,def:52,bonus:38,hit:[9,16],every:TICK*4,slam:[16,24],cry:'"Mind your toes!"',gold:[2200,5200],drop:[['boarding',.07],['signet',.09],['silk',1,4],['blackpearl',.2],['tmap',.4]],q:['q_flag','corsairs'],back:150,mx:1.9,boss:1,mv:'fan',shot:['#ffcf4a','#ff8a2e']});
+G.JOBS.push(['corsair',30,[12,18]],['panther',34,[12,18]],['idol',36,[12,18]]);G.JOBS.sort((a,b)=>a[1]-b[1]);
+for(const k in GEAR)I[k]??={name:GEAR[k].name,gold:Math.round(GEAR[k].gold*.45),gear:1};I.boarding.gold=16000;I.harpbow.gold=170000;I.deepfang.gold=190000;I.tear.gold=130000;I.signet.gold=14000;
+G.BLADES=Object.fromEntries(Object.entries(GEAR).filter(([,g])=>g.slot==='blade'));
+Object.assign(G.SHOPS,{betty:[['tuna',140],['coconut',18],['ale',14],['stew',120],['cod',60]],chandler:[['nails',26],['rope',60],['cloth',60],['pl_oak',52],['pl_teak',260],['ironbar',60],['firesalt',150],['p_swift',60]]});
+G.PERKS.seafaring=[[10,'sail',.05,'Your ship sails 5% faster'],[25,'cargo',.12,'Cargo runs pay 12% more'],[40,'gun',.12,'Your cannons hit 12% harder'],[55,'sail',.07,'Your ship sails another 7% faster'],[70,'gun',.15,'Your cannons hit another 15% harder']];
+/* ---- Thalassor: 1,450 health in two halves, and what it leaves behind */
+G.THAL={level:52,hp:1450,scales:5,scale:110,def:62,bonus:34,ram:[34,48],jet:[14,24],tail:[24,36],slam:[24,36],spine:[16,24],ring:[20,30],gold:[20000,38000],drops:{harpbow:40,deepfang:46,tear:36,dreadling:70},crew:4};
+G.TOTAL=Object.keys(G.SKILLS).length*G.CAP}

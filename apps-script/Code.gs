@@ -33,12 +33,13 @@ var FILES = {
   'first-light': 'web/games/first-light/index.html',
   'woods': 'web/games/woods/index.html',
   'worldguessr': 'web/games/worldguessr/index.html',
+  'brackwater': 'web/games/brackwater/index.html',       /* tools/build_brackwater.py puts it together */
   'city': 'web/city/index.html',                         /* C0VE City (tools/build_city.py): the Games tab as a city */
   'music': 'web/music/cove-theme.ogg',
   'tape': 'web/tape.txt',                                /* the inside jokes on the opening's caution tape */
   'polytrack': PT_DIR + 'page.cove'
 };
-var GAME_FILES = ['krillion', 'hold-the-lagoon', 'levels', 'puffer-party', 'bombparty', 'polytrack', 'aura', 'chess', 'arena', 'worldguessr', 'city', 'boost-ball', 'party-games', 'got-next', 'first-light', 'woods'];
+var GAME_FILES = ['krillion', 'hold-the-lagoon', 'levels', 'puffer-party', 'bombparty', 'polytrack', 'aura', 'chess', 'arena', 'worldguessr', 'city', 'boost-ball', 'party-games', 'got-next', 'first-light', 'woods', 'brackwater'];
 var SITE_CACHE_SECS = 600;   /* pushes show up within about 10 minutes (run clearSiteCache to see them now) */
 var BOARD_CACHE_SECS = 60;
 var DATA_FOLDER = 'C0VE data', SITE_FOLDER = 'C0VE site';
@@ -552,7 +553,7 @@ function bSubmit(game, run, c, seed, parts) {
   return out;
 }
 /* the most a real score can be in each game; anything above is thrown out and flagged for admins */
-var SANE = { 'CV-001': 12000, 'CV-005': 6000, 'CV-006': 999, 'CV-011': 3500, 'CV-013': 25000, 'CV-010': 9999999, 'CV-018': 7000 };
+var SANE = { 'CV-001': 12000, 'CV-005': 6000, 'CV-006': 999, 'CV-011': 3500, 'CV-013': 25000, 'CV-010': 9999999, 'CV-018': 7000, 'CV-019': 1725 };
 var WINS = { 'CV-007': 1, 'CV-008': 1, 'CV-012': 1, 'CV-014': 1, 'CV-015': 1 };
 function topOf_(game) { var t = rows_(bread_(game, 'all')).sort(function (a, b) { return b.v - a.v || a.at - b.at; })[0]; return t || null; }
 /* the Levels board: XP climbs at most 2,000 per update, 30+ seconds apart */
@@ -1220,6 +1221,232 @@ function party(q) {
   } catch (e) { return { err: String(e && e.message || e) }; }
 }
 
+/* ---------------- Brackwater: the shared town ----------------
+   Every player's browser runs its own game. This script passes along who is where, gathers crews for the three crew
+   bosses, passes short notes between two players (trades, duels, party invitations), and keeps the boards, the guilds
+   and the Exchange in the Drive file "brackwater".
+   Players only ever send whole numbers and item ids: where they stand, what they're doing, their gear, and which of the
+   game's ready-made chat lines they picked. Guild names are a number too: the words are in the game. Positions and notes
+   live in the script cache and fade 20 seconds after the last check-in. */
+var BW_SEEN = 20, BW_SHOW = 47, BW_CREW = 4, BW_WAIT = 30000, BW_HP = 320, BW_MIN = 45000, BW_CAP = 75, BW_SKILLS = 22;
+/* the most each number of a player's state can be: x, y, going to x, going to y, doing, room, blade, total level, health %, boss damage, coat, chat count, chat line, gear, face, looks from chests, ship, heading, party, guild, last move, duels won */
+var BW_TOP = [32000, 4480, 32000, 4480, 40, 20, 60, 1650, 100, 99999, 20, 999, 23, 3, 35, 9999, 2000, 359, 65535, 576, 19999, 99999];
+/* the most one player can take off each crew boss in 2.4 seconds */
+var BW_HIT = [40, 120, 320];
+/* the quickest any time board believes, in milliseconds */
+var BW_FAST = { slag: 45000, thal: 60000, loop: 15000, keel: 10000, long: 45000 };
+var BW_GUILD = 20, BW_OFFERS = 6, BW_MARKET = 600;
+var BW_XP = (function () { var a = [0], p = 0; for (var l = 1; l < BW_CAP; l++) { p += Math.floor(l + 300 * Math.pow(2, l / 7)); a.push(Math.floor(p / 4)); } return a; })();
+function bwJson_(v) { try { return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+function bwId_(v) { v = String(v || ''); return /^[a-z0-9]{8}$/.test(v) ? v : ''; }
+/* checking a sign-in reads script properties, and Google limits those per day, so check-ins remember the answer for 20 minutes */
+function bwWho_() {
+  var c = pc_(), k = 'bwu:' + hash_('bw|' + String(TOKEN || '')), v = bwJson_(c.get(k));
+  if (v && v.uid) return v;
+  v = pwho_(); c.put(k, JSON.stringify(v), 1200); return v;
+}
+/* what a player has done to the sea floor this tide: numbers, and two short strings of digits */
+function bwTide_(w) {
+  if (!Array.isArray(w) || w.length < 12) return null;
+  return w.slice(0, 12).map(function (v, i) { return i === 3 ? String(v).replace(/[^0-9a-f]/g, '').slice(0, 48) : i === 4 ? String(v).replace(/[^0-3]/g, '').slice(0, 14) : Math.max(0, Math.min(2e6, Math.round(+v) || 0)); });
+}
+function bwState_(s) {
+  if (!Array.isArray(s)) throw new Error('Bad state');
+  return BW_TOP.map(function (top, i) { var n = Math.round(+s[i]); return n > 0 ? Math.min(top, n) : 0; });
+}
+function bwNum_(v, top) { v = Math.floor(+v); return v > 0 ? Math.min(top, v) : 0; }
+function bwItem_(v) { v = String(v || ''); return /^[a-z][a-z0-9_]{0,15}$/.test(v) ? v : ''; }
+/* notes for other players: [number, who for, kind, then whole numbers or item ids]. Anything else is dropped */
+function bwNotes_(o) {
+  if (!Array.isArray(o)) return [];
+  return o.slice(-12).map(function (m) {
+    if (!Array.isArray(m) || m.length > 24 || !/^[\w-]{1,40}$/.test(String(m[1] || ''))) return null;
+    return [bwNum_(m[0], 9e15), String(m[1]), bwNum_(m[2], 20)].concat(m.slice(3).map(function (v) { return typeof v === 'string' ? bwItem_(v) : bwNum_(v, 2e9); }));
+  }).filter(Boolean);
+}
+function bwIn_(f, uid) { return !!f && f.crew.some(function (x) { return x[0] === uid; }); }
+function bwFight_(f) { return { id: f.id, b: f.b | 0, seed: f.seed, t0: f.t0, crew: f.crew }; }
+/* the boards: { k: Krak-Maw, l: total level, slag, thal, loop, keel, long: times, duel: wins, each { uid: { v, at } },
+   g: { uid: { g: guild, w: week, p: points } }, m: { offer: { u: seller, k: item, n: how many, p: price each, at, by: buyer } } } */
+var BW_BOARDS = ['k', 'l', 'slag', 'thal', 'loop', 'keel', 'long', 'duel', 'g', 'm'];
+function bwBoards_(fresh) {
+  var d = fresh ? null : bwJson_(cget_('d:brack'));
+  if (!d) { d = rj_('brackwater', null); if (!d || typeof d !== 'object' || Array.isArray(d)) d = {};  if (!fresh) cput_('d:brack', JSON.stringify(d), 120); }
+  BW_BOARDS.forEach(function (b) { if (!d[b] || typeof d[b] !== 'object') d[b] = {}; });
+  return d;
+}
+function bwSave_(d) { wj_('brackwater', d); cput_('d:brack', JSON.stringify(d), 120); }
+function bwRows_(b, up) {
+  var names = allNames_(), bans = bans_();
+  return Object.keys(b).filter(function (u) { return names[u] && bans.indexOf(u) < 0 && b[u] && b[u].v > 0; })
+    .map(function (u) { return { id: u, n: names[u], v: b[u].v, at: b[u].at || 0 }; })
+    .sort(function (x, y) { return (up ? x.v - y.v : y.v - x.v) || x.at - y.at; });
+}
+/* a higher total level goes on the board, at most once a minute per player; if the board is busy it goes with a later check-in */
+function bwLevel_(me, xp, now) {
+  if (!Array.isArray(xp) || xp.length !== BW_SKILLS) return;
+  var total = 0;
+  xp.forEach(function (x) { x = +x || 0; var l = 1; while (l < BW_CAP && x >= BW_XP[l]) l++; total += l; });
+  if (total <= BW_SKILLS + 9) return;
+  var c = pc_(), k = 'bwl:' + me.uid, last = String(c.get(k) || '').split('|');
+  if (last[0]) { if (total <= +last[0] || now - (+last[1] || 0) < 60000) return; }
+  else { var had = bwBoards_().l[me.uid]; if (had && had.v >= total) { c.put(k, had.v + '|0', 21600); return; } }
+  var l = LockService.getScriptLock();
+  if (!l.tryLock(1500)) return;
+  try {
+    var d = bwBoards_(true), o = d.l[me.uid];
+    if (!o || total > o.v) { d.l[me.uid] = { v: total, at: now }; bwSave_(d); }
+    c.put(k, total + '|' + now, 21600);
+  } finally { l.releaseLock(); }
+}
+/* weeks start on Monday, the same count the game keeps */
+function bwWeek_() { return Math.floor((Date.now() / 864e5 + 3) / 7); }
+/* every guild with somebody in it: [guild, points this week, members], best first */
+function bwGuilds_(d, w) {
+  var t = {};
+  Object.keys(d.g).forEach(function (u) { var o = d.g[u], e = t[o.g] || (t[o.g] = [0, 0]); e[1]++; if (o.w === w) e[0] += o.p; });
+  return Object.keys(t).map(function (g) { return [+g, t[g][0], t[g][1]]; }).sort(function (a, b) { return b[1] - a[1]; });
+}
+var BW_OPS = {
+  /* a player's regular check-in: here's where I am, who else is around? */
+  tick: function (q, me) {
+    var c = pc_(), now = Date.now(), s = bwState_(q.s), fid = bwId_(q.f), got = c.getAll(['bwi', 'bwm0', 'bwm1', 'bwm2'].concat(fid ? ['bwf:' + fid] : [])), f = fid ? bwJson_(got['bwf:' + fid]) : null;
+    if (!bwIn_(f, me.uid)) { f = null; fid = ''; s[9] = 0; }
+    else s[9] = Math.min(s[9], BW_HIT[f.b | 0] * (Math.floor(Math.max(0, now - f.t0) / 2400) + 2));   /* nobody hits harder than a level 75 with the best gear */
+    var ids = bwJson_(got.bwi) || [], isNew = ids.indexOf(me.uid) < 0;
+    if (isNew) ids.push(me.uid);
+    c.put('bw:' + me.uid, JSON.stringify([me.name, s, fid, bwNotes_(q.o), bwTide_(q.w)]), BW_SEEN);
+    var all = c.getAll(ids.map(function (u) { return 'bw:' + u; }));
+    /* the list of who's here is written without waiting for a lock: anyone a busy moment leaves out adds themselves back on their next check-in */
+    var live = ids.filter(function (u) { return u === me.uid || all['bw:' + u]; });
+    if (isNew || live.length < ids.length) c.put('bwi', JSON.stringify(live.slice(-400)), 21600);
+    var ps = live.filter(function (u) { return u !== me.uid; }).map(function (u) { var v = bwJson_(all['bw:' + u]); return v && [u, v[0], v[1], v[2], (v[3] || []).filter(function (n) { return n[1] === me.uid; }), v[4] || null]; }).filter(Boolean);
+    if (ps.length > BW_SHOW) {
+      var far = function (p) { return (p[3] && p[3] === fid ? -1e6 : 0) + (p[2][5] === s[5] ? 0 : 1e5) + Math.abs(p[2][0] - s[0]) + Math.abs(p[2][1] - s[1]); };
+      ps = ps.sort(function (a, b) { return far(a) - far(b); }).slice(0, BW_SHOW);
+    }
+    try { bwLevel_(me, q.xp, now); } catch (e) {}
+    var out = { now: Date.now(), me: me.uid, ps: ps, n: live.length };
+    if (f) out.fight = bwFight_(f);
+    [got.bwm0, got.bwm1, got.bwm2].forEach(function (v) {
+      var m = bwJson_(v);
+      if (m && m.t0 - now > 4000 && m.crew.length && m.crew.length < BW_CREW && !bwIn_(m, me.uid) && (!out.boat || m.t0 > out.boat.t0)) out.boat = { id: m.id, b: m.b | 0, n: m.crew[0][1], t0: m.t0 };
+    });
+    return out;
+  },
+  /* off to a boss (0 Krak-Maw, 1 the Slag-Behemoth, 2 Thalassor): alone right away, or on the boat that leaves when it fills up or 30 seconds after the first person gets on */
+  sail: function (q, me) {
+    var c = pc_(), b = bwNum_(q.b, 2), mk = function (wait) { return { id: pid_(), b: b, seed: Math.floor(Math.random() * 2147483647), t0: Date.now() + wait, crew: [[me.uid, me.name]] }; };
+    if (q.solo) { var f = mk(3500); f.solo = 1; c.put('bwf:' + f.id, JSON.stringify(f), 1800); return bwFight_(f); }
+    return plock_(function () {
+      var now = Date.now(), m = bwJson_(c.get('bwm' + b));
+      if (m && m.t0 - now > 2500 && (bwIn_(m, me.uid) || m.crew.length < BW_CREW)) {
+        if (!bwIn_(m, me.uid)) m.crew.push([me.uid, me.name]);
+        if (m.crew.length >= BW_CREW) m.t0 = Math.min(m.t0, now + 6000);
+      } else m = mk(BW_WAIT);
+      c.put('bwm' + b, JSON.stringify(m), 60); c.put('bwf:' + m.id, JSON.stringify(m), 1800);
+      return bwFight_(m);
+    });
+  },
+  /* back off the boat before it leaves */
+  ashore: function (q, me) {
+    return plock_(function () {
+      var c = pc_(), id = bwId_(q.f), f = id && bwJson_(c.get('bwf:' + id)), at = 'bwm' + (f ? f.b | 0 : 0), m = bwJson_(c.get(at));
+      if (!bwIn_(f, me.uid) || f.solo || Date.now() > f.t0) return { ok: 0 };
+      f.crew = f.crew.filter(function (x) { return x[0] !== me.uid; });
+      if (!f.crew.length) { c.remove('bwf:' + id); if (m && m.id === id) c.remove(at); }
+      else { c.put('bwf:' + id, JSON.stringify(f), 1800); if (m && m.id === id) c.put(at, JSON.stringify(f), 60); }
+      return { ok: 1 };
+    });
+  },
+  /* a finished solo fight. The time can't beat the fastest one the rules allow, or the clock since the boat left */
+  kill: function (q, me) {
+    var c = pc_(), now = Date.now(), id = bwId_(q.f), f = id && bwJson_(c.get('bwf:' + id)), ms = Math.round(+q.ms), none = { place: 0 };
+    if (!f || f.b || f.crew.length !== 1 || f.done || !bwIn_(f, me.uid) || !(ms >= BW_MIN) || ms > 3600000 || !(+q.d >= BW_HP) || now - f.t0 < BW_MIN || bans_().indexOf(me.uid) >= 0) return none;
+    f.done = 1; c.put('bwf:' + id, JSON.stringify(f), 1800);
+    ms = Math.max(ms, now - f.t0 - 12000);
+    return locked_(function () {
+      var d = bwBoards_(true), o = d.k[me.uid];
+      if (!o || ms < o.v) { d.k[me.uid] = { v: ms, at: now }; bwSave_(d); }
+      var rows = bwRows_(d.k, true), at = rows.map(function (r) { return r.id; }).indexOf(me.uid) + 1;
+      return { place: at, best: rows[at - 1] ? rows[at - 1].v : ms };
+    });
+  },
+  board: function () {
+    var d = bwBoards_(), top = function (b, up) { return bwRows_(d[b], up).slice(0, 10).map(function (r) { return { id: r.id, n: r.n, v: r.v }; }); };
+    return { kills: top('k', true), levels: top('l', false), t: { slag: top('slag', true), thal: top('thal', true), loop: top('loop', true), keel: top('keel', true), long: top('long', true), duel: top('duel', false) },
+      guilds: bwGuilds_(d, bwWeek_()).filter(function (g) { return g[1] > 0; }).map(function (g) { return [g[0], g[1]]; }).slice(0, 10) };
+  },
+  /* a personal best on one of the other boards. Times only go down, duel wins only go up */
+  best: function (q, me) {
+    var k = String(q.k || ''), v = bwNum_(q.v, 3600000), time = Object.prototype.hasOwnProperty.call(BW_FAST, k);
+    if (!time && k !== 'duel' || !v || time && v < BW_FAST[k] || bans_().indexOf(me.uid) >= 0) return { ok: 0 };
+    var had = bwBoards_()[k][me.uid];
+    if (had && (time ? had.v <= v : had.v >= v)) return { ok: 0 };
+    return locked_(function () {
+      var d = bwBoards_(true), o = d[k][me.uid];
+      if (!o || (time ? v < o.v : v > o.v)) { d[k][me.uid] = { v: v, at: Date.now() }; bwSave_(d); }
+      return { ok: 1 };
+    });
+  },
+  /* guilds: say which one you're in and how many points you made this week, get back who else is in it and the rest of the guilds */
+  gd: function (q, me) {
+    var g = bwNum_(q.g, 576), w = bwWeek_(), p = +q.w === w ? bwNum_(q.p, 5000) : 0, out = function (d) {
+      var names = allNames_(), all = bwGuilds_(d, w);
+      return { g: g, m: g ? Object.keys(d.g).filter(function (u) { return d.g[u].g === g && names[u]; }).map(function (u) { return [u, names[u], d.g[u].w === w ? d.g[u].p : 0]; }) : [], top: all.slice(0, 24) };
+    };
+    var d0 = bwBoards_(), o0 = d0.g[me.uid];
+    if (o0 ? o0.g === g && o0.w === w && o0.p >= p : !g) return out(d0);
+    return locked_(function () {
+      var d = bwBoards_(true), o = d.g[me.uid] || { g: 0, w: w, p: 0 };
+      if (g && o.g !== g && Object.keys(d.g).filter(function (u) { return d.g[u].g === g; }).length >= BW_GUILD) return { full: 1 };
+      if (!g) delete d.g[me.uid]; else d.g[me.uid] = { g: g, w: w, p: o.w === w ? Math.max(o.p, p) : p };
+      bwSave_(d); return out(d);
+    });
+  },
+  /* the Exchange. The seller's things leave their pack before they go up, and come back (or the gold does) when they take the offer down */
+  mk: function (q, me) {
+    var id = bwId_(q.id), now = Date.now();
+    if (q.a === 'list') {
+      var d0 = bwBoards_(), names = allNames_(), bans = bans_(), o = [], mine = [];
+      Object.keys(d0.m).forEach(function (i) { var x = d0.m[i]; if (x.u === me.uid) mine.push([i, x.k, x.n, x.p, x.at, x.by ? 1 : 0]); else if (!x.by && names[x.u] && bans.indexOf(x.u) < 0) o.push([i, x.u, names[x.u], x.k, x.n, x.p]); });
+      return { o: o.slice(-300), mine: mine };
+    }
+    if (!id || bans_().indexOf(me.uid) >= 0) return { err: 'gone' };
+    return locked_(function () {
+      var d = bwBoards_(true), x = d.m[id];
+      if (q.a === 'sell') {
+        var k = bwItem_(q.k), n = bwNum_(q.n, 9999), p = bwNum_(q.p, 5000000), all = Object.keys(d.m);
+        if (x) return x.u === me.uid ? { ok: 1 } : { err: 'gone' };
+        if (!k || !n || !p) return { err: 'bad' };
+        if (all.length >= BW_MARKET || all.filter(function (i) { return d.m[i].u === me.uid; }).length >= BW_OFFERS) return { err: 'full' };
+        d.m[id] = { u: me.uid, k: k, n: n, p: p, at: now }; bwSave_(d); return { ok: 1 };
+      }
+      if (q.a === 'buy') {
+        if (!x || x.u === me.uid) return { err: 'gone' };
+        if (x.by) return x.by === me.uid ? { ok: 1 } : { err: 'gone' };
+        x.by = me.uid; bwSave_(d); return { ok: 1 };
+      }
+      if (q.a === 'take') {
+        if (!x || x.u !== me.uid) return { st: 'gone' };
+        delete d.m[id]; bwSave_(d); return { st: x.by ? 'sold' : 'back' };
+      }
+      return { err: 'bad' };
+    });
+  },
+  /* did that trade go through? Whoever finishes one says so, in case the other side's connection dropped on the last step */
+  deal: function (q) {
+    var c = pc_(), k = 'bwd:' + bwNum_(q.id, 2e9);
+    if (q.done) { c.put(k, '1', 21600); return { ok: 1 }; }
+    return { done: c.get(k) ? 1 : 0 };
+  }
+};
+function brack(q) {
+  q = q && typeof q === 'object' ? q : {};
+  if (!Object.prototype.hasOwnProperty.call(BW_OPS, q.op)) throw new Error('Unknown op');
+  return BW_OPS[q.op](q, bwWho_());
+}
+
 /* ---------------- several calls in one trip (fewer runs of the script at once) ---------------- */
 /* ---------------- C0VE ranked racing ----------------
    Uses the existing signed-in C0VE account token and username.
@@ -1501,7 +1728,7 @@ function feed() {
 /* week number (Thursday-based, same as the hub) and the level for an XP total */
 function wkNo_() { return Math.floor((Date.now() / 864e5 + 3) / 7); }
 function lvOf_(xp) { var L = 1, base = 0; while (xp >= base + 40 + 20 * (L - 1)) { base += 40 + 20 * (L - 1); L++; } return L; }
-var BOARD_GAMES = ['CV-001', 'CV-005', 'CV-006', 'CV-007', 'CV-008', 'CV-010', 'CV-011', 'CV-012', 'CV-013', 'CV-014', 'CV-015', 'CV-018'];
+var BOARD_GAMES = ['CV-001', 'CV-005', 'CV-006', 'CV-007', 'CV-008', 'CV-010', 'CV-011', 'CV-012', 'CV-013', 'CV-014', 'CV-015', 'CV-018', 'CV-019'];
 
 /* ---------------- likes and plays: hearts on the wall and what's trending this week ---------------- */
 function gameStats() {
@@ -2268,7 +2495,7 @@ var API = {
   boot: boot, signUp: signUp, signIn: signIn, loadProfile: loadProfile, saveProfile: saveProfile, logins: logins,
   loadSave: loadSave, saveSave: saveSave, loadNews: loadNews, saveNews: saveNews, isAdmin: isAdmin, adminList: adminList, adminSet: adminSet,
   bTop: bTop, bAbove: bAbove, bTotals: bTotals, bMine: bMine, bAround: bAround, bSpread: bSpread,
-  bSubmit: bSubmit, bSyncXP: bSyncXP, bRefresh: bRefresh, bRemove: bRemove, party: party, raceBoard: raceBoard, raceSubmit: raceSubmit, raceHub: raceHub, adminRaceClear: adminRaceClear, ptNet: ptNet,
+  bSubmit: bSubmit, bSyncXP: bSyncXP, bRefresh: bRefresh, bRemove: bRemove, party: party, raceBoard: raceBoard, raceSubmit: raceSubmit, raceHub: raceHub, adminRaceClear: adminRaceClear, ptNet: ptNet, brack: brack,
   social: social, ping: ping, onlineNow: onlineNow, onlineList: onlineList, friendAdd: friendAdd,
   msgSend: msgSend, msgList: msgList, msgAck: msgAck, feed: feed, gameStats: gameStats, gameLike: gameLike, gamePlayed: gamePlayed,
   adminFind: adminFind, adminMute: adminMute, adminUnban: adminUnban, adminFloor: adminFloor, friendAccept: friendAccept, friendDrop: friendDrop,

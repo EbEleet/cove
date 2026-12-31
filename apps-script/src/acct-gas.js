@@ -192,6 +192,8 @@
   };
   party.me = function () { return api.user ? { name: api.user.uname } : null; };
   window.COVE_PARTY = party;
+  /* Brackwater: who else is in town, crews and its boards (brack in Code.gs) */
+  window.COVE_BRACK = function (o) { return q('brack', plain(o)); };
 
   /* start: who's here? (after the page's own script has set up its listeners) */
   function start() { q('boot', device()).then(function (b) {

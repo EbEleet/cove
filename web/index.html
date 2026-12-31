@@ -469,7 +469,7 @@ const GAMES=[
  {code:'CV-014',mp:1,soon:2,saves:['bb_look','bb_bots','bb_name'],unit:'wins',title:'Boost Ball',genre:'Car soccer, online',status:'released',motif:'arena',added:'2027-01-04',date:'Jan 2027',src:'games/boost-ball/index.html',shot:'games/boost-ball/shot.jpg',text:'Rocket cars, one ball, a rooftop pitch above the city. Boost, jump, flip and fly to score, against bots or up to 6 players online.'},
  {code:'CV-015',mp:1,soon:1,saves:['party.mute','deepsix.lvl','deepsix.cap','deepsix.opt.mode','deepsix.opt.sec','deepsix.rec.on','deepsix.rec.bot','crosstown.n','crosstown.lv','crosstown.opt.hand','crosstown.opt.pile','crosstown.opt.call','crosstown.rec.on','crosstown.rec.bot','bones.foes','bones.lv','bones.opt.to','bones.opt.r','bones.rec.on','bones.rec.bot','turf.foes','turf.lv','turf.opt.map','turf.opt.rl','turf.rec.on','turf.rec.bot','fourcans.lv','fourcans.opt.to','fourcans.opt.kk','fourcans.rec.on','fourcans.rec.bot','nocap.foes','nocap.lv','nocap.opt.n','nocap.opt.w','nocap.opt.x','nocap.rec.on','nocap.rec.bot'],unit:'wins',title:'Party Games',genre:'Six games, 2 to 6 players',status:'released',motif:'arena',added:'2027-01-04',date:'Jan 2027',src:'games/party-games/index.html',shot:'games/party-games/shot.jpg',text:'Six games in one building: Bones, Crosstown, No Cap, Turf, Deep Six and Four Cans. Open a party room, send one code, and switch games between rounds while C0VE keeps score. Or take on the computer.'},
  {code:'CV-018',mp:2,soon:3,saves:['gotnext.best','gotnext.nm','gotnext.no','gotnext.career','gotnext.one','gotnext.today','gotnext.day','gotnext.skin','gotnext.hair','gotnext.big','gotnext.mute','gotnext.opt.pos','gotnext.opt.pool','gotnext.opt.hide','gotnext.rec.on','gotnext.rec.bot'],unit:'pts',title:'Build a Player',genre:'Basketball and football, solo or 1v1',status:'released',motif:'arena',added:'2027-01-04',date:'Jan 2027',src:'games/got-next/index.html',shot:'games/got-next/shot.jpg',text:'Spin a team, get a real NBA or NFL player, and keep one of his skills. Build your own star, then take him from draft night to the Hall of Fame. Or build against a friend and play it out.'},
- {code:'CV-019',mp:1,soon:1,title:'Brackwater',genre:'Pirate MMO, online',status:'dev',motif:'deep',url:'',trailer:{file:'web/trailer/brackwater.mp4',at:'78357ebfaecd0b8654b72feb44d92f6847994ced'},text:'Every ten minutes, the sea leaves. Then it comes back. Six monsters just woke up under Barrowmere, and one of them ate your ship.'}
+ {code:'CV-019',mp:1,saves:['brackwater-save-1'],unit:'levels',title:'Brackwater',genre:'Pirate MMO, online',status:'released',motif:'deep',added:'2027-01-04',date:'Jan 2027',src:'games/brackwater/index.html',shot:'games/brackwater/shot.jpg',trailer:{file:'web/trailer/brackwater.mp4',at:'78357ebfaecd0b8654b72feb44d92f6847994ced'},text:'Every ten minutes, the sea leaves. Then it comes back. Fish, fight, steal and sail your way up 22 skills with everyone else who is online, then go after the six monsters under Barrowmere.'}
 ];
 const SITE='https://claude.ai/artifact/Jnkj9CaLgzj5u9QN7wZQ2L';
 /* tabs: set by go() at the bottom; declared up here so early code can read them */
@@ -1084,6 +1084,21 @@ const XPR={
   'CV-018':(m,c)=>{if(m.mode==='online'||m.mode==='bot')return smallXP(m,c,'Build a Player','gn-win');const day=m.mode==='daily'||m.mode==='season',ms=[];
     if(m.rings>0&&!day)ms.push(['gn-ring','First championship',50]);if(!day&&c.score>=2500)ms.push(['gn-2500','A 2,500 point career',100]);if(m.hof)ms.push(['gn-hof','Hall of Famer',100]);if(m.ov>=95)ms.push(['gn-95','Built a 95 overall',80]);
     return{items:[[m.mode==='daily'?'Today\'s build':day?'Season':'Career',day?(m.again?3:Math.min(40,8+Math.round(c.score/(m.mode==='daily'?12:30)))):Math.min(140,Math.round((m.seasons||1)*3+c.score/45))]].concat(m.rings>0&&m.mode==='career'?[['Rings',Math.min(5,m.rings|0)*8]]:[]).concat(c.pb?[['New best',20]]:[]),miles:ms}},
+  /* Brackwater: reports every 20 total levels, quests, bosses, events, pit runs, hauls and chests (score is always the total level) */
+  'CV-019':(m,c)=>{const it=[],ms=steps(c.score,[[40,30],[80,50],[160,100],[320,200],[640,500],[960,1000],[1200,1500]],'bw-',n=>'Total level '+n);
+    if(m.mode==='krak'){it.push(['Krak-Maw down',50]);ms.push(['bw-krak','First Krak-Maw kill',100])}
+    else if(m.mode==='slag'){it.push(['Slag-Behemoth down',90]);ms.push(['bw-slag','First Slag-Behemoth kill',200])}
+    else if(m.mode==='bell')it.push(["Breaker's Bell round",15]);
+    else if(m.mode==='quest')it.push(['Quest finished',40]);
+    else if(m.mode==='pit')it.push(['Skirmish Pit run',10]);
+    else if(m.mode==='chest'){it.push(['Treasure chest',15]);ms.push(['bw-chest','First treasure chest',30])}
+    else if(m.mode==='event')it.push(['Town event',8]);
+    else if(m.mode==='haul'){it.push(['Haul out of the Scour',12]);ms.push(['bw-haul','First haul out of the Scour',40])}
+    else if(m.mode==='under'){it.push(['The Undertow down',110]);ms.push(['bw-under','First Undertow kill',250])}
+    else if(m.mode==='thal'){it.push(['Thalassor down',130]);ms.push(['bw-thal','First Thalassor kill',300])}
+    else if(m.mode==='boss'){it.push(['Crown Ladder win',30]);ms.push(['bw-crown','First Crown Ladder win',60])}
+    else it.push(['Total level '+c.score,20]);
+    return{items:it,miles:ms}},
   /* Arena: rounds and wins, scaled by bot skill */
   'CV-012':(m,c)=>{const k={easy:.6,normal:1,hard:1.5}[m.diff]||1,win=c.score>=c.max,it=[['Rounds won',Math.round(c.score*15*k)]];
     if(win)it.push(['Match won',Math.round(40*k)]);
@@ -1118,6 +1133,7 @@ const XPG=[
   ['Aura',[['A run (aura gathered, 3,000 to 500,000)','+5 to +70'],['Beat Boss Rush','+40'],['Daily Storm','+15'],['Beat your best','+20'],['First 60,000 and 250,000 aura runs','+60, +150',['au-60k','au-250k']],['First Boss Rush clear','+100',['au-rush']],['Zen runs are practice','no XP']]],
   ['Party Games',[['Online win or game','+40, +12'],['Each player you outlast online','+6'],['Beat the computers','+12'],['Beat a Deep Six captain (easy to top)','+8 to +30'],['First online win in each of the six games','+50 each',['bo-win','ct-win','nc-win','tf-win','ds-win','fc4-win']]]],
   ['Boost Ball',[['Online win or match','+50, +15'],['Goals (up to 5)','+3 each'],['MVP','+10'],['First online win','+50',['bb-win']]]],
+  ['Brackwater',[['Every 20 total levels','+20'],['Finish a quest','+40'],['Town event, pit run, haul or chest','+8 to +15'],['Crown Ladder win','+30'],['Big bosses','+50 to +130'],['First kill of each big boss','+100 to +300',['bw-krak','bw-slag','bw-under','bw-thal']],['Total level 40 to 1,200','+30 to +1,500',['bw-40','bw-80','bw-160','bw-320','bw-640','bw-960','bw-1200']]]],
   ['PolyTrack Ranked',[['Finish a race (first 20 a day)','+5'],['Race a track for the first time','+10'],['Beat your best on a track','+20'],['Take #1 on a track','+50'],['First #1 on a track','+50',['pt-top']],['5, 15, 30, 60 tracks raced','+30 to +200',['pt-5','pt-15','pt-30','pt-60']]]]
 ];
 let xgSel='';
@@ -1595,7 +1611,7 @@ let fSeen=false,fBusy=0;
 const note=(t,btn)=>'<div class="fm-note"><p>'+esc(t)+'</p>'+(btn||'')+'</div>';
 /* ---------------- Leaderboards card: the best player in every game ---------------- */
 /* [game, what its board ranks, unit, word for a run, how to get on it] */
-const CHAMPS=[[KRILL,'Deepest dive','m','dive','Finish a dive'],['CV-005','Lagoon score','pts','run','Finish a run'],['CV-006','Most floors','floors','run','Finish a run'],['CV-007','Online wins','wins','','Win an online match against other players'],['CV-008','Online wins','wins','','Win an online match against other players'],['CV-009','Ranked racing','','','Race a track in PolyTrack Ranked'],['CV-011','Best rating','rating','game','Play a rated online game'],['CV-012','Most wins','wins','fight','Win a match'],['CV-010','Most aura','aura','run','Finish a run in any mode'],['CV-013','Best World games, 5 each','pts','game','Finish a 5-round game on the World map'],['CV-018','Best career','pts','career','Finish a career in Build a Player'],['xp','Most XP','','','Play anything'],['CV-014','Online wins','wins','','Win an online Boost Ball match against other players'],['CV-015','Online wins','wins','','Win an online match in any of the six against other players']];
+const CHAMPS=[[KRILL,'Deepest dive','m','dive','Finish a dive'],['CV-005','Lagoon score','pts','run','Finish a run'],['CV-006','Most floors','floors','run','Finish a run'],['CV-007','Online wins','wins','','Win an online match against other players'],['CV-008','Online wins','wins','','Win an online match against other players'],['CV-009','Ranked racing','','','Race a track in PolyTrack Ranked'],['CV-011','Best rating','rating','game','Play a rated online game'],['CV-012','Most wins','wins','fight','Win a match'],['CV-010','Most aura','aura','run','Finish a run in any mode'],['CV-013','Best World games, 5 each','pts','game','Finish a 5-round game on the World map'],['CV-018','Best career','pts','career','Finish a career in Build a Player'],['CV-019','Highest total level','levels','','Reach total level 10 in Brackwater'],['xp','Most XP','','','Play anything'],['CV-014','Online wins','wins','','Win an online Boost Ball match against other players'],['CV-015','Online wins','wins','','Win an online match in any of the six against other players']];
 let CHD=null;
 const chOf=c=>CHAMPS.find(k=>k[0]===c)||[c,'','',''];
 const chGame=c=>GAMES.find(x=>x.code===c);
@@ -1780,7 +1796,7 @@ async function renderStats(){
   const extra=released().filter(g=>g.code!==KRILL&&g.src&&PR.plays[g.code]).map(g=>{
     const gb=PR.best[g.code]||{},w=PR.wins[g.code]||0,r=[row('Times opened',num(PR.plays[g.code]))];
     if(gb.runs)r.push(row('Finished runs',num(gb.runs)));
-    if(gb.score)r.push(row(g.code==='CV-006'?'Most floors':g.code==='CV-005'?'Most tides held':g.code==='CV-012'?'Most rounds won':'Best',num(gb.score)+(g.code==='CV-006'||g.code==='CV-005'||g.code==='CV-012'?'':' '+esc(g.unit||'pts'))));
+    if(gb.score)r.push(row(g.code==='CV-006'?'Most floors':g.code==='CV-005'?'Most tides held':g.code==='CV-012'?'Most rounds won':g.code==='CV-019'?'Highest total level':'Best',num(gb.score)+(g.code==='CV-006'||g.code==='CV-005'||g.code==='CV-012'||g.code==='CV-019'?'':' '+esc(g.unit||'pts'))));
     if(g.code==='CV-007'||g.code==='CV-008'||g.code==='CV-012'||g.code==='CV-014'||g.code==='CV-015'||(g.code==='CV-018'&&w))r.push(row(g.code==='CV-018'?'Online wins':'Wins',num(w)));
     if(g.code==='CV-011'){const cp=lsj('chess.profile',null);if(cp){r.push(row('Rating (blitz)',num(cp.blitz||1200)));r.push(row('Online record',num(cp.w||0)+'-'+num(cp.l||0)+'-'+num(cp.d||0)))}}
     if(g.code==='CV-010'&&!gb.score){const ab=+lsj('aurafarm_best_endless',lsj('aurafarm_best',0))||0;if(ab)r.push(row('Best endless',num(ab)+' aura'))}
@@ -2093,8 +2109,9 @@ function ticker(){
 /* ---------- Online: news, pasted up as tear-off flyers ---------- */
 /* ---- Edit this list to post announcements (newest first) ---- */
 const POSTS=[
+ {d:'2027-01-04',tag:'Games',title:'Brackwater is out',text:'A pirate world you share with everyone on C0VE: seven cities, 22 skills, ships, guilds and trading. When the bell rings the harbour empties, and you have a few minutes to grab what\'s on the bottom.'},
  {d:'2027-01-04',tag:'V1.0.2',title:'V1.0.2 is out',text:'Every page is new. Profile is split into six pages, the shop has a fitting room, Online puts open rooms first, and the leaderboards show who you have to pass.'},
- {d:'2027-01-04',tag:'Games',title:'Five new games',text:'Boost Ball, Party Games, Build a Player, First Light and Something Lives in the Woods are on the wall. Chess got remade too, with puzzles and seven computer levels. Brackwater is next.'},
+ {d:'2027-01-04',tag:'Games',title:'Five new games',text:'Boost Ball, Party Games, Build a Player, First Light and Something Lives in the Woods are on the wall. Chess got remade too, with puzzles and seven computer levels.'},
  {d:'2027-01-04',tag:'Social',title:'Chat, challenges and cups',text:'Social has chats for everyone, your friends and your pod. Call anyone out for a 1v1, or play the daily cup and player tourneys on Compete.'},
  {d:'2026-12-09',tag:'Shop',title:'The shop is open',text:'Every XP you earn now puts a coin in your pocket. Spend them on new icons, colors, glows and card frames, or try your luck with a mystery crate. Icons got a glow-up too.'},
  {d:'2026-12-04',tag:'Games',title:'Three new games',text:'Puffer Party and BombParty have online rooms: make one, share the code, and everyone plays under their C0VE username. Levels saves your best runs. Finished runs and online matches earn XP.'},
@@ -2397,7 +2414,7 @@ function gameBoard(g,m,c){
   else if(g.code==='CV-006')v=c.score;
   else if((g.code==='CV-007'||g.code==='CV-008'||g.code==='CV-012'||/^CV-01[4-7]$/.test(g.code))&&c.win)v=PR.wins[g.code]||0;
   else if(g.code==='CV-011'&&m.mode==='online'&&m.rated&&m.best>0)v=Math.round(m.best);
-  else if(g.code==='CV-010'||(g.code==='CV-018'&&m.mode==='career'))v=c.score;
+  else if(g.code==='CV-010'||g.code==='CV-019'||(g.code==='CV-018'&&m.mode==='career'))v=c.score;
   else if(g.code==='CV-013'&&m.mode==='classic'&&m.map==='ALL')v=c.score;
   if(v==null||v<=0)return;
   try{chalCheck(g.code,v)}catch(e){}
