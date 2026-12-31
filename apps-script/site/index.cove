@@ -1857,6 +1857,7 @@ body:not(.city-games) .rail{display:none!important}
 /* the game's top bar on a phone: buttons keep their size, the title gives way */
 .pl-bar .tbtn{flex:none;white-space:nowrap}.pl-bar>#plTitle{min-width:0}
 @media(max-width:520px){.pl-bar{gap:5px;padding:6px 8px}.pl-bar>#plTitle{font-size:17px}.pl-sp{flex:1 1 0;min-width:0}.pl-bar .tbtn{min-width:0;padding-left:10px;padding-right:10px;font-size:13px}#plFull{font-size:0;gap:0}#plFull::after{content:"Full";font-size:13px}}
+@media(max-width:340px){.gm-f .chip{padding-left:8px;padding-right:8px;font-size:12px}}
 
 </style>
 <style>
