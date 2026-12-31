@@ -5,6 +5,8 @@
 (function(){
 var OPEN=Date.UTC(2027,0,4,13,30);   /* Monday, January 4, 2027, 8:30 AM in New York */
 if(Date.now()>=OPEN)return;
+/* the trailer on the TV in the corner: a file in this repo, tried from GitHub first and jsDelivr second. If neither loads, the TV never shows */
+var TV={name:'Brackwater',line:'Brackwater is coming',file:'web/trailer/brackwater.mp4'};
 var URL_='__COVE_URL__',U=['days','hours','minutes','seconds'];
 var FAM='&quot;Sedgwick Ave Display&quot;,&quot;Saira Stencil One&quot;,Impact,sans-serif';
 var CSS=`
@@ -35,6 +37,20 @@ var CSS=`
 .lk{position:absolute;left:50%;top:-18px;width:52px;height:66px;margin-left:-26px;padding:0;border:0;background:none;cursor:pointer;transform-origin:50% 12px}.lk svg{display:block;width:100%;height:100%}.lk:focus-visible{outline:3px solid #fbfaf6;outline-offset:3px;border-radius:6px}
 .sh.rat{animation:rat .34s}@keyframes rat{20%{transform:translateY(-5px)}45%{transform:translateY(3px)}70%{transform:translateY(-2px)}}.sh.rat .lk{animation:lk .5s}@keyframes lk{25%{rotate:16deg}55%{rotate:-11deg}80%{rotate:5deg}}
 .cd.open .sh{transform:translateY(-102%);transition:transform 1.7s cubic-bezier(.6,0,.25,1) .5s;pointer-events:none}.cd.open .lk{transform:translateY(120px) rotate(40deg);opacity:0;transition:transform .5s ease-in,opacity .15s .35s}
+/* the TV: sits on the bottom rail in the corner, with its line painted on the gate above it */
+.tv{position:absolute!important;right:44px;bottom:52px;width:min(23vw,43vh,440px);text-align:center}.tv[hidden]{display:none}
+.tv p{margin:0 -30px 9px;font:400 clamp(21px,min(2.5vw,4.6vh),44px)/1 "Sedgwick Ave Display","Saira Stencil One",Impact,sans-serif;color:#ffb347;text-transform:uppercase;white-space:nowrap;transform:rotate(-2deg);text-shadow:0 2px 0 #0c0d08,2px 0 0 #0c0d08,-2px 0 0 #0c0d08,0 -2px 0 #0c0d08,0 5px 0 rgba(0,0,0,.5)}
+.tvb{position:relative;display:block;width:100%;padding:4% 4% 9%;border:3px solid #0c0d08;border-radius:12px 12px 8px 8px;background:linear-gradient(180deg,#6b5136,#4a3622 55%,#33240f);box-shadow:inset 0 2px 0 rgba(255,225,170,.35),0 6px 16px rgba(0,0,0,.6);cursor:pointer;font:inherit;color:#f0ead4}
+.tvb:focus-visible{outline:4px solid #fbfaf6;outline-offset:3px}.tvb:hover{background:linear-gradient(180deg,#7d6041,#584129 55%,#3d2b13)}
+.tvs{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;border:3px solid #0c0d08;border-radius:9px;background:#000}.tvs video{display:block;width:100%;height:100%;object-fit:cover}
+.tvs::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.17),transparent 32%);pointer-events:none}
+.tvl{position:absolute;left:5%;right:5%;bottom:0;height:12.500%;display:flex;align-items:center;justify-content:space-between;font-size:clamp(12px,1.05vw,16px);line-height:1}.tvl i{width:30px;height:9px;background:repeating-linear-gradient(90deg,#17100a 0 3px,transparent 3px 6px)}
+.big{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:20px;background:rgba(6,7,4,.94)}.big[hidden]{display:none}.big video{display:block;width:min(94vw,calc((100vh - 110px)*16/9));aspect-ratio:16/9;background:#000;border:3px solid #fbfaf6;border-radius:8px}
+.big button{margin-top:12px;padding:10px 24px 8px;border:2px solid #fbfaf6;border-radius:9px;background:#e08a2c;color:#17130c;font:inherit;cursor:pointer;justify-self:center}.big button:focus-visible{outline:3px solid #fbfaf6;outline-offset:3px}
+.cd.tvon .sh .piece{height:min(16vh,30vw)}.cd.tvon .hd{font-size:clamp(25px,min(5vw,7.4vh),84px)}.cd.tvon .u svg{max-height:25vh}.cd.tvon .tm{align-self:start;width:min(1240px,100%)}
+@media(max-width:700px),(max-aspect-ratio:1/1){.cd.tvon .sh{grid-template-rows:auto auto auto 1fr auto}.cd.tvon .tm{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:6px}.cd.tvon .u small{font-size:14px}.cd.tvon .sh .piece{height:min(17vh,46vw)}.tv{position:relative!important;right:auto;bottom:auto;width:min(290px,76vw,40vh)}.tv p{margin:0 -40px 10px;font-size:clamp(24px,8vw,34px)}.tvl{font-size:14px}}
+@media(max-height:610px) and (min-width:701px){.tv{width:min(23vw,36vh)}.cd.tvon .u svg{max-height:21vh}.tv p{margin-bottom:6px;font-size:21px}}
+@media(max-height:460px) and (min-width:461px){.tv p{font-size:17px;margin:0 -20px 4px}.tv{width:min(21vw,40vh)}.tvl i{display:none}.tvl{justify-content:center}.cd.tvon .sh .piece{display:none}}
 @media(max-width:700px){.sh{padding:22px 26px 78px}.sh::before,.sh::after{width:14px}.sh .piece{height:min(20vh,50vw)}.hd{font-size:clamp(25px,8.4vw,44px)}.tm{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;max-width:400px}.u svg{max-height:20vh}.u small{font-size:17px}.nt{padding:13px 18px 10px}}
 @media(max-height:460px){.sh{gap:2px;padding-top:8px}.sh .piece{display:none}.nt{padding:7px 20px 5px}.u svg{max-height:38vh}}
 @media(prefers-reduced-motion:reduce){.u.tk svg,.sh.rat,.sh.rat .lk{animation:none}.cd.open .sh{transition-duration:.01s}}
@@ -47,8 +63,9 @@ document.write('<title>C0VE</title><link rel="preconnect" href="https://fonts.go
  +'<div class="sh" id="cdSh"><h1><span class="vh">C0VE</span><span id="cdP" aria-hidden="true"></span></h1>'
  +'<h2 class="hd">Version 1.0.2 releases in:</h2>'
  +'<div class="tm" aria-hidden="true"><svg width="0" height="0" style="position:absolute"><defs><linearGradient id="cdg" x1="0" y1="30" x2="0" y2="165" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff3c9"/><stop offset=".5" stop-color="#f7b04b"/><stop offset="1" stop-color="#d9661c"/></linearGradient></defs></svg>'+U.map(unit).join('')+'</div>'
+ +'<div class="tv" id="cdTv" hidden><p>'+TV.line+'</p><button class="tvb" id="cdTvb" type="button" aria-label="Watch the '+TV.name+' trailer with sound"><span class="tvs"><video id="cdV" muted loop playsinline></video></span><span class="tvl"><i></i>Watch with sound<i></i></span></button></div>'
  +'<div class="nt"><b>Monday, January 4 at 8:30 AM</b><span class="vh" id="cdT" role="timer"></span></div>'
- +'<div class="bt"><button class="lk" id="cdLk" type="button" aria-label="Rattle the gate"><svg viewBox="0 0 52 66" aria-hidden="true"><path d="M13 32V18a13 13 0 0 1 26 0v14" fill="none" stroke="#0c0d08" stroke-width="12"/><path d="M13 32V18a13 13 0 0 1 26 0v14" fill="none" stroke="#c9ccc4" stroke-width="7"/><rect x="3" y="28" width="46" height="35" rx="6" fill="#d99a2b" stroke="#0c0d08" stroke-width="3"/><path d="M6 36h40" stroke="#f6cf7c" stroke-width="3"/><circle cx="26" cy="44" r="5" fill="#0c0d08"/><path d="M26 44v10" stroke="#0c0d08" stroke-width="5" stroke-linecap="round"/></svg></button></div></div></main>');
+ +'<div class="bt"><button class="lk" id="cdLk" type="button" aria-label="Rattle the gate"><svg viewBox="0 0 52 66" aria-hidden="true"><path d="M13 32V18a13 13 0 0 1 26 0v14" fill="none" stroke="#0c0d08" stroke-width="12"/><path d="M13 32V18a13 13 0 0 1 26 0v14" fill="none" stroke="#c9ccc4" stroke-width="7"/><rect x="3" y="28" width="46" height="35" rx="6" fill="#d99a2b" stroke="#0c0d08" stroke-width="3"/><path d="M6 36h40" stroke="#f6cf7c" stroke-width="3"/><circle cx="26" cy="44" r="5" fill="#0c0d08"/><path d="M26 44v10" stroke="#0c0d08" stroke-width="5" stroke-linecap="round"/></svg></button></div></div><div class="big" id="cdBig" role="dialog" aria-modal="true" aria-label="'+TV.name+' trailer" hidden><div style="display:grid"><video id="cdBv" controls playsinline></video><button type="button" id="cdBx">Close</button></div></div></main>');
 /* everything after this point in the file turns into hidden plain text */
 document.write('<plaintext hidden style="display:none">');
 var $=function(i){return document.getElementById(i)},last=[],timer=0;
@@ -63,9 +80,22 @@ function tick(){
  var s=Math.max(0,Math.ceil((OPEN-Date.now())/1000)),d=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60;
  set(0,String(d));set(1,two(h));set(2,two(m));set(3,two(s%60));
  var say=d+' days, '+h+' hours and '+m+' minutes left';if($('cdT').textContent!==say)$('cdT').textContent=say;
- if(s<=0){clearInterval(timer);$('cd').className='cd open';$('cdSh').inert=true;setTimeout(function(){$('cdGo').focus()},2300)}
+ if(s<=0){clearInterval(timer);$('cd').classList.add('open');$('cdV').pause();$('cdSh').inert=true;setTimeout(function(){$('cdGo').focus()},2300)}
 }
 var go=$('cdGo');if(/^https:/.test(URL_)){go.href=URL_;go.target='_top'}else go.onclick=function(e){e.preventDefault();location.reload()};
 $('cdSh').onclick=function(){var x=this;x.classList.remove('rat');void x.offsetWidth;x.classList.add('rat')};
+/* fetched whole and played from memory, because GitHub doesn't send videos as videos */
+function tvOn(){
+ var v=$('cdV'),bv=$('cdBv'),big=$('cdBig'),at=['https://raw.githubusercontent.com/EbEleet/cove/main/','https://cdn.jsdelivr.net/gh/EbEleet/cove@main/'],calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ (function next(i){if(i>=at.length)return;
+  fetch(at[i]+TV.file).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){
+   var u=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));v.muted=true;v.src=u;
+   v.addEventListener('loadeddata',function(){$('cdTv').hidden=false;$('cd').classList.add('tvon');if(!calm)v.play().catch(function(){})},{once:true});
+   function shut(){bv.pause();big.hidden=true;if(!calm)v.play().catch(function(){});$('cdTvb').focus()}
+   $('cdTvb').onclick=function(e){e.stopPropagation();v.pause();if(!bv.src)bv.src=u;bv.currentTime=0;big.hidden=false;bv.play().catch(function(){});$('cdBx').focus()};
+   $('cdBx').onclick=shut;big.onclick=function(e){if(e.target===big)shut()};
+   addEventListener('keydown',function(e){if(e.key==='Escape'&&!big.hidden)shut()})
+  }).catch(function(){next(i+1)})})(0)}
+tvOn();
 timer=setInterval(tick,250);tick();
 })();
