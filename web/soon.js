@@ -54,6 +54,24 @@ const SOON_ART={
     s+='<path d="M458 176V70" stroke="#0a1a45" stroke-width="11"/><rect x="398" y="8" width="74" height="54" rx="4" fill="#f3f7ff" '+O+'/><rect x="420" y="26" width="30" height="24" fill="none" stroke="#ee6420" stroke-width="4"/><path d="M404 62H452" stroke="#0a1a45" stroke-width="9" stroke-linecap="round"/><path d="M404 62H452" stroke="#ee6420" stroke-width="5" stroke-linecap="round"/><path d="M406 66 414 98H442L450 66M417 66 424 98M428 66V98M439 66 432 98M410 80H446M413 90H443" fill="none" stroke="#fff" stroke-width="2.600"/>';
     s+='<path d="M262 168Q296 132 330 140" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7" stroke-dasharray="14 8"/><g transform="translate(352 151) rotate(18)"><circle r="21" fill="#ee7a28" '+O+'/><path d="M-21 0H21M0-21V21M-14.500-15Q-4 0-14.500 15M14.500-15Q4 0 14.500 15" fill="none" stroke="#0a1a45" stroke-width="2.800"/></g>';
     return s}},
+  /* Brackwater: the sea is out, a ship is stuck on the sand, and something with a lot of teeth is coming back with the tide */
+  'CV-019':{ink:'#fff3d0',mid:'#ffc98a',low:'#d8452e',edge:'#0a1a24',dust:'#49b8c9',draw(r){
+    const O='stroke="#0a1a24" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';
+    let s='<rect width="480" height="176" fill="#5b3a52"/><path d="M0 40Q120 22 240 40T480 34V176H0Z" fill="#8a4a50"/><path d="M0 74Q120 58 240 72T480 66V176H0Z" fill="#d07a55"/><circle cx="238" cy="96" r="34" fill="#ffd9a0"/>';
+    /* the town on the hill */
+    s+='<path d="M296 112 330 92 392 88 480 96V130H296Z" fill="#2c2438"/>'+[[318,76,15],[338,66,17],[362,58,14],[382,70,18],[406,62,16],[430,72,17],[454,66,18]].map(([x,y,w],k)=>'<path d="M'+x+' '+y+'l'+w/2+'-12 '+w/2+' 12V104H'+x+'Z" fill="'+['#3a2f48','#2c2438'][k%2]+'"/><rect x="'+(x+w/2-2.500)+'" y="'+(y+7)+'" width="5" height="6" fill="#ffd36b"/>').join('');
+    /* the wall of water coming back, with rain in front of it */
+    s+='<path d="M0 104Q60 92 120 104T240 108 360 104 480 110V140H0Z" fill="#1c6f86"/><path d="M0 104Q60 92 120 104T240 108 360 104 480 110" fill="none" stroke="#c9f4f2" stroke-width="4"/>';
+    for(let i=0;i<34;i++){const x=r()*480,y=r()*90;s+='<path d="M'+n1(x)+' '+n1(y)+'l-3 11" stroke="#ffe9cf" stroke-width="1.300" opacity=".45"/>'}
+    /* the crab */
+    s+='<g '+O+'><path d="M20 122Q-6 90 22 62L10 46 34 52 40 34 48 58 40 72Q30 92 48 112Z" fill="#a8302c"/><path d="M180 122Q206 90 178 62L190 46 166 52 160 34 152 58 160 72Q170 92 152 112Z" fill="#a8302c"/><path d="M34 138Q38 84 100 82T166 138Z" fill="#7d1f26"/><path d="M74 84 68 58M126 84 132 58" fill="none"/></g>'
+      +[[68,54],[132,54]].map(([x,y],k)=>'<g class="ts-eye" style="--d:'+(1+k*.1)+'s"><rect x="'+(x-9)+'" y="'+(y-8)+'" width="18" height="15" rx="3" fill="#1a0f16"/><rect x="'+(x-6)+'" y="'+(y-5)+'" width="12" height="9" fill="#d6f23f"/></g>').join('')
+      +'<path d="M54 108H146L138 130H62Z" fill="#14080d"/><path d="'+[0,1,2,3,4,5,6].map(i=>'M'+(56+i*12.600)+' 108l5.500 11 5.500-11Z').join('')+'" fill="#f3e6d0"/><path d="'+[0,1,2,3,4,5].map(i=>'M'+(66+i*11.600)+' 130l5-9 5 9Z').join('')+'" fill="#f3e6d0"/>';
+    /* the sea floor, and what it left behind */
+    s+='<path d="M0 136Q90 126 200 136T480 132V176H0Z" fill="#c79a66"/><path d="M0 152Q120 142 260 152T480 148V176H0Z" fill="#a87b4c"/>'+[[36,160],[196,164],[250,146],[448,162]].map(([x,y])=>'<ellipse cx="'+x+'" cy="'+y+'" rx="17" ry="3.500" fill="#5fc3cf"/>').join('');
+    /* the ship, on its side */
+    s+='<g transform="translate(352 142) rotate(9)" '+O+'><path d="M-70 0H70L54 28H-48Z" fill="#5a3420"/><path d="M-66 8H64" stroke="#e0a83c" stroke-width="4"/><path d="M-22 0V-84M30 0V-70" stroke-width="5"/><path d="M-22-80Q8-62 2-26L-22-22ZM-24-78Q-54-56-50-22L-24-22Z" fill="#c8322c"/><path d="M30-66Q56-50 50-20L30-18Z" fill="#a82622"/><path d="M-22-84 -4-90-22-96Z" fill="#14080d"/></g>';
+    return s}},
   /* The Lagoon: wave after wave closing in on one lantern buoy */
   'CV-002':{sky:['#0b2a3a','#17606a','#e9b15a'],ink:'#f7efd9',mid:'#f2b43c',low:'#c4472c',edge:'#071a26',draw(r){
     let s='<rect width="480" height="176" fill="#123f4e"/><path d="M0 0H480V70L400 58 330 74 240 60 150 76 70 58 0 72Z" fill="#0b2a3a"/><circle cx="240" cy="72" r="60" fill="#f2b43c"/><circle cx="240" cy="72" r="60" fill="none" stroke="#f7dc9a" stroke-width="5"/><path d="M184 92h112M196 108h88M214 122h52" stroke="#123f4e" stroke-width="6"/>';
@@ -113,7 +131,7 @@ function soonPaint(){
   const k=L.map(g=>g.code).join();
   if(el.dataset.k!==k){el.dataset.k=k;
     el.innerHTML='<div class="ts-in"><div class="ts-band" aria-hidden="true"><i></i><b>C0VE</b><i></i><b>C0VE</b><i></i></div><div class="ts-sign"><h2 id="soonH">Coming soon</h2><p>'+(L.length===1?'1 game on the way':L.length+' games on the way')+'</p></div><div class="ts-view" style="--n:'+L.length+'" tabindex="0" role="group" aria-label="Games on the way"><ul class="ts-train">'
-      +L.map((g,i)=>'<li id="g-'+esc(g.code)+'"><div class="ts-car">'+soonCar(g,i)+'</div><div class="ts-note"><h3>'+esc(g.title)+'</h3><p>'+esc(g.text)+'</p><div class="ts-w" data-tsw="'+esc(g.code)+'"></div></div></li>').join('')+'</ul></div></div>';
+      +L.map((g,i)=>'<li id="g-'+esc(g.code)+'"><div class="ts-car">'+soonCar(g,i)+'</div><div class="ts-note"><h3>'+esc(g.title)+'</h3><p>'+esc(g.text)+'</p>'+(g.trailer?'<button class="btn sm ts-tr" type="button" data-trailer="'+esc(g.code)+'">Watch the trailer</button>':'')+'<div class="ts-w" data-tsw="'+esc(g.code)+'"></div></div></li>').join('')+'</ul></div></div>';
     if(calm()||!('IntersectionObserver' in window))el.classList.add('in');
     else new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){o.disconnect();el.classList.add('in');AU.noise(1.5,.1,180)}},{threshold:.28}).observe(el);
     /* the eyes only blink while the train is on screen */
@@ -131,3 +149,13 @@ function fenceCheck(){const f='CV-102',w='want:'+f,m=!!(GST&&(GST.mine||[]).incl
 function wantCheck(){const out=PR.gotm.filter(x=>/^want:/.test(x)).map(x=>GAMES.find(g=>g.code===x.slice(5))).filter(g=>g&&(g.src||g.url));if(!out.length)return;PR.gotm=PR.gotm.filter(x=>!out.some(g=>x==='want:'+g.code));saveP();out.forEach(g=>toast({a:g.title+' is out',b:'You said you wanted it. It\'s on the wall now'}))}
 addEventListener('cove:auth',()=>setTimeout(()=>{wantCheck();soonPaint();setTimeout(fenceCheck,3000)},3600));
 soonPaint();
+/* a trailer, big, with sound: jsDelivr first (it streams), then the whole file from GitHub */
+function playTrailer(g,from){
+  const d=document.createElement('div'),t=g.trailer,gh='EbEleet/cove';d.className='trl';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label',g.title+' trailer');
+  d.innerHTML='<div><video controls autoplay playsinline></video><p role="status"></p><button class="btn" type="button">Close</button></div>';
+  const v=d.querySelector('video'),m=d.querySelector('p'),b=d.querySelector('button');let tried=0;
+  const shut=()=>{v.pause();v.removeAttribute('src');d.remove();removeEventListener('keydown',key,true);if(from&&from.isConnected)from.focus()},key=e=>{if(e.key==='Escape'){e.stopPropagation();shut()}else if(e.key==='Tab'){const f=[v,b],i=f.indexOf(document.activeElement);e.preventDefault();f[(i+1)%2].focus()}};
+  v.addEventListener('error',()=>{if(tried++){m.textContent="The trailer didn't load. Check the Wi-Fi and try again.";return}
+    m.textContent='Loading the trailer';fetch('https://raw.githubusercontent.com/'+gh+'/main/'+t.file).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(x=>{m.textContent='';v.src=URL.createObjectURL(new Blob([x],{type:'video/mp4'}));v.play().catch(()=>{})}).catch(()=>{m.textContent="The trailer didn't load. Check the Wi-Fi and try again."})});
+  b.onclick=shut;d.onclick=e=>{if(e.target===d)shut()};addEventListener('keydown',key,true);document.body.append(d);v.src='https://cdn.jsdelivr.net/gh/'+gh+'@'+t.at+'/'+t.file;v.play().catch(()=>{});b.focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-trailer]');if(!b)return;const g=GAMES.find(x=>x.code===b.dataset.trailer);if(g&&g.trailer){AU.tick();playTrailer(g,b)}});

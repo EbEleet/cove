@@ -35,6 +35,12 @@ def build_index():
     # the Social and Compete code shares the hub's script, so it goes inside it
     s = once(s, '/*@social.js@*/', esc_script(rd(WEB + '/social.js')))
     s = once(s, '/*@soon.js@*/', esc_script(rd(WEB + '/soon.js')))
+    # the opening countdown: it borrows the hub's own title painter (seeded and piece)
+    cd = rd(WEB + '/countdown.js')
+    sd = re.search(r"^const seeded=.*$", rd(WEB + '/wall.js'), re.M).group(0)
+    pf = s[s.index("const PFAM="):s.index("let pieceMode=null;")]
+    cd = once(cd, '/*@piece@*/', "var esc=function(x){return x};\n" + sd + "\n" + pf)
+    s = once(s, '<script src="countdown.js"></script>', '<script>\n' + esc_script(cd) + '\n</script>')
     adapter = rd(SRC + '/acct-gas.js')
     s = once(s, '<script type="module" src="account.js"></script>', '<script>\n' + esc_script(adapter) + '\n</script>')
     # no service worker on Apps Script

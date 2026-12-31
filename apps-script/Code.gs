@@ -29,13 +29,16 @@ var FILES = {
   'arena': 'web/games/arena/index.html',
   'boost-ball': 'web/games/boost-ball/index.html',
   'party-games': 'web/games/party-games/index.html',
+  'got-next': 'web/games/got-next/index.html',            /* Build a Player */
+  'first-light': 'web/games/first-light/index.html',
+  'woods': 'web/games/woods/index.html',
   'worldguessr': 'web/games/worldguessr/index.html',
   'city': 'web/city/index.html',                         /* C0VE City (tools/build_city.py): the Games tab as a city */
   'music': 'web/music/cove-theme.ogg',
   'tape': 'web/tape.txt',                                /* the inside jokes on the opening's caution tape */
   'polytrack': PT_DIR + 'page.cove'
 };
-var GAME_FILES = ['krillion', 'hold-the-lagoon', 'levels', 'puffer-party', 'bombparty', 'polytrack', 'aura', 'chess', 'arena', 'worldguessr', 'city', 'boost-ball', 'party-games'];
+var GAME_FILES = ['krillion', 'hold-the-lagoon', 'levels', 'puffer-party', 'bombparty', 'polytrack', 'aura', 'chess', 'arena', 'worldguessr', 'city', 'boost-ball', 'party-games', 'got-next', 'first-light', 'woods'];
 var SITE_CACHE_SECS = 600;   /* pushes show up within about 10 minutes (run clearSiteCache to see them now) */
 var BOARD_CACHE_SECS = 60;
 var DATA_FOLDER = 'C0VE data', SITE_FOLDER = 'C0VE site';
@@ -549,7 +552,7 @@ function bSubmit(game, run, c, seed, parts) {
   return out;
 }
 /* the most a real score can be in each game; anything above is thrown out and flagged for admins */
-var SANE = { 'CV-001': 12000, 'CV-005': 6000, 'CV-006': 999, 'CV-011': 3500, 'CV-013': 25000, 'CV-010': 9999999 };
+var SANE = { 'CV-001': 12000, 'CV-005': 6000, 'CV-006': 999, 'CV-011': 3500, 'CV-013': 25000, 'CV-010': 9999999, 'CV-018': 7000 };
 var WINS = { 'CV-007': 1, 'CV-008': 1, 'CV-012': 1, 'CV-014': 1, 'CV-015': 1 };
 function topOf_(game) { var t = rows_(bread_(game, 'all')).sort(function (a, b) { return b.v - a.v || a.at - b.at; })[0]; return t || null; }
 /* the Levels board: XP climbs at most 2,000 per update, 30+ seconds apart */
@@ -969,11 +972,11 @@ var PPE = (function () {
    Puffer Party: this script keeps the answers; the rules above (PPE) work out the rest, the same way in
    every browser. Only lobby changes wait for the script lock, so a busy moment never stalls a match. */
 var PARTY_TTL = 21600, PARTY_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-var PARTY_MAX = { bp: 8, pp: 10, ch: 2, wg: 8, bb: 6, pg: 6 };
+var PARTY_MAX = { bp: 8, pp: 10, ch: 2, wg: 8, bb: 6, pg: 6, gn: 2 };
 /* Party Games: one kind of room for all of its games. cfg.gm says which one is out; an open room only takes as many people as that game seats */
 var PG_MAX = { dm: 4, cc: 4, nc: 6, tf: 4, bs: 2, fc: 2 };
 function pmax_(r) { return r.g === 'pg' && r.cfg.pub !== false ? PG_MAX[r.cfg.gm] || 6 : PARTY_MAX[r.g]; }
-var PARTY_BOTS = { pg: [], bp: ['NovaQ', 'Lexi', 'Quill', 'Mango', 'Riff', 'Zed', 'Pip', 'Juno'], pp: ['Kelp', 'Barnacle', 'Sandy', 'Coral', 'Drift', 'Pebble', 'Squid', 'Murk', 'Ripple'], ch: [], wg: ['GeoBot', 'Atlas', 'Mercator', 'Magellan', 'Sherpa', 'Scout', 'Drifter', 'Tundra'], bb: [] };
+var PARTY_BOTS = { gn: [], pg: [], bp: ['NovaQ', 'Lexi', 'Quill', 'Mango', 'Riff', 'Zed', 'Pip', 'Juno'], pp: ['Kelp', 'Barnacle', 'Sandy', 'Coral', 'Drift', 'Pebble', 'Squid', 'Murk', 'Ripple'], ch: [], wg: ['GeoBot', 'Atlas', 'Mercator', 'Magellan', 'Sherpa', 'Scout', 'Drifter', 'Tundra'], bb: [] };
 /* games where the host's browser runs the match */
 function prelay_(g) { return g !== 'pp'; }
 
@@ -1006,6 +1009,7 @@ function pcfg_(g, c) {
   c = c && typeof c === 'object' ? c : {};
   if (g === 'ch') return { tc: [60, 180, 300, 600].indexOf(+c.tc) >= 0 ? +c.tc : 300, pub: c.pub !== false };
   if (g === 'bb') return { size: [1, 2, 3].indexOf(+c.size) >= 0 ? +c.size : 2, len: [120, 180, 300].indexOf(+c.len) >= 0 ? +c.len : 180, bots: c.bots !== false, pub: c.pub !== false };
+  if (g === 'gn') return { pub: c.pub !== false };
   if (g === 'pg') return { pub: c.pub !== false, gm: Object.prototype.hasOwnProperty.call(PG_MAX, c.gm) ? c.gm : 'dm' };
   if (g === 'wg') return { map: ['ALL', 'STATE:NY', 'REGION:LI', 'THEME_PARKS:NA', 'COUNTRY:KR'].indexOf(c.map) >= 0 ? c.map : 'ALL', rules: ['MOVE', 'NO_MOVE', 'NMPZ'].indexOf(c.rules) >= 0 ? c.rules : 'MOVE', mode: c.mode === 'classic' ? 'classic' : 'battle', pub: c.pub !== false };
   return {
@@ -1497,7 +1501,7 @@ function feed() {
 /* week number (Thursday-based, same as the hub) and the level for an XP total */
 function wkNo_() { return Math.floor((Date.now() / 864e5 + 3) / 7); }
 function lvOf_(xp) { var L = 1, base = 0; while (xp >= base + 40 + 20 * (L - 1)) { base += 40 + 20 * (L - 1); L++; } return L; }
-var BOARD_GAMES = ['CV-001', 'CV-005', 'CV-006', 'CV-007', 'CV-008', 'CV-010', 'CV-011', 'CV-012', 'CV-013', 'CV-014', 'CV-015'];
+var BOARD_GAMES = ['CV-001', 'CV-005', 'CV-006', 'CV-007', 'CV-008', 'CV-010', 'CV-011', 'CV-012', 'CV-013', 'CV-014', 'CV-015', 'CV-018'];
 
 /* ---------------- likes and plays: hearts on the wall and what's trending this week ---------------- */
 function gameStats() {
@@ -1832,8 +1836,8 @@ function socMine_(v, uid) { var s = set_(v, uid); s.bl = ((v.bl || {})[uid] || [
    finished run counts, and the better one wins within a day ('score'; 'race' = a PolyTrack track, fastest time).
    Live ones can be best of 3 or 5 (bo): every game gets a fresh room, and the two take turns hosting. A challenge with nobody
    named in it (st 'open') sits in the public chat until someone takes it. */
-var DUEL_LIVE = { 'CV-007': 'pp', 'CV-008': 'bp', 'CV-011': 'ch', 'CV-013': 'wg', 'CV-014': 'bb', 'CV-015': 'pg' };
-var DUEL_SCORE = ['CV-001', 'CV-005', 'CV-006', 'CV-010'], DUEL_CFG = { ch: { tc: 300 }, bb: { size: 1, len: 180, bots: false }, wg: { mode: 'battle' }, bp: { lives: 3, fuse: 8 }, pp: {}, pg: {} };
+var DUEL_LIVE = { 'CV-007': 'pp', 'CV-008': 'bp', 'CV-011': 'ch', 'CV-013': 'wg', 'CV-014': 'bb', 'CV-015': 'pg', 'CV-018': 'gn' };
+var DUEL_SCORE = ['CV-001', 'CV-005', 'CV-006', 'CV-010'], DUEL_CFG = { ch: { tc: 300 }, bb: { size: 1, len: 180, bots: false }, wg: { mode: 'battle' }, bp: { lives: 3, fuse: 8 }, pp: {}, pg: {}, gn: {} };
 function duels_() { var c = cget_('d:duels'), v = null; if (c != null) { try { v = JSON.parse(c); } catch (e) {} } if (!v) { v = rj_('duels', {}); if (!v || typeof v !== 'object' || Array.isArray(v)) v = {}; cput_('d:duels', JSON.stringify(v), 600); } return v; }
 function duelEdit_(fn) {
   return locked_(function () {
@@ -1960,7 +1964,7 @@ function h2hOf(who) {
    they can always pick a smaller one. Coins come from C0VE, not from the host. */
 var TIERS = [ /* Bronze, Silver, Gold, Legendary: the place needed, the fewest players, coins per player, the most coins */
   { rk: 25, min: 2, per: 25, cap: 300 }, { rk: 10, min: 4, per: 50, cap: 1000 }, { rk: 3, min: 6, per: 100, cap: 2500 }, { rk: 1, min: 8, per: 200, cap: 5000 }];
-var COMP_SCORE = ['CV-001', 'CV-005', 'CV-006', 'CV-007', 'CV-008', 'CV-010', 'CV-012', 'CV-013', 'CV-014', 'CV-015', 'CV-009'];
+var COMP_SCORE = ['CV-001', 'CV-005', 'CV-006', 'CV-007', 'CV-008', 'CV-010', 'CV-012', 'CV-013', 'CV-014', 'CV-015', 'CV-018', 'CV-009'];
 var COMP_NOSHOW = 180000, COMP_LONG = 30 * 60000;
 function comps_() { var c = cget_('d:comps'), v = null; if (c != null) { try { v = JSON.parse(c); } catch (e) {} } if (!v) { v = rj_('comps', {}); if (!v || typeof v !== 'object' || Array.isArray(v)) v = {}; cput_('d:comps', JSON.stringify(v), 600); } return v; }
 function compEdit_(fn) {
@@ -2030,7 +2034,7 @@ function compRun_(uid, g, val, track) {
 /* time moves tourneys along: whoever asks next makes it happen */
 /* C0VE's own cups, so there's always one on. The Corner Cup is one game a day, midnight to 9 pm New York time; the Block Party runs
    from Friday 3 pm to Sunday 9 pm. Nobody signs up: play the game and you're in. Returns the ones that should exist and don't */
-var CUP_GAMES = ['CV-001', 'CV-013', 'CV-006', 'CV-015', 'CV-005', 'CV-009', 'CV-010'], PARTY_GAMES = ['CV-013', 'CV-015', 'CV-009', 'CV-001', 'CV-006'];
+var CUP_GAMES = ['CV-001', 'CV-013', 'CV-006', 'CV-015', 'CV-005', 'CV-009', 'CV-010', 'CV-018'], PARTY_GAMES = ['CV-013', 'CV-015', 'CV-009', 'CV-001', 'CV-006', 'CV-018'];
 function cups_(v) {
   var now = Date.now(), at = Utilities.formatDate(new Date(now), 'America/New_York', 'yyyyMMdd|H|m|u').split('|'), h = +at[1] + at[2] / 60, dow = +at[3], mid = now - h * 36e5, out = [];
   var mk = function (id, house, g, name, start, end, tier, aw) {

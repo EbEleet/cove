@@ -24,6 +24,6 @@ page('party-games', 'Party Games', 'Alfa+Slab+One&family=Bowlby+One&family=Overp
      + ''.join('\nDEF.' + g + ' = () => {\n' + rd(n + '.js') + '\nreturn GAME;\n};\n' for g, n, _ in SIX) + rd('party-games.js'))
 
 # games with a page of their own: name, title, fonts, parts
-SOLO = []
+SOLO = [('got-next', 'Build a Player', 'Rubik:wght@400..900', ['got-next-data.js', 'got-next.js', 'got-next-scene.js', 'got-next-league.js', 'got-next-career.js', 'got-next-block.js'])]
 for name, title, fonts, parts in SOLO:
     page(name, title, fonts, '<style>\n' + rd('shell.css') + rd(name + '.css') + '</style>\n', 'const PICK = null;\n' + ''.join(rd(f) for f in parts) + rd('shell.js'))

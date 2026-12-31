@@ -360,7 +360,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-gopods]')){cons
 /* ================= challenges: a 1v1 in any game =================
    Party games open a room for the two of you, one game or a best of 3 or 5. Score games are a duel: your first finished run after
    accepting counts. */
-const LIVE_G={'CV-011':'ch','CV-014':'bb','CV-013':'wg','CV-015':'pg','CV-008':'bp','CV-007':'pp'},SCORE_G=['CV-001','CV-005','CV-006','CV-010'];
+const LIVE_G={'CV-011':'ch','CV-014':'bb','CV-013':'wg','CV-015':'pg','CV-018':'gn','CV-008':'bp','CV-007':'pp'},SCORE_G=['CV-001','CV-005','CV-006','CV-010'];
 const PHONE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 9.500C6 4 18 4 21.500 9.500c.6 1 .3 2-.4 2.700l-1.600 1.500c-.6.600-1.500.500-2.100 0l-1.900-1.700a1.500 1.500 0 0 1-.4-1.500l.3-1.200c-2-.7-4.800-.7-6.800 0l.3 1.200c.2.500 0 1.100-.4 1.500l-1.900 1.700c-.6.500-1.500.600-2.100 0l-1.600-1.500c-.7-.7-1-1.700-.4-2.700z" fill="currentColor"/></svg>';
 const duelWhat=d=>d.k==='live'?(d.bo>1?'Best of '+d.bo:'One game')+', right now':d.k==='race'?'Fastest time on '+rcTrack(d.tr).name:'Best first run';
 const duelVal=(d,v)=>d.k==='race'?rcTime(v):num(v)+' '+(chOf(d.g)[2]||'');
@@ -469,7 +469,7 @@ function gateIntro(m){
   const me=meP();mGate('<p class="gt-k">'+(m.kind==='comp'?esc(m.name||'Tourney')+(m.rd===1?', the final':m.rd===2?', semifinal':''):'Challenge')+'</p><div class="gt-vs">'+gPaste(me[0],me[1],me[2],'l',m.bo>1?m.sc[0]:null)+'<b class="gt-v" aria-hidden="true">VS</b>'+gPaste(m.vs,avIco(m.av|0),m.lv,'r',m.bo>1?m.sc[1]:null)+'</div><p class="gt-g"><b>'+esc(gTitle(m.g))+'</b>'+(m.bo>1?'<span>Game '+m.gm+' of '+m.bo+'</span>':'')+'</p><p class="gt-w" role="status">Waiting for '+esc(m.vs)+'</p><div class="gt-b"><button class="chip" type="button" data-gtup hidden>Look inside</button><button class="chip" type="button" data-gtquit>Leave</button></div>','intro');
 }
 /* opens the game and walks into the room. The room was made for these two players, so nobody else can take the seat */
-const JOIN_ACT={ch:'joinroom',bp:'joinroom',pp:'joinRoom',bb:'join',pg:'join'};
+const JOIN_ACT={ch:'joinroom',bp:'joinroom',pp:'joinRoom',bb:'join',pg:'join',gn:'join'};
 function enterMatch(m){
   const g=LIVE_G[m.g];if(!g)return;MATCH=m;CH.box=false;CH.open=null;const dl=$('#duelDlg');if(dl)dl.remove();gateIntro(m);const at=Date.now();
   const go=()=>{if(MATCH!==m)return;openGame(m.g);chPaint();callBar();let n=0;
@@ -529,7 +529,7 @@ const cpOK=()=>!!(chatOK()&&COVE_ACCT.comp);
 const TRK=c=>c.track?rcTrack(c.track).name:'';
 const inT=ms=>{const s=Math.max(0,Math.round(ms/1000));return s<60?s+'s':s<3600?Math.floor(s/60)+'m '+(s<600?s%60+'s':''):s<172800?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':Math.floor(s/86400)+' days'};
 const cpWhen=c=>{const n=Date.now();return c.st==='up'?'Starts in '+inT(c.start-n):c.st==='live'?(c.fmt==='score'?'Ends in '+inT(c.end-n):'Being played now'):c.st==='off'?(c.why==='few'?'Called off: not enough players showed up':'Called off'):'Finished '+(a=>a==='now'?'just now':a+' ago')(ago(c.dt||c.end||c.start))};
-const WINS_G=['CV-007','CV-008','CV-012','CV-014','CV-015'],WATCH_G=['CV-015'];
+const WINS_G=['CV-007','CV-008','CV-012','CV-014','CV-015'],WATCH_G=['CV-015','CV-018'];
 const cpRule=c=>c.fmt==='bracket'?'Bracket, '+(c.g==='CV-015'?(PGN[c.pg]||'a new game each match')+', ':'')+(c.bo===3?'best of 3':'one game each round')+', up to '+c.max+' players':WINS_G.includes(c.g)?'Most online wins':c.g==='CV-009'?'Fastest time on '+TRK(c)+' wins':'Best score wins';
 const cpVal=(c,v)=>c.g==='CV-009'?rcTime(v):num(v)+(WINS_G.includes(c.g)?v===1?' win':' wins':' '+(chOf(c.g)[2]||''));
 function tmGot(list){
