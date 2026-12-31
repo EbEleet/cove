@@ -548,7 +548,9 @@ function tileSub(g){
 const tileBadge=g=>newTag(g)||(trending().includes(g.code)?'<span class="trend">Trending</span>':'');
 const tileOpen=(g,c)=>g.src?'<button class="'+c+'" type="button" data-play="'+esc(g.code)+'">':'<a class="'+c+'" href="'+esc(g.url)+'" target="_blank" rel="noopener" data-code="'+esc(g.code)+'">',tileEnd=g=>g.src?'</button>':'</a>';
 /* posters pasted edge to edge: today's game is four times the size, and the row that's left over asks for ideas */
-const tileHTML=(g,k)=>'<li class="wp" id="g-'+esc(g.code)+'" style="--r:'+ROT[k%ROT.length]+'deg;--tear:'+tear(g.code,5,9)+'">'+tileOpen(g,'po')+'<span class="po-a">'+cover(g,false,false)+'</span><span class="po-l'+(g.title.length>12?' ln':'')+'"><b>'+esc(g.title)+'</b>'+tileSub(g)+'<i class="po-g" aria-hidden="true">Play</i></span>'+tileEnd(g)+tileBadge(g)+favB(g)+likeB(g)+'</li>';
+/* four kinds of poster, ordered so the same kind never sits next to itself: torn paper, sticker, plywood sign, paint on the wall */
+const PK=['','stkr','sign','wall'],PKO=[0,1,2,3,0,1,2,1,0,3,2,3,0,1];
+const tileHTML=(g,k,n)=>'<li class="wp '+PK[PKO[(n||0)%PKO.length]]+'" id="g-'+esc(g.code)+'" style="--r:'+ROT[k%ROT.length]+'deg;--tear:'+tear(g.code,5,9)+'">'+tileOpen(g,'po')+'<span class="po-a">'+cover(g,false,false)+'</span><span class="po-l'+(g.title.length>22?' ln l2':g.title.length>12?' ln':'')+'"><b>'+esc(g.title)+'</b>'+tileSub(g)+'<i class="po-g" aria-hidden="true">Play</i></span>'+tileEnd(g)+tileBadge(g)+favB(g)+likeB(g)+'</li>';
 const bigHTML=g=>'<li class="wp big" id="g-'+esc(g.code)+'" style="--r:0deg;--tear:'+tear('big'+g.code,6,16)+'">'+tileOpen(g,'po')+'<span class="po-a">'+cover(g,false,false)+'</span><span class="po-k">Today\'s game: double XP</span><span class="po-l"><b>'+esc(g.title)+'</b><small>'+esc(g.text||g.genre)+'</small><i class="btn">Play</i></span>'+tileEnd(g)+favB(g)+likeB(g)+'</li>';
 const IDEA='https://docs.google.com/forms/d/e/1FAIpQLSesjRFRXIeT_OiD2o-4jWBUwnBZnZNVCfDREVR6npoWDbvhSg/viewform?usp=dialog';
 /* fill the end of the last row, however many posters wide the wall is */
@@ -563,7 +565,7 @@ function renderIndex(){
   if(!out.length){const w=s&&GAMES.find(g=>g.soon&&!g.src&&!g.url&&g.title.toLowerCase().includes(s));list.className='';list.dataset.h='';list.innerHTML='<li class="empty">'+(w?esc(w.title)+' isn\'t out yet. <button class="chip" type="button" data-jump="'+esc(w.code)+'">See it on the train</button> ':'Nothing matches that search. ')+'<button class="chip" type="button" id="clr">Clear search</button></li>';return}
   let h='';
   if(view==='grid'){const big=!s&&F[0]==='all'&&out.length>5?out.find(g=>g.code===gotdCode()):null;
-    h=(big?bigHTML(big):'')+out.filter(g=>g!==big).map(g=>tileHTML(g,GAMES.indexOf(g))).join('')+(s?'':'<li class="idea"><a href="'+IDEA+'" target="_blank" rel="noopener"><b>What goes here?</b><small>Suggest a game</small></a></li>')}
+    h=(big?bigHTML(big):'')+out.filter(g=>g!==big).map((g,n)=>tileHTML(g,GAMES.indexOf(g),n)).join('')+(s?'':'<li class="idea"><a href="'+IDEA+'" target="_blank" rel="noopener"><b>What goes here?</b><small>Suggest a game</small></a></li>')}
   else h=out.map(g=>'<li class="row" id="g-'+esc(g.code)+'"><span class="thumb">'+cover(g,true)+'</span><span class="code">'+esc(g.code)+'</span><span class="tt"><b>'+esc(g.title)+newTag(g)+gotdTag(g)+'</b>'+tileSub(g)+'</span><span class="act">'+favB(g)+play(g,true)+'</span></li>').join('');
   if(list.dataset.h!==h){list.dataset.h=h;list.innerHTML=h}
   if(view==='grid')wallFit();
@@ -1506,8 +1508,9 @@ function buildQuick(){
 /* left of the title: the last three games you opened, or where to start if you're new */
 function gmBack(){
   const el=$('#gmBack');if(!el)return;let rec=[];try{rec=JSON.parse(store.get('cove-recent')||'[]')}catch(e){}
-  const seen=[...new Set([PR.last,...rec,...Object.entries(PR.plays).sort((a,b)=>b[1]-a[1]).map(x=>x[0])])].map(c=>ORDER.find(g=>g.code===c)).filter(Boolean),fresh=!seen.length;
-  const L=seen.concat(ORDER.filter(g=>!seen.includes(g))).slice(0,3),h='<h2>'+(fresh?'Start with these':'Jump back in')+'</h2><ul>'+L.map(g=>'<li>'+tileOpen(g,'gm-j')+'<span class="qt">'+cover(g,true)+'</span><b'+(g.title.length>11?' class="ln"':'')+'>'+esc(g.title)+'</b>'+tileEnd(g)+'</li>').join('')+'</ul>';
+  const seen=[...new Set([PR.last,...rec,...Object.entries(PR.plays).sort((a,b)=>b[1]-a[1]).map(x=>x[0])])].map(c=>ORDER.find(g=>g.code===c)).filter(Boolean),fresh=!seen.length,d=gotdCode(),wall=ORDER.filter(g=>g.code!==d).slice(0,6),
+    more=ORDER.filter(g=>!seen.includes(g)&&!wall.includes(g)&&g.code!==d).sort((a,b)=>isNew(b)-isNew(a)||dayRoll('strip'+a.code)-dayRoll('strip'+b.code));
+  const L=seen.concat(more).slice(0,3),h='<h2>'+(!fresh?'Jump back in':L.every(isNew)?'Just landed':'Start with these')+'</h2><ul>'+L.map(g=>'<li>'+tileOpen(g,'gm-j')+'<span class="qt">'+cover(g,true)+'</span><b'+(g.title.length>11?' class="ln"':'')+'>'+esc(g.title)+'</b>'+tileEnd(g)+'</li>').join('')+'</ul>';
   if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}
 }
 const recent=c=>{let r=[];try{r=JSON.parse(store.get('cove-recent')||'[]')}catch(e){}store.set('cove-recent',JSON.stringify([c,...r.filter(x=>x!==c)].slice(0,6)))};
@@ -1959,8 +1962,8 @@ function renderQm(){
   const t=$('#qmT'),b=$('#qmBtn'),l=$('#orList');if(!t)return;
   const R=MPG.flatMap(([g,code,L,c])=>((MPS[g]||{}).rooms||[]).map(r=>Object.assign({g,gc:code,L,c},r))).sort((a,b)=>b.n-a.n),w=R.reduce((a,r)=>a+r.n,0),on=MPG.reduce((a,[g])=>a+((MPS[g]||{}).on||0),0);
   t.innerHTML=!ACCT.user?'<b>Sign in to play online</b> Rooms, friends and match wins need an account.':R.length?'<b>'+(w===1?'1 player is waiting':num(w)+' players are waiting')+'</b> '+(R.length===1?'One room is open.':num(R.length)+' rooms are open.')
-    :'<b>'+(on?num(on)+(on===1?' match is on':' matches are on')+', no open rooms':'No open rooms yet')+'</b> Start one below, or play WorldGuessr: bots fill the empty seats.';
-  if(!b.disabled)b.textContent=!ACCT.user?'Sign in':R.length?'Quick match':'Play WorldGuessr';b.toggleAttribute('data-gate',!ACCT.user);
+    :'<b>'+(on?num(on)+(on===1?' match is on':' matches are on')+', no open rooms':'No open rooms yet')+'</b> Start one below, or play '+esc(gTitle(pagePick('online')))+' against bots.';
+  if(!b.disabled)b.textContent=!ACCT.user?'Sign in':R.length?'Quick match':'Play '+gTitle(pagePick('online'));b.toggleAttribute('data-gate',!ACCT.user);
   const nm=r=>gTitle(r.gc)+(r.g==='pg'&&PGN[r.gm]?': '+PGN[r.gm]:'');
   l.hidden=!R.length;l.innerHTML=R.slice(0,QALL?20:3).map(r=>'<li>'+bullet(r.L,r.c)+'<span><b>'+esc(nm(r))+'</b><small>'+esc(r.host)+' &middot; '+r.n+' of '+r.max+'</small></span><button type="button" class="chip sm" data-jr="'+r.g+'|'+esc(r.code)+'" aria-label="Join '+esc(r.host)+' in '+esc(nm(r))+'">Join</button></li>').join('')+(R.length>3&&!QALL?'<li class="orl-m"><button type="button" class="tbtn" id="orAll">See '+num(R.length-3)+' more</button></li>':'');
 }
@@ -1971,7 +1974,7 @@ function renderCar(){
   d.innerHTML=MPG.map(([g,code,l,c])=>{const G=GAMES.find(x=>x.code===code),st=mpStat(g),m=MPS[g]||{};
     return '<button type="button" class="dr'+(m.open?' open':m.on?' busy':'')+'" data-play="'+code+'" style="--bc:'+c+'" aria-label="'+esc(G?G.title:'')+(st?', '+st:', no rooms yet')+'">'
       +'<span class="dr-st'+(st?'':' idle')+'" data-mpn="'+g+'">'+(st||'Start a room')+'</span>'
-      +'<span class="dr-l"><i class="dr-gl"></i></span><span class="dr-r"><i class="dr-gl"></i></span>'
+      +(a=>'<span class="dr-l">'+a+'<i class="dr-gl"></i></span><span class="dr-r">'+a+'<i class="dr-gl"></i></span>')(G&&G.shot?'<img src="'+G.shot+'" alt="">':'')
       +'<span class="dr-dec">'+bullet(l,c)+'<b>'+esc(G?G.title:'')+'</b></span></button>'}).join('');
   $('#carMap').innerHTML=MPG.map(([g,code,l,c])=>{const G=GAMES.find(x=>x.code===code),m=MPS[g]||{};return '<li class="'+(m.open||m.on?'live':'')+'" style="--bc:'+c+'">'+bullet(l,c)+'<span>'+esc(G?G.title:'')+'</span></li>'}).join('');
 }
@@ -1991,7 +1994,7 @@ function joinRoom(g,code){
 $('#qmBtn').addEventListener('click',async e=>{
   const b=e.currentTarget;if(!ACCT.user||!window.COVE_PARTY)return;b.disabled=true;b.textContent='Finding a room…';
   try{const lists=await Promise.all(['ch','wg','bp','pp','bb','pg','gn'].map(g=>Promise.resolve(COVE_PARTY({g,op:'list'})).then(r=>(r&&r.rooms||[]).filter(x=>x.phase==='lobby'&&x.n<x.max).map(x=>({g,code:x.code}))).catch(()=>[])));
-    const all=lists.flat();if(all.length){const pick=all[0];AU.tick();joinRoom(pick.g,pick.code)}else{openGame('CV-013',b);toast({a:'No open rooms, so here\'s WorldGuessr',b:'Go online there and bots fill the empty seats'})}
+    const all=lists.flat();if(all.length){const pick=all[0];AU.tick();joinRoom(pick.g,pick.code)}else{const pk=pagePick('online');openGame(pk,b);toast({a:'No open rooms, so here\'s '+gTitle(pk),b:'You can play it against bots'})}
   }finally{b.disabled=false;renderQm()}
 });
 let tkR=0;
@@ -2468,7 +2471,12 @@ function seasonXP(n){
 function qRow(q,go){const done=q.have>=q.n,pct=Math.min(100,q.have/q.n*100);return '<li class="'+(done?'done':'')+'"><span class="q-t">'+esc(q.t)+'</span><span class="q-c">'+(done?'Done':COIN+q.c)+'</span><i class="q-bar" aria-hidden="true"><i style="width:'+pct.toFixed(1)+'%"></i></i><small class="vh">'+Math.min(q.have,q.n)+' of '+q.n+'</small>'+(go===true?'<span class="q-go">'+qGo(q)+'</span>':'')+'</li>'}
 /* where to go next: a game this player hasn't opened, today's game first */
 const playB=(code,label,cls)=>'<button class="'+(cls||'chip sm')+'" type="button" data-play="'+esc(code)+'">'+esc(label||'Play')+'</button>';
-function untried(n){const d=gotdCode();return released().filter(g=>g.src&&!PR.plays[g.code]).sort((a,b)=>(b.code===d)-(a.code===d)||(a.mp===1)-(b.mp===1)).slice(0,n)}
+function dayRoll(k){let h=hashStr(k+dayKey());h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return(h^h>>>16)>>>0}
+function untried(n){const d=gotdCode();return released().filter(g=>g.src&&g.code!==d&&!PR.plays[g.code]).sort((a,b)=>(a.mp===1)-(b.mp===1)||dayRoll('un'+a.code)-dayRoll('un'+b.code)).slice(0,n)}
+/* the game a page suggests: each page has its own, new to the player first, and never today's game (that one has the big poster) */
+function pagePick(page){const d=gotdCode();
+  if(page==='online'){const B=['CV-013','CV-014','CV-008'].filter(c=>c!==d);return B[dayRoll('bots')%B.length]}
+  const L=released().filter(g=>g.src&&g.code!==d&&CHAMPS.some(c=>c[0]===g.code)&&g.code!==pagePick('online')).sort((a,b)=>!!PR.plays[a.code]-!!PR.plays[b.code]||dayRoll('pk'+a.code)-dayRoll('pk'+b.code));return (L[0]||{code:d}).code}
 /* the way to get a quest done */
 function qGo(q){
   if(q.have>=q.n)return '';
@@ -2695,7 +2703,7 @@ function renderShop(){
   w.innerHTML=COIN+'<b>'+num(coins())+'</b><span>coins</span>';
   const dl=deal(),cs=coins(),low=CATALOG.filter(x=>!x.w&&!owns(x.id)).reduce((m,x)=>!m||priceOf(x)<priceOf(m)?x:m,null),ch=low?priceOf(low):0,broke=!!low&&cs<ch,gc=gotdCode();
   $('#deal').classList.toggle('earn',broke);
-  $('#deal').innerHTML=broke?'<span class="earn-t"><b>'+num(ch-cs)+' more '+(ch-cs===1?'coin':'coins')+' gets you <button type="button" class="lnk" data-try="'+low.id+'">'+esc(low.name)+'</button></b><small>Every XP is a coin, and '+esc(gTitle(gc))+' pays double today. Quests pay extra.</small><i class="spot-b" aria-hidden="true"><i style="width:'+Math.max(3,cs/ch*100).toFixed(1)+'%"></i></i></span><span class="earn-b">'+playB(gc,'Play '+gTitle(gc),'btn sm')+'<a class="lnk" href="#profile" data-go="profile" data-sec="quests">See quests</a></span>':dl?'<span class="dl-tag">Today\'s deal</span><button type="button" class="si-art" data-try="'+dl.id+'" aria-label="Try on '+esc(dl.name)+'">'+prevHTML(dl)+'</button><span class="dl-t"><b>'+esc(dl.name)+'</b><small>'+TIER[dl.t][0]+' '+KIND[dl.k]+' &middot; 40% off until midnight</small></span><span class="si-act">'+actHTML(dl)+'</span>':'';
+  $('#deal').innerHTML=broke?'<span class="earn-t"><b>'+num(ch-cs)+' more '+(ch-cs===1?'coin':'coins')+' gets you <button type="button" class="lnk" data-try="'+low.id+'">'+esc(low.name)+'</button></b><small>Every XP is a coin, and quests pay the most.</small><i class="spot-b" aria-hidden="true"><i style="width:'+Math.max(3,cs/ch*100).toFixed(1)+'%"></i></i></span><span class="earn-b"><a class="btn sm" href="#profile" data-go="profile" data-sec="quests">Do a quest</a></span>':dl?'<span class="dl-tag">Today\'s deal</span><button type="button" class="si-art" data-try="'+dl.id+'" aria-label="Try on '+esc(dl.name)+'">'+prevHTML(dl)+'</button><span class="dl-t"><b>'+esc(dl.name)+'</b><small>'+TIER[dl.t][0]+' '+KIND[dl.k]+' &middot; 40% off until midnight</small></span><span class="si-act">'+actHTML(dl)+'</span>':'';
   $('#aisles').innerHTML=AISLES.map(([k,n])=>{const all=CATALOG.filter(x=>x.k===k&&!x.w),got=all.filter(x=>owns(x.id)).length;
     return '<button type="button" class="chip" role="tab" data-aisle="'+k+'" aria-selected="'+(aisle===k)+'">'+n+(all.length?' <small>'+got+'/'+all.length+'</small>':'')+'</button>'}).join('');
   const sh=$('#shelf');
@@ -2793,7 +2801,7 @@ function bdPick(){
 function boardsIn(){bdPick();bdLoad()}
 /* your spot on a board: your place, who's right above you and how far off they are */
 async function bdSpot(c,rows,me,unit){
-  const uid=ACCT.user&&ACCT.user.uid,code=c[0]==='xp'?gotdCode():c[0],play=playB(code,'Play '+gTitle(code),'btn sm'),
+  const uid=ACCT.user&&ACCT.user.uid,code=c[0]==='xp'?pagePick('boards'):c[0],play=playB(code,'Play '+gTitle(code),'btn sm'),
     amt=(n)=>num(n)+(unit?' '+(n===1?unit.replace(/s$/,''):unit):''),
     who=x=>'<button type="button" class="lnk" data-peek="'+esc(x.uid)+'">'+esc(x.tag||'Player')+'</button>',
     box=(rk,t,sub,pct,btn)=>'<section class="spot" aria-label="Your spot on this board"><span class="spot-n">'+rk+'</span><span class="sb-av">'+kitIco(PR.av)+'</span><div class="spot-t"><b>'+t+'</b><small>'+sub+'</small>'+(pct==null?'':'<i class="spot-b" aria-hidden="true"><i style="width:'+Math.max(3,Math.min(100,pct)).toFixed(1)+'%"></i></i>')+'</div>'+btn+'</section>';
