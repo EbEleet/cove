@@ -16,6 +16,33 @@
   var forceRelay = function () { try { return localStorage.getItem('cove-pt-relay') === '1'; } catch (e) { return false; } };
   var log = function () { try { console.info.apply(console, ['[C0VE net]'].concat([].slice.call(arguments))); } catch (e) {} };
 
+  /* what a player reads when an invite can't be made or joined */
+  var OLD = 'Multiplayer needs the newest C0VE script. Ask the site owner to update it.';
+  var DOWN = 'C0VE isn\'t answering right now. Check your internet and try again.';
+  /* PolyTrack's own box only says "Failed to create invite", so the reason goes under it */
+  function why(text) {
+    if (text !== OLD && text !== DOWN) return;
+    /* the join screen waits up to a second before it shows its error, so look a few times */
+    [30, 500, 1200, 2200].forEach(function (ms) {
+      setTimeout(function () {
+        [].forEach.call(document.querySelectorAll('.error-container, .error-message, .error-box'), function (b) {
+          if (!b.textContent || b.querySelector('.c0ve-why')) return;
+          var d = document.createElement('div'); d.className = 'c0ve-why'; d.textContent = text;
+          d.style.cssText = 'margin:8px 0 0;max-width:460px;color:#fff;font-size:17px;line-height:1.35;white-space:normal';
+          b.appendChild(d);
+        });
+      }, ms);
+    });
+  }
+  /* a trip that never comes back (a laptop that slept, a dropped connection) counts as failed, so nothing waits forever */
+  var TRIP_MS = 25000, WAIT_MS = 20000;
+  function trip(req) {
+    return new Promise(function (res, rej) {
+      var t = setTimeout(function () { rej(new Error('no answer')); }, TRIP_MS);
+      Promise.resolve(GAS.ptNet(req)).then(function (v) { clearTimeout(t); res(v); }, function (e) { clearTimeout(t); rej(e); });
+    });
+  }
+
   /* ---------- one trip to the script at a time, carrying every mailbox on this page ---------- */
   var NET = (function () {
     var eps = {}, ops = [], busy = false, timer = 0, last = 0, fails = 0;
@@ -44,7 +71,7 @@
       busy = true; last = Date.now();
       var req = { eps: list.map(function (e) { e.sent = take(e); return { sid: e.sid, h: e.host ? 1 : 0, peers: e.peers.slice(0, 24), seen: e.seen, send: e.sent.map(function (s) { return [s[0], s[1]]; }) }; }) };
       o.forEach(function (x) { req[x.k] = x.v; });
-      Promise.resolve(GAS.ptNet(req)).then(function (r) {
+      trip(req).then(function (r) {
         fails = 0;
         r = r || {};
         o.forEach(function (x) { try { x.done(r[x.k] || { err: 'nothing came back' }); } catch (err) { setTimeout(function () { throw err; }); } });
@@ -64,11 +91,15 @@
         });
       }, function (err) {
         list.forEach(function (e) { if (e.sent) { e.q = e.sent.concat(e.q); e.sent = null; } });
-        o.forEach(function (x) { ops.push(x); });
         fails++;
-        log('trip failed', String(err && err.message || err));
-        if (fails > 12) {
-          ops.splice(0).forEach(function (x) { try { x.done({ err: 'offline' }); } catch (e) {} });
+        var m = String(err && err.message || err), old = /cove-fn/.test(m);
+        log('trip failed', m);
+        /* an invite being made or joined tries again for a while, then says what's wrong; an old script will never answer */
+        o.forEach(function (x) {
+          if (old || Date.now() - x.at > WAIT_MS) { try { x.done({ err: old ? OLD : DOWN }); } catch (e) {} } else ops.push(x);
+        });
+        if (old || fails > 12) {
+          ops.splice(0).forEach(function (x) { try { x.done({ err: old ? OLD : DOWN }); } catch (e) {} });
           for (var k in eps) { try { eps[k].dead && eps[k].dead(); } catch (e) {} }
         }
       }).then(function () {
@@ -88,7 +119,7 @@
         var s = JSON.stringify(msg);
         e.q.push([to, msg, s.length]); kick(true);
       },
-      op: function (k, v) { return new Promise(function (res) { ops.push({ k: k, v: v, done: res }); kick(true); }); },
+      op: function (k, v) { return new Promise(function (res) { ops.push({ k: k, v: v, done: res, at: Date.now() }); kick(true); }); },
       /* a last word as the page closes (best effort) */
       bye: function (sid, peers, msgs) {
         try { GAS.ptNet({ eps: [{ sid: sid, peers: peers, seen: {}, send: msgs }] }); } catch (e) {}
@@ -148,7 +179,7 @@
       if (p.type === 'createInvite') {
         NET.op('host', { sid: this.sid, key: String(p.key || ''), nick: String(p.nickname || '') }).then(function (r) {
           if (me.readyState !== 1) return;
-          if (!r || r.err) { me._msg({ type: 'error', error: String(r && r.err || 'ServerError') }); return; }
+          if (!r || r.err) { me._msg({ type: 'error', error: String(r && r.err || 'ServerError') }); why(r && r.err); return; }
           me._box();
           me._msg({ type: 'createInvite', inviteCode: r.code, key: r.key, timeoutMilliseconds: r.ms, censoredNickname: r.nick || null });
         });
@@ -173,6 +204,7 @@
         if (me.readyState !== 1) return;
         if (!r || r.err) {
           me._msg({ type: 'error', error: r && r.err === 'ExpiredInvite' ? 'ExpiredInvite' : String(r && r.err || 'ServerError') });
+          why(r && r.err);
           me.close(1000, 'Join failed');
           return;
         }
@@ -193,7 +225,7 @@
     if (this.readyState >= 2) return;
     this.readyState = 2;
     var me = this;
-    if (this.role === 'host') NET.op('unhost', { sid: this.sid });
+    if (this.role === 'host') { if (this.box) NET.op('unhost', { sid: this.sid }); }
     else if (this.session) NET.send(this.sid, this.hostSid, { version: VER, type: 'joinDisconnect', session: this.session });
     /* let the last messages go out, then stop checking this mailbox */
     setTimeout(function () { NET.del(me.sid); }, NET.size(this.sid) ? 2500 : 0);

@@ -228,6 +228,11 @@
   /* PolyTrack asks for its files in packs (it keeps them in this browser after the first time) */
   function ptPack(name, h) { return call('getPtPack', String(name), String(h || '')); }
   /* PolyTrack multiplayer: invite codes and the relay go through the script (ptNet in Code.gs) */
-  function ptNet(o) { return q('ptNet', plain(o)); }
+  /* on its own trip: a car's next move shouldn't wait for a friends list or a leaderboard */
+  function ptNet(o) {
+    return call('batch', [['ptNet', [plain(o)]]], tok()).then(function (out) {
+      var r = out && out[0]; if (r && r.ok) return r.v; throw new Error(r ? r.e : 'cove-batch');
+    });
+  }
   window.COVE_GAS = { url: '__COVE_URL__', load: load, music: music, ptPack: ptPack, ptNet: ptNet };
 })();
