@@ -44,6 +44,12 @@ var CSS=`
 .lk{position:absolute;left:50%;top:-18px;width:52px;height:66px;margin-left:-26px;padding:0;border:0;background:none;cursor:pointer;transform-origin:50% 12px}.lk svg{display:block;width:100%;height:100%}.lk:focus-visible{outline:3px solid #fbfaf6;outline-offset:3px;border-radius:6px}
 .sh.rat{animation:rat .34s}@keyframes rat{20%{transform:translateY(-5px)}45%{transform:translateY(3px)}70%{transform:translateY(-2px)}}.sh.rat .lk{animation:lk .5s}@keyframes lk{25%{rotate:16deg}55%{rotate:-11deg}80%{rotate:5deg}}
 .cd.open .sh{transform:translateY(-102%);transition:transform 1.7s cubic-bezier(.6,0,.25,1) .5s;pointer-events:none}.cd.open .lk{transform:translateY(120px) rotate(40deg);opacity:0;transition:transform .5s ease-in,opacity .15s .35s}
+/* caution tape stuck on the gate, behind everything else: one long strip low down and one over each top corner */
+.sh>.tp{position:absolute;left:-4%;width:108%;height:clamp(30px,5.4vh,46px);display:flex;align-items:center;justify-content:center;gap:.8em;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.24),transparent 30%,transparent 72%,rgba(0,0,0,.2)),#eab32b;color:#14120c;font-size:clamp(17px,3.1vh,26px);line-height:1;white-space:nowrap;text-transform:uppercase;box-shadow:0 5px 9px rgba(0,0,0,.45);pointer-events:none}
+.tp i{flex:none;width:2.6em;height:100%;background:repeating-linear-gradient(115deg,#14120c 0 .5em,transparent .5em 1em)}
+.sh>.tp.a{bottom:calc(52px + min(6.5vh,58px));transform:rotate(2.6deg)}
+.sh>.tp.b,.sh>.tp.c{top:clamp(44px,10vh,100px);width:clamp(250px,38vw,560px)}.sh>.tp.b{left:0;transform:translateX(-27%) rotate(-33deg)}.sh>.tp.c{left:auto;right:0;transform:translateX(27%) rotate(33deg)}
+@media(max-width:700px){.sh>.tp.b,.sh>.tp.c{top:34px;width:210px;height:26px;font-size:15px}.sh>.tp.a{bottom:88px}}
 /* the TV: sits on the bottom rail in the corner, with its line painted on the gate above it */
 .tv{position:absolute!important;right:44px;bottom:52px;width:min(23vw,43vh,440px);text-align:center}.tv[hidden]{display:none}
 .tv p{margin:0 -30px 9px;font:400 clamp(18px,min(2.1vw,3.9vh),38px)/1 "Sedgwick Ave Display","Saira Stencil One",Impact,sans-serif;color:#ffb347;text-transform:uppercase;white-space:nowrap;transform:rotate(-2deg);text-shadow:0 2px 0 #0c0d08,2px 0 0 #0c0d08,-2px 0 0 #0c0d08,0 -2px 0 #0c0d08,0 5px 0 rgba(0,0,0,.5)}
@@ -99,10 +105,11 @@ function piece(t,one,pre){
 }
 
 function txt(c,dy){return '<text class="'+c+'" x="125" y="'+(158+(dy||0))+'" font-family="'+FAM+'">0</text>'}
+function tape(k,n){for(var h='',w=['Caution','Do not enter','Caution','Keep out'],i=0;i<n;i++)h+=w[i%4]+'<i></i>';return '<div class="tp '+k+'" aria-hidden="true">'+h+'</div>'}
 function unit(n,i){return '<div class="u" id="u'+i+'"><svg viewBox="0 0 250 196" focusable="false"><g transform="rotate('+[-3,2,-1.5,2.5][i]+' 125 100)">'+txt('a',7)+txt('a')+txt('b')+txt('c',4)+txt('d')+'</g></svg><small>'+n+'</small></div>'}
 document.write('<title>C0VE</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet" id="cdF"><style>'+CSS+'</style></head><body>'
  +'<main class="cd" id="cd"><div class="in"><span id="cdIn" aria-hidden="true"></span><p>C0VE is open</p><a class="go" id="cdGo" href="#">Go in</a></div>'
- +'<div class="sh" id="cdSh"><h1><span class="vh">C0VE</span><span id="cdP" aria-hidden="true"></span></h1>'
+ +'<div class="sh" id="cdSh">'+tape('b',5)+tape('c',5)+tape('a',16)+'<h1><span class="vh">C0VE</span><span id="cdP" aria-hidden="true"></span></h1>'
  +'<h2 class="hd">Version 1.0.2 releases in:</h2>'
  +'<div class="tm" aria-hidden="true"><svg width="0" height="0" style="position:absolute"><defs><linearGradient id="cdg" x1="0" y1="30" x2="0" y2="165" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff3c9"/><stop offset=".5" stop-color="#f7b04b"/><stop offset="1" stop-color="#d9661c"/></linearGradient></defs></svg>'+U.map(unit).join('')+'</div>'
  +'<div class="tv" id="cdTv" hidden><p>'+TV.line+'</p><button class="tvb" id="cdTvb" type="button" aria-label="Watch the '+TV.name+' trailer with sound"><span class="tvs"><video id="cdV" muted loop playsinline></video></span><span class="tvl"><i></i>Watch with sound<i></i></span></button></div>'
