@@ -1388,7 +1388,7 @@ var ACT = {
     b.disabled = true; b.textContent = 'Starting…';
     hostOp({ op: 'start', lens: LENS, v: PPE.V, dk: DK }, function () { b.disabled = false; b.textContent = 'Start match'; });
   },
-  copy: function () { try { navigator.clipboard.writeText(A.code); } catch (e) {} var c = $('copyBtn'); if (c) { c.textContent = 'Copied'; setTimeout(function () { var d = $('copyBtn'); if (d) d.textContent = 'Copy code'; }, 1400); } },
+  copy: function () { var say = function (t) { var c = $('copyBtn'); if (c) { c.textContent = t; setTimeout(function () { var d = $('copyBtn'); if (d) d.textContent = 'Copy code'; }, 1400); } }; try { navigator.clipboard.writeText(A.code).then(function () { say('Copied'); }, function () { say('Can\'t copy here'); }); } catch (e) { say('Can\'t copy here'); } },
   leave: function () { leaveRoom(); },
   toLobby: function (b) { b.disabled = true; hostOp({ op: 'lobby' }); },
   again: function () { localStart(); },

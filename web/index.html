@@ -594,6 +594,10 @@ const say=(t,keep)=>{plMsg.textContent=t;plMsg.hidden=false;clearTimeout(msgT);i
 /* games whose files come from another site: watch that they start, and say why if they don't */
 const BOOT={'CV-009':{ok:d=>d.querySelector('#ui button'),stuck:d=>{const a=d.getElementById('ptStartupFailure');return !!(a&&!a.hidden)},
   secs:120,gl:true}};
+/* some browsers and page wrappers refuse the normal way to copy, so every copy button (the games' too) gets the old way as a backup */
+function copyFix(w){try{const c=w.navigator.clipboard;if(!c||c.c0ve)return;const old=c.writeText.bind(c);c.c0ve=1;
+  c.writeText=t=>old(t).catch(e=>{const d=w.document,a=d.createElement('textarea'),was=d.activeElement;a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0';d.body.appendChild(a);a.select();let ok=false;try{ok=d.execCommand('copy')}catch(x){}a.remove();try{was&&was.focus({preventScroll:true})}catch(x){}if(!ok)throw e})}catch(e){}}
+copyFix(window);frame.addEventListener('load',()=>{try{copyFix(frame.contentWindow)}catch(e){}});
 let bootN=0;
 function bootStart(g){
   const b=BOOT[g.code],n=++bootN;if(!b){plMsg.hidden=true;return}
@@ -629,6 +633,7 @@ function closeGame(force){
   bootN++;const sg=plGame;frame.src='about:blank';player.hidden=true;root.style.overflow='';savesClose(sg);document.title=SITE_TITLE;
   try{profOnClose()}catch(e){}
   if(plFrom&&plFrom.focus)plFrom.focus();plFrom=null;plGame=null;
+  if(TAB==='social'||TAB==='compete')try{chatTick()}catch(e){}
 }
 async function toggleFull(){
   AU.tick();
@@ -2950,7 +2955,7 @@ async function rcBoards(el){
 async function rcOnline(){
   const el=$('#rcOn');if(!el)return;
   const btns='<div class="rc-on-b"><a class="btn sm" href="#boards" data-go="boards" data-bdset="race">All racing boards</a><button class="chip sm" type="button" data-play="CV-009">Race now</button></div>';
-  if(!fameOn()){el.innerHTML='<p class="fm-sub">Race PolyTrack while you\'re signed in and your times go on C0VE\'s boards: a record for every track and racing points overall.</p>'+btns;return}
+  if(!fameOn()||!ACCT.user){el.innerHTML='<p class="fm-sub">Race PolyTrack while you\'re signed in and your times go on C0VE\'s boards: a record for every track and racing points overall.</p>'+btns;return}
   try{await rcData()}catch(e){el.innerHTML='<p class="fm-sub">Couldn\'t load the racing boards right now.</p>'+btns;return}
   const me=rcMe(),top=RC.stand.slice(0,5),last=RC.recent.filter(r=>r.wr).slice(0,3);
   el.innerHTML='<p class="fm-sub">'+(me?'You\'re <b>#'+me.rk+'</b> with '+num(me.pts)+' racing points.':RC.racers?num(RC.racers)+(RC.racers===1?' racer':' racers')+' on the boards. Finish a race to join them.':'No ranked times yet. The first finish takes #1.')+'</p>'

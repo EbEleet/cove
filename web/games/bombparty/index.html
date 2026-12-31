@@ -407,7 +407,7 @@ dict(b){cfg.dict=b.dataset.v;cfgPush();lobby()},mode(b){cfg.mode=b.dataset.v;cfg
 step(b){const k=b.dataset.k;cfg[k]=k=='lives'?clamp(cfg.lives+ +b.dataset.d,1,5):clamp(cfg.fuse+ +b.dataset.d,4,15);cfgPush();lobby()},
 seat(){if(roster.length>=8)return;if(ONLINE)return op({op:'addbot',code:CODE,token,sk:+(.8+Math.random()*.5).toFixed(2)});const used=roster.map(p=>p.n),n=EXTRA.find(x=>!used.includes(x))||'Bot'+roster.length,b=mk(n,.8+Math.random()*.5,roster.length%8,false);roster.splice(roster.length-1,0,b);setTimeout(()=>{b.ready=true;scr=='lobby'&&lobby()},900+Math.random()*1500);lobby()},
 rm(b){if(ONLINE)return op({op:'rm',code:CODE,token,id:b.dataset.id});roster.splice(+b.dataset.i,1);lobby()},
-copy(){try{navigator.clipboard.writeText(CODE)}catch(e){}const c=$('#cp');if(c){c.textContent='Copied!';setTimeout(()=>{const x=$('#cp');if(x)x.textContent='Copy'},1500)}},
+copy(){const c0=t=>{const c=$('#cp');if(c){c.textContent=t;setTimeout(()=>{const x=$('#cp');if(x)x.textContent='Copy'},1500)}};try{navigator.clipboard.writeText(CODE).then(()=>c0('Copied!'),()=>c0('Can\'t copy here'))}catch(e){c0('Can\'t copy here')}},
 start(){if(HOST&&roster.every(p=>p.ready)&&roster.length>1)startMatch()},
 leave(){A.exit()},exit(){if(G){G.over=1;cancelAnimationFrame(G.raf)}G=null;if(ONLINE){net({op:'leave',code:CODE,id:myId,token}).catch(()=>{});ONLINE=0;HOST=1;spec=0;myId='me';token='';CODE='BOMB-404';RN='Friday Night BombParty';pv=-1;initSolo()}browse()},
 lobby(){if(!ONLINE)return lobby();if(HOST){G=null;lobby();op({op:'st',code:CODE,token,phase:'lobby',state:null})}},

@@ -1854,6 +1854,9 @@ body:not(.city-games) .rail{display:none!important}
 /* the subway doors are wrapped in their game's picture */
 .dr-l,.dr-r{overflow:hidden}.dr-l>img,.dr-r>img{position:absolute;bottom:0;width:200%;max-width:none;height:124%;object-fit:cover;object-position:50% 100%;filter:saturate(1.05)}.dr-l>img{left:0}.dr-r>img{left:-100%}.dr-l::after,.dr-r::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.28),transparent 26%,transparent 70%,rgba(0,0,0,.4));box-shadow:inset 0 0 0 3px #a9adb0}.dr-gl{z-index:1;opacity:.93}
 .wp .po-l.l2 b{font-size:17px;line-height:1.12;white-space:normal}@media(max-width:619px){.wp .po-l.l2 b{font-size:15px}}
+/* the game's top bar on a phone: buttons keep their size, the title gives way */
+.pl-bar .tbtn{flex:none;white-space:nowrap}.pl-bar>#plTitle{min-width:0}
+@media(max-width:520px){.pl-bar{gap:5px;padding:6px 8px}.pl-bar>#plTitle{font-size:17px}.pl-sp{flex:1 1 0;min-width:0}.pl-bar .tbtn{min-width:0;padding-left:10px;padding-right:10px;font-size:13px}#plFull{font-size:0;gap:0}#plFull::after{content:"Full";font-size:13px}}
 
 </style>
 <style>
@@ -3055,6 +3058,10 @@ const say=(t,keep)=>{plMsg.textContent=t;plMsg.hidden=false;clearTimeout(msgT);i
 /* games whose files come from another site: watch that they start, and say why if they don't */
 const BOOT={'CV-009':{ok:d=>d.querySelector('#ui button'),stuck:d=>{const a=d.getElementById('ptStartupFailure');return !!(a&&!a.hidden)},
   secs:120,gl:true}};
+/* some browsers and page wrappers refuse the normal way to copy, so every copy button (the games' too) gets the old way as a backup */
+function copyFix(w){try{const c=w.navigator.clipboard;if(!c||c.c0ve)return;const old=c.writeText.bind(c);c.c0ve=1;
+  c.writeText=t=>old(t).catch(e=>{const d=w.document,a=d.createElement('textarea'),was=d.activeElement;a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0';d.body.appendChild(a);a.select();let ok=false;try{ok=d.execCommand('copy')}catch(x){}a.remove();try{was&&was.focus({preventScroll:true})}catch(x){}if(!ok)throw e})}catch(e){}}
+copyFix(window);frame.addEventListener('load',()=>{try{copyFix(frame.contentWindow)}catch(e){}});
 let bootN=0;
 function bootStart(g){
   const b=BOOT[g.code],n=++bootN;if(!b){plMsg.hidden=true;return}
@@ -3093,6 +3100,7 @@ function closeGame(force){
   bootN++;const sg=plGame;clearFrame();player.hidden=true;root.style.overflow='';savesClose(sg);document.title=SITE_TITLE;
   try{profOnClose()}catch(e){}
   if(plFrom&&plFrom.focus)plFrom.focus();plFrom=null;plGame=null;
+  if(TAB==='social'||TAB==='compete')try{chatTick()}catch(e){}
 }
 async function toggleFull(){
   AU.tick();
@@ -5432,7 +5440,7 @@ async function rcBoards(el){
 async function rcOnline(){
   const el=$('#rcOn');if(!el)return;
   const btns='<div class="rc-on-b"><a class="btn sm" href="#boards" data-go="boards" data-bdset="race">All racing boards</a><button class="chip sm" type="button" data-play="CV-009">Race now</button></div>';
-  if(!fameOn()){el.innerHTML='<p class="fm-sub">Race PolyTrack while you\'re signed in and your times go on C0VE\'s boards: a record for every track and racing points overall.</p>'+btns;return}
+  if(!fameOn()||!ACCT.user){el.innerHTML='<p class="fm-sub">Race PolyTrack while you\'re signed in and your times go on C0VE\'s boards: a record for every track and racing points overall.</p>'+btns;return}
   try{await rcData()}catch(e){el.innerHTML='<p class="fm-sub">Couldn\'t load the racing boards right now.</p>'+btns;return}
   const me=rcMe(),top=RC.stand.slice(0,5),last=RC.recent.filter(r=>r.wr).slice(0,3);
   el.innerHTML='<p class="fm-sub">'+(me?'You\'re <b>#'+me.rk+'</b> with '+num(me.pts)+' racing points.':RC.racers?num(RC.racers)+(RC.racers===1?' racer':' racers')+' on the boards. Finish a race to join them.':'No ranked times yet. The first finish takes #1.')+'</p>'
@@ -5688,14 +5696,16 @@ function dnPaint(){
 }
 async function dnSet(g){try{const r=await COVE_ACCT.social.down(g);store.set('cove-down',r&&r.g?JSON.stringify({g:r.g,till:Date.now()+r.left*1000,u:myUid()}):'');AU.tick();MEMO.delete('onl');if(r&&r.g)toast({a:'You\'re down for '+dnName(r.g),b:'Anyone can challenge you for the next 45 minutes'})}catch(e){toast({a:/cove-fn|not a function/.test(String(e))?'This needs the newest C0VE script':'That didn\'t work. Try again'})}const el=$('#dnBox');if(el)el.dataset.h='';if(document.activeElement&&document.activeElement.id==='dnSel')document.activeElement.blur();dnPaint()}
 document.addEventListener('change',e=>{if(e.target.id==='dnSel')dnSet(e.target.value)});
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-dnoff],[data-dnp]');if(!b)return;if(!b.dataset.dnp){dnSet('');return}const[u,g]=b.dataset.dnp.split('|');if(g==='any'){duelDlg(u);return}b.disabled=true;try{await duelSendNow(u,g,{bo:1})}catch(x){toast({a:duelErr(x)})}b.disabled=false});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-dnoff],[data-dnp]');if(!b)return;if(!b.dataset.dnp){dnSet('');return}const[u,g]=b.dataset.dnp.split('|');if(g==='any'){duelDlg(u);return}b.disabled=true;try{await duelSendNow(u,g,{bo:1})}catch(x){toast({a:duelErr(x,u)})}b.disabled=false});
 
 /* ================= chat =================
    CH.open is the chat on screen: 'all' (everyone), a friend's id, 'pod' or 't:<tourney>'. One small request carries everything new. */
 const CH={open:null,box:false,c:{},ix:{},an:0,pod:null,duels:[],tm:[],out:0,busy:0,t:0,seen:+store.get('cove-chat-all')||0,first:true,known:new Set(),err:'',draft:{},re:null,ty:0,tray:0,share:'',nf:0,ord:[],ordK:'',feed:[]};
 const cOf=k=>CH.c[k]||(CH.c[k]={m:[],n:-1,d:0,e:0});
 const chatOK=()=>!!(ACCT.user&&fameOn()&&window.COVE_ACCT&&COVE_ACCT.chat);
-const chatOn=()=>CH.open&&(TAB==='social'||CH.box||TAB==='compete'&&!!$('#cpChat'))&&!document.hidden;
+/* a game covers the page under it, so a chat there isn't being read (the little window sits on top of the game) */
+const inGame=()=>!!(plGame&&!player.hidden);
+const chatOn=()=>CH.open&&(CH.box||!inGame()&&(TAB==='social'||TAB==='compete'&&!!$('#cpChat')))&&!document.hidden;
 const myUid=()=>ACCT.user&&ACCT.user.uid;
 const isDM=k=>!!k&&k!=='all'&&k!=='pod'&&!k.startsWith('t:');
 const setNow=()=>SOC&&SOC.set||{dm:1,ch:'friends',hide:0,bl:[]};
@@ -5734,6 +5744,8 @@ function chBadge(){
 }
 /* where the new messages start: everything after the last one you'd seen */
 const nfOf=k=>k==='all'?CH.seen:k==='pod'?podSeen():isDM(k)?(CH.ix[k]||{}).r||0:0;
+/* puts the little window away; on the Social tab the chat you had open there comes back */
+function chShut(){CH.box=false;CH.open=TAB==='social'?CH.keep||null:null;CH.keep=null;chPaint()}
 function openChat(k){if(!chatOK()){showGate();return}CH.nf=nfOf(k);CH.open=k;CH.err='';CH.re=null;CH.tray=0;CH.share='';if(TAB!=='social')CH.box=true;chPaint();chatTick();setTimeout(()=>{const i=$('.ch-in:not([hidden]) input');if(i&&innerWidth>700)i.focus();if(TAB==='social'&&innerWidth<=900){const m=$('#chMain');if(m)m.scrollIntoView({block:'start'})}},50)}
 /* the same chat is drawn on the Social tab and in the little window */
 const chMounts=()=>[TAB==='social'?$('#chMain'):null,TAB==='compete'&&!CH.box?$('#cpChat'):null,CH.box?$('#chatBox'):null].filter(Boolean);
@@ -5759,7 +5771,7 @@ function chHTML(mini){
     +'<p class="ch-err" role="status">'+esc(CH.err)+'</p><div class="ch-share" hidden></div><div class="ch-reb" hidden></div><ul class="ch-men" hidden></ul><form class="ch-in" data-chf'+(rules?' hidden':'')+'><button class="ch-plus" type="button" data-chplus aria-label="Share something" aria-expanded="false">+</button><button class="ch-plus ch-stb" type="button" data-shm="stk" aria-label="Send a sticker">'+rxs(3)+'</button><input maxlength="200" autocomplete="off" placeholder="'+(k==='all'?'Say something to everyone':'Message '+esc(cName(k)))+'" aria-label="Message" value="'+esc(CH.draft[k]||'')+'"><button class="btn sm" type="submit">Send</button></form>';
 }
 /* what's happening on C0VE runs through the public chat as announcements */
-async function chFeed(){if(!COVE_ACCT.feed)return;try{const f=await memo('feed',60e3,()=>COVE_ACCT.feed());const n=JSON.stringify(f).length;CH.feed=(f||[]).filter(x=>feedLine(x)&&x.k!=='flag');if(CH.feedN!==n){CH.feedN=n;chPaintMsgs()}}catch(e){}}
+async function chFeed(){if(!ACCT.user||!COVE_ACCT.feed)return;try{const f=await memo('feed',60e3,()=>COVE_ACCT.feed());const n=JSON.stringify(f).length;CH.feed=(f||[]).filter(x=>feedLine(x)&&x.k!=='flag');if(CH.feedN!==n){CH.feedN=n;chPaintMsgs()}}catch(e){}}
 const chDay=t=>{const d=new Date(t),n=new Date(),y=new Date(n-864e5);return d.toDateString()===n.toDateString()?'Today':d.toDateString()===y.toDateString()?'Yesterday':d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})};
 const chWhen=t=>{const d=new Date(t),n=new Date();return (d.toDateString()===n.toDateString()?'':d.toLocaleDateString('en-US',{weekday:'short'})+' ')+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
 /* @names stand out, and a message that says yours is marked */
@@ -5826,7 +5838,7 @@ function chShare(){
   el.forEach(e=>{e.hidden=false;e.innerHTML=h});
 }
 async function shareIt(v){
-  const i=v.indexOf(':'),k=i<0?v:v.slice(0,i),x=i<0?'':v.slice(i+1),to=CH.open;CH.share='';chShare();CH.err='';
+  const i=v.indexOf(':'),k=i<0?v:v.slice(0,i),x=i<0?'':v.slice(i+1),to=CH.open;if(!to){chPaint();return}CH.share='';chShare();CH.err='';
   try{
     if(k==='open'){const d=await COVE_ACCT.duel.send('*',x,{bo:1});CH.duels.unshift(d);toast({a:'It\'s up in the chat',b:'The game opens as soon as someone takes it'});chatTick();return}
     const m=await COVE_ACCT.chat.send(to,'',k==='inv'?{k,code:myRoom().id}:k==='best'?{k,g:x}:k==='stk'?{k,n:+x}:k==='city'?{k,l:CITY_LOB}:{k,id:x});const c=cOf(to);if(!c.m.some(q=>q.i===m.i))c.m.push(m);k==='stk'?SFX.slap():AU.tick();
@@ -5854,7 +5866,7 @@ const chErr=e=>{const c=String(e&&e.message||e),m=/timeout:(\d+)/.exec(c),w=/wor
     :/chat-care/.test(c)?'That wasn\'t sent, but it matters. If you\'re having a hard time, talk to someone you trust, or call or text 988 any time (US). It\'s free.':/chat-long/.test(c)?'That\'s too long. 200 characters is the most.':/toofast/.test(c)?'Slow down a little.':/repeat/.test(c)?'You just said that.':/muted/.test(c)?'An admin turned off your chat.':/nodm/.test(c)?'They aren\'t taking messages.':/notfriend/.test(c)?'You can only message friends.':/cove-fn/.test(c)?'Chat needs the newest C0VE script. Ask the site owner to update it.':'That didn\'t send. Try again.'};
 let chSending=false;
 document.addEventListener('submit',async e=>{
-  const f=e.target.closest&&e.target.closest('[data-chf]');if(!f)return;e.preventDefault();const i=f.querySelector('input'),s=i.value.trim(),k=CH.open;if(!s||chSending||!chatOK())return;chSending=true;$$('.ch-men').forEach(x=>x.hidden=true);
+  const f=e.target.closest&&e.target.closest('[data-chf]');if(!f)return;e.preventDefault();const i=f.querySelector('input'),s=i.value.trim(),k=CH.open;if(!k){chPaint();return}if(!s||chSending||!chatOK())return;chSending=true;$$('.ch-men').forEach(x=>x.hidden=true);
   const c=cOf(k),re=CH.re,tmp={i:1e9+Date.now()%1e6,t:Date.now(),u:myUid(),s,wait:1,av:PR.av,re:re?{u:re.u,g:re.g,s:re.s||''}:undefined};c.m.push(tmp);i.value='';CH.draft[k]='';CH.err='';CH.re=null;CH.ty=0;CH.share='';chShare();chPaintMsgs(true);
   try{const m=await COVE_ACCT.chat.send(k,s,null,re?re.i:0);c.m=c.m.filter(x=>x!==tmp);if(!c.m.some(x=>x.i===m.i))c.m.push(m);if(k==='all')CH.seen=Math.max(CH.seen,m.i);CH.nf=0;scnSay(myUid(),s);AU.tick()}
   catch(x){c.m=c.m.filter(y=>y!==tmp);CH.err=chErr(x);if(!i.value&&!/word/.test(String(x)))i.value=s}
@@ -5865,8 +5877,8 @@ const socSave=async o=>{try{const s=await COVE_ACCT.chat.set(o);if(SOC)SOC.set=s
 document.addEventListener('click',async e=>{
   const q=s=>e.target.closest(s);let b;
   if(b=q('[data-chat]')){AU.tick();openChat(b.dataset.chat);return}
-  if(q('#chatBtn')||q('#plChat')){AU.tick();CH.box=!CH.box;CH.open=null;chPaint();chatTick();return}
-  if(q('[data-chx2]')){CH.box=false;CH.open=null;chPaint();cpBack();return}
+  if(q('#chatBtn')||q('#plChat')){AU.tick();if(CH.box)chShut();else{CH.keep=TAB==='social'?CH.open:null;CH.box=true;CH.open=null;chPaint()}chatTick();return}
+  if(q('[data-chx2]')){chShut();cpBack();return}
   if(q('[data-chback]')){CH.open=null;chPaint();return}
   if(b=q('[data-chdn]')){const o=b.parentNode.querySelector('.ch-m');o.scrollTop=o.scrollHeight;b.hidden=true;return}
   if(b=q('[data-chmen]')){const i=b.closest('.so-c,.cb-body').querySelector('.ch-in input'),at=i.selectionStart,a=i.value.slice(0,at).replace(/@[\w.-]*$/,'@'+b.dataset.chmen+' ');i.value=a+i.value.slice(at);CH.draft[CH.open]=i.value;b.closest('.ch-men').hidden=true;i.focus();i.setSelectionRange(a.length,a.length);return}
@@ -5889,7 +5901,7 @@ document.addEventListener('click',async e=>{
 const chFile=k=>k==='all'?'all':k==='pod'?'p-'+((SOC&&SOC.pod&&SOC.pod.id)||''):k.startsWith('t:')?'t-'+k.slice(2):[myUid(),k].sort().join('~');
 /* Tab picks the first name from the @ list */
 document.addEventListener('keydown',e=>{const f=e.key==='Tab'&&!e.shiftKey&&e.target.closest&&e.target.closest('[data-chf]'),b=f&&f.parentNode.querySelector('.ch-men:not([hidden]) [data-chmen]');if(b&&e.target.tagName==='INPUT'){e.preventDefault();b.click()}});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&CH.box&&$('#peek').hidden&&!$('#duelDlg')){CH.box=false;CH.open=null;chPaint();cpBack()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&CH.box&&$('#peek').hidden&&!$('#duelDlg')){chShut();cpBack()}});
 /* Profile settings: who can reach you */
 function renderSocSet(){
   const el=$('#socSet');if(!el)return;if(!ACCT.user||!SOC){el.innerHTML='';return}const s=setNow(),c=(k,v,t,on)=>'<button class="chip" type="button" data-sset="'+k+':'+v+'" aria-pressed="'+on+'">'+t+'</button>';
@@ -5997,10 +6009,10 @@ function cityInvite(l){
   d.innerHTML='<div class="dd-card" role="dialog" aria-modal="true" aria-labelledby="ddT"><button class="pk-x" type="button" data-ddx aria-label="Close">&times;</button><h3 id="ddT">Bring someone to lobby '+l+'</h3>'+(fr.length?'<ul class="dd-f">'+fr.map(p=>'<li><button type="button" data-cinv="'+esc(p.uid)+'" data-l="'+l+'"><span class="ap-av" aria-hidden="true">'+avIco(p.av)+'</span><b>'+esc(p.tag)+'</b><em>Invite</em></button></li>').join('')+'</ul>':'<p>None of your friends are on right now.</p>')+'<p class="fr-msg" role="status"></p></div>';document.body.append(d);d.querySelector('button').focus();
 }
 const trackOpts=()=>Object.entries(window.PT_TRACKS||{}).map(([id,t])=>'<option value="'+esc(id)+'">'+esc(t[0])+'</option>').join('');
-const duelErr=e=>{const c=String(e&&e.message||e);return /nochal/.test(c)?'They aren\'t taking challenges right now.':/already/.test(c)?'You already have one going.':/toofast/.test(c)?'You have a lot of challenges out. Finish one first.':/cove-name/.test(c)?'Try a different message.':/muted|timeout/.test(c)?'You can\'t send challenges right now.':/cove-fn/.test(c)?'Challenges need the newest C0VE script. Ask the site owner to update it.':/gone/.test(c)?'Someone got there first, or it\'s gone.':'That didn\'t work. Try again.'};
+const duelErr=(e,u)=>{const c=String(e&&e.message||e);return /nochal/.test(c)?u&&!isFriend(u)?'They only take challenges from friends. Add them first.':'They aren\'t taking challenges right now.':/already/.test(c)?'You already have one going.':/toofast/.test(c)?'You have a lot of challenges out. Finish one first.':/cove-name/.test(c)?'Try a different message.':/muted|timeout/.test(c)?'You can\'t send challenges right now.':/cove-fn/.test(c)?'Challenges need the newest C0VE script. Ask the site owner to update it.':/gone/.test(c)?'Someone got there first, or it\'s gone.':'That didn\'t work. Try again.'};
 async function duelSendNow(to,g,o){const d=await COVE_ACCT.duel.send(to,g,o);CH.duels.unshift(d);AU.ping&&AU.ping();toast({a:'Ringing '+d.o.tag,b:d.k==='live'?'The gate opens as soon as they pick up':gTitle(g)+', best first run wins'});chPaintList();chatTick();return d}
 document.addEventListener('input',e=>{if(DD&&e.target.name==='note'&&e.target.closest('#ddGo'))DD.note=e.target.value;if(DD&&e.target.id==='ddTr')DD.tr=e.target.value});
-document.addEventListener('submit',async e=>{if(e.target.id!=='ddGo')return;e.preventDefault();const b=e.target.querySelector('[type=submit]'),m=$('#duelDlg .fr-msg');b.disabled=true;try{await duelSendNow(DD.uid,DD.g,{bo:DD.bo,pg:DD.pg,note:DD.note,track:DD.g==='CV-009'?$('#ddTr').value:''});$('#duelDlg').remove();DD=null}catch(x){m.textContent=duelErr(x);b.disabled=false}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='ddGo')return;e.preventDefault();const b=e.target.querySelector('[type=submit]'),m=$('#duelDlg .fr-msg');b.disabled=true;try{await duelSendNow(DD.uid,DD.g,{bo:DD.bo,pg:DD.pg,note:DD.note,track:DD.g==='CV-009'?$('#ddTr').value:''});$('#duelDlg').remove();DD=null}catch(x){m.textContent=duelErr(x,DD&&DD.uid);b.disabled=false}});
 document.addEventListener('click',async e=>{
   const q=s=>e.target.closest(s);let b;
   if(b=q('[data-duel]')){AU.tick();const u=b.dataset.duel;unpeek();duelDlg(u);return}
@@ -6011,7 +6023,7 @@ document.addEventListener('click',async e=>{
   if(b=q('[data-dwho]')){duelDlg(b.dataset.dwho,b.dataset.g);return}
   if(b=q('[data-dany]')){b.disabled=true;try{const d=await COVE_ACCT.duel.send('*',b.dataset.dany,{bo:1});CH.duels.unshift(d);$('#duelDlg').remove();toast({a:'It\'s up in the public chat',b:'The game opens as soon as someone takes it'});chatTick()}catch(x){$('#duelDlg .fr-msg').textContent=duelErr(x);b.disabled=false}return}
   if(b=q('[data-cinv]')){b.disabled=true;const m=b.querySelector('em');try{await COVE_ACCT.chat.send(b.dataset.cinv,'',{k:'city',l:+b.dataset.l});m.textContent='Invited'}catch(x){m.textContent=/toofast/.test(String(x))?'Too fast, try again':'Couldn\'t send';b.disabled=false}return}
-  if(b=q('[data-dagain]')){const d=CH.duels.find(x=>x.id===b.dataset.dagain);if(!d)return;b.disabled=true;try{await duelSendNow(d.o.uid,d.g,{bo:d.bo,pg:d.pg,track:d.tr})}catch(x){toast({a:duelErr(x)});b.disabled=false}return}
+  if(b=q('[data-dagain]')){const d=CH.duels.find(x=>x.id===b.dataset.dagain);if(!d)return;b.disabled=true;try{await duelSendNow(d.o.uid,d.g,{bo:d.bo,pg:d.pg,track:d.tr})}catch(x){toast({a:duelErr(x,d.o.uid)});b.disabled=false}return}
   if(b=q('[data-dyes]')){b.disabled=true;ringId='';clearInterval(ringT);try{const d=await COVE_ACCT.duel.answer(b.dataset.dyes,true);CH.duels=CH.duels.map(x=>x.id===d.id?d:x);callBar();chPaintList();chBadge();if(d.k==='live')enterMatch(matchOf(d));else{if(d.k==='race')toast({a:'Race on '+rcTrack(d.tr).name,b:'Your first finish counts'});openGame(d.g)}}catch(x){toast({a:duelErr(x)});chatTick()}return}
   if(b=q('[data-dtake]')){b.disabled=true;try{const d=await COVE_ACCT.duel.take(b.dataset.dtake);CH.duels.unshift(d);CH.known.add('d:'+d.id+':on');enterMatch(matchOf(d))}catch(x){CH.err=/own/.test(String(x))?'That one\'s yours.':duelErr(x);chPaintMsgs();b.disabled=false}return}
   if(b=q('[data-dno]')){b.disabled=true;try{await COVE_ACCT.duel.answer(b.dataset.dno,false)}catch(x){}CH.duels=CH.duels.filter(x=>x.id!==b.dataset.dno);callBar();chPaintList();chBadge();return}
@@ -6042,7 +6054,7 @@ function gateIntro(m){
 /* opens the game and walks into the room. The room was made for these two players, so nobody else can take the seat */
 const JOIN_ACT={ch:'joinroom',bp:'joinroom',pp:'joinRoom',bb:'join',pg:'join',gn:'join'};
 function enterMatch(m){
-  const g=LIVE_G[m.g];if(!g)return;MATCH=m;CH.box=false;CH.open=null;const dl=$('#duelDlg');if(dl)dl.remove();gateIntro(m);const at=Date.now();
+  const g=LIVE_G[m.g];if(!g)return;MATCH=m;chShut();const dl=$('#duelDlg');if(dl)dl.remove();gateIntro(m);const at=Date.now();
   const go=()=>{if(MATCH!==m)return;openGame(m.g);chPaint();callBar();let n=0;
     clearInterval(GT.t);const t=GT.t=setInterval(()=>{n++;if(MATCH!==m||n>220){clearInterval(t);if(MATCH===m)gateUp();return}if(!plGame||plGame.code!==m.g||player.hidden)return;
       let w=null,d=null;try{w=frame.contentWindow;d=frame.contentDocument}catch(e){}if(!d||!d.body||d.readyState==='loading'||n<3)return;
@@ -6084,7 +6096,7 @@ document.addEventListener('click',async e=>{
   if(q('[data-gtup]')){if(MATCH)MATCH.shown=1;gateUp();return}
   if(q('[data-gtquit]')){clearInterval(GT.c);MATCH=null;gateUp();if(plGame&&!player.hidden)closeGame(true);callBar();return}
   if(q('[data-gtbr]')){const id=MATCH&&MATCH.id;MATCH=null;gateUp();if(plGame&&!player.hidden)closeGame(true);cpTab='now';cpId=id||'';nav('compete');competeIn();return}
-  if(b=q('[data-gtagain]')){const x=MATCH;if(!x)return;b.disabled=true;b.textContent='Ringing '+x.vs;try{const d=await duelSendNow(x.uid,x.g,{bo:x.bo,pg:x.pg});CH.known.delete('d:'+d.id+':on');MATCH=null;if(plGame&&!player.hidden)closeGame(true)}catch(y){b.textContent=duelErr(y)}return}
+  if(b=q('[data-gtagain]')){const x=MATCH;if(!x)return;b.disabled=true;b.textContent='Ringing '+x.vs;try{const d=await duelSendNow(x.uid,x.g,{bo:x.bo,pg:x.pg});CH.known.delete('d:'+d.id+':on');MATCH=null;if(plGame&&!player.hidden)closeGame(true)}catch(y){b.textContent=duelErr(y,x.uid)}return}
 });
 setInterval(()=>{if(MATCH&&!GT.on&&(!plGame||player.hidden||plGame.code!==MATCH.g))MATCH=null;callBar();
   /* a tourney match that got its next game while the result is up */
@@ -6302,7 +6314,7 @@ document.addEventListener('click',async e=>{
   if(b=q('[data-cppre]')){const k=b.dataset.cppre,gs=Object.keys(cpHost||{}).filter(c=>chGame(c)).sort((x,y)=>cpHost[y].tier-cpHost[x].tier),ok=k==='q'?gs.filter(c=>LIVE_G[c]):gs.filter(c=>c!=='CV-011');if(!cpF||!ok.length)return;if(!ok.includes(cpF.g)){cpF.g=ok[0];cpF.tier=-1}Object.assign(cpF,k==='q'?{fmt:'bracket',when:10,bo:1,max:8}:k==='h'?{fmt:'score',when:5,len:60}:{fmt:'score',when:60,len:4320});AU.tick();cpPaint();return}
   if(b=q('[data-cpw]')){watchMatch(cpD.g,b.dataset.cpw);return}
   if(b=q('[data-cpp]')){const u=b.dataset.cpp;if(!PEOPLE.has(u))PEOPLE.set(u,{uid:u,tag:b.dataset.tag||b.textContent,av:+b.dataset.av||0});peek(u,b);return}
-  if(b=q('[data-cpopen]')){cpId=b.dataset.cpopen;cpD=null;cpTab='now';CH.box=false;CH.open=null;if(TAB!=='compete')nav('compete');cpPaint();cpLoad(true);return}
+  if(b=q('[data-cpopen]')){cpId=b.dataset.cpopen;cpD=null;cpTab='now';CH.keep=null;CH.box=false;CH.open=null;chPaint();if(TAB!=='compete')nav('compete');cpPaint();cpLoad(true);return}
   if(b=q('[data-cp]')){cpId=b.dataset.cp;cpD=null;AU.tick();cpPaint();cpLoad(true);scrollTo(0,0);return}
   if(q('[data-cpback]')){cpId='';cpPaint();cpLoad(true);return}
   if(b=q('[data-awpin]')){const l=AWS.get(myUid())||[],a=l.find(x=>x.id===b.dataset.awpin);if(!a)return;let p=l.filter(x=>x.pin).map(x=>x.id);p=a.pin?p.filter(x=>x!==a.id):p.concat(a.id);if(p.length>3){toast({a:'3 is the most',b:'Take one off your card first'});return}try{const r=await COVE_ACCT.comp.pin(p);AWS.set(myUid(),r);MEMO.delete('aw|'+myUid());AU.tick();cpPaint()}catch(x){}return}
