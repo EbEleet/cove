@@ -125,6 +125,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-want]');if
   PR.gotm=PR.gotm.filter(x=>x!==k);if(on)PR.gotm.push(k);saveP();if(COVE_ACCT.games)COVE_ACCT.games.like(c,on).catch(()=>{});MEMO.delete('gst');on?AU.ping():AU.tick();soonPaint();
   const n=$('#soon [data-want="'+c+'"]');if(n)n.focus();if(on)toast({a:'Got it',b:'C0VE tells you the day '+gTitle(c)+' is out'})});
 /* a game someone wanted has come out: tell them once */
+/* players who signed the fence before V1.0.2 hear about it once. The server's list of signatures counts too, in case the note on their own account didn't save */
+function fenceCheck(){const f='CV-102',w='want:'+f,m=!!(GST&&(GST.mine||[]).includes(f));if(!m&&!PR.gotm.includes(w))return;
+  PR.gotm=PR.gotm.filter(x=>x!==w);saveP();if(GST)GST.mine=(GST.mine||[]).filter(x=>x!==f);MEMO.delete('gst');if(COVE_ACCT.games)COVE_ACCT.games.like(f,false).catch(()=>{});toast({a:'V1.0.2 is out',b:'You signed the fence for this one'})}
 function wantCheck(){const out=PR.gotm.filter(x=>/^want:/.test(x)).map(x=>GAMES.find(g=>g.code===x.slice(5))).filter(g=>g&&(g.src||g.url));if(!out.length)return;PR.gotm=PR.gotm.filter(x=>!out.some(g=>x==='want:'+g.code));saveP();out.forEach(g=>toast({a:g.title+' is out',b:'You said you wanted it. It\'s on the wall now'}))}
-addEventListener('cove:auth',()=>setTimeout(()=>{wantCheck();soonPaint()},3600));
+addEventListener('cove:auth',()=>setTimeout(()=>{wantCheck();soonPaint();setTimeout(fenceCheck,3000)},3600));
 soonPaint();
