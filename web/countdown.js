@@ -6,7 +6,7 @@
 var OPEN=Date.UTC(2027,0,4,13,30);   /* Monday, January 4, 2027, 8:30 AM in New York */
 if(Date.now()>=OPEN)return;
 /* the trailer on the TV in the corner: a file in this repo, tried from GitHub first and jsDelivr second. If neither loads, the TV never shows */
-var TV={name:'Brackwater',line:'Brackwater is coming',file:'web/trailer/brackwater.mp4'};
+var TV={name:'Brackwater',line:'Coming soon: Brackwater',file:'web/trailer/brackwater.mp4'};
 var URL_='__COVE_URL__',U=['days','hours','minutes','seconds'];
 var FAM='&quot;Sedgwick Ave Display&quot;,&quot;Saira Stencil One&quot;,Impact,sans-serif';
 var CSS=`
@@ -39,7 +39,7 @@ var CSS=`
 .cd.open .sh{transform:translateY(-102%);transition:transform 1.7s cubic-bezier(.6,0,.25,1) .5s;pointer-events:none}.cd.open .lk{transform:translateY(120px) rotate(40deg);opacity:0;transition:transform .5s ease-in,opacity .15s .35s}
 /* the TV: sits on the bottom rail in the corner, with its line painted on the gate above it */
 .tv{position:absolute!important;right:44px;bottom:52px;width:min(23vw,43vh,440px);text-align:center}.tv[hidden]{display:none}
-.tv p{margin:0 -30px 9px;font:400 clamp(21px,min(2.5vw,4.6vh),44px)/1 "Sedgwick Ave Display","Saira Stencil One",Impact,sans-serif;color:#ffb347;text-transform:uppercase;white-space:nowrap;transform:rotate(-2deg);text-shadow:0 2px 0 #0c0d08,2px 0 0 #0c0d08,-2px 0 0 #0c0d08,0 -2px 0 #0c0d08,0 5px 0 rgba(0,0,0,.5)}
+.tv p{margin:0 -30px 9px;font:400 clamp(18px,min(2.1vw,3.9vh),38px)/1 "Sedgwick Ave Display","Saira Stencil One",Impact,sans-serif;color:#ffb347;text-transform:uppercase;white-space:nowrap;transform:rotate(-2deg);text-shadow:0 2px 0 #0c0d08,2px 0 0 #0c0d08,-2px 0 0 #0c0d08,0 -2px 0 #0c0d08,0 5px 0 rgba(0,0,0,.5)}
 .tvb{position:relative;display:block;width:100%;padding:4% 4% 9%;border:3px solid #0c0d08;border-radius:12px 12px 8px 8px;background:linear-gradient(180deg,#6b5136,#4a3622 55%,#33240f);box-shadow:inset 0 2px 0 rgba(255,225,170,.35),0 6px 16px rgba(0,0,0,.6);cursor:pointer;font:inherit;color:#f0ead4}
 .tvb:focus-visible{outline:4px solid #fbfaf6;outline-offset:3px}.tvb:hover{background:linear-gradient(180deg,#7d6041,#584129 55%,#3d2b13)}
 .tvs{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;border:3px solid #0c0d08;border-radius:9px;background:#000}.tvs video{display:block;width:100%;height:100%;object-fit:cover}
@@ -48,9 +48,9 @@ var CSS=`
 .big{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:20px;background:rgba(6,7,4,.94)}.big[hidden]{display:none}.big video{display:block;width:min(94vw,calc((100vh - 110px)*16/9));aspect-ratio:16/9;background:#000;border:3px solid #fbfaf6;border-radius:8px}
 .big button{margin-top:12px;padding:10px 24px 8px;border:2px solid #fbfaf6;border-radius:9px;background:#e08a2c;color:#17130c;font:inherit;cursor:pointer;justify-self:center}.big button:focus-visible{outline:3px solid #fbfaf6;outline-offset:3px}
 .cd.tvon .sh .piece{height:min(16vh,30vw)}.cd.tvon .hd{font-size:clamp(25px,min(5vw,7.4vh),84px)}.cd.tvon .u svg{max-height:25vh}.cd.tvon .tm{align-self:start;width:min(1240px,100%)}
-@media(max-width:700px),(max-aspect-ratio:1/1){.cd.tvon .sh{grid-template-rows:auto auto auto 1fr auto}.cd.tvon .tm{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:6px}.cd.tvon .u small{font-size:14px}.cd.tvon .sh .piece{height:min(17vh,46vw)}.tv{position:relative!important;right:auto;bottom:auto;width:min(290px,76vw,40vh)}.tv p{margin:0 -40px 10px;font-size:clamp(24px,8vw,34px)}.tvl{font-size:14px}}
-@media(max-height:610px) and (min-width:701px){.tv{width:min(23vw,36vh)}.cd.tvon .u svg{max-height:21vh}.tv p{margin-bottom:6px;font-size:21px}}
-@media(max-height:460px) and (min-width:461px){.tv p{font-size:17px;margin:0 -20px 4px}.tv{width:min(21vw,40vh)}.tvl i{display:none}.tvl{justify-content:center}.cd.tvon .sh .piece{display:none}}
+@media(max-width:700px),(max-aspect-ratio:1/1){.cd.tvon .sh{grid-template-rows:auto auto auto 1fr auto}.cd.tvon .tm{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:6px}.cd.tvon .u small{font-size:14px}.cd.tvon .sh .piece{height:min(17vh,46vw)}.tv{position:relative!important;right:auto;bottom:auto;width:min(290px,76vw,40vh)}.tv p{margin:0 -40px 10px;font-size:clamp(22px,7vw,31px)}.tvl{font-size:14px}}
+@media(max-height:610px) and (min-width:701px){.tv{width:min(23vw,36vh)}.cd.tvon .u svg{max-height:21vh}.tv p{margin-bottom:6px;font-size:18px}}
+@media(max-height:460px) and (min-width:461px){.tv p{font-size:15px;margin:0 -20px 4px}.tv{width:min(21vw,40vh)}.tvl i{display:none}.tvl{justify-content:center}.cd.tvon .sh .piece{display:none}}
 @media(max-width:700px){.sh{padding:22px 26px 78px}.sh::before,.sh::after{width:14px}.sh .piece{height:min(20vh,50vw)}.hd{font-size:clamp(25px,8.4vw,44px)}.tm{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;max-width:400px}.u svg{max-height:20vh}.u small{font-size:17px}.nt{padding:13px 18px 10px}}
 @media(max-height:460px){.sh{gap:2px;padding-top:8px}.sh .piece{display:none}.nt{padding:7px 20px 5px}.u svg{max-height:38vh}}
 @media(prefers-reduced-motion:reduce){.u.tk svg,.sh.rat,.sh.rat .lk{animation:none}.cd.open .sh{transition-duration:.01s}}
