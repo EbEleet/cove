@@ -625,13 +625,13 @@ em.r-c,em.r-r,em.r-u{display:inline-block;justify-self:start;padding:2px 6px 1px
 .prof :is(.pd-act,.pd-acct,.st-you) .btn.sm,.st-you .btn.sm{width:auto}
 .gt-msg:empty{min-height:0}
 @media(max-height:760px){
-  .gt:has(#gTabNew[aria-selected=true]){gap:7px;padding-bottom:12px}
-  .gt:has(#gTabNew[aria-selected=true]) .gt-mark{width:min(180px,56%);margin-bottom:-8px}
-  .gt:has(#gTabNew[aria-selected=true]) .gt-mark b{font-size:15px;border-width:3px}
-  .gt:has(#gTabNew[aria-selected=true]) .gt-form{gap:7px}
-  .gt:has(#gTabNew[aria-selected=true]) .gt-f input{min-height:40px}
-  .gt:has(#gTabNew[aria-selected=true]) .gt-hint{font-size:11px;line-height:1.25}
-  .gt:has(#gTabNew[aria-selected=true]) .gt-guest{min-height:32px}
+  :is(#gate[data-m=new],#gate[data-m=code]) .gt{gap:7px;padding-bottom:12px}
+  :is(#gate[data-m=new],#gate[data-m=code]) .gt .gt-mark{width:min(180px,56%);margin-bottom:-8px}
+  :is(#gate[data-m=new],#gate[data-m=code]) .gt .gt-mark b{font-size:15px;border-width:3px}
+  :is(#gate[data-m=new],#gate[data-m=code]) .gt .gt-form{gap:7px}
+  :is(#gate[data-m=new],#gate[data-m=code]) .gt .gt-f input{min-height:40px}
+  :is(#gate[data-m=new],#gate[data-m=code]) .gt .gt-hint{font-size:11px;line-height:1.25}
+  :is(#gate[data-m=new],#gate[data-m=code]) .gt .gt-guest{min-height:32px}
 }
 
 /* ===== Wall of Fame: the top three get sprayed straight onto the bricks, the rest go on a pasted roster ===== */
@@ -1927,6 +1927,22 @@ body:not(.city-games) .rail{display:none!important}
 .drop-l{display:grid;gap:12px;margin:0 0 10px;padding:0;list-style:none}.drop-l li{padding:12px 14px;border:2px solid var(--line);border-radius:10px}.drop-l p{margin:0 0 9px}.drop-l span{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.drop-l input{min-width:0;height:44px;padding:0 10px;border:2px solid var(--line);border-radius:9px;background:var(--s1);color:inherit;font:inherit;color-scheme:dark}
 .foot .ver{white-space:nowrap}.vd .v2-p{width:min(560px,100%);display:flex;flex-direction:column;max-height:calc(100dvh - 40px)}.vd-l{flex:1;min-height:0;margin:0;padding:4px 26px 14px;list-style:none;overflow:auto}.vd-l:focus-visible{outline:3px solid #17120e;outline-offset:-5px}
 .vd-l li{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:baseline;padding:15px 0 14px}.vd-l li+li{border-top:2px solid rgba(23,18,14,.22)}.vd-l b{font:400 22px/1.1 var(--st)}.vd-l i{display:inline-block;margin-left:7px;padding:4px 8px 3px;border-radius:6px;background:var(--acc);font:400 13px/1 var(--st);vertical-align:3px}.vd-l time{font-size:14.5px;color:#4a4037}.vd-l p{grid-column:1/-1;margin:0;font-size:16px;line-height:1.4}
+/* passwords: the links under Sign in, the form in Settings, and the admins' codes */
+.gt-alt{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;margin:0}.gt-alt:empty{display:none}
+.gt-alt button{min-height:32px;padding:0 2px;border:0;background:none;color:var(--pink);font:700 14px var(--st);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.gt-alt button:hover{color:#5a5148}
+#gPWrap[hidden],#gCWrap[hidden],.pw-f[hidden]{display:none}
+#gC{letter-spacing:.12em;text-transform:uppercase}#gC::placeholder{text-transform:none;letter-spacing:.03em}
+.pw-a{display:flex;flex-wrap:wrap;gap:10px}
+.pw-f{display:flex;flex-direction:column;gap:10px;max-width:340px;margin-top:14px}
+.pw-f label{display:flex;flex-direction:column;gap:4px;font:700 13px var(--st)}
+.pw-f .search{width:100%;min-height:40px}
+.rst-c{margin:4px 0 10px}.rst-c b{display:inline-block;padding:8px 14px;background:var(--paper);color:var(--pink);font:400 28px/1 var(--st);letter-spacing:.08em;user-select:all}
+.rst-c p{margin:6px 0 0;font-size:13.5px}
+.adm-list .rst-li{display:block}.adm-list .lnk+.lnk{margin-left:0}.adm-list .rst-n{margin-left:auto}
+.gt-msg.ok{color:#2c5a3a}
+@media(max-height:760px){#gate[data-m=code] .gt-alt button{min-height:26px}#gate[data-m=code] .gt-small{display:none}}
+#pwForm .fr-msg,#pdAdm .fr-msg{color:color-mix(in srgb,var(--ink) 45%,#ff7a5c)}#pwForm .fr-msg.ok{color:inherit;opacity:.75}
 
 </style>
 <style>
@@ -2270,8 +2286,8 @@ button.wn:focus-visible{outline:none}button.wn:focus-visible .wn-g,.wn.sel .wn-g
       var tries = 0;
       var go = function () {
         google.script.run.withSuccessHandler(res).withFailureHandler(function (e) {
-          var m = String(e && e.message || e);
-          if (++tries < 3 && !/^cove-|cove-/.test(m)) setTimeout(go, 700 * tries + Math.random() * 600); else rej(e);
+          var m = String(e && e.message || e), full = /simultaneous|too many (scripts|requests)/i.test(m);   /* Google runs 30 at once; the rest are turned away before they start */
+          if (++tries < (full ? 6 : 3) && !/^cove-|cove-/.test(m)) setTimeout(go, (full ? 1200 : 700) * tries + Math.random() * (full ? 2000 : 600)); else rej(e);
         })[fn].apply(null, args);
       };
       go();
@@ -2290,7 +2306,10 @@ button.wn:focus-visible{outline:none}button.wn:focus-visible .wn-g,.wn.sel .wn-g
     timer = 0;
     var list = queue.splice(0, 40);
     if (queue.length) timer = setTimeout(flush, 0);
-    call('batch', list.map(function (x) { return [x.fn, x.args]; }), tok()).then(function (out) {
+    var key = tok();
+    call('batch', list.map(function (x) { return [x.fn, x.args]; }), key).then(function (out) {
+      /* the key this device had doesn't work anymore: the password was changed somewhere else. Say so, instead of playing on without saving */
+      if (key && key === tok() && key !== dead && api.user && Array.isArray(out) && out.some(function (r) { return r && !r.ok && /cove-signin/.test(r.e); })) { dead = key; fire('cove:kicked', { uname: api.user.uname }); }
       list.forEach(function (x, i) { var r = out && out[i]; if (r && r.ok) x.res(r.v); else x.rej(new Error(r ? r.e : 'cove-batch')); });
     }, function (e) { list.forEach(function (x) { x.rej(e); }); });
   }
@@ -2305,7 +2324,7 @@ button.wn:focus-visible{outline:none}button.wn:focus-visible .wn-g,.wn.sel .wn-g
   var when = function (t) { return t ? new Date(t) : null; };
   var rowIn = function (r) { if (r) r.at = when(r.at); return r; };
 
-  var cached = {};
+  var cached = {}, dead = '';
   /* C0VE accounts: username + password; the script hands back a key that keeps you signed in on this device */
   function signedIn(r) {
     setTok(r.tok); var user = { uid: r.uid, uname: r.uname };
@@ -2314,6 +2333,10 @@ button.wn:focus-visible{outline:none}button.wn:focus-visible .wn-g,.wn.sel .wn-g
   }
   api.signUp = function (u, p) { return q('signUp', u, p, device()).then(signedIn); };
   api.signIn = function (u, p) { return q('signIn', u, p, device()).then(signedIn); };
+  /* a new password: with the old one, or with a one-time code from an admin. Both sign out every other device */
+  api.changePw = function (old, pw) { return q('pwChange', old, pw, device()).then(function (r) { setTok(r.tok); return true; }); };
+  api.resetAsk = function (u) { return q('resetAsk', u, device()); };
+  api.resetUse = function (u, code, pw) { return q('resetUse', u, code, pw, device()).then(signedIn); };
   api.signOut = function () { setTok(''); api.user = null; cached = {}; fire('cove:auth', { user: null }); return Promise.resolve(); };
   api.loadProfile = function () {
     if ('profile' in cached) { var p = cached.profile; delete cached.profile; return Promise.resolve(p); }
@@ -2429,6 +2452,9 @@ button.wn:focus-visible{outline:none}button.wn:focus-visible .wn-g,.wn.sel .wn-g
     mute: function (uid, on) { return q('adminMute', String(uid), !!on); },
     unban: function (uid) { return q('adminUnban', String(uid)); },
     floor: function (uid, game, min) { return q('adminFloor', String(uid), String(game), Math.round(+min || 0)); },
+    resets: function () { return q('adminResets'); },
+    reset: function (uid) { return q('adminReset', String(uid)); },
+    resetDrop: function (uid) { return q('adminResetDrop', String(uid)); },
     drops: function () { return q('adminDrops'); },
     drop: function (what, how, when) { return q('adminDrop', String(what), String(how), String(when || '')); }
   };
@@ -2876,7 +2902,10 @@ button.wn:focus-visible{outline:none}button.wn:focus-visible .wn-g,.wn.sel .wn-g
         <input id="gU" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="16" inputmode="text" placeholder="like krillking22">
         <small class="gt-hint" id="gUHint" hidden>3 to 16 letters, numbers or _. Not an email, not your real name.</small>
       </label>
-      <label class="gt-f">Password
+      <label class="gt-f" id="gCWrap" hidden>Reset code
+        <input id="gC" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="like K7QM-3XWP">
+      </label>
+      <label class="gt-f" id="gPWrap"><span id="gPLbl">Password</span>
         <span class="gt-pw"><input id="gP" type="password" autocomplete="current-password" maxlength="64"><button type="button" class="gt-eye" id="gEye" aria-pressed="false">Show</button></span>
       </label>
       <label class="gt-f" id="gP2Wrap" hidden>Type the password again
@@ -2885,6 +2914,7 @@ button.wn:focus-visible{outline:none}button.wn:focus-visible .wn-g,.wn.sel .wn-g
       </label>
       <p class="gt-msg" id="gMsg" role="alert"></p>
       <button class="btn gt-go" type="submit" id="gGo">Sign in</button>
+      <p class="gt-alt" id="gAlt"></p>
     </form>
     <p class="gt-off" id="gOff" hidden></p>
     <button class="gt-guest" type="button" id="gGuest">Play as guest</button>
@@ -3213,6 +3243,7 @@ function closeGame(force){
   try{profOnClose()}catch(e){}
   if(plFrom&&plFrom.focus)plFrom.focus();plFrom=null;plGame=null;
   if(TAB==='social'||TAB==='compete')try{chatTick()}catch(e){}
+  if(KICK!=null)setTimeout(kickNow,600);
 }
 async function toggleFull(){
   AU.tick();
@@ -3968,9 +3999,21 @@ function renderAcct(){
   const h='<h3 id="pdAcT">COVE Account</h3>';
   if(ACCT.on===false){el.innerHTML=h+'<p>COVE Accounts are off right now, so your progress saves on this device only.</p>';return}
   if(!ACCT.user){el.innerHTML=h+'<p>You\'re playing as a guest. Your progress saves on this device only.</p><button class="btn sm" type="button" data-gate>'+(window.COVE_ACCT&&COVE_ACCT.google?'Pick a username':'Sign in or create account')+'</button>';return}
-  el.innerHTML=h+'<p>Signed in as <b>@'+esc(ACCT.user.uname)+'</b>. Your progress saves to your account.</p><h4>Recent sign-ins</h4><ol class="logins" id="pdLog"><li>Loading…</li></ol>'+(COVE_ACCT.google?'<p class="set-note">Signed in with your school Google account. To use a different account, switch Google accounts in Chrome.</p>':'<button class="btn ghost sm" type="button" data-signout>Sign out</button>');
-  COVE_ACCT.logins(ACCT.user.uid).then(list=>{const ol=$('#pdLog');if(!ol)return;ol.innerHTML=list.length?list.map(x=>'<li><b>'+esc(x.how.charAt(0).toUpperCase()+x.how.slice(1))+'</b><span>'+esc(fmtWhen(x.at))+' · '+esc(x.device)+'</span></li>').join(''):'<li>No sign-ins yet</li>'}).catch(()=>{const ol=$('#pdLog');if(ol)ol.innerHTML='<li>Couldn\'t load sign-ins</li>'});
+  el.innerHTML=h+'<p>Signed in as <b>@'+esc(ACCT.user.uname)+'</b>. Your progress saves to your account.</p><h4>Recent sign-ins</h4><ol class="logins" id="pdLog"><li>Loading…</li></ol><div class="pw-a"><button class="btn ghost sm" type="button" data-pwopen aria-expanded="false" aria-controls="pwForm">Change password</button><button class="btn ghost sm" type="button" data-signout>Sign out</button></div>'
+    +'<form class="pw-f" id="pwForm" hidden novalidate><label>Current password<input class="search" type="password" name="o" autocomplete="current-password" maxlength="64"></label><label>New password<input class="search" type="password" name="a" autocomplete="new-password" maxlength="64"></label><label>New password again<input class="search" type="password" name="b" autocomplete="new-password" maxlength="64"></label><button class="btn sm" type="submit">Save new password</button><p class="fr-msg ok" role="status">This signs out your other devices.</p></form>';
+  COVE_ACCT.logins(ACCT.user.uid).then(list=>{const ol=$('#pdLog');if(!ol)return;ol.innerHTML=list.length?list.map(x=>'<li><b>'+esc(x.how.charAt(0).toUpperCase()+x.how.slice(1))+'</b><span>'+esc(fmtWhen(x.at))+(x.device?' · '+esc(x.device):'')+'</span></li>').join(''):'<li>No sign-ins yet</li>'}).catch(()=>{const ol=$('#pdLog');if(ol)ol.innerHTML='<li>Couldn\'t load sign-ins</li>'});
 }
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pwopen]');if(!b)return;const f=$('#pwForm');f.hidden=!f.hidden;b.setAttribute('aria-expanded',!f.hidden);AU.tick();if(!f.hidden)f.elements.o.focus()});
+document.addEventListener('submit',async e=>{const f=e.target.closest('#pwForm');if(!f)return;e.preventDefault();
+  const o=f.elements.o.value,a=f.elements.a.value,m=f.querySelector('.fr-msg'),b=f.querySelector('[type=submit]');m.classList.remove('ok');
+  if(!o){m.textContent='Type your current password first.';f.elements.o.focus();return}
+  if(a.length<6){m.textContent='Passwords need at least 6 characters.';f.elements.a.focus();return}
+  if(a!==f.elements.b.value){m.textContent='The two new passwords don\'t match.';f.elements.b.focus();return}
+  b.disabled=true;m.classList.add('ok');m.textContent='Saving…';
+  try{await COVE_ACCT.changePw(o,a);AU.ping();renderAcct();toast({a:'Password changed',b:'Your other devices are signed out'})}
+  catch(err){b.disabled=false;m.classList.remove('ok');m.textContent=authMsg(err)}
+});
 
 /* admins: who's an admin, add one by username, take it back (never the last one) */
 function renderAdm(list,msg){
@@ -3983,11 +4026,13 @@ function renderAdm(list,msg){
     +'<form class="fr-add" data-admform><input class="search" name="u" maxlength="17" placeholder="Username to make admin" aria-label="Username to make admin" autocomplete="off" spellcheck="false"><button class="chip sm" type="submit">Make admin</button></form>'
     +'<p class="fr-msg" role="status">'+esc(msg||'')+'</p>'
     +'<h4>Drops</h4><div id="dropOut"><button class="chip sm" type="button" data-dropload>Show drops</button></div>'
+    +'<h4>Password resets</h4><div id="rstOut"><button class="chip sm" type="button" data-rstload>Show who asked</button></div>'
     +'<h4>Reported messages</h4><div id="repOut"><button class="chip sm" type="button" data-repload>Show reports</button></div>'
     +'<h4>Player tools</h4><form class="fr-add" data-toolform><input class="search" name="u" maxlength="17" placeholder="Username" aria-label="Username to look up" autocomplete="off" spellcheck="false"><button class="chip sm" type="submit">Look up</button></form><div id="toolOut"></div>';
 }
 function toolHTML(x){
   return '<div class="tool"><p><b>@'+esc(x.uname)+'</b>'+(x.admin?' &middot; admin':'')+(x.muted?' &middot; muted':'')+(x.banned?' &middot; off the boards':'')+'</p>'
+    +(x.admin?'':'<p class="tool-rc"><button class="lnk" type="button" data-rst="'+esc(x.uid)+'">Make a password reset code</button></p>')
     +(Object.keys(x.boards).length?'<ul class="tool-b">'+Object.entries(x.boards).map(([g,v])=>'<li><span>'+esc(g==='xp'?'XP':gTitle(g))+': '+num(v)+'</span>'+(g==='xp'?'':'<button class="lnk" type="button" data-trm="'+esc(g)+'" data-uid="'+esc(x.uid)+'">Remove + block from boards</button>')+'</li>').join('')+'</ul>':'<p>Not on any board.</p>')
     +(x.races?'<p class="tool-rc">PolyTrack: times on '+x.races+(x.races===1?' track':' tracks')+' <button class="lnk" type="button" data-trace="'+esc(x.uid)+'">Remove their PolyTrack times</button></p>':'')
     +'<div class="tool-a"><button class="chip sm" type="button" data-tmute="'+(x.muted?0:1)+'" data-uid="'+esc(x.uid)+'">'+(x.muted?'Unmute':'Mute messages')+'</button>'+(x.banned?'<button class="chip sm" type="button" data-tunban="'+esc(x.uid)+'">Let back on the boards</button>':'')
@@ -4010,6 +4055,19 @@ document.addEventListener('click',async e=>{
     else{const n=Math.round(+$('#toolOut [data-tcoin]').value||0);if(!(n>0))return;await COVE_ACCT.msg.send(gv.dataset.tgive,'coins',n);if(msg)msg.textContent='Sent '+num(n)+' coins.';AU.ping();return}
     AU.ping();toolLoad(toolWho);
   }catch(err){if(msg)msg.textContent=admErr(err)}
+});
+/* password resets: who asked, and a one-time code for one of them. The code shows once, here, and isn't kept anywhere */
+const rstCode=r=>'<div class="rst-c"><b>'+esc(r.code)+'</b><p>For @'+esc(r.n)+'. Works once, until '+esc(fmtWhen(new Date(r.t)))+'. Give it in person, and only to whoever owns @'+esc(r.n)+': a code gets you into the account.</p></div>';
+function rstRows(l,top){const el=$('#rstOut');if(!el)return;
+  el.innerHTML=(top||'')+(l.length?'<ul class="adm-list">'+l.map(x=>'<li><b>@'+esc(x.n)+'</b><small>asked '+esc(ago(x.at))+(ago(x.at)==='now'?'':' ago')+(x.d?', '+esc(x.d):'')+'</small>'+(x.adm?'<small class="rst-n">Admin: run adminResetCode in Apps Script</small>':'<button class="lnk" type="button" data-rst="'+esc(x.uid)+'">Make a code</button>')+'<button class="lnk" type="button" data-rstx="'+esc(x.uid)+'">Dismiss</button></li>').join('')+'</ul>':top?'':'<p>Nobody has asked this week.</p>')+'<p class="fr-msg" role="status"></p>'}
+document.addEventListener('click',async e=>{const ld=e.target.closest('[data-rstload]'),b=e.target.closest('[data-rst]'),x=e.target.closest('[data-rstx]'),t=ld||b||x;if(!t)return;
+  const tool=t.closest('.tool'),box=tool||$('#rstOut');t.disabled=true;
+  try{
+    if(ld)rstRows(await COVE_ACCT.tools.resets());
+    else if(x){rstRows(await COVE_ACCT.tools.resetDrop(x.dataset.rstx));AU.tick()}
+    else{const r=await COVE_ACCT.tools.reset(b.dataset.rst);AU.ping();
+      if(tool)b.parentNode.outerHTML=rstCode(r);else{const li=b.closest('li');$$('#rstOut .rst-c').forEach(y=>y.remove());b.textContent='Make a new code';b.disabled=false;li.insertAdjacentHTML('afterend','<li class="rst-li">'+rstCode(r)+'</li>')}}
+  }catch(err){t.disabled=false;const m=box.querySelector('.fr-msg'),s=/cove-isadmin/.test(String(err&&err.message||err))?'They\'re an admin. Run adminResetCode in Apps Script instead.':dropErr(err);if(m)m.textContent=s;else box.insertAdjacentHTML('beforeend','<p class="fr-msg" role="status">'+esc(s)+'</p>')}
 });
 /* drops: move one, open it now, or put it on hold. Times are New York time, whatever this computer is set to */
 const relName=w=>relCodes([0,w]).map(c=>gTitle(c)).join(' and ');
@@ -4037,13 +4095,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-admrm]');i
 
 const gate=$('#gate');let gMode='in',gBusy=false,gFrom=null;
 function setGTab(m){
-  gMode=m;$('#gTabIn').setAttribute('aria-selected',m==='in');$('#gTabNew').setAttribute('aria-selected',m==='new');
-  $('#gP2Wrap').hidden=m!=='new';$('#gUHint').hidden=m!=='new';$('#gGo').textContent=m==='new'?'Create account':'Sign in';
-  $('#gULbl').textContent=m==='new'?'Make up a username':'Your username';
+  /* in: sign in, new: create account, ask: ask the admins for a reset code, code: use one */
+  gMode=m;gate.dataset.m=m;$('#gMsg').classList.remove('ok');const np=m==='new'||m==='code';$('#gTabIn').setAttribute('aria-selected',m!=='new');$('#gTabNew').setAttribute('aria-selected',m==='new');
+  $('#gP2Wrap').hidden=!np;$('#gUHint').hidden=m!=='new';$('#gPWrap').hidden=m==='ask';$('#gCWrap').hidden=m!=='code';
+  $('#gGo').textContent=m==='new'?'Create account':m==='ask'?'Ask for a code':m==='code'?'Save and sign in':'Sign in';
+  $('#gULbl').textContent=m==='new'?'Make up a username':'Your username';$('#gPLbl').textContent=m==='code'?'New password':'Password';
+  $('#gAlt').innerHTML=m==='in'?'<button type="button" data-gm="ask">Forgot your password?</button>':m==='ask'?'<button type="button" data-gm="code">I have a code</button><button type="button" data-gm="in">Back to sign in</button>':m==='code'?'<button type="button" data-gm="ask">I need a code</button><button type="button" data-gm="in">Back to sign in</button>':'';
   $('#gNote').innerHTML=m==='new'
-    ?'<p><b>No email needed.</b> Just make up a username, like krillking22. Don\'t use your email or your real name.</p><p><b>Remember your password.</b> There\'s no email on your account, so a forgotten password can\'t be reset. Write it down or let Chrome save it.</p>'
-    :'<p><b>Use the username you made up</b>, not an email.</p><p>Forgot your password? There\'s no reset, since accounts don\'t have emails. You can make a new account.</p>';
-  $('#gP').setAttribute('autocomplete',m==='new'?'new-password':'current-password');$('#gMsg').textContent='';
+    ?'<p><b>No email needed.</b> Just make up a username, like krillking22. Don\'t use your email or your real name.</p><p><b>Remember your password.</b> There\'s no email on your account, so only a C0VE admin can get you back in. Write it down or let Chrome save it.</p>'
+    :m==='ask'?'<p><b>A C0VE admin can get you back in.</b> Ask here, and the admins will see your username on their list. Then get your code from one of them in person.</p>'
+    :m==='code'?'<p><b>Got a code from an admin?</b> Type it here with a new password. It works once, for 24 hours.</p>'
+    :'<p><b>Use the username you made up</b>, not an email.</p>';
+  $('#gP').setAttribute('autocomplete',np?'new-password':'current-password');$('#gMsg').textContent='';
 }
 function renderGate(){
   const off=ACCT.on===false;$('#gForm').hidden=off;gate.querySelector('.gt-tabs').hidden=off;$('#gOff').hidden=!off;gate.querySelector('.gt-small').hidden=off;
@@ -4060,12 +4123,13 @@ function gasGate(){
   const sm=gate.querySelector('.gt-small');sm.hidden=off;sm.textContent='You\'re signed in with your school Google account. Pick a C0VE username to start. Nobody on C0VE sees your email.';
 }
 function showGate(from){
-  gFrom=from||null;setGTab(store.get('cove-hadacct')==='1'||store.get('cove-tok')?'in':'new');['#gP','#gP2'].forEach(x=>$(x).value='');renderGate();gate.hidden=false;root.style.overflow='hidden';
+  gFrom=from||null;setGTab(store.get('cove-hadacct')==='1'||store.get('cove-tok')?'in':'new');['#gP','#gP2','#gC'].forEach(x=>$(x).value='');renderGate();gate.hidden=false;root.style.overflow='hidden';
   setTimeout(()=>{(ACCT.on===false?$('#gGuest'):$('#gU')).focus()},40);
 }
 function hideGate(){gate.hidden=true;root.style.overflow='';if(gFrom&&gFrom.isConnected&&gFrom.focus)gFrom.focus();gFrom=null;setTimeout(popNews,250)}
 $$('[data-gtab]').forEach(b=>b.addEventListener('click',()=>{setGTab(b.dataset.gtab);AU.tick();$('#gU').focus()}));
 gate.querySelector('.gt-tabs').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const m=gMode==='in'?'new':'in';setGTab(m);$(m==='in'?'#gTabIn':'#gTabNew').focus()}});
+$('#gAlt').addEventListener('click',e=>{const b=e.target.closest('[data-gm]');if(!b)return;setGTab(b.dataset.gm);['#gP','#gP2'].forEach(x=>$(x).value='');AU.tick();(gMode==='code'&&$('#gU').value?$('#gC'):$('#gU')).focus()});
 $('#gEye').addEventListener('click',e=>{const show=$('#gP').type==='password';['#gP','#gP2'].forEach(s=>$(s).type=show?'text':'password');e.currentTarget.textContent=show?'Hide':'Show';e.currentTarget.setAttribute('aria-pressed',show)});
 $('#gGuest').addEventListener('click',()=>{try{sessionStorage.setItem('cove-guest','1')}catch(e){}AU.tick();hideGate();toast({a:'Playing as guest',b:'Progress saves on this device only'})});
 gate.addEventListener('keydown',e=>{if(e.key==='Escape')$('#gGuest').click()});
@@ -4074,9 +4138,15 @@ const authMsg=err=>{const c=String(err&&(err.code||err.message)||'');
    :/cove-reserved/.test(c)?'Usernames like admin, mod or C0VE are kept for C0VE admins. Pick another.'
    :/invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(c)?'Wrong username or password.'
    :/weak-password/.test(c)?'That password is too weak. Use at least 6 characters.'
-   :/too-many-requests/.test(c)?'Too many tries. Wait a minute, then try again.'
+   :/too-many-requests/.test(c)?'Too many tries. Wait 10 minutes, then try again.'
    :/network-request-failed/.test(c)?'Can\'t reach COVE Accounts. Check the Wi-Fi.'
-   :/operation-not-allowed/.test(c)?'Sign-ins aren\'t switched on yet. The site owner needs to turn on Email/Password in Firebase.'
+   :/cove-nouser/.test(c)?'No account has that username. Check the spelling.'
+   :/cove-badcode/.test(c)?'That code isn\'t right. Check it and try again.'
+   :/cove-oldcode/.test(c)?'That code ran out. Ask an admin for a new one.'
+   :/cove-oldpw/.test(c)?'That\'s not your current password.'
+   :/cove-samepw/.test(c)?'That\'s the password you already have. Pick a different one.'
+   :/cove-busy/.test(c)?'C0VE is busy right now. Try again in a few seconds.'
+   :/cove-fn/.test(c)?'This isn\'t switched on yet. Try again later.'
    :'Something went wrong. Try again.'};
 $('#gForm').addEventListener('submit',async e=>{
   e.preventDefault();if(gBusy)return;
@@ -4091,14 +4161,21 @@ $('#gForm').addEventListener('submit',async e=>{
   }
   if(/@/.test(u)){msg.textContent='No email needed. Just make up a username, like krillking22.';$('#gU').focus();return}
   if(!/^[a-z0-9_]{3,16}$/.test(u)){msg.textContent='Usernames are 3 to 16 letters, numbers or _.';$('#gU').focus();return}
-  if(p.length<6){msg.textContent='Passwords need at least 6 characters.';$('#gP').focus();return}
-  if(gMode==='new'&&p!==$('#gP2').value){msg.textContent='The two passwords don\'t match.';$('#gP2').focus();return}
+  const cd=$('#gC').value.replace(/[^0-9a-z]/gi,'');
+  if(gMode==='code'&&cd.length!==8){msg.textContent='Codes are 8 letters and numbers, like K7QM-3XWP.';$('#gC').focus();return}
+  if(gMode!=='ask'&&p.length<6){msg.textContent='Passwords need at least 6 characters.';$('#gP').focus();return}
+  if((gMode==='new'||gMode==='code')&&p!==$('#gP2').value){msg.textContent='The two passwords don\'t match.';$('#gP2').focus();return}
   if(!window.COVE_ACCT||!COVE_ACCT.enabled){msg.textContent='COVE Accounts are still connecting. Try again in a second.';return}
-  gBusy=true;$('#gGo').disabled=true;msg.textContent=gMode==='new'?'Creating your account…':'Signing in…';
+  gBusy=true;$('#gGo').disabled=true;msg.classList.remove('ok');msg.textContent=gMode==='new'?'Creating your account…':gMode==='ask'?'Asking…':'Signing in…';
   try{
-    if(gMode==='new'){signingUp=true;await COVE_ACCT.signUp(u,p)}else await COVE_ACCT.signIn(u,p);
-    $('#gP').value='';$('#gP2').value='';msg.textContent='';hideGate();
-    toast({a:gMode==='new'?'Welcome to COVE, @'+u:'Signed in as @'+u,b:gMode==='new'?'Your account is ready':'Your progress is synced'});
+    if(gMode==='ask'){
+      const r=await COVE_ACCT.resetAsk(u);AU.ping();setGTab('code');msg.classList.add('ok');
+      msg.textContent=r&&r.adm?'You\'re an admin, so your code comes from Apps Script: run adminResetCode there.':'The admins can see it now. Get your code from one of them, then type it here.';
+      gBusy=false;$('#gGo').disabled=false;$('#gC').focus();return;
+    }
+    if(gMode==='new'){signingUp=true;await COVE_ACCT.signUp(u,p)}else if(gMode==='code')await COVE_ACCT.resetUse(u,cd,p);else await COVE_ACCT.signIn(u,p);
+    ['#gP','#gP2','#gC'].forEach(x=>$(x).value='');msg.textContent='';hideGate();
+    toast({a:gMode==='new'?'Welcome to COVE, @'+u:'Signed in as @'+u,b:gMode==='new'?'Your account is ready':gMode==='code'?'Your new password is saved':'Your progress is synced'});
   }catch(err){signingUp=false;msg.textContent=authMsg(err)}
   gBusy=false;$('#gGo').disabled=false;
 });
@@ -4116,7 +4193,11 @@ addEventListener('cove:acct',e=>{
   ACCT.on=!!(e.detail&&e.detail.on);if(!ACCT.on)resolveAcct();if(!gate.hidden)renderGate();if(!pdlg.hidden)renderAcct();fameRefresh();
   if(ACCT.on)COVE_ACCT.loadNews().then(n=>{if(n&&n.left&&n.right){if(!popsShown)NEWS=n;LIVE_NEWS=n;renderNewsBoard()}}).catch(()=>{});
 });
-addEventListener('cove:auth',e=>{const d=e.detail||{};resolveAcct();setAccount(d.user||null);if(d.user)store.set('cove-hadacct','1')});
+addEventListener('cove:auth',e=>{const d=e.detail||{};resolveAcct();setAccount(d.user||null);if(d.user)store.set('cove-hadacct','1');});
+/* the password was changed on another device, so this one has to sign in again. A game that's open gets to finish first, so its save stays with the account */
+let KICK=null;
+function kickNow(){const n=KICK;if(n==null)return;KICK=null;if(!window.COVE_ACCT||!ACCT.user)return;closeProfile();TQ.length=0;COVE_ACCT.signOut();showGate();$('#gU').value=n;$('#gMsg').textContent='Your password was changed, so sign in again.'}
+addEventListener('cove:kicked',e=>{KICK=e.detail&&e.detail.uname||'';if(player.hidden)kickNow();else say('Your password was changed. You\'ll sign in again after this game.')});
 document.addEventListener('click',async e=>{
   if(e.target.closest('[data-gate]')){showGate(e.target.closest('[data-gate]'));return}
   if(e.target.closest('[data-signout]')){

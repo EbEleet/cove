@@ -27,8 +27,8 @@
       var tries = 0;
       var go = function () {
         google.script.run.withSuccessHandler(res).withFailureHandler(function (e) {
-          var m = String(e && e.message || e);
-          if (++tries < 3 && !/^cove-|cove-/.test(m)) setTimeout(go, 700 * tries + Math.random() * 600); else rej(e);
+          var m = String(e && e.message || e), full = /simultaneous|too many (scripts|requests)/i.test(m);   /* Google runs 30 at once; the rest are turned away before they start */
+          if (++tries < (full ? 6 : 3) && !/^cove-|cove-/.test(m)) setTimeout(go, (full ? 1200 : 700) * tries + Math.random() * (full ? 2000 : 600)); else rej(e);
         })[fn].apply(null, args);
       };
       go();
@@ -47,7 +47,10 @@
     timer = 0;
     var list = queue.splice(0, 40);
     if (queue.length) timer = setTimeout(flush, 0);
-    call('batch', list.map(function (x) { return [x.fn, x.args]; }), tok()).then(function (out) {
+    var key = tok();
+    call('batch', list.map(function (x) { return [x.fn, x.args]; }), key).then(function (out) {
+      /* the key this device had doesn't work anymore: the password was changed somewhere else. Say so, instead of playing on without saving */
+      if (key && key === tok() && key !== dead && api.user && Array.isArray(out) && out.some(function (r) { return r && !r.ok && /cove-signin/.test(r.e); })) { dead = key; fire('cove:kicked', { uname: api.user.uname }); }
       list.forEach(function (x, i) { var r = out && out[i]; if (r && r.ok) x.res(r.v); else x.rej(new Error(r ? r.e : 'cove-batch')); });
     }, function (e) { list.forEach(function (x) { x.rej(e); }); });
   }
@@ -62,7 +65,7 @@
   var when = function (t) { return t ? new Date(t) : null; };
   var rowIn = function (r) { if (r) r.at = when(r.at); return r; };
 
-  var cached = {};
+  var cached = {}, dead = '';
   /* C0VE accounts: username + password; the script hands back a key that keeps you signed in on this device */
   function signedIn(r) {
     setTok(r.tok); var user = { uid: r.uid, uname: r.uname };
@@ -71,6 +74,10 @@
   }
   api.signUp = function (u, p) { return q('signUp', u, p, device()).then(signedIn); };
   api.signIn = function (u, p) { return q('signIn', u, p, device()).then(signedIn); };
+  /* a new password: with the old one, or with a one-time code from an admin. Both sign out every other device */
+  api.changePw = function (old, pw) { return q('pwChange', old, pw, device()).then(function (r) { setTok(r.tok); return true; }); };
+  api.resetAsk = function (u) { return q('resetAsk', u, device()); };
+  api.resetUse = function (u, code, pw) { return q('resetUse', u, code, pw, device()).then(signedIn); };
   api.signOut = function () { setTok(''); api.user = null; cached = {}; fire('cove:auth', { user: null }); return Promise.resolve(); };
   api.loadProfile = function () {
     if ('profile' in cached) { var p = cached.profile; delete cached.profile; return Promise.resolve(p); }
@@ -186,6 +193,9 @@
     mute: function (uid, on) { return q('adminMute', String(uid), !!on); },
     unban: function (uid) { return q('adminUnban', String(uid)); },
     floor: function (uid, game, min) { return q('adminFloor', String(uid), String(game), Math.round(+min || 0)); },
+    resets: function () { return q('adminResets'); },
+    reset: function (uid) { return q('adminReset', String(uid)); },
+    resetDrop: function (uid) { return q('adminResetDrop', String(uid)); },
     drops: function () { return q('adminDrops'); },
     drop: function (what, how, when) { return q('adminDrop', String(what), String(how), String(when || '')); }
   };

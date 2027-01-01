@@ -105,8 +105,6 @@ def build_index():
              "    catch(err){signingUp=false;const c=String(err&&err.message||err);msg.textContent=/taken/.test(c)?'That username is taken. Try another one.':/format/.test(c)?'Usernames are 3 to 16 letters, numbers or _.':/nogoogle/.test(c)?'Sign in to your school Google account first.':'Something went wrong. Try again.'}\n"
              "    gBusy=false;$('#gGo').disabled=false;return;\n"
              "  }\n")
-    s = once(s, '<button class="btn ghost sm" type="button" data-signout>Sign out</button>\';',
-             '\'+(COVE_ACCT.google?\'<p class="set-note">Signed in with your school Google account. To use a different account, switch Google accounts in Chrome.</p>\':\'<button class="btn ghost sm" type="button" data-signout>Sign out</button>\');')
     s = s.replace('data-gate>Sign in or create account</button>', 'data-gate>\'+(window.COVE_ACCT&&COVE_ACCT.google?\'Pick a username\':\'Sign in or create account\')+\'</button>')
     for bad in ['firebase-config', 'account.js', "'music/", "/shot.jpg'", 'thumb.png']:
         assert bad not in s, bad

@@ -409,13 +409,13 @@ em.r-c,em.r-r,em.r-u{display:inline-block;justify-self:start;padding:2px 6px 1px
 .prof :is(.pd-act,.pd-acct,.st-you) .btn.sm,.st-you .btn.sm{width:auto}
 .gt-msg:empty{min-height:0}
 @media(max-height:760px){
-  .gt:has(#gTabNew[aria-selected=true]){gap:7px;padding-bottom:12px}
-  .gt:has(#gTabNew[aria-selected=true]) .gt-mark{width:min(180px,56%);margin-bottom:-8px}
-  .gt:has(#gTabNew[aria-selected=true]) .gt-mark b{font-size:15px;border-width:3px}
-  .gt:has(#gTabNew[aria-selected=true]) .gt-form{gap:7px}
-  .gt:has(#gTabNew[aria-selected=true]) .gt-f input{min-height:40px}
-  .gt:has(#gTabNew[aria-selected=true]) .gt-hint{font-size:11px;line-height:1.25}
-  .gt:has(#gTabNew[aria-selected=true]) .gt-guest{min-height:32px}
+  :is(#gate[data-m=new],#gate[data-m=code]) .gt{gap:7px;padding-bottom:12px}
+  :is(#gate[data-m=new],#gate[data-m=code]) .gt .gt-mark{width:min(180px,56%);margin-bottom:-8px}
+  :is(#gate[data-m=new],#gate[data-m=code]) .gt .gt-mark b{font-size:15px;border-width:3px}
+  :is(#gate[data-m=new],#gate[data-m=code]) .gt .gt-form{gap:7px}
+  :is(#gate[data-m=new],#gate[data-m=code]) .gt .gt-f input{min-height:40px}
+  :is(#gate[data-m=new],#gate[data-m=code]) .gt .gt-hint{font-size:11px;line-height:1.25}
+  :is(#gate[data-m=new],#gate[data-m=code]) .gt .gt-guest{min-height:32px}
 }
 
 /* ===== Wall of Fame: the top three get sprayed straight onto the bricks, the rest go on a pasted roster ===== */
@@ -1711,3 +1711,19 @@ body:not(.city-games) .rail{display:none!important}
 .drop-l{display:grid;gap:12px;margin:0 0 10px;padding:0;list-style:none}.drop-l li{padding:12px 14px;border:2px solid var(--line);border-radius:10px}.drop-l p{margin:0 0 9px}.drop-l span{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.drop-l input{min-width:0;height:44px;padding:0 10px;border:2px solid var(--line);border-radius:9px;background:var(--s1);color:inherit;font:inherit;color-scheme:dark}
 .foot .ver{white-space:nowrap}.vd .v2-p{width:min(560px,100%);display:flex;flex-direction:column;max-height:calc(100dvh - 40px)}.vd-l{flex:1;min-height:0;margin:0;padding:4px 26px 14px;list-style:none;overflow:auto}.vd-l:focus-visible{outline:3px solid #17120e;outline-offset:-5px}
 .vd-l li{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:baseline;padding:15px 0 14px}.vd-l li+li{border-top:2px solid rgba(23,18,14,.22)}.vd-l b{font:400 22px/1.1 var(--st)}.vd-l i{display:inline-block;margin-left:7px;padding:4px 8px 3px;border-radius:6px;background:var(--acc);font:400 13px/1 var(--st);vertical-align:3px}.vd-l time{font-size:14.5px;color:#4a4037}.vd-l p{grid-column:1/-1;margin:0;font-size:16px;line-height:1.4}
+/* passwords: the links under Sign in, the form in Settings, and the admins' codes */
+.gt-alt{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;margin:0}.gt-alt:empty{display:none}
+.gt-alt button{min-height:32px;padding:0 2px;border:0;background:none;color:var(--pink);font:700 14px var(--st);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.gt-alt button:hover{color:#5a5148}
+#gPWrap[hidden],#gCWrap[hidden],.pw-f[hidden]{display:none}
+#gC{letter-spacing:.12em;text-transform:uppercase}#gC::placeholder{text-transform:none;letter-spacing:.03em}
+.pw-a{display:flex;flex-wrap:wrap;gap:10px}
+.pw-f{display:flex;flex-direction:column;gap:10px;max-width:340px;margin-top:14px}
+.pw-f label{display:flex;flex-direction:column;gap:4px;font:700 13px var(--st)}
+.pw-f .search{width:100%;min-height:40px}
+.rst-c{margin:4px 0 10px}.rst-c b{display:inline-block;padding:8px 14px;background:var(--paper);color:var(--pink);font:400 28px/1 var(--st);letter-spacing:.08em;user-select:all}
+.rst-c p{margin:6px 0 0;font-size:13.5px}
+.adm-list .rst-li{display:block}.adm-list .lnk+.lnk{margin-left:0}.adm-list .rst-n{margin-left:auto}
+.gt-msg.ok{color:#2c5a3a}
+@media(max-height:760px){#gate[data-m=code] .gt-alt button{min-height:26px}#gate[data-m=code] .gt-small{display:none}}
+#pwForm .fr-msg,#pdAdm .fr-msg{color:color-mix(in srgb,var(--ink) 45%,#ff7a5c)}#pwForm .fr-msg.ok{color:inherit;opacity:.75}

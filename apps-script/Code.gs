@@ -188,7 +188,37 @@ function getPtPack(name, h) {
 }
 
 /* ---------------- site files: GitHub first, then the last working copy, then a "C0VE site" Drive folder ---------------- */
-function props_() { return PropertiesService.getScriptProperties(); }
+/* Google gives a home account 50,000 script property reads and writes a day, and checking who's signed in reads a few on every trip:
+   a full house would use the day's worth in under an hour, and then nobody could sign in. So what's read is remembered, in REQ for
+   this request and in the cache for everybody, and a write goes to both right away. Inside a locked step everything that step might
+   change is read fresh. Passwords and reset codes are never put in the cache. Something changed by hand in Project Settings can take
+   10 minutes to show. Always go through props_(), never PropertiesService */
+var PROPS_ = {
+  raw: function () { return PropertiesService.getScriptProperties(); },
+  /* how many seconds the cache may keep it; 0 is never */
+  secs: function (k, v) { return /^(pw|rc):/.test(k) || (v == null && /^(u|n):/.test(k)) ? 0 : /^(u:|n:|salt$|dataFolder$)/.test(k) ? 21600 : /^k:/.test(k) ? 3600 : 600; },
+  got: function (k, v) {
+    (LOCKED_ ? (REQ.prl = REQ.prl || {}) : {})[k] = v; (REQ.pr = REQ.pr || {})[k] = v;
+    var t = PROPS_.secs(k, v);
+    try { var c = CacheService.getScriptCache(); if (t) c.put('P:' + k, v == null ? '-' : '=' + v, t); else if (!/^(pw|rc):/.test(k)) c.remove('P:' + k); } catch (e) {}
+    return v;
+  },
+  getProperty: function (k) {
+    var m = LOCKED_ && !/^(u:|salt$|dataFolder$)/.test(k) ? REQ.prl || (REQ.prl = {}) : REQ.pr || (REQ.pr = {});
+    if (Object.prototype.hasOwnProperty.call(m, k)) return m[k];
+    if (m === REQ.pr && PROPS_.secs(k, '')) { var c = null; try { c = CacheService.getScriptCache().get('P:' + k); } catch (e) {} if (c) return (m[k] = c === '-' ? null : c.slice(1)); }
+    return PROPS_.got(k, PROPS_.raw().getProperty(k));
+  },
+  /* fetch a few from the cache in one go */
+  warm: function (ks) {
+    try { var g = CacheService.getScriptCache().getAll(ks.map(function (k) { return 'P:' + k; })), m = REQ.pr || (REQ.pr = {}); ks.forEach(function (k) { var c = g['P:' + k]; if (c) m[k] = c === '-' ? null : c.slice(1); }); } catch (e) {}
+  },
+  getProperties: function () { return PROPS_.raw().getProperties(); },
+  setProperty: function (k, v) { v = String(v); PROPS_.raw().setProperty(k, v); PROPS_.got(k, v); return PROPS_; },
+  setProperties: function (o) { PROPS_.raw().setProperties(o); for (var k in o) PROPS_.got(k, String(o[k])); return PROPS_; },
+  deleteProperty: function (k) { PROPS_.raw().deleteProperty(k); PROPS_.got(k, null); return PROPS_; }
+};
+function props_() { return PROPS_; }
 
 function raw_(repo, branch, path) {
   return 'https://raw.githubusercontent.com/' + repo + '/' + branch + '/' + path.split('/').map(encodeURIComponent).join('/');
@@ -337,8 +367,8 @@ function locked_(fn) {
   if (LOCKED_) return fn();
   var l = LockService.getScriptLock();
   if (!l.tryLock(20000)) throw new Error('cove-busy');
-  LOCKED_ = true;
-  try { return fn(); } finally { LOCKED_ = false; l.releaseLock(); }
+  LOCKED_ = true; REQ.prl = {};
+  try { return fn(); } finally { LOCKED_ = false; REQ.prl = null; l.releaseLock(); }
 }
 
 /* ---------------- who is playing ---------------- */
@@ -352,8 +382,9 @@ function salt_() {
 function hash_(s) { return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8)).replace(/=+$/, ''); }
 /* older accounts were tied to a Google email; the owner can still claim theirs by setting a password */
 function emailUid_() { var e = email_(); return e ? hash_(salt_() + '|' + e).slice(0, 20) : ''; }
-/* a signed-in player's key is their ID plus a signature only this script can make */
-function tok_(uid) { return uid + '.' + hash_(salt_() + '|tok|' + uid).slice(0, 32); }
+/* a signed-in player's key is their ID plus a signature only this script can make. A new password changes `k:<uid>`, so every key made
+   before it stops working; an account that never changed its password has no `k:`, and its key is the same as always */
+function tok_(uid) { var k = props_().getProperty('k:' + uid); return uid + '.' + hash_(salt_() + '|tok|' + uid + (k ? '|' + k : '')).slice(0, 32); }
 function pwHash_(uid, pw) { var h = pw; for (var i = 0; i < 150; i++) h = hash_(salt_() + '|pw|' + uid + '|' + h); return h; }
 function uid_() {
   var t = String(TOKEN || ''), i = t.indexOf('.');
@@ -400,7 +431,7 @@ function signUp(name, pw, device) {
     o['u:' + id] = name; o['n:' + name] = id; o['pw:' + id] = pwHash_(id, pw);
     if (!admins_().length) o.admins = JSON.stringify([id]);
     p.setProperties(o);
-    try { CacheService.getScriptCache().remove('allu'); } catch (e) {}
+    cdel_('allu'); REQ.allu = null;
     return id;
   });
   log_(uid, 'new account', device);
@@ -415,6 +446,89 @@ function signIn(name, pw, device) {
   if (!h || h !== pwHash_(uid, String(pw || ''))) { c.put(fk, String(fails + 1), 600); throw new Error('cove-login invalid-credential'); }
   log_(uid, 'signed in', device);
   return { uid: uid, uname: name, tok: tok_(uid), admin: isAdmin_(uid), profile: rj_('p-' + uid, null) };
+}
+/* ---------------- passwords ----------------
+   Accounts have no email, so there are two ways to a new password: the old one, in Settings, or a one-time code from an admin.
+   rc:<uid> is a code that's waiting: { h: its hash, t: when it stops working }. "resets" in Drive is who asked for one. */
+var RC_ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', RC_MS = 24 * 3600e3, RS_MS = 7 * 864e5;
+function rcNorm_(c) { return String(c || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); }
+function rcHash_(uid, c) { return hash_(salt_() + '|rc|' + uid + '|' + rcNorm_(c)); }
+function pwOk_(pw) { pw = String(pw || ''); if (pw.length < 6 || pw.length > 100) throw new Error('cove-weak weak-password'); return pw; }
+/* saves a new password and signs out every device that was signed in with the old one */
+function pwSet_(uid, pw) {
+  locked_(function () {
+    var p = props_(), old = tok_(uid), o = {};
+    o['pw:' + uid] = pwHash_(uid, pw); o['k:' + uid] = hash_(Utilities.getUuid()).slice(0, 12);
+    p.setProperties(o); if (p.getProperty('rc:' + uid)) p.deleteProperty('rc:' + uid);
+    try { pc_().remove('bwu:' + hash_('bw|' + old)); } catch (e) {}
+  });
+}
+function pwChange(old, pw, device) {
+  var uid = member_(), name = uname_(uid), c = pc_(), fk = 'fail:' + name, fails = +(c.get(fk) || 0), h = props_().getProperty('pw:' + uid);
+  if (fails >= 8) throw new Error('cove-slow too-many-requests');
+  if (!h || h !== pwHash_(uid, String(old || ''))) { c.put(fk, String(fails + 1), 600); throw new Error('cove-oldpw'); }
+  pw = pwOk_(pw); if (pw === String(old)) throw new Error('cove-samepw');
+  pwSet_(uid, pw); c.remove(fk); log_(uid, 'password changed', device);
+  return { tok: tok_(uid) };
+}
+function resets_() { var l = rj_('resets', []), now = Date.now(); return Array.isArray(l) ? l.filter(function (x) { return x && x.u && now - x.t < RS_MS; }) : []; }
+/* "Forgot your password?": puts the account on the admins' list, once a day at most */
+function resetAsk(name, device) {
+  name = String(name || '').trim().toLowerCase().replace(/^@/, '');
+  var c = pc_(), n = +(c.get('rask') || 0), uid = /^[a-z0-9_]{3,16}$/.test(name) ? props_().getProperty('n:' + name) : null;
+  if (!uid) { if (n >= 60) throw new Error('cove-slow too-many-requests'); c.put('rask', String(n + 1), 600); throw new Error('cove-nouser'); }
+  return locked_(function () {
+    var l = resets_(), had = l.filter(function (x) { return x.u === uid; })[0];
+    if (!had || Date.now() - had.t > 864e5) {
+      l = l.filter(function (x) { return x.u !== uid; }); l.unshift({ u: uid, n: name, t: Date.now(), d: dev_(device) });
+      wj_('resets', l.slice(0, 60)); log_(uid, 'asked for a reset code', device);
+    }
+    return { adm: admins_().indexOf(uid) >= 0 ? 1 : 0 };
+  });
+}
+function rcMake_(uid) {
+  var s = '', i = 0;
+  while (s.length < 8) Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + '|' + (i++), Utilities.Charset.UTF_8).forEach(function (b) { b &= 255; if (s.length < 8 && b < 248) s += RC_ABC.charAt(b % 31); });
+  var t = Date.now() + RC_MS;
+  props_().setProperty('rc:' + uid, JSON.stringify({ h: rcHash_(uid, s), t: t }));
+  pc_().remove('rfail:' + uid);
+  return { code: s.slice(0, 4) + '-' + s.slice(4), t: t };
+}
+/* username, the admin's code and a new password: signs you in */
+function resetUse(name, code, pw, device) {
+  name = String(name || '').trim().toLowerCase().replace(/^@/, '');
+  var uid = /^[a-z0-9_]{3,16}$/.test(name) ? props_().getProperty('n:' + name) : null;
+  if (!uid) throw new Error('cove-nouser');
+  pw = pwOk_(pw);
+  locked_(function () {
+    var c = pc_(), fk = 'rfail:' + uid, fails = +(c.get(fk) || 0), r = null;
+    if (fails >= 6) throw new Error('cove-slow too-many-requests');
+    try { r = JSON.parse(props_().getProperty('rc:' + uid) || 'null'); } catch (e) {}
+    if (r && r.t < Date.now()) { props_().deleteProperty('rc:' + uid); throw new Error('cove-oldcode'); }
+    if (!r || r.h !== rcHash_(uid, code)) { c.put(fk, String(fails + 1), 600); throw new Error('cove-badcode'); }
+    pwSet_(uid, pw); c.remove(fk); c.remove('fail:' + name);
+    var l = resets_(); if (l.some(function (x) { return x.u === uid; })) wj_('resets', l.filter(function (x) { return x.u !== uid; }));
+  });
+  log_(uid, 'new password, with a reset code', device);
+  return { uid: uid, uname: name, tok: tok_(uid), admin: isAdmin_(uid), profile: rj_('p-' + uid, null) };
+}
+/* admins: who asked, a code for one of them, or taking one off the list */
+function adminResets() {
+  if (!isAdmin_(member_())) throw new Error('cove-notadmin');
+  var a = admins_(); return resets_().map(function (x) { return { uid: x.u, n: x.n, at: x.t, d: x.d || '', adm: a.indexOf(x.u) >= 0 ? 1 : 0 }; });
+}
+function adminReset(who) {
+  var me = member_(); if (!isAdmin_(me)) throw new Error('cove-notadmin');
+  who = String(who || ''); var n = uname_(who); if (!n) throw new Error('cove-nouser');
+  if (admins_().indexOf(who) >= 0) throw new Error('cove-isadmin');
+  var r = locked_(function () { return rcMake_(who); });
+  log_(who, 'reset code made by @' + uname_(me), '');
+  return { n: n, code: r.code, t: r.t };
+}
+function adminResetDrop(who) {
+  if (!isAdmin_(member_())) throw new Error('cove-notadmin');
+  locked_(function () { wj_('resets', resets_().filter(function (x) { return x.u !== String(who); })); });
+  return adminResets();
 }
 function loadProfile() { return rj_('p-' + member_(), null); }
 function saveProfile(data) {
@@ -455,7 +569,7 @@ function saveNews(n) {
 }
 function isAdmin() { try { return isAdmin_(uid_()); } catch (e) { return false; } }
 /* admins can make other accounts admins (or take it back) by username; there's always at least one left */
-function adminRows_(me) { var pa = props_().getProperties(); return admins_().map(function (u) { return { uid: u, uname: pa['u:' + u] || '?', me: u === me }; }); }
+function adminRows_(me) { return admins_().map(function (u) { return { uid: u, uname: uname_(u) || '?', me: u === me }; }); }
 function adminList() { var uid = member_(); if (!isAdmin_(uid)) throw new Error('cove-notadmin'); return adminRows_(uid); }
 function adminSet(name, on) {
   var uid = member_(); if (!isAdmin_(uid)) throw new Error('cove-notadmin');
@@ -529,11 +643,11 @@ function floor_(game, uid) { var f = floors_(); return f[game] && f[game][uid] ?
 function bTop(game, col, n) {
   n = Math.max(1, Math.min(100, n | 0));
   var top = allRuns_(game, bread_(game, col)).sort(function (a, b) { return b.v - a.v || a.at - b.at; }).slice(0, n);
-  var pa = REQ.pa || (REQ.pa = props_().getProperties()), s = null;
+  var nm = allNames_(), s = null;
   try { s = REQ.soc || (REQ.soc = soc_()); } catch (e) {}
   var adm = REQ.adm || (REQ.adm = adminSet_());
   top.forEach(function (r) {
-    r.un = pa['u:' + r.uid] || '';
+    r.un = nm[r.uid] || '';
     if (adm[r.uid]) r.adm = 1;
     var aw = awTop_(r.uid); if (aw) r.aw = aw;
     var pod = s && s.pm[r.uid] && s.pods[s.pm[r.uid]];
@@ -743,12 +857,13 @@ function onlineNow(uids) {
 }
 /* every account (player id -> username), kept in the cache for 5 minutes; a new account clears it */
 function allNames_() {
-  var c = CacheService.getScriptCache(), v = c.get('allu');
-  if (v) { try { var o = JSON.parse(v); if (o && typeof o === 'object') return o; } catch (e) {} }
+  if (REQ.allu) return REQ.allu;
+  var v = cget_('allu');
+  if (v) { try { var o = JSON.parse(v); if (o && typeof o === 'object') return (REQ.allu = o); } catch (e) {} }
   var pa = props_().getProperties(), out = {};
   for (var k in pa) if (k.indexOf('u:') === 0) out[k.slice(2)] = pa[k];
-  try { c.put('allu', JSON.stringify(out), 300); } catch (e) {}
-  return out;
+  cput_('allu', JSON.stringify(out), 300);
+  return (REQ.allu = out);
 }
 /* everyone online right now (their C0VE checked in during the last 5 minutes), most XP first, for the Online tab's players list */
 var ONLINE_LIST_MAX = 300;
@@ -1541,10 +1656,10 @@ function raceSave_(d) { wj_('race-records', d); cput_('d:race', JSON.stringify(d
 /* names and icons for racers: their card on the XP board, or their username */
 function raceWho_() {
   if (REQ.rw) return REQ.rw;
-  var pa = props_().getProperties(), xp = bread_('xp', 'all'), adm = admins_(), out = {};
-  for (var k in pa) if (k.indexOf('u:') === 0) {
-    var uid = k.slice(2), c = xp[uid] || {};
-    out[uid] = { name: c.tag || pa[k], un: pa[k], av: c.av | 0, x: c.x || '', adm: adm.indexOf(uid) >= 0 ? 1 : 0 };
+  var nm = allNames_(), xp = bread_('xp', 'all'), adm = admins_(), out = {};
+  for (var uid in nm) {
+    var c = xp[uid] || {};
+    out[uid] = { name: c.tag || nm[uid], un: nm[uid], av: c.av | 0, x: c.x || '', adm: adm.indexOf(uid) >= 0 ? 1 : 0 };
   }
   return (REQ.rw = out);
 }
@@ -2562,7 +2677,8 @@ var API = {
   bSubmit: bSubmit, bSyncXP: bSyncXP, bRefresh: bRefresh, bRemove: bRemove, party: party, raceBoard: raceBoard, raceSubmit: raceSubmit, raceHub: raceHub, adminRaceClear: adminRaceClear, ptNet: ptNet, brack: brack,
   social: social, ping: ping, onlineNow: onlineNow, onlineList: onlineList, friendAdd: friendAdd,
   msgSend: msgSend, msgList: msgList, msgAck: msgAck, feed: feed, gameStats: gameStats, gameLike: gameLike, gamePlayed: gamePlayed,
-  adminFind: adminFind, adminMute: adminMute, adminUnban: adminUnban, adminFloor: adminFloor, adminDrops: adminDrops, adminDrop: adminDrop, friendAccept: friendAccept, friendDrop: friendDrop,
+  adminFind: adminFind, adminMute: adminMute, adminUnban: adminUnban, adminFloor: adminFloor, adminDrops: adminDrops, adminDrop: adminDrop,
+  pwChange: pwChange, resetAsk: resetAsk, resetUse: resetUse, adminResets: adminResets, adminReset: adminReset, adminResetDrop: adminResetDrop, friendAccept: friendAccept, friendDrop: friendDrop,
   cityNet: cityNet, cityTag: cityTag, cityReport: cityReport, chatReact: chatReact, duelTake: duelTake, compHall: compHall,
   chatSync: chatSync, chatSend: chatSend, chatReport: chatReport, chatReports: chatReports, chatMod: chatMod, socSet: socSet,
   duelSend: duelSend, duelAnswer: duelAnswer, duelResult: duelResult, h2hOf: h2hOf,
@@ -2571,7 +2687,8 @@ var API = {
 };
 function batch(list, tok) {
   if (!Array.isArray(list) || list.length > 40) throw new Error('cove-batch');
-  TOKEN = String(tok || '');
+  TOKEN = String(tok || ''); var who = TOKEN.split('.')[0];
+  if (/^[\w-]{20}$/.test(who)) props_().warm(['salt', 'u:' + who, 'k:' + who, 'admins']);
   return list.map(function (c) {
     try {
       if (!Array.isArray(c) || !Object.prototype.hasOwnProperty.call(API, c[0])) throw new Error('cove-fn');
@@ -2596,6 +2713,14 @@ function setupCheck() {
   MP_LOCAL.forEach(function (n) { var s = localGame_(n); Logger.log((s ? 'BACKUP  ' : 'NO BACKUP ') + n + (s ? '  (' + Math.round(s.length / 1024) + ' KB in the "multiplayer" file)' : '  (add the "multiplayer" HTML file to keep it working when GitHub is down)')); });
   folder_('dataFolder', DATA_FOLDER, true);
   Logger.log('Player data goes in the "' + DATA_FOLDER + '" folder in your Drive. The first account made on C0VE is the admin.');
+}
+/* For an admin who forgot their password (nobody can make a code for an admin on the site). Press "Forgot your password?" on C0VE with
+   that username first, then run this and read the code in the log. With no admin on the list it makes one for the first admin. */
+function adminResetCode() {
+  if (!email_() || email_() !== owner_()) return;   /* only from the editor, never from the site */
+  var a = admins_(), ask = resets_().map(function (x) { return x.u; }).filter(function (u) { return a.indexOf(u) >= 0; });
+  (ask.length ? ask : a.slice(0, 1)).forEach(function (u) { var r = locked_(function () { return rcMake_(u); }); Logger.log('@' + uname_(u) + ':  ' + r.code + '   (works once, for 24 hours)'); });
+  if (!a.length) Logger.log('There are no admins yet. The first account made on C0VE is the admin.');
 }
 /* After a push to GitHub: clears the 10-minute copies so the new files show up right away. */
 function clearSiteCache() { Object.keys(FILES).forEach(function (n) { cdel_('a:' + n); }); Logger.log('Done. The next visit loads the newest files from GitHub.'); }
