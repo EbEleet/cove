@@ -4717,7 +4717,7 @@ function ticker(){
 /* ---- Edit this list to post announcements (newest first) ---- */
 const POSTS=[
  {d:'2027-01-11',g:'CV-019',tag:'Games',title:'Brackwater is out',text:'A pirate world you share with everyone on C0VE: seven cities, 22 skills, ships, guilds and trading. When the bell rings the harbour empties, and you have a few minutes to grab what\'s on the bottom.'},
- {d:'2027-01-04',tag:'V1.2.0',title:'V1.2.0 is out',text:'Every page is new. Profile is split into six pages, the shop has a fitting room, Online puts open rooms first, and the leaderboards show who you have to pass.'},
+ {d:'2027-01-04',tag:'V1.2.0',title:'Every page is new',text:'Profile is split into six pages, the shop has a fitting room, Online puts open rooms first, and the leaderboards show who you have to pass.'},
  {d:'2027-01-04',tag:'Games',title:'Five new games',text:'Boost Ball, Party Games, Build a Player, First Light and Something Lives in the Woods are on the wall. Chess got remade too, with puzzles and seven computer levels. Brackwater is next.'},
  {d:'2027-01-04',tag:'Social',title:'Chat, challenges and cups',text:'Social has chats for everyone, your friends and your pod. Call anyone out for a 1v1, or play the daily cup and player tourneys on Compete.'},
  {d:'2026-12-09',tag:'Shop',title:'The shop is open',text:'Every XP you earn now puts a coin in your pocket. Spend them on new icons, colors, glows and card frames, or try your luck with a mystery crate. Icons got a glow-up too.'},
