@@ -92,10 +92,10 @@ h2{margin:0;font:400 clamp(48px,7vw,92px)/.9 var(--st);text-transform:uppercase;
 @keyframes in-drop{0%{transform:translateY(-106%)}78%{transform:translateY(0)}90%{transform:translateY(-2.5%)}100%{transform:translateY(0)}}
 #intro.open .gate{animation:in-up .62s cubic-bezier(.7,0,.25,1) forwards}
 @keyframes in-up{from{transform:translateY(0)}to{transform:translateY(-106%)}}
-#intro .ip{position:relative;width:min(94vw,1000px);opacity:0;will-change:transform,opacity}
+#intro{--ip:min(94vw,1000px,128vh)}#intro .ip{position:relative;width:var(--ip);opacity:0;will-change:transform,opacity}
 #intro .ip .piece{width:100%;max-width:none;margin:0}
 #intro .mist{position:absolute;left:50%;top:50%;width:70vmin;height:70vmin;margin:-35vmin 0 0 -35vmin;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--pr) 55%,transparent),transparent);opacity:0;pointer-events:none}
-#intro .stp{margin-top:calc(min(94vw,1000px)*-.06);padding:.1em .45em .14em;border:5px solid var(--acc);border-radius:10px;color:var(--acc);background:color-mix(in srgb,var(--s2) 80%,transparent);font:400 clamp(24px,4.6vw,52px)/1 var(--st);text-transform:uppercase;letter-spacing:.06em;opacity:0;transform:rotate(-7deg)}
+#intro .stp{margin-top:calc(var(--ip)*-.06);padding:.1em .45em .14em;border:5px solid var(--acc);border-radius:10px;color:var(--acc);background:color-mix(in srgb,var(--s2) 80%,transparent);font:400 clamp(24px,4.6vw,52px)/1 var(--st);text-transform:uppercase;letter-spacing:.06em;opacity:0;transform:rotate(-7deg)}
 #intro.spray .ip{animation:in-slam .4s cubic-bezier(.2,1.35,.4,1) forwards}
 #intro.spray .mist{animation:in-mist .8s ease-out forwards}
 #intro.spray .stp{animation:in-stamp .3s cubic-bezier(.3,1.7,.5,1) .4s forwards}
@@ -1400,50 +1400,6 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
 .pk-race{display:flex;align-items:center;gap:8px;margin:10px 0 0;font:700 13px var(--st)}.pk-race svg{width:18px;height:18px;color:#c8960f}.pk-race b{font-weight:400;font-size:16px}
 .tool-rc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px;font-size:14px}
 @media(max-width:620px){.rc-th{grid-template-columns:80px minmax(0,1fr)}.rc-th .btn{grid-column:1/-1;justify-self:start}.rc-big{width:80px;height:80px}.rc-tr .rc-g{display:none}.rc-tr{grid-template-columns:44px 32px minmax(0,1fr) auto}}
-/* ===== tab switches (#swap): subway doors for Online, a spray-over and a tag for every other tab ===== */
-#swap{position:fixed;inset:0;z-index:92;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:in-fail 0s 2.5s forwards}
-#swap .sw-leaf{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(180deg,rgba(255,255,255,.35),transparent 16%,transparent 84%,rgba(0,0,0,.3)),repeating-linear-gradient(90deg,#b9bcbf 0 12px,#d6d9dc 12px 15px,#a7aaad 15px 27px);animation:swShut .23s cubic-bezier(.55,0,.85,.4) both}
-#swap .sw-leaf.l{left:0;--x:-101%;box-shadow:inset -10px 0 0 #2a2e31,inset -14px 0 0 #6c7074,8px 0 18px rgba(0,0,0,.3)}
-#swap .sw-leaf.r{right:0;--x:101%;box-shadow:inset 10px 0 0 #2a2e31,inset 14px 0 0 #6c7074,-8px 0 18px rgba(0,0,0,.3)}
-@keyframes swShut{from{transform:translateX(var(--x))}}
-#swap.shut .sw-leaf.l{animation:swShut .23s cubic-bezier(.55,0,.85,.4) both,swBump .16s ease-out}
-#swap.shut .sw-leaf.r{animation:swShut .23s cubic-bezier(.55,0,.85,.4) both,swBumpR .16s ease-out}
-@keyframes swBump{50%{translate:-7px 0}}@keyframes swBumpR{50%{translate:7px 0}}
-#swap.open .sw-leaf{animation:swOpen .3s cubic-bezier(.4,0,.2,1) forwards}
-@keyframes swOpen{from{transform:none}to{transform:translateX(var(--x))}}
-#swap .sw-win{position:absolute;top:22%;height:30%;left:16%;right:16%;border-radius:18px;background:#8d9195;box-shadow:inset 0 0 0 3px #2a2e31}
-#swap .sw-win i{position:absolute;inset:10px;border-radius:10px;background:linear-gradient(160deg,rgba(255,255,255,.2),transparent 40%),repeating-linear-gradient(90deg,transparent 0 70px,rgba(255,214,140,.8) 70px 78px,transparent 78px 150px),linear-gradient(180deg,#26303a,#0d1215);background-size:100% 100%,150px 100%,100% 100%;animation:swTun .14s linear infinite}
-#swap.shut .sw-win i{animation-duration:.5s}
-@keyframes swTun{to{background-position:0 0,-150px 0,0 0}}
-#swap .sw-strip{position:absolute;left:0;right:0;top:70%;height:4.5%;background:linear-gradient(180deg,#ff6319 0 50%,#c24a12 50%)}
-#swap .sw-sign{position:absolute;left:50%;top:7%;z-index:2;display:flex;align-items:center;gap:.55em;padding:.42em .9em;border-radius:10px;background:#0c0a08;box-shadow:inset 0 0 0 4px #2b2722,0 6px 0 rgba(0,0,0,.4);transform:translateX(-50%);font:400 clamp(20px,3vw,38px)/1 var(--st);letter-spacing:.12em;text-transform:uppercase;color:#4a3410;white-space:nowrap;opacity:0;animation:swSign .12s .1s forwards}
-@keyframes swSign{to{opacity:1}}
-#swap .sw-sign .bul{width:1.3em;height:1.3em;font-size:.8em;opacity:.35}
-#swap .sw-nx{font-size:.55em;letter-spacing:.2em}
-#swap.shut .sw-sign{color:#ffb020;text-shadow:0 0 8px #ffb020,0 0 22px rgba(255,176,32,.6);animation:swSign .12s .1s forwards,trFlick .25s steps(3)}
-#swap.shut .sw-sign .bul{opacity:1}
-@keyframes trFlick{0%{opacity:.3}50%{opacity:1}70%{opacity:.5}100%{opacity:1}}
-#swap.open .sw-sign{animation:swOut .14s forwards}
-@keyframes swOut{from{opacity:1}to{opacity:0}}
-#swap .sw-b{position:absolute;left:-6%;width:112%;height:31%;top:calc(var(--i) * 25% - 3%);border-radius:60px;background:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1.6px) 0 0/9px 9px,color-mix(in srgb,var(--acc) 7%,#1b1a18);box-shadow:0 0 26px 12px color-mix(in srgb,var(--acc) 7%,#1b1a18);transform:scaleX(0);transform-origin:left;animation:swPaint .09s linear calc(var(--i) * .09s) forwards}
-#swap .sw-b:nth-child(even){transform-origin:right;background:radial-gradient(rgba(0,0,0,.12) 1px,transparent 1.6px) 0 0/11px 11px,color-mix(in srgb,var(--acc) 52%,#1d1a17);box-shadow:0 0 26px 12px color-mix(in srgb,var(--acc) 52%,#1d1a17)}
-@keyframes swPaint{to{transform:scaleX(1)}}
-#swap.go .sw-b{animation:swDrop .26s cubic-bezier(.5,0,.85,.4) calc((3 - var(--i)) * .035s) both}
-@keyframes swDrop{from{transform:none}to{transform:translateY(125vh)}}
-#swap .sw-can{position:absolute;z-index:3;width:clamp(44px,5vw,70px);transform:translate(-50%,-50%) rotate(-28deg);animation:swRun .36s linear forwards}
-#swap .sw-can svg{display:block;width:100%;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
-@keyframes swRun{0%{left:-6%;top:11%}24%{left:104%;top:13%}25%{left:104%;top:37%}49%{left:-4%;top:38%}50%{left:-4%;top:62%}74%{left:104%;top:63%}75%{left:104%;top:87%}100%{left:-6%;top:88%}}
-#swap .sw-mist{position:absolute;left:-70%;top:-25%;width:140%;height:70%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 60%,transparent),transparent);animation:spMist .06s steps(2) 6 alternate}
-@keyframes spMist{from{opacity:.35;transform:scale(.8)}to{opacity:.8;transform:scale(1.15)}}
-#swap.tag .sw-can{display:none}
-#swap .sw-tag{position:absolute;left:50%;top:50%;z-index:2;width:min(80vw,720px);transform:translate(-50%,-50%) rotate(-3deg);clip-path:inset(-10% 100% -10% 0)}
-#swap .sw-tag .piece{width:100%;max-width:none;margin:0}
-#swap .sw-tag .drip{animation-duration:.6s;animation-delay:calc(var(--d) * .15)}
-#swap.tag .sw-tag{animation:swInk .2s linear forwards}
-@keyframes swInk{to{clip-path:inset(-10% -2% -10% 0)}}
-#swap.go .sw-tag{animation:swInk .2s linear both,swAway .22s ease-in forwards}
-@keyframes swAway{to{opacity:0;transform:translate(-50%,-50%) rotate(-3deg) scale(1.12)}}
-@media(prefers-reduced-motion:reduce){#swap{display:none}}
 
 /* C0VE City: fills everything under the top bar and right of the Games list */
 #cityBox{position:fixed;left:0;right:0;bottom:0;top:var(--cityTop,72px);z-index:24;background:#1b1d14;border-top:0}

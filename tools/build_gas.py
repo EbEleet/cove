@@ -34,6 +34,8 @@ def build_index():
     s = once(s, '<script src="firebase-config.js"></script>\n', '')
     s = once(s, '<link rel="stylesheet" href="social.css">', '<style>\n' + rd(WEB + '/social.css') + '\n</style>')
     # the Social and Compete code shares the hub's script, so it goes inside it
+    s = once(s, '<link rel="stylesheet" href="fx.css">', '<style>\n' + rd(WEB + '/fx.css') + '\n</style>')
+    s = once(s, '/*@fx.js@*/', esc_script(rd(WEB + '/fx.js')))
     s = once(s, '/*@social.js@*/', esc_script(rd(WEB + '/social.js')))
     s = once(s, '/*@soon.js@*/', esc_script(rd(WEB + '/soon.js')))
     # the calendar (web/releases.txt), as the backup for the copy the script sends with the page
@@ -71,7 +73,7 @@ def build_index():
     s = once(s, "function openGame(code,from){",
              "/* PolyTrack's own exit guard asks \"Leave site?\" whenever its page goes away; C0VE closing or restarting it is on purpose */\n"
              "function clearFrame(){try{const w=frame.contentWindow,x=w&&w.__polytrackExitGuard;if(x)x.allowReload()}catch(e){}frame.removeAttribute('srcdoc');frame.src='about:blank'}\n"
-             "function fillFrame(g){say('Loading '+g.title+'…',true);if(g.externalUrl){frame.removeAttribute('srcdoc');frame.src=g.externalUrl;bootStart(g);return Promise.resolve()}return COVE_GAS.load(g).then(h=>{if(plGame===g&&!player.hidden){frame.removeAttribute('src');frame.srcdoc=h;bootStart(g)}},e=>{if(plGame===g)say(/cove-nogame/.test(String(e&&e.message||e))?'This game needs the newest C0VE script. Ask the site owner to update it.':'This game couldn\\'t load. Check the Wi-Fi, then press Restart.',true)})}\n"
+             "function fillFrame(g){say('Loading '+g.title+'…',true);if(g.externalUrl){frame.removeAttribute('srcdoc');frame.src=g.externalUrl;bootStart(g);return Promise.resolve()}return COVE_GAS.load(g).then(h=>lnReady().then(()=>h)).then(h=>{if(plGame===g&&!player.hidden){frame.removeAttribute('src');frame.srcdoc=h;bootStart(g)}},e=>{if(plGame===g)say(/cove-nogame/.test(String(e&&e.message||e))?'This game needs the newest C0VE script. Ask the site owner to update it.':'This game couldn\\'t load. Check the Wi-Fi, then press Restart.',true)})}\n"
              "function openGame(code,from){")
     s = once(s, "frame.title=g.title;frame.src='about:blank';player.hidden=false;", "frame.title=g.title;clearFrame();player.hidden=false;")
     s = once(s, "savesIn(g).catch(()=>{}).then(()=>{if(plGame===g&&!player.hidden){frame.src=g.src;bootStart(g)}});",

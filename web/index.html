@@ -18,6 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="wall.css">
 <link rel="stylesheet" href="social.css">
+<link rel="stylesheet" href="fx.css">
 <script src="firebase-config.js"></script>
 <script type="module" src="account.js"></script>
 <script>/* offline support (see sw.js) */if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
@@ -210,7 +211,7 @@
         <div class="set-g"><span class="set-l" id="swsnd">Sound</span><div class="ctl sw" role="group" aria-labelledby="swsnd"><button class="chip" type="button" data-sw="snd:1">On</button><button class="chip" type="button" data-sw="snd:0">Off</button></div></div>
         <div class="set-g"><span class="set-l" id="swmus">Music</span><div class="ctl sw" role="group" aria-labelledby="swmus"><button class="chip" type="button" data-sw="mus:1">On</button><button class="chip" type="button" data-sw="mus:0">Off</button></div><small class="set-note">The C0VE theme. It only plays while Sound is on.</small></div>
         <div id="socSet"></div>
-        <div class="set-g"><span class="set-l" id="swfx">Animations</span><div class="ctl sw" role="group" aria-labelledby="swfx"><button class="chip" type="button" data-sw="fx:1">On</button><button class="chip" type="button" data-sw="fx:0">Off</button></div><small class="set-note">Spray paint or subway doors when you change tabs.</small></div>
+        <div class="set-g"><span class="set-l" id="swfx">Animations</span><div class="ctl sw" role="group" aria-labelledby="swfx"><button class="chip" type="button" data-sw="fx:1">On</button><button class="chip" type="button" data-sw="fx:0">Off</button></div><small class="set-note">The big ones: changing tabs, opening a game, leveling up and popups.</small></div>
         <div class="set-g"><span class="set-l">Version</span><button class="chip" type="button" data-ver></button><small class="set-note">Tap it to see what changed.</small></div>
       </section>
     </div>
@@ -647,8 +648,11 @@ function openGame(code,from){
   plFrom=from||null;plGame=g;$('#plTitle').textContent=g.title;plMsg.hidden=true;document.title=g.title+' · C0VE';
   frame.title=g.title;frame.src='about:blank';player.hidden=false;root.style.overflow='hidden';
   savesIn(g).catch(()=>{}).then(()=>{if(plGame===g&&!player.hidden){frame.src=g.src;bootStart(g)}});
+  $$('.lvx').forEach(x=>x.remove());
+  try{launchFx(g,from)}catch(e){lnEnd()}
   try{profOnOpen(g)}catch(e){}
-  frame.addEventListener('load',()=>{try{frame.focus()}catch(e){}},{once:true});
+  /* while the poster is up the keyboard stays here, so Esc still works; the game gets it when the poster rips (lnEnd) */
+  frame.addEventListener('load',()=>{try{if(!LN.el)frame.focus()}catch(e){}},{once:true});
 }
 /* a game can ask before it's closed mid-match: window.coveBusy() returns the question, or nothing */
 function gameOk(){try{const w=frame.contentWindow,q=w&&typeof w.coveBusy==='function'&&w.coveBusy();return !q||confirm(q)}catch(e){return true}}
@@ -658,7 +662,7 @@ function closeGame(force){
   if(fsEl()){try{const r=(document.exitFullscreen||document.webkitExitFullscreen).call(document);if(r&&r.catch)r.catch(()=>{})}catch(e){}}
   bootN++;const sg=plGame;frame.src='about:blank';player.hidden=true;root.style.overflow='';savesClose(sg);document.title=SITE_TITLE;
   try{profOnClose()}catch(e){}
-  if(plFrom&&plFrom.focus)plFrom.focus();plFrom=null;plGame=null;
+  {const f=plFrom;if(f&&f.focus)f.focus({preventScroll:true});plFrom=null;plGame=null;if(!KICK&&!(typeof GT!=='undefined'&&GT.on))try{backFx(sg,f)}catch(e){lnEnd()}}
   if(TAB==='social'||TAB==='compete')try{chatTick()}catch(e){}
   if(KICK!=null)setTimeout(kickNow,600);
 }
@@ -986,13 +990,16 @@ function compactT(){
 }
 function flushT(){
   if(hold||showing||!TQ.length||$('#v2Dlg'))return;
+  if(LN.el&&!hold){setTimeout(flushT,260);return}
   if(TQ.length>2)compactT();
   showing=true;const t=TQ.shift(),el=document.createElement('div');
+  /* a level up gets the whole screen; the text stays here for screen readers */
+  if(t.big&&fxOn()&&player.hidden){el.className='vh';el.textContent=t.a+'. '+(t.b||'');$('#rew').append(el);setTimeout(()=>{el.remove();showing=false;flushT()},levelFx(t.a,t.b));return}
   el.className='rw'+(t.big?' big':'');
   el.innerHTML=(t.i?'<span class="rw-i r-'+(t.r||'c')+'">'+ico(t.i)+'</span>':'')+'<span><b>'+esc(t.a)+'</b>'+(t.b?'<small>'+esc(t.b)+'</small>':'')+'</span>';
   $('#rew').append(el);requestAnimationFrame(()=>el.classList.add('in'));
   if(t.big||t.i)AU.chime();else AU.tick();
-  setTimeout(()=>{el.classList.remove('in');setTimeout(()=>{el.remove();showing=false;flushT()},300)},t.big?3200:2400);
+  setTimeout(()=>{el.classList.add('out');el.classList.remove('in');setTimeout(()=>{el.remove();showing=false;flushT()},300)},t.big?3200:2400);
 }
 function addXP(n){
   n=Math.max(0,Math.round(n));if(!n)return;
@@ -1533,7 +1540,7 @@ function showGate(from){
   gFrom=from||null;setGTab(store.get('cove-hadacct')==='1'||store.get('cove-tok')?'in':'new');['#gP','#gP2','#gC'].forEach(x=>$(x).value='');renderGate();gate.hidden=false;root.style.overflow='hidden';
   setTimeout(()=>{(ACCT.on===false?$('#gGuest'):$('#gU')).focus()},40);
 }
-function hideGate(){gate.hidden=true;root.style.overflow='';if(gFrom&&gFrom.isConnected&&gFrom.focus)gFrom.focus();gFrom=null;setTimeout(popNews,250)}
+function hideGate(){if(!gate.hidden)fxDrop(gate.querySelector('.gt'));gate.hidden=true;root.style.overflow='';if(gFrom&&gFrom.isConnected&&gFrom.focus)gFrom.focus();gFrom=null;setTimeout(popNews,250)}
 $$('[data-gtab]').forEach(b=>b.addEventListener('click',()=>{setGTab(b.dataset.gtab);AU.tick();$('#gU').focus()}));
 gate.querySelector('.gt-tabs').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const m=gMode==='in'?'new':'in';setGTab(m);$(m==='in'?'#gTabIn':'#gTabNew').focus()}});
 $('#gAlt').addEventListener('click',e=>{const b=e.target.closest('[data-gm]');if(!b)return;setGTab(b.dataset.gm);['#gP','#gP2'].forEach(x=>$(x).value='');AU.tick();(gMode==='code'&&$('#gU').value?$('#gC'):$('#gU')).focus()});
@@ -1973,7 +1980,7 @@ function playTape(again){
   at(800,shake);
   at(1050,()=>{AU.t(90,.18,'square',.07);AU.noise(.08,.25,900)});
   at(1380,()=>{el.classList.add('snap');AU.noise(.1,.32,2600);setTimeout(()=>AU.noise(.1,.28,2000),70)});
-  at(1720,()=>{el.classList.add('open');paintPiece(true);for(let k=0;k<6;k++)AU.t(60+k*8,.05,'square',.03,0,k*.07);AU.noise(.5,.12,350)});
+  at(1720,()=>{el.classList.add('open');paintPiece(true);if(TAB==='games'&&view==='grid'&&!again&&tabFx){list.classList.add('paste');setTimeout(()=>list.classList.remove('paste'),1400)}for(let k=0;k<6;k++)AU.t(60+k*8,.05,'square',.03,0,k*.07);AU.noise(.5,.12,350)});
   at(2380,()=>endIntro(el,false));
 }
 playIntro(false);
@@ -2134,46 +2141,11 @@ function mpLive(){
   });
   mpT=setTimeout(mpLive,30000);
 }
-/* ---------- tab switches: going to Online rides the subway (the doors shut, the sign lights up, the doors open on the tab);
-   every other tab gets sprayed over and tagged with its name. Click or Esc skips. Off in Profile settings and with reduced motion.
+/* ---------- tab switches: every page has its own (SWAPS in fx.js). Click or Esc skips. Off in Profile settings and with reduced motion.
    Only tab links and Back/Forward play it; code that calls nav() still switches at once. ---------- */
-let tabFx=store.get('cove-tabfx')!=='0';
+let tabFx=store.get('cove-tabfx')!=='0';document.body.classList.toggle('nofx',!tabFx);
 const TAB_NAME={games:'Games',online:'Online',social:'Social',compete:'Compete',boards:'Boards',profile:'Profile',shop:'Shop',about:'About'};
 const CAN_SVG='<svg viewBox="0 0 60 120" aria-hidden="true"><rect x="22" y="2" width="16" height="10" rx="3" fill="#d9d6cf" stroke="#111" stroke-width="3"/><path d="M14 26c0-9 7-14 16-14s16 5 16 14z" fill="var(--acc)" stroke="#111" stroke-width="3.5"/><rect x="10" y="26" width="40" height="88" rx="7" fill="#e9e5da" stroke="#111" stroke-width="3.5"/><rect x="10" y="50" width="40" height="34" fill="var(--acc)" stroke="#111" stroke-width="3.5"/><rect x="15" y="31" width="5" height="76" rx="2.5" fill="#fff" opacity=".6"/></svg>';
-const SWAP={el:null,timers:[],run:null,to:''};
-function swapEnd(){
-  SWAP.timers.forEach(clearTimeout);SWAP.timers=[];removeEventListener('keydown',swapKey,true);
-  const r=SWAP.run;SWAP.run=null;SWAP.to='';if(r)r();
-  if(SWAP.el){SWAP.el.remove();SWAP.el=null}
-}
-function swapKey(e){if(e.key==='Escape'){e.preventDefault();swapEnd()}}
-function fxOK(t){return tabFx&&t!==TAB&&!calm()&&!INTRO.on&&player.hidden&&!document.hidden}
-function swapFx(t,run){
-  swapEnd();
-  const train=t==='online',name=TAB_NAME[t]||'',el=document.createElement('div');
-  el.id='swap';el.className=train?'sw-tr':'sw-sp';el.setAttribute('aria-hidden','true');
-  if(train){const leaf=s=>'<div class="sw-leaf '+s+'"><div class="sw-win"><i></i></div><div class="sw-strip"></div></div>';
-    el.innerHTML=leaf('l')+leaf('r')+'<div class="sw-sign"><span class="bul" style="--bc:#ff6319">C</span><span class="sw-nx">Next stop</span><b>'+esc(name)+'</b></div>'}
-  else{let b='';for(let i=0;i<4;i++)b+='<i class="sw-b" style="--i:'+i+'"></i>';
-    el.innerHTML=b+'<div class="sw-tag">'+piece(name,true,'sw')+'</div><div class="sw-can">'+CAN_SVG+'<span class="sw-mist"></span></div>'}
-  document.body.appendChild(el);SWAP.el=el;SWAP.run=run;SWAP.to=t;
-  el.addEventListener('click',swapEnd);addEventListener('keydown',swapKey,true);
-  const at=(ms,f)=>SWAP.timers.push(setTimeout(f,ms)),cross=()=>{const r=SWAP.run;SWAP.run=null;if(r)r()};
-  if(train){
-    AU.noise(.25,.1,500);AU.t(70,.25,'sawtooth',.02,45);
-    at(230,()=>{el.classList.add('shut');AU.t(80,.12,'square',.06);AU.noise(.08,.2,600)});
-    at(250,cross);
-    at(320,()=>{AU.t(659,.16,'sine',.08);AU.t(523,.28,'sine',.08,0,.18)});
-    at(500,()=>{el.classList.add('open');AU.noise(.28,.1,900)});
-    at(820,swapEnd);
-  }else{
-    AU.noise(.36,.13,6000);
-    at(370,cross);
-    at(380,()=>{el.classList.add('tag');AU.noise(.16,.12,6400)});
-    at(600,()=>{el.classList.add('go');AU.noise(.25,.08,1200)});
-    at(930,swapEnd);
-  }
-}
 function nav(t,sec){
   const changed=go(t),h='#'+TAB;
   if(location.hash!==h){try{history.pushState(null,'',h)}catch(e){}}
@@ -2853,7 +2825,7 @@ function openCrate(key){
   let r=Math.random()*o.tot,pick=o.left[o.left.length-1];for(const x of o.left){r-=CRATE_W[x.t];if(r<=0){pick=x;break}}
   PR.own[pick.id]=today();PR.spent+=cost;saveP();
   crating=calm()?false:key;lastCrate=null;renderShop();if(crating)AU.noise(.6,.16,260);
-  setTimeout(()=>{crating=false;lastCrate=pick;tryId=pick.id;bought(pick);if(TAB==='shop'&&aisle==='crate'){renderShop();refocus('.cr-got .si-use')}},crating?950:0);
+  setTimeout(()=>{crating=false;lastCrate=pick;tryId=pick.id;bought(pick);if(TAB==='shop'&&aisle==='crate'){renderShop();refocus('.cr-got .si-use');const g=$('#shelf .cr-got .got');crateFx(g&&g.closest('.crate-box'))}},crating?950:0);
 }
 function shopGo(id){const it=item(id);if(!it)return;aisle=it.k;tryId=id;nav('shop');
   setTimeout(()=>{const el=$('#si-'+id);if(!el)return;el.scrollIntoView({block:'center',behavior:calm()?'auto':'smooth'});el.classList.add('hi');const b=el.querySelector('button');if(b)b.focus({preventScroll:true});setTimeout(()=>el.classList.remove('hi'),1800)},120)}
@@ -2861,7 +2833,7 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('[data-aisle]');if(a){aisle=a.dataset.aisle;sure='';tryId='';AU.tick();renderShop();refocus('[data-aisle="'+aisle+'"]');return}
   const b=e.target.closest('[data-buy]');if(b){const it=item(b.dataset.buy);if(!it||it.w||owns(it.id)||coins()<priceOf(it))return;
     if(sure!==it.id){askSure(it.id);refocus('[data-buy="'+it.id+'"]');return}
-    sure='';PR.own[it.id]=today();PR.spent+=priceOf(it);AU.chime();bought(it);renderShop();refocus('[data-use="'+it.id+'"]');return}
+    sure='';PR.own[it.id]=today();PR.spent+=priceOf(it);AU.chime();bought(it);renderShop();refocus('[data-use="'+it.id+'"]');stampFx(b.isConnected?b.closest('.si'):$('#si-'+it.id+' .si-art')||$('#fitCard'),'Yours');popFx($('#si-'+it.id+' .si-art')||$('#fitCard'),{n:14,d:190,s:5,at:210,c:['#ffd24a','#f2c230','var(--acc)']});return}
   const cr=e.target.closest('[data-crate]');if(cr){const k=cr.dataset.crate;if(sure!==k){askSure(k);refocus('[data-crate="'+k+'"]');return}sure='';openCrate(k);return}
   const u=e.target.closest('[data-use]');if(u){const it=item(u.dataset.use);if(!it||!owns(it.id))return;useItem(it,u.dataset.slot);AU.tick();renderShop();
     refocus(it.k==='color'?'[data-use="'+it.id+'"][data-slot="'+(u.dataset.slot||'c1')+'"]':(aisle==='crate'?'.cr-got ':'')+'[data-use="'+it.id+'"]')}
@@ -2924,7 +2896,7 @@ function bdPick(){
   el.innerHTML=bdList().map(c=>'<button type="button" class="bp'+(c[0]===bdCode?' on':'')+'" data-bd="'+esc(c[0])+'" aria-pressed="'+(c[0]===bdCode)+'"><span class="bp-th">'+bdThumb(c[0])+'</span><span class="bp-t"><b>'+esc(c[0]==='xp'?'Everyone':gTitle(c[0]))+'</b><small>'+esc(c[1])+'</small></span></button>').join('')
     +'<button type="button" class="bp bp-race'+(bdCode==='race'?' on':'')+'" data-bd="race" aria-pressed="'+(bdCode==='race')+'"><span class="bp-th">'+bdThumb('CV-009')+'</span><span class="bp-t"><b>PolyTrack Ranked</b><small>Racing points and every track</small></span></button>';
 }
-function boardsIn(){bdPick();bdLoad()}
+function boardsIn(){const b=$('#t-boards .boards');b.classList.add('rise');clearTimeout(boardsIn.t);boardsIn.t=setTimeout(()=>b.classList.remove('rise'),2600);bdPick();bdLoad()}
 /* your spot on a board: your place, who's right above you and how far off they are */
 async function bdSpot(c,rows,me,unit){
   const uid=ACCT.user&&ACCT.user.uid,code=c[0]==='xp'?pagePick('boards'):c[0],play=playB(code,'Play '+gTitle(code),'btn sm'),
@@ -3148,7 +3120,7 @@ $$('[data-snd]').forEach(b=>b.addEventListener('click',()=>setTimeout(syncMusic,
 /* the On and Off buttons in Settings */
 function syncSw(){const v={snd:AU.on,mus:musicOn,fx:tabFx};$$('[data-sw]').forEach(b=>{const[k,x]=b.dataset.sw.split(':');b.setAttribute('aria-pressed',!!v[k]===(x==='1'))})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sw]');if(!b||b.getAttribute('aria-pressed')==='true')return;const[k,x]=b.dataset.sw.split(':'),on=x==='1';
-  if(k==='snd'){$('#snd').click();return}if(k==='mus'){musicOn=on;store.set('cove-music',x)}else{tabFx=on;store.set('cove-tabfx',x)}AU.tick();syncMusic()});
+  if(k==='snd'){$('#snd').click();return}if(k==='mus'){musicOn=on;store.set('cove-music',x)}else{tabFx=on;store.set('cove-tabfx',x);document.body.classList.toggle('nofx',!on)}AU.tick();syncMusic()});
 syncSw();
 new MutationObserver(syncMusic).observe(player,{attributes:true,attributeFilter:['hidden']});
 document.addEventListener('visibilitychange',syncMusic);
@@ -3218,6 +3190,7 @@ function adoptSaves(uid){GAMES.forEach(g=>{const s=svRead('guest',g.code);if(s){
 /* header icons + start on the tab in the address bar (Games by default) */
 
 /* chat, challenges, awards and tourneys: web/social.js, put here by tools/build_gas.py */
+/*@fx.js@*/
 /*@social.js@*/
 /*@soon.js@*/
 
