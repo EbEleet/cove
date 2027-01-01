@@ -72,6 +72,58 @@ const SOON_ART={
     /* the ship, on its side */
     s+='<g transform="translate(352 142) rotate(9)" '+O+'><path d="M-70 0H70L54 28H-48Z" fill="#5a3420"/><path d="M-66 8H64" stroke="#e0a83c" stroke-width="4"/><path d="M-22 0V-84M30 0V-70" stroke-width="5"/><path d="M-22-80Q8-62 2-26L-22-22ZM-24-78Q-54-56-50-22L-24-22Z" fill="#c8322c"/><path d="M30-66Q56-50 50-20L30-18Z" fill="#a82622"/><path d="M-22-84 -4-90-22-96Z" fill="#14080d"/></g>';
     return s}},
+  /* Lights Out: the shop lights just blew, and two jars of glow paint are still shooting */
+  'CV-020':{ink:'#fffbe0',mid:'#ffe14a',low:'#ff7a1f',edge:'#0a0d22',dust:'#7fe3c4',draw(r){
+    const I='#0a0d22',O='stroke="'+I+'" stroke-width="3.400" stroke-linejoin="round" stroke-linecap="round"';
+    let s='<rect width="480" height="176" fill="#141b45"/>';
+    /* a pegboard with tools hanging on it, too dark to use */
+    for(let j=0;j<8;j++)for(let i=0;i<27;i++)s+='<circle cx="'+(8+i*18)+'" cy="'+(8+j*17)+'" r="1.700" fill="#0c1130"/>';
+    s+='<g fill="#0c1130"><path d="M112 14h9v44h-9ZM100 6h33l5 12h-43Z"/><path d="M172 8q11-7 20 2l-7 6 4 8-4 38q-6 5-12 0l-4-38q-6-9 3-16Z"/><path d="M286 6 340 16 338 22 290 34Q280 20 286 6Z"/><path d="M360 6h8v26l5 6v26h-18V38l5-6Z"/></g>';
+    /* the lamps, both dead */
+    [[60,-9],[420,8]].forEach(([x,a],k)=>{s+='<g transform="translate('+x+' -4) rotate('+a+')"><path d="M0 0V13" stroke="#05071a" stroke-width="4"/><path d="M-9 12H9L25 29H-25Z" fill="#2c3a80" '+O+'/></g>'+'<g class="ts-eye" style="--d:'+(k?2.6:.4)+'s" transform="translate('+(x-a*.45)+' 30)"><path d="M0 0-9 10-3 10-11 22M3 1 9 9 4 11 14 21M0 3 1 16" fill="none" stroke="#fff3a6" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></g>'});
+    /* the light the paint gives off */
+    [[58,112,'#ff6a1f'],[424,112,'#46e6b4'],[244,158,'#ff5aa8']].forEach(([x,y,c],k)=>{[96,70,46].forEach((q,j)=>{const m=k===2?.62:1;s+='<circle cx="'+x+'" cy="'+y+'" r="'+n1(q*m)+'" fill="'+c+'" opacity="'+(.13+j*.05)+'"/>'})});
+    /* the bench */
+    s+='<path d="M0 150H480V176H0Z" fill="#3a2540"/><path d="M0 150H480V156H0Z" fill="#6d4660"/><path d="M0 165H190M214 169H480" stroke="#291830" stroke-width="2.200"/>';
+    const spl=(x,y,w,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+n1(w*.2)+'" fill="'+c+'"/><circle cx="'+n1(x+w*1.25)+'" cy="'+(y+2)+'" r="2.400" fill="'+c+'"/><circle cx="'+n1(x-w*1.2)+'" cy="'+(y-1)+'" r="1.800" fill="'+c+'"/>';
+    s+=spl(132,162,20,'#46e6b4')+spl(322,167,24,'#ff8a3a')+spl(188,171,12,'#ff8a3a')+spl(372,159,11,'#ff5aa8');
+    /* paint in the air */
+    [[118,136,150,132,'#ff8a3a',6],[168,141,196,139,'#ff8a3a',5],[362,137,334,132,'#46e6b4',6],[316,145,292,143,'#46e6b4',5]].forEach(([a,b,c,d,k,w])=>s+='<path d="M'+a+' '+b+'L'+c+' '+d+'" stroke="'+k+'" stroke-width="'+w+'" stroke-linecap="round" opacity=".55"/><circle cx="'+c+'" cy="'+d+'" r="'+(w+.500)+'" fill="'+k+'"/><circle cx="'+(c-1.500)+'" cy="'+(d-2)+'" r="1.800" fill="#fff"/>');
+    /* a jar: glass, the paint in it, a face, a lid, gloves and kicks */
+    const jar=(x,y,k,f,c,hi,lv,lid,gun)=>{const t=-98+(1-lv)*76;return '<g transform="translate('+x+' '+y+') scale('+n1(k*f*100)/100+' '+k+')"><path d="M-15-14-19-3M15-14 17-3" stroke="'+I+'" stroke-width="8" stroke-linecap="round"/><path d="M-31 2Q-31-8-20-8H-9V2ZM6 2V-8H18Q29-8 29 2Z" fill="#f6f0e4" '+O+'/>'
+      +'<path d="M-24-12Q-37-12-37-28V-86Q-37-101-23-106L-20-114H20L23-106Q37-101 37-86V-28Q37-12 24-12Z" fill="#26346f"/><path d="M-24-12Q-37-12-37-28V'+t+'Q-18 '+(t-7)+' 0 '+t+'T37 '+t+'V-28Q37-12 24-12Z" fill="'+c+'"/><path d="M-37 '+t+'Q-18 '+(t-7)+' 0 '+t+'T37 '+t+'" fill="none" stroke="'+hi+'" stroke-width="4"/>'
+      +'<circle cx="-19" cy="-27" r="3.500" fill="'+hi+'"/><circle cx="-25" cy="-40" r="2.200" fill="'+hi+'"/><circle cx="24" cy="-24" r="2.600" fill="'+hi+'"/><path d="M-29-86V-52" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>'
+      +'<path d="M-24-12Q-37-12-37-28V-86Q-37-101-23-106L-20-114H20L23-106Q37-101 37-86V-28Q37-12 24-12Z" fill="none" '+O+'/><rect x="-26" y="-126" width="52" height="15" rx="4" fill="'+lid+'" '+O+'/><path d="M-15-125V-112M-4-125V-112M7-125V-112M18-125V-112" stroke="'+I+'" stroke-width="2" opacity=".6"/>'
+      +'<ellipse cx="-1" cy="-66" rx="9" ry="11.500" fill="#fff" '+O+'/><ellipse cx="20" cy="-66" rx="8.500" ry="11.500" fill="#fff" '+O+'/><circle cx="4" cy="-65" r="4.600" fill="'+I+'"/><circle cx="24" cy="-65" r="4.600" fill="'+I+'"/><path d="M-12-82 6-76M30-83 15-77" '+O+' fill="none"/><path d="M1-46Q11-39 22-47" fill="none" '+O+'/>'
+      +(gun?'<g transform="translate(30 -36)"><path d="M-6-9H34V7H-6Z" fill="'+gun+'" '+O+'/><path d="M34-5H58V3H34Z" fill="#c3c9ce" '+O+'/><path d="M56-8H64V6H56Z" fill="'+I+'"/><path d="M2 7H13L10 22H0ZM22 7H31V17H23Z" fill="#23201d" '+O+'/><path d="M-1-3H26" stroke="#fff" stroke-width="2.500" opacity=".6"/><circle cx="6" cy="10" r="8" fill="#f6f0e4" '+O+'/><circle cx="29" cy="11" r="7.500" fill="#f6f0e4" '+O+'/></g>':'<circle cx="40" cy="-52" r="8" fill="#f6f0e4" '+O+'/><circle cx="-41" cy="-48" r="8" fill="#f6f0e4" '+O+'/>')+'</g>'};
+    s+=jar(238,170,.36,1,'#ff5aa8','#ffc4e0',.8,'#ffcc2b','')+jar(56,170,1.02,1,'#ff6a1f','#ffd08a',.92,'#c3c9ce','#ffcc2b')+jar(424,170,1.02,-1,'#2fd8a4','#c6ffe9',.66,'#d8321a','#1f66d1');
+    return s}},
+  /* Rattlecan: spray cans jumping roof to roof on their own paint, racing to tag the wall */
+  'CV-021':{ink:'#ffffff',mid:'#8be4f2',low:'#1f86a6',edge:'#1d2016',dust:'#f06a9e',draw(r){
+    const I='#1d2016',O='stroke="'+I+'" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+    let s='<rect width="480" height="176" fill="#e8925a"/><path d="M0 34Q240 20 480 34V176H0Z" fill="#efb070"/><path d="M0 74Q240 60 480 74V176H0Z" fill="#f7d596"/><circle cx="246" cy="42" r="30" fill="#fff0c4"/>';
+    /* the skyline, two rows of it */
+    const row=(c,lo,hi,seed)=>{let x=-8,o='';while(x<488){const w=24+r()*34,h=lo+r()*(hi-lo);o+='<rect x="'+n1(x)+'" y="'+n1(176-h)+'" width="'+n1(w+1)+'" height="'+n1(h)+'" fill="'+c+'"/>';x+=w}return o};
+    const tower=(x,y,k,c)=>'<g transform="translate('+x+' '+y+') scale('+k+')" fill="'+c+'"><path d="M-17 0-13-28H13L17 0H12L10-18H-10L-12 0ZM-18-28V-58H18V-28ZM-22-58 0-76 22-58Z"/></g>';
+    s+=row('#d08a58',84,122)+tower(134,62,.9,'#d08a58')+tower(352,58,.8,'#d08a58')+row('#a8623f',52,86)+tower(206,98,.7,'#a8623f');
+    /* the roofs you land on */
+    const roof=(x,y,w)=>'<path d="M'+x+' '+y+'h'+w+'V190h-'+w+'Z" fill="#7a4c36" '+O+'/>'+Array.from({length:Math.floor(w/22)},(_,i)=>'<rect x="'+n1(x+9+i*22)+'" y="'+(y+18)+'" width="11" height="13" fill="'+(r()<.45?'#ffcf4a':'#4e2d22')+'"/>').join('')+'<path d="M'+(x-5)+' '+(y-2)+'h'+(w+10)+'v11h-'+(w+10)+'Z" fill="#f4ecd8" '+O+'/>';
+    s+=roof(-20,158,70)+roof(120,166,150)+roof(376,154,130);
+    /* the billboard over the last roof, already getting tagged */
+    s+='<path d="M356 40V160M450 40V160" stroke="'+I+'" stroke-width="7"/><rect x="334" y="-14" width="140" height="58" fill="#e9dfc6" '+O+'/><path d="M352 6 372 32 388 2 406 32" fill="none" stroke="#f06a9e" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M372 32V44M406 32V41" stroke="#f06a9e" stroke-width="4" stroke-linecap="round"/>';
+    /* paint coming out the back */
+    const jet=(d,c,w)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" opacity=".5"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+n1(w*.55)+'" stroke-linecap="round"/>';
+    const spat=(x,y,c)=>[[0,0,5],[-13,5,3.4],[-8,-10,2.8],[9,9,2.6],[-21,-4,2]].map(([a,b,q])=>'<circle cx="'+(x+a)+'" cy="'+(y+b)+'" r="'+q+'" fill="'+c+'"/>').join('');
+    s+=jet('M176 150Q142 168 104 156','#3fb8d4',15)+spat(92,160,'#3fb8d4')+jet('M398 124Q366 150 322 146','#f06a9e',17)+spat(306,150,'#f06a9e');
+    s+='<path d="M6 157h40v8q-3 9-8 0h-7q-2 13-8 0h-6q-4 7-8 0Z" fill="#ff7a3d"/><path d="M136 165h34v6q-4 9-8 0h-9q-3 6-8 0Z" fill="#3fb8d4"/>';
+    /* a can: feet, hands, dome, cap, body, face */
+    const can=(x,y,k,a,c,d,f,hand,extra)=>'<g transform="translate('+x+' '+y+') rotate('+a+') scale('+k+')"><path d="M-8-6-12 3M8-6 13 1" '+O+' fill="none"/><path d="M-20 0h15v7h-15ZM6-2h15v7H6Z" fill="'+I+'"/><path d="M-17-32Q-30-32-28 '+hand[0]+'M17-32Q30-32 28 '+hand[1]+'" fill="none" '+O+'/><circle cx="-28" cy="'+hand[0]+'" r="5.500" fill="'+c+'" '+O+'/><circle cx="28" cy="'+hand[1]+'" r="5.500" fill="'+c+'" '+O+'/>'
+      +'<path d="M-15-53Q-12-66 0-66T15-53Z" fill="#d9d2be" '+O+'/><rect x="-7" y="-78" width="14" height="13" rx="3" fill="'+d+'" '+O+'/><rect x="-19" y="-55" width="38" height="50" rx="7" fill="'+c+'"/><path d="M9-55h3q7 0 7 7v36q0 7-7 7H9Z" fill="'+d+'"/><path d="M-13-50V-22" stroke="#fff" stroke-width="4.500" opacity=".5"/><path d="M-19-17H19V-9H-19Z" fill="'+I+'"/><path d="M-17-15H8V-11H-17Z" fill="#f4ecd8"/><rect x="-19" y="-55" width="38" height="50" rx="7" fill="none" '+O+'/>'
+      +[-7.5,7.5].map(m=>'<ellipse cx="'+(m+f*4)+'" cy="-37" rx="7" ry="8.500" fill="#fff" stroke="'+I+'" stroke-width="2.600"/><circle cx="'+(m+f*6.5)+'" cy="-37" r="3.700" fill="'+I+'"/>').join('')+'<path d="M'+(f*4-5)+'-26a5 5 0 0 0 10 0Z" fill="#5a1f22" stroke="'+I+'" stroke-width="2.600" stroke-linejoin="round"/>'+(extra||'')+'</g>';
+    s+=can(192,158,.76,24,'#3fb8d4','#1f7f9c',1,[-16,-54],'<path d="M-22-46A22 22 0 0 1 22-46" fill="none" stroke="'+I+'" stroke-width="5"/><rect x="-27" y="-48" width="10" height="17" rx="4" fill="#ffcf4a" stroke="'+I+'" stroke-width="3"/><rect x="17" y="-48" width="10" height="17" rx="4" fill="#ffcf4a" stroke="'+I+'" stroke-width="3"/>')
+      +can(36,154,1.42,-5,'#ff7a3d','#c44d1c',1,[-14,-30],'<path d="M-20-54H20V-46H-20Z" fill="#f4ecd8" stroke="'+I+'" stroke-width="3"/><path d="M-19-50-36-58-33-44Z" fill="#f4ecd8" stroke="'+I+'" stroke-width="3" stroke-linejoin="round"/>')
+      +can(436,140,1.42,13,'#f06a9e','#b53a6d',-1,[-58,-18],'');
+    return s}},
   /* The Lagoon: wave after wave closing in on one lantern buoy */
   'CV-002':{sky:['#0b2a3a','#17606a','#e9b15a'],ink:'#f7efd9',mid:'#f2b43c',low:'#c4472c',edge:'#071a26',draw(r){
     let s='<rect width="480" height="176" fill="#123f4e"/><path d="M0 0H480V70L400 58 330 74 240 60 150 76 70 58 0 72Z" fill="#0b2a3a"/><circle cx="240" cy="72" r="60" fill="#f2b43c"/><circle cx="240" cy="72" r="60" fill="none" stroke="#f7dc9a" stroke-width="5"/><path d="M184 92h112M196 108h88M214 122h52" stroke="#123f4e" stroke-width="6"/>';
@@ -133,11 +185,13 @@ function soonPaint(){
     el.innerHTML='<div class="ts-in"><div class="ts-band" aria-hidden="true"><i></i><b>C0VE</b><i></i><b>C0VE</b><i></i></div><div class="ts-sign"><h2 id="soonH">Coming soon</h2><p>'+(L.length===1?'1 game on the way':L.length+' games on the way')+'</p></div><div class="ts-view" style="--n:'+L.length+'" tabindex="0" role="group" aria-label="Games on the way"><ul class="ts-train">'
       +L.map((g,i)=>'<li id="g-'+esc(g.code)+'"><div class="ts-car">'+soonCar(g,i)+'</div><div class="ts-note"><h3>'+esc(g.title)+'</h3>'+(g.opens?'<p><b>Opens '+esc(dropDay(g.opens))+'</b></p>':'')+'<p>'+esc(g.text)+'</p>'+(g.trailer?'<button class="btn sm ts-tr" type="button" data-trailer="'+esc(g.code)+'">Watch the trailer</button>':'')+'<div class="ts-w" data-tsw="'+esc(g.code)+'"></div></div></li>').join('')+'</ul></div></div>';
     if(calm()||!('IntersectionObserver' in window))el.classList.add('in');
-    else new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){o.disconnect();el.classList.add('in');AU.noise(1.5,.1,180)}},{threshold:.28}).observe(el);
+    else new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){o.disconnect();if(!el.classList.contains('in')){el.classList.add('in');AU.noise(1.5,.1,180)}}},{threshold:.28}).observe(el);
     /* the eyes only blink while the train is on screen */
     if('IntersectionObserver' in window)new IntersectionObserver(e=>el.classList.toggle('on',e[e.length-1].isIntersecting)).observe(el)}
   $$('#soon [data-tsw]').forEach(d=>{const h=wantB(GAMES.find(g=>g.code===d.dataset.tsw));if(d.dataset.h!==h){d.dataset.h=h;d.innerHTML=h}});
 }
+/* the titles are spaced by measuring letters, so paint the cars again once the real font is here (unless they're already on screen) */
+if(document.fonts&&document.fonts.load)document.fonts.load('100px "Sedgwick Ave Display"').then(f=>{const el=$('#soon');if(f.length&&el&&!el.classList.contains('in')){el.dataset.k='';soonPaint()}},()=>{});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-want]');if(!b||!ACCT.user)return;const c=b.dataset.want,on=!wantOn(c),k='want:'+c;
   if(GST){GST.mine=on?(GST.mine||[]).concat([c]):(GST.mine||[]).filter(x=>x!==c);GST.likes[c]=Math.max(0,(GST.likes[c]||0)+(on?1:-1))}
   PR.gotm=PR.gotm.filter(x=>x!==k);if(on)PR.gotm.push(k);saveP();if(COVE_ACCT.games)COVE_ACCT.games.like(c,on).catch(()=>{});MEMO.delete('gst');on?AU.ping():AU.tick();soonPaint();
