@@ -1,10 +1,11 @@
 /* The opening countdown. Until OPEN, this is the whole site: a shut roller gate with the time left painted on it.
    It writes its own page and hides everything after it (the hub is still in the file, but the browser never builds or runs it).
    From OPEN on it does nothing, so the hub loads as usual with no push needed. To take it down early or for good, remove its
-   script tag from index.html and rebuild. Players' clocks decide, so a wrong clock opens at the wrong time. */
+   script tag from index.html and rebuild. It goes by the real time (clock.js), not the player's clock. */
 (function(){
 var OPEN=Date.UTC(2027,0,4,13,30);   /* Monday, January 4, 2027, 8:30 AM in New York */
-if(Date.now()>=OPEN)return;
+var real=function(){return window.COVE_CLOCK?COVE_CLOCK.real():Date.now()};
+if(real()>=OPEN)return;
 /* the trailer on the TV in the corner. small is a silent copy with the black bars cut off, for the TV; file is the real one, only
    loaded when someone clicks. Both are in this repo: jsDelivr first (it streams, and at is the commit that added them, so nothing old is
    cached), then GitHub. If neither loads, the TV never shows */
@@ -102,7 +103,7 @@ function set(i,v){if(last[i]===v)return;var e=$('u'+i),t=e.querySelectorAll('tex
  if(last[i]!==undefined){e.classList.remove('tk');void e.offsetWidth;e.classList.add('tk')}last[i]=v}
 function two(n){return (n<10?'0':'')+n}
 function tick(){
- var s=Math.max(0,Math.ceil((OPEN-Date.now())/1000)),d=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60;
+ var s=Math.max(0,Math.ceil((OPEN-real())/1000)),d=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60;
  var fin=s>0&&s<=10;set(0,String(d));set(1,two(h));set(2,two(m));
  if(fin&&s!==was){$('cd').classList.add('fin');if(s<6){var g=$('cdSh');g.classList.remove('jolt');void g.offsetWidth;g.classList.add('jolt')}}was=s;
  set(3,fin?String(s):two(s%60));

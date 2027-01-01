@@ -1710,5 +1710,12 @@ body:not(.city-games) .rail{display:none!important}
 @media(max-height:690px) and (min-width:700px){.v2-h{padding:13px 70px 23px 24px}.v2-b{padding:16px 24px 15px}.v2-c{aspect-ratio:1.18}.v2-m{margin:13px 0!important}.v2 .btn{min-height:46px}}
 @media(prefers-reduced-motion:reduce){.v2,.v2-p,.v2-l li,.v2-l::before{animation:none!important}}
 /* the version number, and the list of what changed in each one (it borrows the poster above) */
+/* a drop's poster: one big picture, what it is, and Play */
+.v2-dr .v2-p{width:min(560px,100%)}.v2-dr .v2-l{width:min(calc(var(--n)*270px),100%);margin:0 auto!important}.v2-dr .v2-l::before,.v2-dr .v2-d{display:none}.v2-dr .v2-l button{grid-template-rows:auto auto}.v2-dr .v2-n b{font-size:30px}.v2-t{margin:13px auto 16px;max-width:38ch;font-size:17px;line-height:1.4;text-wrap:balance}
+.v2-a{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.v2-dr .btn{min-width:0;padding-inline:24px}.v2-dr .btn.ghost{color:var(--pink);background:none}
+@media(max-width:699px){.v2-dr .v2-l button{grid-template-columns:none;justify-items:center;text-align:center}.v2-dr .v2-c{width:min(230px,60vw);border-width:4px}.v2-dr .v2-a{display:grid}}
+@media(max-height:690px) and (min-width:700px){.v2-dr .v2-l{width:min(calc(var(--n)*230px),100%)}}
+/* admins: the drops */
+.drop-l{display:grid;gap:12px;margin:0 0 10px;padding:0;list-style:none}.drop-l li{padding:12px 14px;border:2px solid var(--line);border-radius:10px}.drop-l p{margin:0 0 9px}.drop-l span{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.drop-l input{min-width:0;height:44px;padding:0 10px;border:2px solid var(--line);border-radius:9px;background:var(--s1);color:inherit;font:inherit;color-scheme:dark}
 .foot .ver{white-space:nowrap}.vd .v2-p{width:min(560px,100%);display:flex;flex-direction:column;max-height:calc(100dvh - 40px)}.vd-l{flex:1;min-height:0;margin:0;padding:4px 26px 14px;list-style:none;overflow:auto}.vd-l:focus-visible{outline:3px solid #17120e;outline-offset:-5px}
 .vd-l li{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:baseline;padding:15px 0 14px}.vd-l li+li{border-top:2px solid rgba(23,18,14,.22)}.vd-l b{font:400 22px/1.1 var(--st)}.vd-l i{display:inline-block;margin-left:7px;padding:4px 8px 3px;border-radius:6px;background:var(--acc);font:400 13px/1 var(--st);vertical-align:3px}.vd-l time{font-size:14.5px;color:#4a4037}.vd-l p{grid-column:1/-1;margin:0;font-size:16px;line-height:1.4}

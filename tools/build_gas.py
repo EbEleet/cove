@@ -2,7 +2,8 @@
 Run from anywhere: python3 tools/build_gas.py
 Writes apps-script/site/index.cove (the hub, everything inlined, school Google sign-in) and
 apps-script/site/krillion.cove (Krillion's backup copy in one page). Code.gs pulls these from GitHub."""
-import io, base64, json, os, re, shutil
+import io, base64, json, os, re, shutil, sys
+sys.dont_write_bytecode = True
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -34,11 +35,16 @@ def build_index():
     s = once(s, '<link rel="stylesheet" href="social.css">', '<style>\n' + rd(WEB + '/social.css') + '\n</style>')
     # the Social and Compete code shares the hub's script, so it goes inside it
     s = once(s, '/*@social.js@*/', esc_script(rd(WEB + '/social.js')))
-    # the version list: the top line of web/versions.txt is the version the site shows
-    vers = [[c.strip() for c in l.split('|')] for l in rd(WEB + '/versions.txt').split('\n') if l.strip() and not l.startswith('#')]
-    assert vers and all(len(v) == 3 and re.fullmatch(r'\d+\.\d+\.\d+', v[0]) and re.fullmatch(r'\d{4}-\d\d-\d\d', v[1]) for v in vers), 'web/versions.txt: version | date | what changed'
-    soon = once(rd(WEB + '/soon.js'), '/*@versions@*/', ','.join(json.dumps(v) for v in vers))
-    s = once(s, '/*@soon.js@*/', esc_script(soon))
+    s = once(s, '/*@soon.js@*/', esc_script(rd(WEB + '/soon.js')))
+    # the calendar (web/releases.txt), as the backup for the copy the script sends with the page
+    sys.path.insert(0, ROOT + '/tools'); import release
+    rels = release.read()
+    for t, what, _ in rels:
+        for code, folder in re.findall(r'(CV-\d{3}) ([a-z0-9-]+)', what):
+            assert re.search(r"\{code:'" + code + r"'[^\n]*src:'games/" + folder + "/index\\.html'", s), 'web/releases.txt: ' + code + ' ' + folder + ' has no line like that in GAMES'
+            assert os.path.exists(WEB + '/games/' + folder + '/index.html'), 'web/games/' + folder + '/index.html is missing'
+    s = once(s, '/*@releases@*/', ','.join(json.dumps([int(t.timestamp() * 1000), what, text]) for t, what, text in rels))
+    s = once(s, '<script src="clock.js"></script>', '<script>\n' + esc_script(rd(WEB + '/clock.js')) + '\n</script>')
     # the opening countdown: it borrows the hub's own title painter (seeded and piece)
     cd = rd(WEB + '/countdown.js')
     sd = re.search(r"^const seeded=.*$", rd(WEB + '/wall.js'), re.M).group(0)

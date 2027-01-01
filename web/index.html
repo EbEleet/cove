@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1b1d14">
+<script src="clock.js"></script>
 <script src="countdown.js"></script>
 <title>C0VE</title>
 <meta name="description" content="Original browser games. Free to play, nothing to install.">
@@ -26,6 +27,8 @@
 <script>try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.getElementById('intro').remove()}catch(e){}</script>
 <!-- the inside jokes for the opening's caution tape: the script fills this in from web/tape.txt -->
 <script type="application/json" id="tapeJ">__COVE_TAPE__</script>
+<!-- the calendar: the script fills this in from web/releases.txt, so a drop can be moved without a rebuild -->
+<script type="application/json" id="relJ">__COVE_RELEASES__</script>
 <header class="top"><div class="wrap">
   <a class="sign" href="#games" data-go="games"><b>C0VE</b><small>Est. 2026</small></a>
   <nav class="tabs" aria-label="Sections">
@@ -453,11 +456,15 @@
 <script>
 {
 /* ---- Edit this list to update the site ---- */
-/* ---- The release schedule: when each finished game opens, in UTC (New York is 5 hours behind in winter, 4 in summer).
-   Until then it waits on the coming soon train. It opens by itself, with no push ---- */
-const DROPS={
- 'CV-019':Date.UTC(2027,0,11,13,30),   /* Brackwater: Monday, January 11, 2027, 8:30 AM in New York */
-};
+/* ---- The calendar (web/releases.txt): [when, what opens, what changed], oldest first; when is in ms, 0 is on hold. The script sends
+   the newest copy with the page, and the one built in here is the backup. The locks, the version number, the "new" tags and the
+   news all come from it, so a drop needs nothing on its day ---- */
+const realNow=()=>window.COVE_CLOCK?COVE_CLOCK.real():Date.now();
+const RELS=(()=>{let a=null;try{a=JSON.parse(document.getElementById('relJ').textContent)}catch(e){}return(Array.isArray(a)&&a.length?a:[/*@releases@*/]).sort((x,y)=>(x[0]||9e15)-(y[0]||9e15))})();
+const relCodes=r=>r[1].match(/CV-\d{3}/g)||[],DROPS={};RELS.forEach(r=>relCodes(r).forEach(c=>{DROPS[c]=r[0]}));
+const nyDay=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});
+/* the version, counted from what's out: V1.2 starts 1.2.0 and everything after it adds one. Newest first: [number, when, what changed, its line] */
+const VERS=(()=>{let v=[0,0,0];const o=[];RELS.forEach(r=>{if(!r[0]||r[0]>realNow())return;const m=/^V(\d+)\.(\d+)$/.exec(r[1]);v=m?[+m[1],+m[2],0]:[v[0],v[1],v[2]+1];o.unshift([v.join('.'),r[0],r[2],r])});return o})();
 const GAMES=[
  {code:'CV-001',saves:['krillion.v2'],title:'Krillion',genre:'Daily trivia',status:'released',motif:'deep',featured:true,added:'2026-12-02',shot:'games/krillion/shot.jpg',date:'Oct 2026',src:'games/krillion/index.html',url:'https://app.pickcode.io/share/cmvysa4j6mc0hr700zcfaww4i',text:'Seven prompts a day, one answer each. The rarer your answer, the more points you score and the deeper your sub sinks.'},
  {code:'CV-005',saves:['lagoon2.progress','lagoon2.run','lagoon2.lastDiff','lagoon2.lastMut','lagoon2.auto','lagoon2.music','lagoon2.sfx'],unit:'tides',title:'Hold the Lagoon',genre:'Tower defense',status:'released',motif:'arena',added:'2026-12-04',shot:'games/hold-the-lagoon/shot.jpg',date:'Nov 2026',src:'games/hold-the-lagoon/index.html',text:'Build a reef of sea creatures and stop everything hungry in the ocean from reaching the giant clam. Sixteen charts, six difficulties, and one run from dawn to dark.'},
@@ -478,11 +485,13 @@ const GAMES=[
  {code:'CV-019',mp:1,saves:['brackwater-save-1'],unit:'levels',title:'Brackwater',genre:'Pirate MMO, online',status:'released',motif:'deep',added:'2027-01-11',date:'Jan 2027',src:'games/brackwater/index.html',shot:'games/brackwater/shot.jpg',trailer:{file:'web/trailer/brackwater.mp4',at:'78357ebfaecd0b8654b72feb44d92f6847994ced'},tease:'Every ten minutes, the sea leaves. Then it comes back. Six monsters just woke up under Barrowmere, and one of them ate your ship.',text:'Every ten minutes, the sea leaves. Then it comes back. Fish, fight, steal and sail your way up 22 skills with everyone else who is online, then go after the six monsters under Barrowmere.'},
 ];
 const LOCKED=new Set();
-(function lockDrops(){GAMES.forEach(g=>{const t=DROPS[g.code];if(!t||Date.now()>=t)return;LOCKED.add(g.code);
-  delete g.src;delete g.shot;g.url='';g.status='dev';g.soon=g.soon||1;g.opens=t;if(g.tease)g.text=g.tease})})();
+(function lockDrops(){GAMES.forEach(g=>{const t=DROPS[g.code];if(t===undefined)return;
+  if(t&&realNow()>=t){g.added=nyDay(t);g.date=new Date(t).toLocaleDateString('en-US',{timeZone:'America/New_York',month:'short',year:'numeric'});return}
+  /* quiet:true on a game keeps it off the train too, for a surprise */
+  LOCKED.add(g.code);delete g.src;delete g.shot;g.url='';g.status='dev';g.soon=g.quiet?0:g.soon||1;g.opens=t;if(g.tease)g.text=g.tease})})();
 const dropDay=t=>new Date(t).toLocaleString('en-US',{weekday:'long',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
 /* someone who already has the page open when a game unlocks */
-(function dropWatch(){const L=[...LOCKED];if(!L.length)return;const n=setInterval(()=>{L.filter(c=>LOCKED.has(c)&&Date.now()>=DROPS[c]).forEach(c=>{if(typeof plGame!=='undefined'&&plGame)return;LOCKED.delete(c);toast({p:1,a:GAMES.find(g=>g.code===c).title+' is out',b:'Refresh C0VE to play it'})});if(!LOCKED.size)clearInterval(n)},20000)})();
+(function dropWatch(){const L=[...LOCKED];if(!L.length)return;const n=setInterval(()=>{L.filter(c=>LOCKED.has(c)&&DROPS[c]&&realNow()>=DROPS[c]).forEach(c=>{if(typeof plGame!=='undefined'&&plGame)return;LOCKED.delete(c);toast({p:1,a:GAMES.find(g=>g.code===c).title+' is out',b:'Refresh C0VE to play it'})});if(!LOCKED.size)clearInterval(n)},20000)})();
 const SITE='https://claude.ai/artifact/Jnkj9CaLgzj5u9QN7wZQ2L';
 /* tabs: set by go() at the bottom; declared up here so early code can read them */
 const TABS=['games','online','social','compete','boards','profile','shop','about'];
@@ -1414,6 +1423,7 @@ function renderAdm(list,msg){
     +'<ul class="adm-list">'+list.map(a=>'<li><b>@'+esc(a.uname)+'</b>'+(a.me?'<small>you</small>':'')+(list.length>1?'<button class="lnk" type="button" data-admrm="'+esc(a.uname)+'">Remove</button>':'')+'</li>').join('')+'</ul>'
     +'<form class="fr-add" data-admform><input class="search" name="u" maxlength="17" placeholder="Username to make admin" aria-label="Username to make admin" autocomplete="off" spellcheck="false"><button class="chip sm" type="submit">Make admin</button></form>'
     +'<p class="fr-msg" role="status">'+esc(msg||'')+'</p>'
+    +'<h4>Drops</h4><div id="dropOut"><button class="chip sm" type="button" data-dropload>Show drops</button></div>'
     +'<h4>Reported messages</h4><div id="repOut"><button class="chip sm" type="button" data-repload>Show reports</button></div>'
     +'<h4>Player tools</h4><form class="fr-add" data-toolform><input class="search" name="u" maxlength="17" placeholder="Username" aria-label="Username to look up" autocomplete="off" spellcheck="false"><button class="chip sm" type="submit">Look up</button></form><div id="toolOut"></div>';
 }
@@ -1441,6 +1451,22 @@ document.addEventListener('click',async e=>{
     else{const n=Math.round(+$('#toolOut [data-tcoin]').value||0);if(!(n>0))return;await COVE_ACCT.msg.send(gv.dataset.tgive,'coins',n);if(msg)msg.textContent='Sent '+num(n)+' coins.';AU.ping();return}
     AU.ping();toolLoad(toolWho);
   }catch(err){if(msg)msg.textContent=admErr(err)}
+});
+/* drops: move one, open it now, or put it on hold. Times are New York time, whatever this computer is set to */
+const relName=w=>relCodes([0,w]).map(c=>gTitle(c)).join(' and ');
+function dropRows(r,msg){const el=$('#dropOut');if(!el)return;
+  el.innerHTML=(r.l.length?'<ul class="drop-l">'+r.l.map(d=>{const out=d.t&&d.t<=r.now;return '<li data-dw="'+esc(d.what)+'"><p><b>'+esc(relName(d.what))+'</b> '+(out?'is out':d.t?'opens by itself':'is on hold')+(d.moved?'. Moved from the calendar\'s time':'')+'</p>'
+    +'<span><input type="datetime-local" value="'+esc(d.ny)+'" aria-label="When '+esc(relName(d.what))+' opens, New York time"><button class="chip sm" type="button" data-drop="at">'+(out?'Close it until then':'Set the time')+'</button>'
+    +(out?'':'<button class="chip sm" type="button" data-drop="now">Open now</button>')+(d.t?'<button class="chip sm" type="button" data-drop="hold">Hold</button>':'')+(d.moved?'<button class="chip sm" type="button" data-drop="back">Back to the calendar</button>':'')+'</span></li>'}).join('')+'</ul><p>New York time. When one opens, C0VE takes it off the train, counts the next version and tells players. Everyone sees a change the next time they load C0VE.</p>':'<p>No drops on the calendar.</p>')+'<p class="fr-msg" role="status" style="color:inherit">'+esc(msg||'')+'</p>'}
+const dropErr=e=>/cove-fn/.test(String(e&&e.message||e))?'This needs the newest Code.gs in Apps Script.':admErr(e);
+document.addEventListener('click',async e=>{const ld=e.target.closest('[data-dropload]'),b=e.target.closest('[data-drop]');if(!ld&&!b)return;const el=$('#dropOut');
+  if(ld){ld.disabled=true;try{dropRows(await COVE_ACCT.tools.drops())}catch(err){el.innerHTML='<p class="fr-msg">'+esc(dropErr(err))+'</p>'}return}
+  const li=b.closest('[data-dw]'),how=b.dataset.drop,msg=el.querySelector('.fr-msg'),w=li.dataset.dw,at=li.querySelector('input').value,nm=relName(w);
+  if(how==='at'&&!at){msg.textContent='Pick a date and a time first.';return}
+  if(how==='now'&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to open it for everyone';return}
+  el.querySelectorAll('button').forEach(x=>{x.disabled=true});
+  try{const r=await COVE_ACCT.tools.drop(w,how,at),d=r.l.find(x=>x.what===w),t=d&&d.t;AU.ping();dropRows(r,how==='hold'?nm+' is on hold.':t&&t<=r.now?nm+' is out.':nm+' opens '+new Date(d.ny+':00').toLocaleString('en-US',{weekday:'long',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})+', New York time.')}
+  catch(err){el.querySelectorAll('button').forEach(x=>{x.disabled=false});msg.textContent=dropErr(err)}
 });
 const admErr=e=>{const m=String(e&&e.message||e);return /nouser/.test(m)?'No player has that username.':/lastadmin/.test(m)?'C0VE needs at least one admin.':/notadmin/.test(m)?'Only admins can do that.':'Couldn\'t save that. Try again.'};
 document.addEventListener('submit',e=>{const f=e.target.closest('[data-admform]');if(!f)return;e.preventDefault();
@@ -1929,7 +1955,7 @@ function showPop(side,n){
 function popNews(){
   if(popsShown||newPoster(popNews))return;popsShown=true;
   const s=seen();popQueue=[];
-  ['left','right'].forEach(side=>{const n=NEWS[side];if(n&&n.on&&(n.title||n.text)&&s[side]!==nhash(n)&&!(/V1\.2\.0/.test(n.title)&&(v2Shown||store.get('cove-v120')==='1'||PR.gotm.includes('v120'))))popQueue.push([side,n])});
+  ['left','right'].forEach(side=>{const n=NEWS[side];if(n&&n.on&&(n.title||n.text)&&s[side]!==nhash(n)&&!(/V1\.2\.0/.test(n.title)&&(v2Shown||store.get('cove-v120')==='1'||PR.gotm.includes('v120')||(VERS[0]&&VERS[0][0]!=='1.2.0'))))popQueue.push([side,n])});
   if(narrow()){nextPop()}else{popQueue.forEach(([side,n],i)=>setTimeout(()=>showPop(side,n),i*260));popQueue=[]}
 }
 
@@ -2133,7 +2159,7 @@ const POSTS=[
  {d:'2026-12-04',tag:'Site',title:'New Online and Profile pages',text:'Leaderboards, players, pods and your own icon kit. Friends, pods and multiplayer are on the way.'},
   {d:'2026-12-03',tag:'Online',title:'Leaderboards are live',text:'Daily, weekly and all-time Krillion boards, plus an XP board for every player.'},
  {d:'2026-12-02',tag:'Site',title:'C0VE is open',text:'Original browser games. Free to play, nothing to install.'}
-].filter(p=>!LOCKED.has(p.g));
+].filter(p=>!LOCKED.has(p.g)).map(p=>DROPS[p.g]?{...p,d:nyDay(DROPS[p.g])}:p).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
 const fmtDay=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}catch(e){return d}};
 let newsAll=false;
 function flyer(n,i,pin,hide){

@@ -160,38 +160,43 @@ function playTrailer(g,from){
   b.onclick=shut;d.onclick=e=>{if(e.target===d)shut()};addEventListener('keydown',key,true);document.body.append(d);v.src='https://cdn.jsdelivr.net/gh/'+gh+'@'+t.at+'/'+t.file;v.play().catch(()=>{});b.focus()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-trailer]');if(!b)return;const g=GAMES.find(x=>x.code===b.dataset.trailer);if(g&&g.trailer){AU.tick();playTrailer(g,b)}});
 
-/* "New in V1.2.0": a poster that goes up once for everyone, the first time they get to the new site (after signing in or picking
-   guest). Remembered on this device (cove-v120) and on the account (v120 in PR.gotm). Nobody sees it from February on. */
+/* "New in V...": a poster that goes up once for everyone, the first time they get to C0VE after a release (after signing in or
+   picking guest). There's one for V1.2.0 (until February), and every drop makes its own for two weeks. Remembered on this device
+   (cove-v120, cove-drop) and on the account (v120 and drop:<codes> in PR.gotm) */
 let v2Shown=false,v2Wait=false;
 const v2Due=()=>Date.now()<Date.UTC(2027,1,1,5)&&store.get('cove-v120')!=='1'&&!PR.gotm.includes('v120');
+const dropKey=v=>'drop:'+relCodes(v[3]).join('+');
+function dropDue(){const v=VERS.find(v=>relCodes(v[3]).some(c=>GAMES.some(g=>g.code===c&&g.src)));return v&&realNow()-v[1]<14*864e5&&store.get('cove-drop')!==dropKey(v)&&!PR.gotm.includes(dropKey(v))?v:null}
 function newPoster(then){
-  if(v2Wait||$('#v2Dlg'))return true;if(v2Shown||!v2Due())return false;v2Wait=true;
+  if(v2Wait||$('#v2Dlg'))return true;if(v2Shown||(!v2Due()&&!dropDue()))return false;v2Wait=true;
   /* waits for the account to load, and never lands on top of a game, a match or another box */
   const up=()=>{const mg=$('#mgate');if(INTRO.on||!player.hidden||!gate.hidden||(mg&&!mg.hidden)||!$('#newsDlg').hidden||document.hidden){setTimeout(up,900);return}
-    v2Wait=false;if(!v2Due()){v2Shown=true;then();return}v2Open(then)};
+    v2Wait=false;if(!v2Due()&&!dropDue()){v2Shown=true;then();return}v2Open(then)};
   setTimeout(up,ACCT.user?1100:400);return true;
 }
 function v2Open(then){
-  v2Shown=true;store.set('cove-v120','1');
-  const L=GAMES.filter(g=>g.src&&g.added==='2027-01-04'),was=document.activeElement,el=document.createElement('div');
+  /* someone who missed V1.2.0 and a drop after it gets one poster with all of it */
+  const big=v2Due(),drop=dropDue(),keys=[big&&'v120',drop&&dropKey(drop)].filter(Boolean);
+  v2Shown=true;if(big)store.set('cove-v120','1');if(drop)store.set('cove-drop',dropKey(drop));
+  const L=big?GAMES.filter(g=>g.src&&g.added>='2027-01-04'):GAMES.filter(g=>g.src&&relCodes(drop[3]).includes(g.code)),was=document.activeElement,el=document.createElement('div');
   const more=[['social','Chat','Talk to everyone, one friend, or your pod.'],['compete','Cups and tourneys','A new cup every day, plus tourneys other players host.'],['shop','Fitting room','Try anything on before you buy it.']];
-  el.id='v2Dlg';el.className='v2';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','v2T');
-  el.innerHTML='<div class="v2-p"><header class="v2-h"><h2 id="v2T">New in V1.2.0</h2><button type="button" class="v2-x" aria-label="Close">×</button></header><div class="v2-b"><ul class="v2-l" style="--n:'+L.length+'">'
-    +L.map((g,i)=>'<li style="--i:'+i+'"><button type="button" data-v2g="'+g.code+'"><i class="v2-d"></i><span class="v2-c">'+cover(g,true,false)+'</span><span class="v2-n"><b>'+esc(g.title)+'</b><small>'+esc(g.genre)+'</small></span></button></li>').join('')
-    +'</ul><ul class="v2-m">'+more.map(m=>'<li><button type="button" data-v2t="'+m[0]+'"><b>'+m[1]+'</b><small>'+m[2]+'</small></button></li>').join('')+'</ul><button type="button" class="btn v2-go">Look around</button></div></div>';
-  const shut=f=>{document.removeEventListener('keydown',key,true);if(!PR.gotm.includes('v120')){PR.gotm.push('v120');saveP()}root.style.overflow='';el.remove();$('#rew').style.visibility='';setTimeout(flushT,500);if(f)f();else{if(was&&was.isConnected&&was.focus)was.focus();then()}};
+  el.id='v2Dlg';el.className='v2'+(big?'':' v2-dr');el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','v2T');
+  el.innerHTML='<div class="v2-p"><header class="v2-h"><h2 id="v2T">New in V'+esc(big&&!drop?'1.2.0':drop[0])+'</h2><button type="button" class="v2-x" aria-label="Close">×</button></header><div class="v2-b"><ul class="v2-l" style="--n:'+L.length+'">'
+    +L.map((g,i)=>'<li style="--i:'+i+'"><button type="button" data-v2g="'+g.code+'"><i class="v2-d"></i><span class="v2-c">'+cover(g,true,false)+'</span><span class="v2-n"><b>'+esc(g.title)+'</b><small>'+esc(g.genre)+'</small></span></button></li>').join('')+'</ul>'
+    +(big?'<ul class="v2-m">'+more.map(m=>'<li><button type="button" data-v2t="'+m[0]+'"><b>'+m[1]+'</b><small>'+m[2]+'</small></button></li>').join('')+'</ul><button type="button" class="btn v2-go">Look around</button>'
+      :'<p class="v2-t">'+esc(L.length===1&&drop[2].startsWith(L[0].title+' is out: ')?drop[2].slice(L[0].title.length+9).replace(/^./,c=>c.toUpperCase()):drop[2])+'</p><div class="v2-a">'+(L.length===1?'<button type="button" class="btn v2-go" data-v2g="'+L[0].code+'">Play '+esc(L[0].title)+'</button><button type="button" class="btn ghost" data-v2no>Not now</button>':'<button type="button" class="btn v2-go">Look around</button>')+'</div>')+'</div></div>';
+  const shut=f=>{document.removeEventListener('keydown',key,true);const nk=keys.filter(k=>!PR.gotm.includes(k));if(nk.length){PR.gotm.push(...nk);saveP()}root.style.overflow='';el.remove();$('#rew').style.visibility='';setTimeout(flushT,500);if(f)f();else{if(was&&was.isConnected&&was.focus)was.focus();then()}};
   const key=e=>{if($('#intro'))return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();AU.tick();shut()}
     else if(e.key==='Tab'){const F=$$('#v2Dlg button'),a=F[0],z=F[F.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}else if(!el.contains(document.activeElement)){e.preventDefault();a.focus()}}};
   el.addEventListener('click',e=>{const g=e.target.closest('[data-v2g]'),t=e.target.closest('[data-v2t]');
-    if(g){AU.chime();shut(()=>openGame(g.dataset.v2g,null))}else if(t){AU.tick();shut(()=>nav(t.dataset.v2t))}else if(e.target===el||e.target.closest('.v2-x,.v2-go')){AU.tick();shut()}});
+    if(g){AU.chime();shut(()=>openGame(g.dataset.v2g,null))}else if(t){AU.tick();shut(()=>nav(t.dataset.v2t))}else if(e.target===el||e.target.closest('.v2-x,.v2-go,[data-v2no]')){AU.tick();shut()}});
   document.addEventListener('keydown',key,true);root.style.overflow='hidden';document.body.append(el);$('#rew').style.visibility='hidden';AU.noise(.12,.2,900);setTimeout(()=>{const b=el.querySelector('.v2-go');b.focus({preventScroll:true})},60);
 }
 
-/* the exact version: the top line of web/versions.txt (build_gas.py puts the list here). Shown in the footer and in Settings; a click lists what changed */
-const VERS=[/*@versions@*/];
+/* the exact version (VERS in index.html counts it from the calendar). Shown in the footer and in Settings; a click lists what changed */
 $$('[data-ver]').forEach(b=>{b.textContent=VERS.length?'V'+VERS[0][0]:'';b.setAttribute('aria-label','Version '+(VERS.length?VERS[0][0]:'')+', see what changed');b.title='See what changed'});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ver]');if(!b||$('#verDlg')||!VERS.length)return;AU.tick();
   const el=document.createElement('div');el.id='verDlg';el.className='v2 vd';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','vdT');
-  el.innerHTML='<div class="v2-p"><header class="v2-h"><h2 id="vdT">V'+esc(VERS[0][0])+'</h2><button type="button" class="v2-x" aria-label="Close">×</button></header><ol class="vd-l" tabindex="0" aria-label="What changed in each version">'+VERS.map((v,i)=>'<li><b>'+esc(v[0])+(i?'':' <i>You have this one</i>')+'</b><time datetime="'+v[1]+'">'+new Date(v[1]+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</time><p>'+esc(v[2])+'</p></li>').join('')+'</ol></div>';
+  el.innerHTML='<div class="v2-p"><header class="v2-h"><h2 id="vdT">V'+esc(VERS[0][0])+'</h2><button type="button" class="v2-x" aria-label="Close">×</button></header><ol class="vd-l" tabindex="0" aria-label="What changed in each version">'+VERS.map((v,i)=>'<li><b>'+esc(v[0])+(i?'':' <i>You have this one</i>')+'</b><time datetime="'+nyDay(v[1])+'">'+new Date(nyDay(v[1])+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</time><p>'+esc(v[2])+'</p></li>').join('')+'</ol></div>';
   const shut=()=>{document.removeEventListener('keydown',key,true);root.style.overflow='';el.remove();b.focus({preventScroll:true});AU.tick()},key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();shut()}else if(e.key==='Tab'){const F=[el.querySelector('.v2-x'),el.querySelector('.vd-l')];e.preventDefault();F[document.activeElement===F[0]?1:0].focus()}};
   el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.v2-x'))shut()});document.addEventListener('keydown',key,true);root.style.overflow='hidden';document.body.append(el);el.querySelector('.v2-x').focus({preventScroll:true})});

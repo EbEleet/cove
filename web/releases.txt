@@ -1,0 +1,16 @@
+# C0VE's calendar: every update and every drop, newest first. This one list runs the version number, the locks and what's out.
+#
+#   when (New York time) | what opens | what changed, for players
+#
+# what opens:  -                    a normal update: the version goes up by one (1.2.0, 1.2.1, 1.2.2...)
+#              CV-019 brackwater    a game's code and its folder in web/games (two games: CV-020 lights-out CV-021 rattlecan)
+#              V1.3                 a big update: the version starts over at 1.3.0
+#
+# A time that hasn't come yet is a drop. Until then the game stays locked and waits on the coming soon train, then it opens by
+# itself: the version goes up, it lands on the wall, and players get the news. To move a drop, change its time here. That goes
+# live in about 10 minutes, with nothing to rebuild. Admins can also move one in Profile > Admins > Drops.
+# Don't delete a drop's line to stop it (no line means the game is out): give it a later time.
+# Add lines with: python3 tools/release.py
+
+2027-01-11 08:30 | CV-019 brackwater | Brackwater is out: a pirate world you share with everyone on C0VE.
+2027-01-04 08:30 | V1.2 | Every page is new, plus five new games, chat, challenges, cups and player tourneys.

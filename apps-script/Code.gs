@@ -37,6 +37,7 @@ var FILES = {
   'city': 'web/city/index.html',                         /* C0VE City (tools/build_city.py): the Games tab as a city */
   'music': 'web/music/cove-theme.ogg',
   'tape': 'web/tape.txt',                                /* the inside jokes on the opening's caution tape */
+  'releases': 'web/releases.txt',                        /* the calendar: every update and every drop */
   'polytrack': PT_DIR + 'page.cove'
 };
 var GAME_FILES = ['krillion', 'hold-the-lagoon', 'levels', 'puffer-party', 'bombparty', 'polytrack', 'aura', 'chess', 'arena', 'worldguessr', 'city', 'boost-ball', 'party-games', 'got-next', 'first-light', 'woods', 'brackwater'];
@@ -62,6 +63,8 @@ function doGet(e) {
   }
   html = html.split('__COVE_URL__').join(ScriptApp.getService().getUrl());
   html = html.split('__COVE_TAPE__').join(tapeJson_());
+  html = html.split('__COVE_RELEASES__').join(JSON.stringify(releases_()).replace(/</g, '\\u003c'));
+  html = html.split('__COVE_NOW__').join(String(Date.now()));   /* the real time, so a wrong clock can't open anything early (web/clock.js) */
   return HtmlService.createHtmlOutput(html).setTitle('C0VE').addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
@@ -72,6 +75,55 @@ function tapeJson_() {
   var out = [];
   String(s).split(/\r?\n/).forEach(function (l) { l = l.trim(); if (l && l.charAt(0) !== '#' && out.length < 100) out.push(l.slice(0, 60)); });
   return JSON.stringify(out).replace(/</g, '\\u003c');
+}
+
+/* ---------------- drops: the calendar in web/releases.txt ----------------
+   Every line is [when, what opens, what changed]: when is in ms, and 0 means it's on hold. The page works out the version number,
+   the locks and the news from it. Admins can move a drop from the site (Profile > Admins > Drops): that's kept in the script
+   property "drops" as { what: { to, was } } and counts until the line's own time is changed in the file. */
+var NY_ = 'America/New_York';
+function clock() { return Date.now(); }
+function ny_(t) { return Number(Utilities.parseDate(String(t).replace('T', ' '), NY_, 'yyyy-MM-dd HH:mm').getTime()); }
+function moved_() { try { var m = JSON.parse(props_().getProperty('drops') || '{}'); return m && typeof m === 'object' ? m : {}; } catch (e) { return {}; } }
+function releases_() {
+  var out = [], mv = moved_(), s = '';
+  try { s = asset_('releases', false) || ''; } catch (e) {}
+  String(s).split(/\r?\n/).forEach(function (l) {
+    if (l.charAt(0) === '#' || !l.trim()) return;
+    var p = l.split('|').map(function (x) { return x.trim(); }), t = 0;
+    try { t = ny_(p[0]); if (Utilities.formatDate(new Date(t), NY_, 'yyyy-MM-dd HH:mm') !== p[0]) t = 0; } catch (e) {}
+    /* a line with a typo in it keeps its game on hold, so a slip can't let a game out early */
+    if (!t || p.length !== 3) { var c = l.match(/CV-\d{3} [a-z0-9-]+/g); if (c) out.push([0, c.join(' '), '']); return; }
+    var m = Object.prototype.hasOwnProperty.call(mv, p[1]) ? mv[p[1]] : null;
+    out.push([m && m.was === t ? m.to : t, p[1], p[2]]);
+  });
+  return out;
+}
+/* is this game's folder still waiting for its drop? */
+function lockedGame_(name) { return releases_().some(function (r) { return (!r[0] || r[0] > Date.now()) && r[1].split(' ').indexOf(name) > 0; }); }
+function adminDrops() {
+  if (!isAdmin_(member_())) throw new Error('cove-notadmin');
+  var mv = moved_(), now = Date.now();
+  return { now: now, l: releases_().filter(function (r) { return /^CV-/.test(r[1]) && (!r[0] || r[0] > now - 7 * 864e5); }).map(function (r) {
+    return { what: r[1], t: r[0], ny: r[0] ? Utilities.formatDate(new Date(r[0]), NY_, 'yyyy-MM-dd HH:mm').replace(' ', 'T') : '', text: r[2], moved: !!(mv[r[1]] && mv[r[1]].to === r[0]) };
+  }) };
+}
+/* how: 'at' (New York time, 2027-01-11T08:30), 'now', 'hold', or 'back' to the calendar's own time */
+function adminDrop(what, how, when) {
+  if (!isAdmin_(member_())) throw new Error('cove-notadmin');
+  what = String(what || '');
+  locked_(function () {
+    var mv = moved_(), p = props_(), was = 0;
+    String(asset_('releases', false) || '').split(/\r?\n/).forEach(function (l) { var c = l.split('|'); if (l.charAt(0) !== '#' && c.length === 3 && c[1].trim() === what) was = ny_(c[0].trim()); });
+    if (!was || !/^CV-/.test(what)) throw new Error('cove-nodrop');
+    if (how === 'back') delete mv[what];
+    else {
+      if (how === 'at' && !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(String(when))) throw new Error('cove-when');
+      mv[what] = { to: how === 'hold' ? 0 : how === 'now' ? Date.now() : ny_(when), was: was };
+    }
+    p.setProperty('drops', JSON.stringify(mv));
+  });
+  return adminDrops();
 }
 
 /* a game's page, or the theme music (as base64 text) */
@@ -108,7 +160,13 @@ function savePolyTrack() {
   return saved;
 }
 function getGame(name) {
-  if (GAME_FILES.indexOf(name) < 0) throw new Error('cove-nogame');
+  name = String(name || '');
+  if (GAME_FILES.indexOf(name) < 0) {
+    /* a game added after this script was pasted: it only has to be on the site's own list, in web/games/<name>/index.html */
+    if (FILES[name] || !/^[a-z0-9][a-z0-9-]{1,30}$/.test(name) || String(asset_('index', false) || '').indexOf("src:'games/" + name + "/index.html'") < 0) throw new Error('cove-nogame');
+    FILES[name] = 'web/games/' + name + '/index.html';
+  }
+  if (lockedGame_(name)) throw new Error('cove-locked');   /* not out yet */
   var s = asset_(name, false);
   if (!s) throw new Error('cove-nofile');
   return s;
@@ -2498,7 +2556,7 @@ var API = {
   bSubmit: bSubmit, bSyncXP: bSyncXP, bRefresh: bRefresh, bRemove: bRemove, party: party, raceBoard: raceBoard, raceSubmit: raceSubmit, raceHub: raceHub, adminRaceClear: adminRaceClear, ptNet: ptNet, brack: brack,
   social: social, ping: ping, onlineNow: onlineNow, onlineList: onlineList, friendAdd: friendAdd,
   msgSend: msgSend, msgList: msgList, msgAck: msgAck, feed: feed, gameStats: gameStats, gameLike: gameLike, gamePlayed: gamePlayed,
-  adminFind: adminFind, adminMute: adminMute, adminUnban: adminUnban, adminFloor: adminFloor, friendAccept: friendAccept, friendDrop: friendDrop,
+  adminFind: adminFind, adminMute: adminMute, adminUnban: adminUnban, adminFloor: adminFloor, adminDrops: adminDrops, adminDrop: adminDrop, friendAccept: friendAccept, friendDrop: friendDrop,
   cityNet: cityNet, cityTag: cityTag, cityReport: cityReport, chatReact: chatReact, duelTake: duelTake, compHall: compHall,
   chatSync: chatSync, chatSend: chatSend, chatReport: chatReport, chatReports: chatReports, chatMod: chatMod, socSet: socSet,
   duelSend: duelSend, duelAnswer: duelAnswer, duelResult: duelResult, h2hOf: h2hOf,

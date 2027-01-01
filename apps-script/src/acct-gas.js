@@ -178,7 +178,9 @@
     find: function (name) { return q('adminFind', String(name || '')); },
     mute: function (uid, on) { return q('adminMute', String(uid), !!on); },
     unban: function (uid) { return q('adminUnban', String(uid)); },
-    floor: function (uid, game, min) { return q('adminFloor', String(uid), String(game), Math.round(+min || 0)); }
+    floor: function (uid, game, min) { return q('adminFloor', String(uid), String(game), Math.round(+min || 0)); },
+    drops: function () { return q('adminDrops'); },
+    drop: function (what, how, when) { return q('adminDrop', String(what), String(how), String(when || '')); }
   };
 
   /* party games (BombParty, Puffer Party) reach their rooms through here; rooms use the player's C0VE username */
@@ -216,8 +218,9 @@
   var pages = {};
   function load(g) {
     var name = String(g.src || '').split('/')[1];
-    if (pages[name]) return Promise.resolve(pages[name]);
-    return call('getGame', name).then(function (h) { pages[name] = h; return h; });
+    var timed = function (h) { return window.COVE_CLOCK ? COVE_CLOCK.page(h) : h; };   /* games run on the real time too (web/clock.js) */
+    if (pages[name]) return Promise.resolve(timed(pages[name]));
+    return call('getGame', name).then(function (h) { pages[name] = h; return timed(h); });
   }
   function music() {
     return call('getMusic').then(function (b64) {
