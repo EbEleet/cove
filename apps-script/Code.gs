@@ -315,9 +315,15 @@ function dfile_(name) {
   return g;
 }
 function rj_(name, def) {
-  var f = dfile_(name);
+  var f = dfile_(name), s = null;
   if (!f) return def;
-  try { var s = f.getBlob().getDataAsString('UTF-8'); return s ? JSON.parse(s) : def; } catch (e) { return def; }
+  /* Drive trips now and then. Taking that for an empty file would blank a board for everyone, or save over it, so try again and
+     then stop with an error: the page keeps what it had and asks again */
+  for (var i = 0; ; i++) {
+    try { s = f.getBlob().getDataAsString('UTF-8'); break; }
+    catch (e) { if (i > 1) throw new Error('cove-busy'); Utilities.sleep(350 * (i + 1)); }
+  }
+  try { return s ? JSON.parse(s) : def; } catch (e) { return def; }
 }
 function wj_(name, v) {
   var s = JSON.stringify(v), f = dfile_(name);

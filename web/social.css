@@ -39,9 +39,13 @@
 .aw.t3{filter:drop-shadow(0 0 4px rgba(255,170,40,.75))}.aw-sh{animation:awSh 3.2s ease-in-out infinite}@keyframes awSh{0%,70%,100%{opacity:0}80%{opacity:1}}
 .pk-aw{display:flex;justify-content:center;gap:14px;margin:12px 14px 0}.pk-aw figure{width:92px;margin:0}.pk-aw .aw{width:62px;margin:0 auto 4px}.pk-aw figcaption{font:400 13px/1.2 var(--st)}.pk-aw small{display:block;font-size:11.5px;color:#5a5148}
 /* ---------- Online: open rooms, eight doors ---------- */
-.car-doors{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}.car-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.car-map::before{display:none}
-/* five doors: three on top, two wide ones below */
-@media(min-width:621px){.car-doors:has(>:nth-child(5):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}.car-doors:has(>:nth-child(5):last-child)>:nth-child(-n+3){grid-column:span 2}.car-doors:has(>:nth-child(5):last-child)>:nth-child(n+4){grid-column:span 3}}
+.car-doors{grid-template-columns:repeat(var(--dn,4),minmax(0,1fr));gap:10px 8px}
+/* the cover is painted across both doors, with the name on a plate under it */
+.car-doors .dr{height:190px}.dr:has(img)::before{background:#17120e}.car-doors :is(.dr-l,.dr-r){bottom:36px}.car-doors :is(.dr-l,.dr-r)>img{top:0;bottom:auto;height:100%;object-position:var(--fo,50% 50%)}
+.car-doors :is(.dr-l,.dr-r)::after{background:linear-gradient(180deg,rgba(255,255,255,.16),transparent 22%);box-shadow:inset 0 0 0 2px rgba(169,173,176,.55)}.car-doors .dr-l{border-right-width:1px}.car-doors .dr-r{border-left-width:1px}
+.car-doors .dr-dec{left:0;right:0;top:auto;bottom:0;width:auto;height:36px;flex-direction:row;justify-content:flex-start;gap:7px;padding:0 7px;background:#141210;transform:none}
+.car-doors .dr-dec .bul{flex:none;width:24px;height:24px;font-size:14px;box-shadow:none}.car-doors .dr-dec b{min-width:0;margin:0;padding:0;border-radius:0;background:none;font:400 15px/1.05 var(--st);text-align:left}
+.car-doors .dr-st.idle{color:#cfc8b6}.car-wheels{margin-top:16px}
 .reps{list-style:none;margin:0;padding:0}.reps li{padding:10px 0;border-top:2px solid var(--line)}.reps p{margin:0 0 3px;overflow-wrap:anywhere}.reps small{color:var(--mute)}.reps div{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 @media(prefers-reduced-motion:reduce){.aw-sh,.callbar{animation:none}.aw-sh{opacity:0}}
 
@@ -297,3 +301,8 @@ button.wn:focus-visible{outline:none}button.wn:focus-visible .wn-g,.wn.sel .wn-g
 :is(.callbar,#mgate,.cupx,.sta,.ck,.bl-rq,.buzz,.dd-card,.cp,.cp-j,.cpf-go,.chatbox,.so-c) .btn{width:auto;flex:none}
 /* room at the end of the page so the chat button never sits on the footer's links */
 @media(min-width:621px){.foot{padding-right:max(5vw,96px)}}
+/* ---------- Online: who's #1, and the games nobody has ---------- */
+.ch-all{display:block;margin:10px auto 0}.ch-open{margin:16px 0 0;padding:12px 0 0;border-top:2px dashed rgba(243,241,234,.3)}.ch-open h4{margin:0;font:400 18px/1.1 var(--st);text-transform:none;color:#f3f1ea}.ch-open p{margin:3px 0 10px;font-size:13.5px;line-height:1.35;color:#dcd8c8}
+.ch-open ul{display:flex;flex-wrap:wrap;gap:7px;margin:0;padding:0;list-style:none}.ch-open button{display:flex;align-items:center;gap:7px;min-height:40px;padding:4px 11px 4px 5px;border:2px solid rgba(243,241,234,.45);border-radius:8px;background:rgba(0,0,0,.22);color:#f3f1ea;font:700 13px/1.1 var(--st);cursor:pointer}.ch-open button:hover{border-color:#fff;background:rgba(0,0,0,.38)}.ch-open .ch-ic{width:28px;height:28px}
+/* ---------- Compete: a tourney idea is a poster that hasn't been filled in ---------- */
+.pst-i{background:#d9d0bd;box-shadow:3px 4px 0 rgba(0,0,0,.3)}.pst-i .ps-f{background:transparent;border-top:3px dashed rgba(23,18,14,.45);color:#17120e}.pst-i .ps-f small{font-size:13.5px}.pst-i .ps-t small{margin-bottom:0}

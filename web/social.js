@@ -192,7 +192,7 @@ function chHTML(mini){
     +'<p class="ch-err" role="status">'+esc(CH.err)+'</p><div class="ch-share" hidden></div><div class="ch-reb" hidden></div><ul class="ch-men" hidden></ul><form class="ch-in" data-chf'+(rules?' hidden':'')+'><button class="ch-plus" type="button" data-chplus aria-label="Share something" aria-expanded="false">+</button><button class="ch-plus ch-stb" type="button" data-shm="stk" aria-label="Send a sticker">'+rxs(3)+'</button><input maxlength="200" autocomplete="off" placeholder="'+(k==='all'?'Say something to everyone':'Message '+esc(cName(k)))+'" aria-label="Message" value="'+esc(CH.draft[k]||'')+'"><button class="btn sm" type="submit">Send</button></form>';
 }
 /* what's happening on C0VE runs through the public chat as announcements */
-async function chFeed(){if(!ACCT.user||!COVE_ACCT.feed)return;try{const f=await memo('feed',60e3,()=>COVE_ACCT.feed());const n=JSON.stringify(f).length;CH.feed=(f||[]).filter(x=>feedLine(x)&&x.k!=='flag');if(CH.feedN!==n){CH.feedN=n;chPaintMsgs()}}catch(e){}}
+async function chFeed(){if(!ACCT.user||!COVE_ACCT.feed)return;try{const f=await memo('feed',60e3,()=>COVE_ACCT.feed());const n=JSON.stringify(f).length;CH.feed=feedTidy(f).filter(x=>feedLine(x)&&x.k!=='flag');if(CH.feedN!==n){CH.feedN=n;chPaintMsgs()}}catch(e){}}
 const chDay=t=>{const d=new Date(t),n=new Date(),y=new Date(n-864e5);return d.toDateString()===n.toDateString()?'Today':d.toDateString()===y.toDateString()?'Yesterday':d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})};
 const chWhen=t=>{const d=new Date(t),n=new Date();return (d.toDateString()===n.toDateString()?'':d.toLocaleDateString('en-US',{weekday:'short'})+' ')+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
 /* @names stand out, and a message that says yours is marked */
@@ -212,10 +212,12 @@ function chCard(m){
 function chPaintMsgs(jump){
   if(!CH.open)return;const k=CH.open,c=cOf(k),me=myUid(),dm=isDM(k);
   const list=c.m.filter(m=>!isBl(m.u));let last=null,lastMine=0,day='',nw=0;list.forEach(m=>{if(m.u===me&&!m.wait)lastMine=m.i});
-  const from=list.length?list[0].t:0,ev=k==='all'?CH.feed.filter(x=>x.t>=from).slice(0,14).map(x=>({ev:x,t:x.t})):[];
-  const flow=list.concat(ev).sort((a,b)=>(a.wait?1:0)-(b.wait?1:0)||a.t-b.t);
+  const from=list.length?list[0].t:0,ev=k==='all'?CH.feed.filter(x=>x.t>=from).slice(0,list.length?14:6).map(x=>({ev:x,t:x.t})):[];
+  /* people come first: announcements in a row become one line, the newest, with how many more there were. A new tourney keeps its own */
+  const flow=list.concat(ev).sort((a,b)=>(a.wait?1:0)-(b.wait?1:0)||a.t-b.t).reduce((o,m)=>{const l=o[o.length-1];if(m.ev&&m.ev.k!=='comp'&&l&&l.ev&&l.ev.k!=='comp'){m.more=(l.more||0)+1;o[o.length-1]=m}else o.push(m);return o},[]);
+  const quiet=k==='all'&&c.n>=0&&!list.length;
   const h=flow.length?flow.map(m=>{let pre='';const dd=chDay(m.t);if(dd!==day){day=dd;pre='<li class="ch-day"><span>'+dd+'</span></li>';last=null}
-    if(m.ev){last=null;const[t,ic]=feedLine(m.ev);return pre+'<li class="ch-ev"><span aria-hidden="true">'+ico(ic)+'</span><p>'+t+'</p>'+(m.ev.k==='comp'&&m.ev.id?'<button class="lnk" type="button" data-cpopen="'+esc(m.ev.id)+'">See it</button>':'')+'</li>'}
+    if(m.ev){last=null;const[t,ic]=feedLine(m.ev);return pre+'<li class="ch-ev"><span aria-hidden="true">'+ico(ic)+'</span><p>'+t+'</p>'+(m.ev.k==='comp'&&m.ev.id?'<button class="lnk" type="button" data-cpopen="'+esc(m.ev.id)+'">See it</button>':m.more?'<a class="lnk" href="#online" data-go="online">'+m.more+' more</a>':'')+'</li>'}
     if(!nw&&CH.nf>0&&m.i>CH.nf&&m.u!==me&&!m.wait){nw=1;pre+='<li class="ch-new"><span>New</span></li>';last=null}
     const same=last&&last.u===m.u&&m.t-last.t<240000&&!m.re;last=m;const my=m.u===me,p=PEOPLE.get(m.u)||{};
     if(!dm&&!PEOPLE.has(m.u)&&!my)PEOPLE.set(m.u,{uid:m.u,tag:m.g,av:m.av,x:m.x||'',adm:m.adm,aw:m.aw});
@@ -225,8 +227,8 @@ function chPaintMsgs(jump){
       +(m.re?'<div class="ch-q"><b>'+esc(m.re.u===me?'You':m.re.g||'')+'</b> '+esc(m.re.s)+'</div>':'')
       +'<div class="ch-b">'+(m.k?chCard(m):'')+(m.s&&!stk?'<span class="ch-tx">'+chText(m.s)+'</span>':'')+(m.wait?'':'<button class="ch-mo" type="button" data-chmore="'+m.i+'" aria-label="Stickers, reply and more" aria-expanded="'+(CH.tray===m.i)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v10l-6 6H4zM14 20v-6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>')+'</div>'
       +(rx.length?'<div class="ch-rx">'+rx.map(q=>'<button type="button" data-chrx="'+m.i+':'+q+'" aria-pressed="'+!!m.rx[q][1]+'" title="'+(RXST[q]||[''])[0]+'" style="--r:'+(((m.i*7+q*13)%17)-8)+'deg">'+rxs(+q)+(m.rx[q][0]>1?'<i>'+m.rx[q][0]+'</i>':'')+'</button>').join('')+'</div>':'')
-      +(CH.tray===m.i?trayHTML(m,my):'')+(dm&&my&&m.i===lastMine&&c.sr>=m.i?'<small class="ch-seen">Seen</small>':'')+'</li>'}).join('')
-    :'<li class="ch-none">'+(c.n<0?'Loading…':k==='all'?'Quiet up here. Say hi.':dm?'Nothing yet. Say something, or call them out.':'No messages yet.')+'</li>';
+      +(CH.tray===m.i?trayHTML(m,my):'')+(dm&&my&&m.i===lastMine&&c.sr>=m.i?'<small class="ch-seen">Seen</small>':'')+'</li>'}).join('')+(quiet?'<li class="ch-none">Nobody\'s said anything yet. Say hi.</li>':'')
+    :'<li class="ch-none">'+(c.n<0?'Loading…':k==='all'?'Nobody\'s said anything yet. Say hi.':dm?'Nothing yet. Say something, or call them out.':'No messages yet.')+'</li>';
   $$('.ch-m').forEach(o=>{if(o.dataset.h===h&&!jump)return;const end=o.scrollHeight-o.scrollTop-o.clientHeight<90,more=o.dataset.n&&+o.dataset.n<c.n;o.dataset.h=h;o.dataset.n=c.n;o.innerHTML=h;const dn=o.parentNode.querySelector('.ch-dn');if(end||jump===true){o.scrollTop=o.scrollHeight;if(dn)dn.hidden=true}else if(more&&dn)dn.hidden=false});
   $$('.ch-err').forEach(e=>{e.textContent=CH.err||(CH.out?'You can chat again in '+CH.out+' minute'+(CH.out===1?'':'s')+'.':'')});
   $$('.ch-ty').forEach(e=>{e.hidden=!c.ty;if(c.ty&&!e.firstChild)e.innerHTML='<i></i><i></i><i></i><span>'+esc(cName(k))+' is typing</span>'});
@@ -528,7 +530,7 @@ setInterval(()=>{if(MATCH&&!GT.on&&(!plGame||player.hidden||plGame.code!==MATCH.
    Everything else has its own page: Winners, My awards, Leaderboards. A bracket is a subway map. Anyone can call who wins. */
 /* put html in place only when it really changed (award drawings carry ids that are new every time) */
 const putH=(el,h)=>{if(!el)return;const k=h.replace(/aw\d+/g,'aw');if(el.dataset.k===k)return;el.dataset.k=k;el.innerHTML=h};
-let CPH=null,CPS=null,cpT=0,cpId='',cpD=null,cpTab='now',cpHost=null,cpF=null,cpHall=null;
+let cpWant=null,CPH=null,CPS=null,cpT=0,cpId='',cpD=null,cpTab='now',cpHost=null,cpF=null,cpHall=null;
 const cpOK=()=>!!(chatOK()&&COVE_ACCT.comp);
 const TRK=c=>c.track?rcTrack(c.track).name:'';
 const inT=ms=>{const s=Math.max(0,Math.round(ms/1000));return s<60?s+'s':s<3600?Math.floor(s/60)+'m '+(s<600?s%60+'s':''):s<172800?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':Math.floor(s/86400)+' days'};
@@ -590,9 +592,17 @@ const cpPost=(c,i)=>{const g=chGame(c.g),done=c.st==='done',br=c.fmt==='bracket'
   return '<li class="pst'+(done?' old':c.me?' me':'')+'" style="--c:'+AWC[c.aw.c|0]+';--k:'+(lumOf(AWC[c.aw.c|0])>.45?'#17120e':'#fff')+';--r:'+[-.8,.7,.6,-.7][i%4]+'deg"><button type="button" class="ps-b" data-cp="'+esc(c.id)+'"><span class="cp-g">'+(g?cover(g,true):'')+'</span><span class="ps-t"><b>'+esc(c.name)+'</b><small>'+esc(gTitle(c.g))+'. '+(br?'1v1 bracket'+(c.bo===3?', best of 3':''):esc(cpRule(c)))+'</small>'
     +(done?'<em>Won by '+esc(c.awt)+'</em>':'<em><span class="cp-w" data-w="'+esc(c.id)+'">'+esc(cpWhen(c))+'</span></em>')+'</span></button><div class="ps-f">'+awSvg(Object.assign({t:T},c.aw))+'<small>'+(c.me&&!done&&c.mr?'You\'re #'+c.mr+' of '+c.n:c.n?c.n+(br&&c.st==='up'?' of '+c.max:'')+(c.n===1&&!br?' player':' players'):'No players yet')+'</small>'
     +(done?'':c.me?(c.st==='live'&&!br?cpPlay(c,'Play','btn sm'):'<i>You\'re in</i>'):c.st==='up'||!br?'<button class="btn sm" type="button" data-cpj="'+esc(c.id)+'">Join</button>':'<button class="chip sm" type="button" data-cp="'+esc(c.id)+'">Watch</button>')+'</div></li>'};
+/* ready-made tourneys to host, for the spots on the fence nobody has filled. They change every day and always say they're ideas */
+const CPI=[['CV-014','q','1v1 bracket, 8 players'],['CV-001','h','Deepest dive in an hour wins'],['CV-018','q','1v1 bracket, 8 players'],['CV-006','d','Most floors, open for 3 days'],['CV-015','q','A random party game every round'],['CV-010','h','Most aura in an hour wins'],['CV-008','q','1v1 bracket, 8 players'],['CV-005','d','Best score, open for 3 days'],['CV-013','q','1v1 bracket, 8 players']];
+/* which games you can host (top 25 in it, or an admin). Until that's known, every idea can be tried */
+let cpCan=null;
+function cpCanGet(){if(cpCan||!ACCT.user)return;cpCan={};COVE_ACCT.comp.host().then(h=>{cpCan={ok:h||{}};if(TAB==='compete'&&cpTab==='now'&&!cpId)cpPaint()}).catch(()=>{cpCan=null})}
+const cpIdea=([g,k,t],i)=>{const no=cpCan&&cpCan.ok&&!cpCan.ok[g],go=no?'data-play="'+g+'"':'data-cpidea="'+g+':'+k+'"';
+  return '<li class="pst pst-i" style="--r:'+[-.8,.7,.6,-.7][i%4]+'deg"><button type="button" class="ps-b" '+go+'><span class="cp-g">'+cover(chGame(g),true)+'</span><span class="ps-t"><b>'+esc(gTitle(g))+(k==='q'?' knockout':k==='h'?' hour':' showdown')+'</b><small>'+esc(t)+'</small></span></button><div class="ps-f"><small>'+(no?'Get in its top 25 to host this':'Nobody\'s hosting this yet')+'</small><button class="btn sm" type="button" '+go+'>'+(no?'Play':'Host it')+'</button></div></li>'};
 function cpFence(){
   const L=CPS.filter(c=>!c.house&&(c.st==='up'||c.st==='live')).sort((a,b)=>b.me-a.me||(b.st==='live')-(a.st==='live')||a.start-b.start),D=CPS.filter(c=>!c.house&&c.st==='done'&&c.awt),show=cpAll?L:L.slice(0,4),o=show.map(cpPost);
-  if(o.length<4){o.push('<li class="pst-0"><button type="button" data-cpt="host"><b>'+(L.length?'Your tourney here':'No tourneys right now')+'</b><small>'+(L.length?'Pick the game and make the award':'Host one and it goes right here')+'</small></button></li>');D.slice(0,4-o.length).forEach(c=>o.push(cpPost(c,o.length)))}
+  if(o.length<4){o.push('<li class="pst-0"><button type="button" data-cpt="host"><b>'+(L.length?'Your tourney here':'This wall\'s for your tourneys')+'</b><small>'+(L.length?'Pick the game and make the award':'Pick a game you\'re good at, make the award, and anyone can join')+'</small></button></li>');D.slice(0,4-o.length).forEach(c=>o.push(cpPost(c,o.length)));
+    const ok=CPI.filter(x=>(chGame(x[0])||{}).src&&!L.some(c=>c.g===x[0])),n=Math.floor(Date.now()/864e5);if(o.length<4)cpCanGet();for(let i=0;o.length<4&&i<ok.length;i++)o.push(cpIdea(ok[(n*3+i)%ok.length],o.length))}
   return '<section class="cp-s"><header class="cp-h"><h3>Community tourneys</h3><button class="btn sm" type="button" data-cpt="host">Host one</button><p>Made by players. Win one and you get its award.</p></header><div class="fen"><ul>'+o.join('')+'</ul>'+(L.length>4?'<button class="chip sm" type="button" data-cpall>'+(cpAll?'Show fewer':'See all '+L.length)+'</button>':'')+'</div></section>';
 }
 /* finished tourneys, one to a line */
@@ -688,7 +698,9 @@ const HPRE=[['q','Quick bracket','1v1 rounds, 8 players, starts in 10 minutes'],
 function cpForm(){
   if(!cpHost){COVE_ACCT.comp.host().then(h=>{cpHost=h||{};if(cpTab==='host'&&!cpId)cpPaint()}).catch(()=>{cpHost={}; cpPaint()});return note('Checking your places on the boards…')}
   const gs=Object.keys(cpHost).filter(c=>chGame(c));if(!gs.length){cpHost=null;return note('You host by being good at something. Get into the top 25 of any game\'s board and come back. A higher place lets you give a bigger award.','<a class="btn sm" href="#boards" data-go="boards">See the boards</a>')}
-  const rs=a=>a[Math.floor(Math.random()*a.length)],d=cpF||(cpF={g:gs.sort((a,b)=>cpHost[b].tier-cpHost[a].tier)[0],fmt:'score',tier:-1,ic:Math.floor(Math.random()*36),c:Math.floor(Math.random()*8),c2:8,p:Math.floor(Math.random()*7),name:rs(HN),n:rs(HA),when:10,len:60,bo:1,max:16,pay:true});const h=cpHost[d.g];if(d.tier<0||d.tier>h.tier)d.tier=h.tier;
+  const rs=a=>a[Math.floor(Math.random()*a.length)],d=cpF||(cpF={g:gs.sort((a,b)=>cpHost[b].tier-cpHost[a].tier)[0],fmt:'score',tier:-1,ic:Math.floor(Math.random()*36),c:Math.floor(Math.random()*8),c2:8,p:Math.floor(Math.random()*7),name:rs(HN),n:rs(HA),when:10,len:60,bo:1,max:16,pay:true});
+  if(cpWant&&gs.includes(cpWant.g))Object.assign(d,{g:cpWant.g,name:cpWant.name.slice(0,28),tier:-1},cpWant.k==='q'?{fmt:'bracket',when:10,bo:1,max:8}:cpWant.k==='h'?{fmt:'score',when:5,len:60}:{fmt:'score',when:60,len:4320});cpWant=null;
+  const h=cpHost[d.g];if(d.tier<0||d.tier>h.tier)d.tier=h.tier;
   const br=!!LIVE_G[d.g],sc=d.g!=='CV-011';if(!br)d.fmt='score';if(!sc)d.fmt='bracket';
   const seg=(k,l,v)=>l.map(([x,t,off])=>'<button class="chip sm" type="button" data-cpf="'+k+':'+x+'" aria-pressed="'+(String(v)===String(x))+'"'+(off?' disabled':'')+'>'+t+'</button>').join(''),dice=k=>'<button class="hst-d" type="button" data-cpdice="'+k+'" aria-label="Another name" title="Another name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+AWI[26]+'" fill="currentColor" fill-rule="evenodd"/></svg></button>',canBr=gs.some(c=>LIVE_G[c]),canSc=gs.some(c=>c!=='CV-011');
   return '<div class="hpre">'+HPRE.map(([k,t,x])=>'<button type="button" data-cppre="'+k+'"'+(k==='q'?canBr?'':' disabled':canSc?'':' disabled')+'><b>'+t+'</b><small>'+x+'</small></button>').join('')+'</div><form class="cpf" id="cpForm"><div class="cpf-m"><section><h3>The tourney</h3><label>Name<span class="hst-n"><input class="search" name="name" maxlength="28" value="'+esc(d.name)+'" required>'+dice('name')+'</span></label><label>Game<select name="g">'+gs.map(c=>'<option value="'+c+'"'+(c===d.g?' selected':'')+'>'+esc(gTitle(c))+(cpHost[c].rk?' (you\'re #'+cpHost[c].rk+')':'')+'</option>').join('')+'</select></label>'
@@ -723,7 +735,8 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='cpForm')return;e.
   try{const id=await COVE_ACCT.comp.make({g:d.g,name:d.name,fmt:d.fmt,tier:d.tier,aw:{n:d.n,ic:d.ic,c:d.c,c2:d.c2,p:d.p},start:Date.now()+d.when*60000,len:d.len,bo:d.bo,max:d.max,pay:d.pay,pg:d.pg||'',track:tr?tr.value:''});cpF=null;cpTab='now';cpId=id;cpD=null;AU.ping&&AU.ping();toast({i:'crown',p:1,a:'Your tourney is up',b:'It\'s on the Compete tab and in the live feed'});cpPaint();cpLoad(true);scrollTo(0,0)}catch(x){m.textContent=cpErr(x);b.disabled=false}});
 document.addEventListener('click',async e=>{
   const q=s=>e.target.closest(s);let b;
-  if(b=q('[data-cpt]')){cpTab=b.dataset.cpt;cpId='';if(TAB!=='compete')nav('compete');scrollTo(0,0);if(cpTab!=='host')cpF=null;else cpHost=null;if(cpTab==='awards'){MEMO.delete('aw|'+myUid());AWS.delete(myUid())}AU.tick();cpPaint();cpLoad(true);return}
+  if(b=q('[data-cpidea]')){const[g,k]=b.dataset.cpidea.split(':');cpWant={g,k,name:b.closest('.pst').querySelector('.ps-t b').textContent};cpTab='host';cpId='';cpHost=null;cpF=null;scrollTo(0,0);AU.tick();cpPaint();cpLoad(true);return}
+  if(b=q('[data-cpt]')){cpWant=null;cpTab=b.dataset.cpt;cpId='';if(TAB!=='compete')nav('compete');scrollTo(0,0);if(cpTab!=='host')cpF=null;else cpHost=null;if(cpTab==='awards'){MEMO.delete('aw|'+myUid());AWS.delete(myUid())}AU.tick();cpPaint();cpLoad(true);return}
   if(b=q('[data-cpf]')){const[k,v]=b.dataset.cpf.split(':');if(cpF){cpF[k]=k==='fmt'?v:k==='pay'?v==='true':+v;AU.tick();const y=scrollY;cpPaint();scrollTo(0,y)}return}
   if(b=q('[data-cpj]')){b.disabled=true;try{await COVE_ACCT.comp.join(b.dataset.cpj,true);AU.tick();toast({a:'You\'re in',b:'C0VE tells you when it starts'});chatTick();await cpLoad(true)}catch(x){toast({a:cpErr(x)});b.disabled=false}return}
   if(b=q('[data-cpleave]')){b.disabled=true;try{await COVE_ACCT.comp.join(b.dataset.cpleave,false)}catch(x){toast({a:cpErr(x)})}cpLoad(true);return}
@@ -753,6 +766,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-rep]
 function socialIn(){skyPut();if(CH.open&&CH.open.startsWith('t:')&&!CH.tm.some(t=>'t:'+t.id===CH.open))CH.open=null;if(!CH.open&&innerWidth>900){CH.nf=CH.seen;CH.open='all'}CH.box=false;CH.ordK='';chPaint();dnPaint();chatTick();if(!ONL)loadOnl().then(scnPaint)}
 function competeIn(){skyPut();if(!CH.box)CH.open=null;cpLoad(true);cpPaint()}
 function cpGoTab(){chBadge();if(TAB!=='social'&&TAB!=='compete'&&!CH.box)CH.open=null;const b=$('#chatBox');if(b&&TAB==='social'){CH.box=false;b.hidden=true}}
-addEventListener('cove:auth',()=>{Object.assign(CH,{open:null,c:{},ix:{},pod:null,duels:[],tm:[],first:true,out:0,re:null,tray:0,share:''});CPS=null;CPH=null;cpHost=null;cpF=null;cpHall=null;DMH.clear();AWS.clear();setTimeout(()=>{chatTick();if(ACCT.user)awLoad(myUid());chPaint();if(TAB==='social')socialIn();if(TAB==='compete')competeIn()},2200);chBadge()});
+addEventListener('cove:auth',()=>{Object.assign(CH,{open:null,c:{},ix:{},pod:null,duels:[],tm:[],first:true,out:0,re:null,tray:0,share:''});CPS=null;CPH=null;cpHost=null;cpCan=null;cpWant=null;cpF=null;cpHall=null;DMH.clear();AWS.clear();setTimeout(()=>{chatTick();if(ACCT.user)awLoad(myUid());chPaint();if(TAB==='social')socialIn();if(TAB==='compete')competeIn()},2200);chBadge()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)chatTick()});
 setInterval(()=>{if(TAB==='compete'&&!document.hidden)$$('#t-compete [data-w]').forEach(w=>{const c=(cpId&&cpD?[cpD]:[]).concat(CPS||[]).find(x=>x.id===w.dataset.w);if(c){const t=cpWhen(c);if(w.textContent!==t)w.textContent=t}})},1000);

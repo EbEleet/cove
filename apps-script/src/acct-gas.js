@@ -51,6 +51,13 @@
       list.forEach(function (x, i) { var r = out && out[i]; if (r && r.ok) x.res(r.v); else x.rej(new Error(r ? r.e : 'cove-batch')); });
     }, function (e) { list.forEach(function (x) { x.rej(e); }); });
   }
+  /* cove-busy means the script or Drive had a moment and didn't save anything: wait and ask again instead of losing a score */
+  function again(ask, waits) {
+    return ask().catch(function (e) {
+      if (!waits.length || !/cove-busy/.test(String(e && e.message || e))) throw e;
+      return new Promise(function (r) { setTimeout(r, waits[0]); }).then(function () { return again(ask, waits.slice(1)); });
+    });
+  }
   var plain = function (o) { return JSON.parse(JSON.stringify(o == null ? null : o)); };
   var when = function (t) { return t ? new Date(t) : null; };
   var rowIn = function (r) { if (r) r.at = when(r.at); return r; };
@@ -89,7 +96,7 @@
   };
   api.board = {
     scope: 'global',
-    submit: function (game, uid, run, c, seed, parts) { return q('bSubmit', game, plain(run), plain(c), seed || 0, parts || null); },
+    submit: function (game, uid, run, c, seed, parts) { run = plain(run); c = plain(c); return again(function () { return q('bSubmit', game, run, c, seed || 0, parts || null); }, [3000, 8000]); },
     syncXP: function (uid, xp, c) { return q('bSyncXP', xp, plain(c)); },
     refresh: function (game, col, uid, c) { return q('bRefresh', game, col, plain(c)); },
     top: function (game, col, n) { return q('bTop', game, col, n).then(function (r) { return (r || []).map(rowIn); }); },
@@ -103,7 +110,7 @@
   /* Ranked racing uses the same C0VE sign-in token as profiles and multiplayer. */
   api.racing = {
     board: function(track) { return q('raceBoard', String(track || '')); },
-    submit: function(track, ms) { return q('raceSubmit', String(track || ''), Math.round(+ms)); },
+    submit: function(track, ms) { return again(function () { return q('raceSubmit', String(track || ''), Math.round(+ms)); }, [3000, 8000]); },
     hub: function() { return q('raceHub'); },
     clear: function(uid) { return q('adminRaceClear', String(uid || '')); }
   };
@@ -198,7 +205,7 @@
   window.COVE_BRACK = function (o) { return q('brack', plain(o)); };
 
   /* start: who's here? (after the page's own script has set up its listeners) */
-  function start() { q('boot', device()).then(function (b) {
+  function start() { again(function () { return q('boot', device()); }, [2000, 4000, 8000]).then(function (b) {
     if (!b || b.nogoogle) {
       api.reason = 'nogoogle'; resolveReady(null); fire('cove:acct', { on: false, reason: api.reason }); fire('cove:auth', { user: null }); return;
     }

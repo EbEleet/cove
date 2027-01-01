@@ -795,7 +795,7 @@ main{min-height:calc(100vh - 216px)}
 .pf-set h3{margin:0 0 8px;font:400 22px/1 var(--st);text-transform:uppercase}
 .set-g{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 0;border-bottom:2px dashed color-mix(in srgb,var(--ink) 16%,transparent)}
 .set-g:last-child{border-bottom:0}
-.set-l{min-width:118px;color:var(--mute);font-size:14px}
+.sw .chip{min-width:64px}.set-l{min-width:118px;color:var(--mute);font-size:14px}
 .cw2{display:flex;gap:10px}
 .cw2 .can{padding:4px 12px 8px}
 .cw2 .can svg{width:42px;height:84px}
@@ -1182,18 +1182,13 @@ button.ch-g:hover{text-decoration:underline;text-underline-offset:2px}
 .dr-dec .bul{width:42px;height:42px;font-size:26px;box-shadow:0 0 0 3px #fff,0 3px 0 3px rgba(0,0,0,.3)}
 .dr-dec b{display:block;max-width:100%;margin-top:42px;padding:4px 6px 3px;border-radius:3px;background:#141210;color:#fff;font:700 12.5px/1.15 Helvetica,Arial,sans-serif;text-align:center;overflow-wrap:anywhere}
 .dr.open{box-shadow:inset 0 0 0 3px #39ff14,inset 0 0 0 5px #3c4044,0 4px 0 rgba(0,0,0,.35)}
-.car-map{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 6px;margin:0;padding:10px 14px;list-style:none;background:#141210;border-radius:0 0 6px 6px;position:relative}
-.car-map::before{content:"";position:absolute;left:30px;right:30px;top:50%;height:4px;margin-top:-2px;background:linear-gradient(90deg,#ff6319,#ee352e,#0039a6,#00933c);opacity:.65}
-.car-map li{position:relative;display:flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border-radius:999px;background:#141210;color:#f0ead4;font:700 12px var(--st)}
-.car-map .bul{width:24px;height:24px;font-size:14px}
-.car-map li.live::after{content:"";width:8px;height:8px;border-radius:50%;background:#39ff14;box-shadow:0 0 8px #39ff14;animation:mpBlink 1.2s ease-in-out infinite alternate}
 @keyframes mpBlink{to{opacity:.25}}
 .car-ad{margin:12px 6px 6px;padding:10px 14px;border-radius:6px;background:#fbfaf6;color:#2c2620;font-size:14px;line-height:1.4;box-shadow:inset 0 0 0 3px #8d9195}
 .car-wheels{display:flex;justify-content:space-between;margin:6px 26px -32px;pointer-events:none}
 .car-wheels i{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,#55595d 0 22%,#1c1a17 24% 60%,#3c4044 62%);box-shadow:0 0 0 3px #141210}
 .led-b{display:inline-grid;place-items:center;width:1.3em;height:1.3em;border-radius:50%;background:var(--acc);color:#0c0a08;text-shadow:none;letter-spacing:0;font-size:.85em}
-@media(max-width:620px){.car-doors{grid-template-columns:repeat(2,minmax(0,1fr))}.car-map{justify-content:center}.car-map::before{display:none}}
-@media(prefers-reduced-motion:reduce){.dr-l,.dr-r{transition:none}.car-map li.live::after{animation:none}}
+@media(max-width:620px){.car-doors{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.dr-l,.dr-r{transition:none}}
 /* ===== name styles (ns-), card backgrounds (bg- on a banner), icon moves (an-) ===== */
 .ns-1{background:linear-gradient(180deg,#fff 0,#9aa0a6 45%,#e9ecef 55%,#6b7075);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-stroke:.6px #141210}
 .ns-2{background:linear-gradient(180deg,#fff1b8,#f2c230 45%,#b8860b 55%,#ffe27a);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-stroke:.6px #5a3d00}
@@ -1463,9 +1458,6 @@ body:not(.city-games) .rail{display:none!important}
 .car-doors .dr-st{left:3px;right:3px;padding:4px 2px 3px;font-size:9.5px;letter-spacing:.02em}
 .car-doors .dr-dec{width:calc(100% - 8px)}
 .car-doors .dr-dec b{padding:4px 4px 3px;font-size:11px;overflow-wrap:normal}
-.car-map{gap:8px 4px;padding:10px 10px}
-.car-map li{padding-right:7px;font-size:11px}
-.car-map::before{background:linear-gradient(90deg,#ff6319,#ee352e,#0039a6,#00933c,#7a4fb0)}
 @media(max-width:620px){.car-doors{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* ================= Games =================

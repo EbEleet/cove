@@ -79,7 +79,6 @@
           <h3 class="car-tag" id="mpH">Play multiplayer!</h3>
           <div class="qmx"><p id="qmT" aria-live="polite"></p><button class="btn" type="button" id="qmBtn">Quick match</button><ul class="orl" id="orList" aria-label="Open rooms" hidden></ul></div>
           <div class="car-doors" id="carDoors"></div>
-          <ol class="car-map" id="carMap" aria-label="Multiplayer line"></ol>
           <div class="car-wheels" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         </div>
       </section>
@@ -208,10 +207,10 @@
         <h3 id="pfSetT">Settings</h3>
         <div class="set-g"><span class="set-l" id="cwL">Colorway</span><div class="cw2" id="cwCans" role="group" aria-labelledby="cwL"></div></div>
         <div class="set-g"><span class="set-l" id="vwL">Show games as</span><div class="ctl" role="group" aria-labelledby="vwL"><button class="chip" type="button" data-v="grid">Posters</button><button class="chip" type="button" data-v="rows">List</button></div></div>
-        <div class="set-g"><span class="set-l">Sound</span><button class="chip" type="button" data-snd>Sound off</button></div>
-        <div class="set-g"><span class="set-l">Music</span><button class="chip" type="button" id="musBtn" aria-pressed="true">Music on</button><small class="set-note">The C0VE theme loops while Sound is on.</small></div>
+        <div class="set-g"><span class="set-l" id="swsnd">Sound</span><div class="ctl sw" role="group" aria-labelledby="swsnd"><button class="chip" type="button" data-sw="snd:1">On</button><button class="chip" type="button" data-sw="snd:0">Off</button></div></div>
+        <div class="set-g"><span class="set-l" id="swmus">Music</span><div class="ctl sw" role="group" aria-labelledby="swmus"><button class="chip" type="button" data-sw="mus:1">On</button><button class="chip" type="button" data-sw="mus:0">Off</button></div><small class="set-note">The C0VE theme. It only plays while Sound is on.</small></div>
         <div id="socSet"></div>
-        <div class="set-g"><span class="set-l">Animations</span><button class="chip" type="button" id="fxBtn" aria-pressed="true">Tab animations on</button><small class="set-note">Spray paint or subway doors when you change tabs.</small></div>
+        <div class="set-g"><span class="set-l" id="swfx">Animations</span><div class="ctl sw" role="group" aria-labelledby="swfx"><button class="chip" type="button" data-sw="fx:1">On</button><button class="chip" type="button" data-sw="fx:0">Off</button></div><small class="set-note">Spray paint or subway doors when you change tabs.</small></div>
         <div class="set-g"><span class="set-l">Version</span><button class="chip" type="button" data-ver></button><small class="set-note">Tap it to see what changed.</small></div>
       </section>
     </div>
@@ -1156,6 +1155,7 @@ const XPG=[
   ['Aura',[['A run (aura gathered, 3,000 to 500,000)','+5 to +70'],['Beat Boss Rush','+40'],['Daily Storm','+15'],['Beat your best','+20'],['First 60,000 and 250,000 aura runs','+60, +150',['au-60k','au-250k']],['First Boss Rush clear','+100',['au-rush']],['Zen runs are practice','no XP']]],
   ['Party Games',[['Online win or game','+40, +12'],['Each player you outlast online','+6'],['Beat the computers','+12'],['Beat a Deep Six captain (easy to top)','+8 to +30'],['First online win in each of the six games','+50 each',['bo-win','ct-win','nc-win','tf-win','ds-win','fc4-win']]]],
   ['Boost Ball',[['Online win or match','+50, +15'],['Goals (up to 5)','+3 each'],['MVP','+10'],['First online win','+50',['bb-win']]]],
+  ['Build a Player',[['A career (seasons and legacy points)','up to +140'],['Each ring (up to 5)','+8'],['Beat your best','+20'],["Today's build or a season",'up to +40'],['Online win or game','+40, +12'],['Beat the computer','+12'],['First championship','+50',['gn-ring']],['First 95 overall','+80',['gn-95']],['First 2,500 point career','+100',['gn-2500']],['First Hall of Famer','+100',['gn-hof']],['First online win','+50',['gn-win']]]],
   ['Brackwater',[['Every 20 total levels','+20'],['Finish a quest','+40'],['Town event, pit run, haul or chest','+8 to +15'],['Crown Ladder win','+30'],['Big bosses','+50 to +130'],['First kill of each big boss','+100 to +300',['bw-krak','bw-slag','bw-under','bw-thal']],['Total level 40 to 1,200','+30 to +1,500',['bw-40','bw-80','bw-160','bw-320','bw-640','bw-960','bw-1200']]]],
   ['PolyTrack Ranked',[['Finish a race (first 20 a day)','+5'],['Race a track for the first time','+10'],['Beat your best on a track','+20'],['Take #1 on a track','+50'],['First #1 on a track','+50',['pt-top']],['5, 15, 30, 60 tracks raced','+30 to +200',['pt-5','pt-15','pt-30','pt-60']]]]
 ].filter(x=>!GAMES.some(g=>LOCKED.has(g.code)&&g.title===x[0]));
@@ -1652,14 +1652,14 @@ const note=(t,btn)=>'<div class="fm-note"><p>'+esc(t)+'</p>'+(btn||'')+'</div>';
 /* ---------------- Leaderboards card: the best player in every game ---------------- */
 /* [game, what its board ranks, unit, word for a run, how to get on it] */
 const CHAMPS=[[KRILL,'Deepest dive','m','dive','Finish a dive'],['CV-005','Lagoon score','pts','run','Finish a run'],['CV-006','Most floors','floors','run','Finish a run'],['CV-007','Online wins','wins','','Win an online match against other players'],['CV-008','Online wins','wins','','Win an online match against other players'],['CV-009','Ranked racing','','','Race a track in PolyTrack Ranked'],['CV-011','Best rating','rating','game','Play a rated online game'],['CV-012','Most wins','wins','fight','Win a match'],['CV-010','Most aura','aura','run','Finish a run in any mode'],['CV-013','Best World games, 5 each','pts','game','Finish a 5-round game on the World map'],['CV-018','Best career','pts','career','Finish a career in Build a Player'],['CV-019','Highest total level','levels','','Reach total level 10 in Brackwater'],['xp','Most XP','','','Play anything'],['CV-014','Online wins','wins','','Win an online Boost Ball match against other players'],['CV-015','Online wins','wins','','Win an online match in any of the six against other players']].filter(c=>!LOCKED.has(c[0]));
-let CHD=null;
+let CHD=null,chRe=0,chAll=false;
 const chOf=c=>CHAMPS.find(k=>k[0]===c)||[c,'','',''];
 const chGame=c=>GAMES.find(x=>x.code===c);
 const chName=c=>c==='xp'?'C0VE XP':(chGame(c)||{}).title||c;
 const chCover=c=>{const g=chGame(c);return g?cover(g,true):'<span class="ch-xp">XP</span>'};
 const plural=(n,w)=>w&&n===1&&/s$/.test(w)?w.slice(0,-1):w;
 const nOf=(n,w)=>num(n)+' '+plural(n,w+(/s$/.test(w)?'':'s'));
-const chVal=(c,x)=>!x?'':c==='CV-009'?'avg #'+(+x.avgPlace||0).toFixed(1):c==='xp'?'LV '+lvl(x.v).L:num(x.v)+' '+plural(x.v|0,chOf(c)[2]);
+const chVal=(c,x)=>!x?'':c==='CV-009'?num(x.pts|0)+' pts':c==='xp'?'LV '+lvl(x.v).L:num(x.v)+' '+plural(x.v|0,chOf(c)[2]);
 const chCrown='<span class="ch-crown" aria-hidden="true">'+ico('crown')+'</span>';
 /* everyone's XP, so every row can show a level */
 const xpMap=()=>memo('xpmap|xp|all|',60e3,()=>COVE_ACCT.board.top('xp','all',100).then(l=>new Map(l.map(x=>[x.uid,x.v]))));
@@ -1678,10 +1678,11 @@ function infoLine(x,o){
 }
 async function champsData(){
   const A=COVE_ACCT.board;
-  const [tops,xm]=await Promise.all([Promise.all(CHAMPS.map(([c])=>c==='CV-009'
-    ?memo('champ|race|',60e3,()=>COVE_ACCT.racing.board('track-1').then(r=>(r.overall||[]).slice(0,1).map(x=>Object.assign({tag:x.name,un:x.name},x)))).catch(()=>[])
-    :memo('top1|'+c+'|all|',60e3,()=>A.top(c,'all',1)).catch(()=>[]))),xpMap().catch(()=>new Map())]);
-  CHD=CHAMPS.map(([c,what,u,run],i)=>({c,what,run,top:tops[i]||[]}));
+  /* null is a board that didn't load, which isn't the same as one nobody's on: keep the last #1 we had for it */
+  const [tops,xm]=await Promise.all([Promise.all(CHAMPS.map(([c])=>(c==='CV-009'?rcData().then(R=>R.stand.slice(0,1)):memo('top1|'+c+'|all|',60e3,()=>A.top(c,'all',1))).catch(()=>null))),xpMap().catch(()=>new Map())]);
+  const had=CHD;
+  CHD=CHAMPS.map(([c,what,u,run],i)=>{const old=had&&(had.find(d=>d.c===c)||{}).top||[];return {c,what,run,top:tops[i]||old,err:!tops[i]&&!old.length}});
+  clearTimeout(chRe);if(tops.some(t=>!t))chRe=setTimeout(()=>{if(TAB==='online')loadFame()},7000);
   CHD.xm=xm;
   CHD.forEach(d=>d.top.forEach(x=>{if(x.uid&&d.c!=='CV-009'){const p=PEOPLE.get(x.uid)||{};PEOPLE.set(x.uid,Object.assign(p,{uid:x.uid,tag:x.tag,av:x.av,title:x.title}))}}));
   return CHD;
@@ -1692,7 +1693,7 @@ async function chLoad(c){
   const A=COVE_ACCT.board,uid=ACCT.user&&ACCT.user.uid;
   try{
     let rows,me=null;
-    if(c==='CV-009'){const r=await memo('race10|',60e3,()=>COVE_ACCT.racing.board('track-1'));rows=(r.overall||[]).slice(0,10).map((x,i)=>Object.assign({tag:x.name,un:x.name,rk:i+1,me:!!(r.mine&&r.mine.uid===x.uid)},x))}
+    if(c==='CV-009'){const R=await rcData(),m=R.stand.find(x=>x.uid===uid);rows=R.stand.slice(0,10);if(m&&m.rk>10)me=m}
     else{
       rows=ranked(await memo('top10|'+c+'|all|',60e3,()=>A.top(c,'all',10)));
       if(uid&&!rows.some(x=>x.uid===uid)){const m=await memo('me|'+c+'|all|'+uid,30e3,()=>A.mine(c,'all',uid));if(m&&m.v>0){const ab=await memo('ab|'+c+'|all|'+m.v,30e3,()=>A.above(c,'all','v',m.v));me=Object.assign({},m,{rk:ab+1})}}
@@ -1703,26 +1704,31 @@ async function chLoad(c){
   if(chOpen===c&&CHD)renderChamps();
 }
 function chMore(d){
-  const x=CHX[d.c],race=d.c==='CV-009';
+  const x=CHX[d.c];
   if(!x)return '<li class="ch-more"><p class="ch-mn">Loading the top 10…</p></li>';
   if(x.err)return '<li class="ch-more"><p class="ch-mn">Couldn\'t load this board. <button class="lnk" type="button" data-chx="'+d.c+'" data-chre="1">Try again</button></p></li>';
   if(!x.rows.length)return '<li class="ch-more"><p class="ch-mn">Nobody\'s on this board yet. '+esc(chOf(d.c)[4]||'')+' to be the first.</p></li>';
-  const one=r=>'<li class="'+((r.uid&&mine(r.uid))||r.me?'me':'')+'"><span class="cm-rk">'+r.rk+'</span>'+(r.uid&&!race?'<button type="button" class="lb-who" data-peek="'+esc(r.uid)+'"><b>'+esc(r.tag)+'</b>'+admB(r,1)+'</button>':'<span class="lb-who"><b>'+esc(r.tag||r.name||'Player')+'</b></span>')+'<span class="cm-v">'+chVal(d.c,r)+'</span></li>';
+  const one=r=>'<li class="'+((r.uid&&mine(r.uid))||r.me?'me':'')+'"><span class="cm-rk">'+r.rk+'</span>'+(r.uid?'<button type="button" class="lb-who" data-peek="'+esc(r.uid)+'"><b>'+esc(r.tag)+'</b>'+admB(r,1)+'</button>':'<span class="lb-who"><b>'+esc(r.tag||r.name||'Player')+'</b></span>')+'<span class="cm-v">'+chVal(d.c,r)+'</span></li>';
   return '<li class="ch-more"><ol class="cm-list">'+x.rows.map(one).join('')+'</ol>'
-    +(x.me?'<p class="cm-you">You: #'+x.me.rk+' with '+chVal(d.c,x.me)+'</p>':ACCT.user&&!race&&!x.rows.some(r=>r.uid&&mine(r.uid))?'<p class="cm-you">You\'re not on this one yet. '+esc(chOf(d.c)[4]||'')+'.</p>':'')+'</li>';
+    +(x.me?'<p class="cm-you">You: #'+x.me.rk+' with '+chVal(d.c,x.me)+'</p>':ACCT.user&&!x.rows.some(r=>r.uid&&mine(r.uid))?'<p class="cm-you">You\'re not on this one yet. '+esc(chOf(d.c)[4]||'')+'.</p>':'')+'</li>';
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-chx]');if(!b||!CHD)return;const c=b.dataset.chx;AU.tick();
   if(b.dataset.chre){delete CHX[c];bust(c);chLoad(c);renderChamps();return}
   chOpen=chOpen===c?null:c;if(chOpen&&(!CHX[c]||Date.now()-CHX[c].t>60e3)){delete CHX[c];chLoad(c)}renderChamps();
   const t=document.querySelector('[data-chx="'+c+'"]');if(t)t.focus({preventScroll:true})});
+/* who's #1, one game to a row. Games nobody is on yet go in one short list under them */
 function chRows(){
-  return '<ol class="lb-list">'+CHD.map(d=>{const x=d.top[0],race=d.c==='CV-009',open=chOpen===d.c;
-    const who=!x?'':x.uid&&!race?'<button type="button" class="lb-who" data-peek="'+esc(x.uid)+'"><b>'+esc(x.tag)+'</b>'+admB(x,1)+'</button>':'<span class="lb-who"><b>'+esc(x.tag||x.name||'Player')+'</b></span>';
-    const info=!x?'':infoLine(x,{xp:d.c==='xp'?x.v:CHD.xm.get(x.uid),xpNum:d.c==='xp',runs:d.run,extra:race?nOf(x.wins|0,'wins')+', '+nOf(x.tracks|0,'tracks'):''});
+  const pos=d=>d.c==='xp'?0:d.c==='CV-009'?1:2,held=CHD.filter(d=>d.top[0]||d.err).sort((a,b)=>pos(a)-pos(b)),none=CHD.filter(d=>!d.top[0]&&!d.err&&chGame(d.c)),cut=!chAll&&held.length>9;
+  return (held.length?'<ol class="lb-list">'+(cut?held.slice(0,8):held).map(d=>{const x=d.top[0],race=d.c==='CV-009',open=chOpen===d.c;
+    const who=!x?'':x.uid?'<button type="button" class="lb-who" data-peek="'+esc(x.uid)+'"><b>'+esc(x.tag)+'</b>'+admB(x,1)+'</button>':'<span class="lb-who"><b>'+esc(x.tag||x.name||'Player')+'</b></span>';
+    const info=!x?'':infoLine(race?Object.assign({},x,{pod:''}):x,{xp:d.c==='xp'?x.v:CHD.xm.get(x.uid),xpNum:d.c==='xp',runs:d.run,extra:race?nOf(x.wins|0,'records')+' on '+nOf(x.tracks|0,'tracks'):''});
     return '<li class="lb-r ch-r'+(x&&x.uid&&mine(x.uid)?' me':'')+(open?' open':'')+'"><button type="button" class="ch-ic" data-chx="'+d.c+'" aria-expanded="'+open+'" aria-label="'+esc(chName(d.c))+' top 10">'+chCover(d.c)+'</button><span class="ch-m"><button type="button" class="ch-g" data-chx="'+d.c+'" aria-expanded="'+open+'">'+esc(chName(d.c))+'<i aria-hidden="true">'+(open?'▴':'▾')+'</i></button>'
-      +(x?'<span class="ch-w">'+chCrown+who+'</span>'+info:'<span class="ch-w open">Open. Take it!</span><small class="lb-in">'+esc(chOf(d.c)[4]||'')+'</small>')+'</span><span class="lb-v">'+chVal(d.c,x)+'</span>'
-      +(x&&x.uid&&!race&&ACCT.admin?'<button class="fm-x" type="button" data-fx="'+esc(x.uid)+'" data-fg="'+d.c+'" aria-label="Take '+esc(x.tag)+' off the '+esc(chName(d.c))+' board">Remove</button>':'')+'</li>'+(open?chMore(d):'')}).join('')+'</ol>';
+      +(x?'<span class="ch-w">'+chCrown+who+'</span>'+info:'<small class="lb-in">Didn\'t load. Trying again.</small>')+'</span><span class="lb-v">'+chVal(d.c,x)+'</span>'
+      +(x&&x.uid&&!race&&ACCT.admin?'<button class="fm-x" type="button" data-fx="'+esc(x.uid)+'" data-fg="'+d.c+'" aria-label="Take '+esc(x.tag)+' off the '+esc(chName(d.c))+' board">Remove</button>':'')+'</li>'+(open?chMore(d):'')}).join('')+'</ol>':'')
+    +(cut?'<button type="button" class="chip sm ch-all" data-chall>Show '+(held.length-8)+' more</button>':'')
+    +(none.length?'<div class="ch-open"><h4>Nobody\'s #1 yet</h4><p>Get on one of these and it\'s yours.</p><ul>'+none.map(d=>'<li><button type="button" data-play="'+d.c+'" title="'+esc(chOf(d.c)[4]||'')+'"><span class="ch-ic">'+chCover(d.c)+'</span>'+esc(chName(d.c))+'</button></li>').join('')+'</ul></div>':'');
 }
+document.addEventListener('click',e=>{if(e.target.closest('[data-chall]')&&CHD){chAll=true;AU.tick();renderChamps()}});
 function renderChamps(){
   if(!CHD){fSub.textContent='';fBody.innerHTML=note('Couldn\'t load the #1s.','<button class="chip" type="button" data-fretry>Try again</button>');return}
   const n=CHD.filter(d=>d.top[0]&&d.top[0].uid&&mine(d.top[0].uid)).length;
@@ -2014,6 +2020,8 @@ function go(t){
 let mpT=0;
 /* each multiplayer game is a door on the car, with its own route bullet like a subway line */
 const MPG=[['pp','CV-007','P','#ff6319'],['bp','CV-008','B','#ee352e'],['ch','CV-011','C','#0039a6'],['wg','CV-013','W','#00933c'],['bb','CV-014','G','#6cbe45'],['pg','CV-015','S','#7a4fb0'],['gn','CV-018','N','#d9601a']];
+/* the doors on the subway car: every game with rooms, and the two that get people together their own way */
+const DOORS=MPG.concat([['','CV-009','R','#8a6d00','Invite a friend'],['','CV-019','K','#0f6f7c','Sail together']]);
 const MPS={};
 const bullet=(l,c)=>'<span class="bul" style="--bc:'+c+'" aria-hidden="true">'+l+'</span>';
 function mpStat(g){const m=MPS[g];return !m?'':m.open?m.open+(m.open===1?' room open':' rooms open'):m.on?m.on+(m.on===1?' match on':' matches on'):''}
@@ -2032,12 +2040,11 @@ document.addEventListener('click',e=>{const j=e.target.closest('[data-jr]');if(j
 function renderCar(){
   renderQm();
   const d=$('#carDoors');if(!d)return;
-  d.innerHTML=MPG.map(([g,code,l,c])=>{const G=GAMES.find(x=>x.code===code),st=mpStat(g),m=MPS[g]||{};
-    return '<button type="button" class="dr'+(m.open?' open':m.on?' busy':'')+'" data-play="'+code+'" style="--bc:'+c+'" aria-label="'+esc(G?G.title:'')+(st?', '+st:', no rooms yet')+'">'
-      +'<span class="dr-st'+(st?'':' idle')+'" data-mpn="'+g+'">'+(st||'Start a room')+'</span>'
-      +(a=>'<span class="dr-l">'+a+'<i class="dr-gl"></i></span><span class="dr-r">'+a+'<i class="dr-gl"></i></span>')(G&&G.shot?'<img src="'+G.shot+'" alt="">':'')
-      +'<span class="dr-dec">'+bullet(l,c)+'<b>'+esc(G?G.title:'')+'</b></span></button>'}).join('');
-  $('#carMap').innerHTML=MPG.map(([g,code,l,c])=>{const G=GAMES.find(x=>x.code===code),m=MPS[g]||{};return '<li class="'+(m.open||m.on?'live':'')+'" style="--bc:'+c+'">'+bullet(l,c)+'<span>'+esc(G?G.title:'')+'</span></li>'}).join('');
+  const D=DOORS.filter(x=>GAMES.some(g=>g.code===x[1]&&g.src));d.style.setProperty('--dn',D.length%4?3:4);
+  d.innerHTML=D.map(([g,code,l,c,idle])=>{const G=GAMES.find(x=>x.code===code),st=mpStat(g),m=MPS[g]||{},a=G.shot?'<img src="'+G.shot+'" alt="">':'';
+    return '<button type="button" class="dr'+(m.open?' open':m.on?' busy':'')+'" data-play="'+code+'" style="--bc:'+c+(G.focus?';--fo:'+G.focus:'')+'" aria-label="'+esc(G.title)+', '+(st||idle||'no rooms yet')+'">'
+      +'<span class="dr-st'+(st?'':' idle')+'" data-mpn="'+g+'">'+(st||idle||'Start a room')+'</span><span class="dr-l">'+a+'</span><span class="dr-r">'+a+'</span>'
+      +'<span class="dr-dec">'+bullet(l,c)+'<b>'+esc(G.title)+'</b></span></button>'}).join('');
 }
 /* join a room inside a game: open the game, then press that room's Join button once the game lists it */
 const MPCODE={pp:'CV-007',bp:'CV-008',ch:'CV-011',wg:'CV-013',bb:'CV-014',pg:'CV-015',gn:'CV-018'};
@@ -2638,12 +2645,14 @@ document.addEventListener('click',async e=>{
 const feedLine=x=>{const w='<b>'+esc(x.tag||'Someone')+'</b>',g=esc(gTitle(x.g)||'');
   return x.k==='race'?[w+' took the record on '+esc(rcTrack(x.tr).name)+' in PolyTrack','crown']:x.k==='top'?[w+' took #1 in '+g,'up']:x.k==='lv'?[w+' hit LV '+x.v,'star']:x.k==='join'?[w+' joined C0VE','tag']:x.k==='comp'?[x.v?w+' took the "'+esc(x.aw||'')+'" award in '+esc(x.n):w+' is hosting '+esc(x.n)+' in '+g,'crown']:x.k==='flag'?['Flagged: '+w+' sent '+num(x.v)+' in '+g+' (thrown out)','gem']:null};
 let feedT=0;
+/* newest first. Once someone else takes a #1, the older line about it is old news */
+function feedTidy(f){const seen=new Set();return (f||[]).filter(x=>{if(x.k!=='top'&&x.k!=='race')return true;const k=x.k+'|'+(x.tr||x.g);if(seen.has(k))return false;seen.add(k);return true})}
 async function loadFeed(){
   clearTimeout(feedT);if(TAB!=='online')return;feedT=setTimeout(loadFeed,60000);
   const el=$('#feedList');if(!el)return;if(!ACCT.user||!COVE_ACCT.feed){el.innerHTML='<li class="feed-none">Sign in to see what\'s happening on C0VE.</li>';return}
   let f=[];try{f=await memo('feed',30e3,()=>COVE_ACCT.feed())}catch(e){return}
   const line=feedLine;
-  const items=f.map(x=>[x,line(x)]).filter(y=>y[1]);
+  const items=feedTidy(f).map(x=>[x,line(x)]).filter(y=>y[1]);
   el.innerHTML=items.length?items.slice(0,14).map(([x,[t,i]])=>'<li class="fd-'+x.k+'"><span class="fd-i" aria-hidden="true">'+ico(i)+'</span><span>'+t+'</span><time>'+ago(x.t)+'</time></li>').join(''):'<li class="feed-none">Nothing yet. Take a #1 and you\'ll show up here.</li>';
 }
 /* ---------- likes and what's trending this week ---------- */
@@ -2918,7 +2927,7 @@ const rcPts=(wr,ms)=>Math.max(1,Math.round(1000*wr/ms));
 const RC_KIND={o:'Official',c:'Community',e:'Extra',x:'Custom'};
 function rcTrack(id){const t=PTT()[id];return t?{id,name:t[0],kind:t[1],pic:t[2],by:t[3],ord:t[4]}:{id,name:'Custom track '+String(id).slice(0,6).toUpperCase(),kind:'x',pic:'',by:'',ord:1e6}}
 const rcPic=(t,cls)=>'<span class="'+(cls||'rt-pic')+'">'+(t.pic?'<img src="'+t.pic+'" alt="">':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18c3-9 6 2 9-6s5-4 7-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>')+'</span>';
-let RC=null,rcTab='stand',rcSel='',rcKind='all',rcQ='',rcBusy=0;
+let RC=null,rcRe=0,rcTab='stand',rcSel='',rcKind='all',rcQ='',rcBusy=0;
 function rcDerive(raw){
   const P=raw.p||{},who=uid=>{const p=P[uid];return p?{uid,tag:p[0],un:p[1],av:p[2],x:p[3],adm:p[4]}:{uid,tag:'Racer',av:0}};
   for(const uid in P){const w=who(uid),o=PEOPLE.get(uid)||{};PEOPLE.set(uid,Object.assign(o,{uid,tag:w.tag,av:w.av,x:w.x||o.x||'',adm:w.adm,uname:w.un||o.uname}))}
@@ -2940,6 +2949,8 @@ function rcDerive(raw){
 async function rcData(force){
   if(force)MEMO.delete('racehub');
   const raw=await memo('racehub',45e3,()=>COVE_ACCT.racing.hub());
+  /* a script that tripped over Drive can answer with no times at all: keep the ones we have */
+  if(RC&&RC.racers&&!Object.keys(raw.t||{}).length){MEMO.delete('racehub');return RC}
   if(!RC||RC.raw!==raw){RC=rcDerive(raw);RC.raw=raw}
   return RC;
 }
@@ -3011,11 +3022,12 @@ async function rcBoards(el){
 /* the PolyTrack card on the Online tab */
 async function rcOnline(){
   const el=$('#rcOn');if(!el)return;
-  const btns='<div class="rc-on-b"><a class="btn sm" href="#boards" data-go="boards" data-bdset="race">All racing boards</a><button class="chip sm" type="button" data-play="CV-009">Race now</button></div>';
+  const btns='<div class="rc-on-b"><button class="btn sm" type="button" data-play="CV-009">Race now</button><a class="chip sm" href="#boards" data-go="boards" data-bdset="race">All racing boards</a></div>';
   if(!fameOn()||!ACCT.user){el.innerHTML='<p class="fm-sub">Race PolyTrack while you\'re signed in and your times go on C0VE\'s boards: a record for every track and racing points overall.</p>'+btns;return}
-  try{await rcData()}catch(e){el.innerHTML='<p class="fm-sub">Couldn\'t load the racing boards right now.</p>'+btns;return}
-  const me=rcMe(),top=RC.stand.slice(0,5),last=RC.recent.filter(r=>r.wr).slice(0,3);
-  el.innerHTML='<p class="fm-sub">'+(me?'You\'re <b>#'+me.rk+'</b> with '+num(me.pts)+' racing points.':RC.racers?num(RC.racers)+(RC.racers===1?' racer':' racers')+' on the boards. Finish a race to join them.':'No ranked times yet. The first finish takes #1.')+'</p>'
+  clearTimeout(rcRe);let R=null;try{R=await rcData()}catch(e){R=RC;rcRe=setTimeout(()=>{if(TAB==='online')rcOnline()},6000)}
+  if(!R){el.innerHTML='<p class="fm-sub">The racing boards didn\'t load. Trying again in a few seconds.</p>'+btns;return}
+  const me=ACCT.user&&R.stand.find(x=>x.uid===ACCT.user.uid),top=R.stand.slice(0,5),last=R.recent.filter(r=>r.wr).slice(0,3);
+  el.innerHTML='<p class="fm-sub">'+(me?'You\'re <b>#'+me.rk+'</b> with '+num(me.pts)+' racing points.':R.racers?num(R.racers)+(R.racers===1?' racer':' racers')+' on the boards. Finish a race to join them.':'No ranked times yet. The first finish takes #1.')+'</p>'
     +(top.length?'<ol class="lb-list rc-mini">'+top.map(x=>'<li><button type="button" class="lb-r" data-peek="'+esc(x.uid)+'"><span class="lb-rk">'+x.rk+'</span><span class="lb-av">'+avOf(x.uid,x.av)+'</span><b>'+rcName(x)+'</b><span class="lb-v">'+num(x.pts)+' <small>pts</small></span></button></li>').join('')+'</ol>':'')
     +(last.length?'<h4 class="rc-on-h">Latest records</h4><ul class="rc-on-r">'+last.map(r=>'<li><b>'+esc(r.who.tag)+'</b> on '+esc(r.track.name)+' <span>'+rcTime(r.ms)+'</span><time>'+ago(r.at)+'</time></li>').join('')+'</ul>':'')
     +btns;
@@ -3074,13 +3086,15 @@ function syncMusic(){
   musLabel();
 }
 function musLabel(){
-  const b=$('#musBtn');if(b){b.setAttribute('aria-pressed',musicOn);b.textContent=musicOn?'Music on':'Music off'}
+  syncSw();
   $$('.ib[data-snd]').forEach(x=>{x.classList.toggle('mus',!!MUS.src);if(MUS.src)x.title='Sound on, music playing'});
 }
 $$('[data-snd]').forEach(b=>b.addEventListener('click',()=>setTimeout(syncMusic,0)));
-$('#musBtn').addEventListener('click',()=>{musicOn=!musicOn;store.set('cove-music',musicOn?'1':'0');AU.tick();syncMusic()});
-function syncFx(){const b=$('#fxBtn');if(b){b.setAttribute('aria-pressed',tabFx);b.textContent=tabFx?'Tab animations on':'Tab animations off'}}
-$('#fxBtn').addEventListener('click',()=>{tabFx=!tabFx;store.set('cove-tabfx',tabFx?'1':'0');AU.tick();syncFx()});syncFx();
+/* the On and Off buttons in Settings */
+function syncSw(){const v={snd:AU.on,mus:musicOn,fx:tabFx};$$('[data-sw]').forEach(b=>{const[k,x]=b.dataset.sw.split(':');b.setAttribute('aria-pressed',!!v[k]===(x==='1'))})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sw]');if(!b||b.getAttribute('aria-pressed')==='true')return;const[k,x]=b.dataset.sw.split(':'),on=x==='1';
+  if(k==='snd'){$('#snd').click();return}if(k==='mus'){musicOn=on;store.set('cove-music',x)}else{tabFx=on;store.set('cove-tabfx',x)}AU.tick();syncMusic()});
+syncSw();
 new MutationObserver(syncMusic).observe(player,{attributes:true,attributeFilter:['hidden']});
 document.addEventListener('visibilitychange',syncMusic);
 /* browsers only allow sound after a tap or key press */
